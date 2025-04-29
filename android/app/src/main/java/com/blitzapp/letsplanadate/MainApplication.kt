@@ -1,4 +1,4 @@
-package com.blitzapp
+package com.blitzapp.letsplanadate
 
 import android.app.Application
 import com.facebook.react.PackageList

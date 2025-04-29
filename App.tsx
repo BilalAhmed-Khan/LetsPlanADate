@@ -1,7 +1,11 @@
-import {Text} from 'react-native';
+import {useEffect} from 'react';
+import BootSplash from 'react-native-bootsplash';
 
 function App() {
-  <Text>Hello</Text>;
+  useEffect(() => {
+    BootSplash.hide({fade: true});
+  }, []);
+  return <></>;
 }
 
 export default App;

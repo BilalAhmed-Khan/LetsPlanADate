@@ -1,4 +1,4 @@
-package com.blitzapp
+package com.blitzapp.letsplanadate
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
