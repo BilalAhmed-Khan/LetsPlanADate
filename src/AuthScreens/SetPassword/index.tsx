@@ -1,0 +1,80 @@
+import {TouchableOpacity, View} from 'react-native';
+import {images} from '../../Assets/Images';
+import InputField from '../../Components/InputField';
+import Text from '../../Components/Text';
+import AppWrapper from '../../Components/Wrappers/Appwrapper';
+import {colors} from '../../Utils/color';
+import {styles} from './styles';
+import {ToggleButton} from '../../Components/ToggleButton';
+import {useState} from 'react';
+import {Formik} from 'formik';
+import Row from '../../Components/Row';
+import Button from '../../Components/Button';
+import {vh} from '../../Utils/helpers';
+
+const SetPassword = () => {
+  return (
+    <AppWrapper contentContainerStyle={{paddingTop: '27%'}}>
+      <Text
+        style={styles.title}
+        size={30}
+        family="PlusJakartaSans"
+        weight="bold">
+        Set Password
+      </Text>
+      <Text family="PlusJakartaSans" size={16} style={styles.subheading}>
+        Set new password for your account
+      </Text>
+
+      <Formik
+        initialValues={{Newpassword: '', confirmpassword: ''}}
+        onSubmit={values => {
+          console.log('Login:', values);
+        }}>
+        {() => (
+          <>
+            <InputField
+              returnKeyType="done"
+              name="Newpassword"
+              label="New Password"
+              placeholder="Enter New Password"
+              placeholderTextColor={colors.darkBlue}
+              required
+              secureTextEntry
+              leftIcon={images.icons.lock}
+            />
+            <InputField
+              returnKeyType="done"
+              name="confirmpassword"
+              label="Confirm Password"
+              placeholder="Confirm Password"
+              placeholderTextColor={colors.darkBlue}
+              required
+              secureTextEntry
+              leftIcon={images.icons.lock}
+            />
+
+            <Button
+              weight="bold"
+              size={16}
+              text="Update"
+              onPress={() => {}}
+              style={{marginTop: vh * 3}}
+            />
+            <TouchableOpacity>
+              <Text
+                family="JosefinSans"
+                weight="semibold"
+                size={16}
+                style={styles.forget}>
+                Back to login
+              </Text>
+            </TouchableOpacity>
+          </>
+        )}
+      </Formik>
+    </AppWrapper>
+  );
+};
+
+export default SetPassword;

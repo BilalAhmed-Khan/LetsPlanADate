@@ -1,0 +1,253 @@
+import {StackScreenProps} from '@react-navigation/stack';
+import {ChangeEvent, ReactNode} from 'react';
+import {
+  FlexAlignType,
+  ImageSourcePropType,
+  ImageStyle,
+  KeyboardTypeOptions,
+  ReturnKeyType,
+  StyleProp,
+  TextInputProps,
+  TextProps,
+  TextStyle,
+  ViewStyle,
+} from 'react-native';
+import {number} from 'yup';
+
+export interface IPhoneNumberInputs {
+  required?: boolean;
+  requiredStyle?: any;
+  labelStyle?: any;
+  focused?: boolean;
+  onChange: (text: string) => void;
+  names?: string;
+  containerStyle?: any;
+  value?: string;
+  style?: any;
+  touched: any;
+}
+
+export interface IRadioGroupOption {
+  label: string;
+  value: string;
+}
+
+export interface IRadioGroup {
+  label: string;
+  value: string;
+  onChange: (val: string) => void;
+  options?: IRadioGroupOption[];
+}
+
+export interface IDropDown {
+  items: {label: string; value: string}[];
+  placeholder: string;
+  onChangeValue: (f: string) => void;
+  value: string;
+  name?: string;
+  style?: StyleProp<ViewStyle>;
+  label?: string;
+  labelStyle?: StyleProp<TextStyle>;
+  required?: boolean;
+  requiredStyle?: StyleProp<ViewStyle>;
+}
+
+export interface IHyperLink {
+  text: string;
+  onPress: () => void;
+  style?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
+  family?: 'Poppins' | 'NotoSans';
+  disabled?: boolean;
+  underline?: boolean;
+  size?: number;
+  weight?: 'regular' | 'medium' | 'semibold' | 'bold';
+}
+
+export interface IAuthWrapper {
+  children: ReactNode;
+  header: string;
+  subHeader?: string;
+}
+export interface ITouchableInput {
+  name?: string;
+  containerStyle?: StyleProp<ViewStyle>;
+  placeholder: string;
+  onPress: () => void;
+  value?: any;
+  textInputContainerStyle?: StyleProp<TextStyle>;
+  placeholderTextColor?: any;
+  rightIcon?: ImageSourcePropType;
+  leftIcon?: ImageSourcePropType;
+  rightIconStyle?: StyleProp<ImageStyle>;
+  label?: string;
+  labelStyle?: StyleProp<TextStyle>;
+  required?: boolean;
+  requiredStyle?: StyleProp<ViewStyle>;
+  textInputStyle?: StyleProp<TextStyle>;
+}
+
+export interface IDialoxgBox {
+  visible: boolean;
+  button?: {text: string; onPress?: () => void; isLoading?: boolean}[];
+  onClose: () => void;
+  heading: string;
+  subheading: string;
+  status?: 'correct' | 'upload' | 'warning';
+}
+
+export interface IPhoneNumberInput {
+  required?: boolean;
+  requiredStyle?: StyleProp<ViewStyle>;
+  labelStyle?: StyleProp<TextStyle>;
+  onChange: (e: string) => void;
+  onChangeCountry?: (e: string) => void;
+  name: string;
+  label?: string;
+  value?: string;
+  country_code?: any;
+}
+
+export interface IText extends TextProps {
+  children: ReactNode;
+  style?: StyleProp<TextStyle>;
+  weight?: 'regular' | 'medium' | 'semibold' | 'bold';
+  family?: 'JosefinSans' | 'PlusJakartaSans';
+  lines?: number;
+  size?: number;
+}
+
+export interface IRow {
+  style?: StyleProp<ViewStyle>;
+  children: ReactNode;
+  justify?:
+    | 'flex-start'
+    | 'flex-end'
+    | 'center'
+    | 'space-between'
+    | 'space-around'
+    | 'space-evenly';
+  align?: FlexAlignType;
+}
+
+export interface IButton {
+  text: string;
+  onPress: () => void;
+  style?: StyleProp<ViewStyle>;
+  weight?: 'regular' | 'medium' | 'semibold' | 'bold';
+  secondary?: boolean;
+  isLoading?: boolean;
+  disabled?: boolean;
+  size?: number;
+  rightIcon?: boolean;
+}
+
+export interface IInputField extends TextInputProps {
+  name?: string;
+  label?: string;
+  error?: string;
+  leftIcon?: string;
+  children?: React.ReactNode;
+  rightIcon?: string;
+  leftIconStyle?: {};
+  rightIconStyle?: {};
+  onPressRightIcon?: () => void;
+  secureTextEntry?: boolean;
+  eyeIconStyle?: {};
+  containerStyle?: {};
+  disabled?: boolean;
+  textInputContainerStyle?: {};
+  labelStyle?: TextStyle;
+  requiredStyle?: TextStyle;
+  placeholderTextColor?: string;
+  onChangeText?: (value?: any) => void;
+  value?: string;
+  placeholder?: string;
+  style?: {};
+  returnKeyType: ReturnKeyType | 'default';
+  multiline?: boolean;
+  required?: boolean;
+  keyboardType?: KeyboardTypeOptions;
+}
+
+export type GeneralParamList = {
+  MainNavigator: {
+    screen:
+      | 'Notitfications'
+      | 'AppNavigation'
+      | 'EditProfile'
+      | 'VerficationCode';
+  };
+  Notitfications: undefined;
+  AuthNavigator: {
+    screen:
+      | 'Login'
+      | 'ForgotPassword'
+      | 'VerificationCode'
+      | 'RecoverPassword'
+      | 'Signup'
+      | 'MothersProfile'
+      | 'ForgotOptions';
+  };
+  AppNavigation: {screen: 'DrawerNavigation'};
+  Signup: undefined;
+  Login: undefined;
+  MothersProfile: undefined;
+  ForgotOptions: undefined;
+  ForgotPassword: undefined;
+  VerificationCode: {email: string};
+  RecoverPassword: {email: string; token: string};
+  DrawerNavigation: {
+    screen: 'BottomNavigation' | 'NotificationStack' | 'AboutUsStack';
+  };
+  BottomNavigation: {screen: 'HomeStack' | 'ContactUsStack' | 'ProfileStack'};
+  AgreementNavigation: {screen: 'Terms & Conditions' | 'Privacy Policy'};
+  'Terms & Conditions': undefined;
+  'Privacy Policy': undefined;
+  HomeStack: {screen: 'Home'};
+  Home: undefined;
+  ProfileStack: {screen: 'MyProfile'};
+  MyProfile: undefined;
+  EditProfile: undefined;
+  ContactUsStack: {screen: 'ContactUs'};
+  ContactUs: undefined;
+  AboutUsStack: {screen: 'AboutUs'};
+  AboutUs: undefined;
+  NotificationStack: {screen: 'NotificationSettings'};
+  NotificationSettings: undefined;
+};
+
+export type GeneralScreenProps<T extends keyof GeneralParamList> =
+  StackScreenProps<GeneralParamList, T>;
+
+export interface PhoneNumberTextInputProps extends TextInputProps {
+  errors?: string;
+  submitted?: boolean;
+  onChangeText: (e: string | ChangeEvent<any>) => void;
+  onChangeCountry: (e: string | ChangeEvent<any>) => void;
+  value?: string;
+  defaultCode?: string;
+  onBlur: (e: string | ChangeEvent<any>) => void;
+}
+export interface IMedicalRport {
+  date: string;
+  name: string;
+  age: number;
+  gender: 'Male' | 'Female';
+  gestation: string;
+  edd: string;
+  gravidity: number;
+  parity: number;
+  miscarriage: string;
+  cSection: string;
+  naturalDelivery: string;
+  pastMedicalHistory: string[];
+  allergies: string[];
+  medications: string[];
+  smoker: boolean;
+  alcoholConsumption: string;
+  recreationalDrugs: boolean;
+  emergencyContacts: {name: string; relation: string; phone: string}[];
+}
+
+// export interface IBabyReport {}
