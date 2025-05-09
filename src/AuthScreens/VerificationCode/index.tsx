@@ -10,20 +10,15 @@ import {Formik} from 'formik';
 import Row from '../../Components/Row';
 import Button from '../../Components/Button';
 import {vh} from '../../Utils/helpers';
+import Header from '../../Components/Header';
 
 const VerificationCode = () => {
   return (
     <AppWrapper contentContainerStyle={{paddingTop: '27%'}}>
-      <Text
-        style={styles.title}
-        size={30}
-        family="PlusJakartaSans"
-        weight="bold">
-        Enter Verification Code
-      </Text>
-      <Text family="PlusJakartaSans" size={16} style={styles.subheading}>
-        Enter the verification code sent to your email address
-      </Text>
+      <Header
+        heading=" Enter Verification Code"
+        subheading="Enter the verification code sent to your email address"
+      />
 
       <Formik
         initialValues={{verification: ''}}

@@ -59,7 +59,11 @@ const InputField = React.forwardRef<Ref, IInputField>(
       autoCorrect: false,
       keyboardType: keyboardType,
       value: value,
-      placeholder: placeholder ? placeholder : '',
+      placeholder: placeholder
+        ? placeholder + (required ? '' : ' ')
+        : required
+        ? ''
+        : 'Optional',
       multiline: multiline ? true : false,
       style: [
         styles.textInput,

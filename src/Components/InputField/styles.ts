@@ -19,6 +19,7 @@ const styles = StyleSheet.create({
     color: colors.darkBlack,
     marginTop: vh * 0.3,
     marginHorizontal: vh,
+    marginVertical: vh * 0.4,
   },
   required: {
     fontSize: vh * 1.6,
@@ -43,7 +44,7 @@ const styles = StyleSheet.create({
     paddingTop: vh * 1.5,
     // height: heightPixel(56),
     height: '100%',
-    fontSize: font(16),
+    fontSize: 16,
     alignSelf: 'center',
     color: colors.darkBlue,
     width: '100%',

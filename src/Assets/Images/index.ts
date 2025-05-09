@@ -26,6 +26,8 @@ export const images = {
     dots: require('./Icons/dots.png'),
     man: require('./Icons/man.png'),
     woman: require('./Icons/woman.png'),
+    blur: require('./Icons/blur.png'),
+    camera: require('./Icons/camera.png'),
   },
   main: {
     background: require('./Main/background.png'),

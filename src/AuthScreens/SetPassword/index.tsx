@@ -11,20 +11,20 @@ import {Formik} from 'formik';
 import Row from '../../Components/Row';
 import Button from '../../Components/Button';
 import {vh} from '../../Utils/helpers';
+import {DialogBox} from '../../Components/Popups/DialogBox';
+import Header from '../../Components/Header';
 
 const SetPassword = () => {
+  const [isDialogVisible, setDialogVisible] = useState(false);
+  const handleSignUp = () => {
+    setDialogVisible(true);
+  };
   return (
     <AppWrapper contentContainerStyle={{paddingTop: '27%'}}>
-      <Text
-        style={styles.title}
-        size={30}
-        family="PlusJakartaSans"
-        weight="bold">
-        Set Password
-      </Text>
-      <Text family="PlusJakartaSans" size={16} style={styles.subheading}>
-        Set new password for your account
-      </Text>
+      <Header
+        heading="Set Password"
+        subheading="Set new password for your account"
+      />
 
       <Formik
         initialValues={{Newpassword: '', confirmpassword: ''}}
@@ -58,7 +58,9 @@ const SetPassword = () => {
               weight="bold"
               size={16}
               text="Update"
-              onPress={() => {}}
+              onPress={() => {
+                handleSignUp();
+              }}
               style={{marginTop: vh * 3}}
             />
             <TouchableOpacity>
@@ -73,6 +75,13 @@ const SetPassword = () => {
           </>
         )}
       </Formik>
+      <DialogBox
+        visible={isDialogVisible}
+        onClose={() => setDialogVisible(false)}
+        heading="Success"
+        subheading="Password updated successfully!"
+        status="correct"
+      />
     </AppWrapper>
   );
 };

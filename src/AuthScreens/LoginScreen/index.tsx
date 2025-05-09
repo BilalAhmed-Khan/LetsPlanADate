@@ -10,22 +10,17 @@ import {useState} from 'react';
 import {Formik} from 'formik';
 import Row from '../../Components/Row';
 import Button from '../../Components/Button';
+import Header from '../../Components/Header';
 
 const LoginScreen = () => {
   const [check, setCheck] = useState(false);
 
   return (
     <AppWrapper contentContainerStyle={{paddingTop: '27%'}}>
-      <Text
-        style={styles.title}
-        size={30}
-        family="PlusJakartaSans"
-        weight="bold">
-        Login
-      </Text>
-      <Text family="PlusJakartaSans" size={16} style={styles.subheading}>
-        Enter your details to log into your account
-      </Text>
+      <Header
+        heading=" Login"
+        subheading="Enter your details to log into your account"
+      />
 
       <Formik
         initialValues={{email: '', password: ''}}

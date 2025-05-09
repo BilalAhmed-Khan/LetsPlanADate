@@ -1,0 +1,28 @@
+import {images} from '../../Assets/Images';
+import Button from '../../Components/Button';
+import Header from '../../Components/Header';
+import InputField from '../../Components/InputField';
+import AppWrapper from '../../Components/Wrappers/Appwrapper';
+import {colors} from '../../Utils/color';
+
+const Username = () => {
+  return (
+    <AppWrapper contentContainerStyle={{paddingTop: '23%'}}>
+      <Header
+        heading="What's Your Username"
+        subheading="This is how it will appear on your profile. 
+You can't change this later"
+      />
+      <InputField
+        returnKeyType="next"
+        name="username"
+        label="Username"
+        placeholder="Enter Username"
+        placeholderTextColor={colors.darkBlue}
+        required
+      />
+      <Button text="Next" onPress={() => {}} />
+    </AppWrapper>
+  );
+};
+export default Username;

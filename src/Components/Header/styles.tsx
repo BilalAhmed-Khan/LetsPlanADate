@@ -1,0 +1,17 @@
+import {StyleSheet} from 'react-native';
+import {vh} from '../../Utils/helpers';
+
+export const styles = StyleSheet.create({
+  title: {
+    textAlign: 'left',
+    alignSelf: 'flex-start',
+    color: '#333333',
+    marginBottom: vh * 0.5,
+  },
+  subheading: {
+    textAlign: 'left',
+    marginTop: vh,
+    alignSelf: 'flex-start',
+    marginBottom: vh * 2,
+  },
+});

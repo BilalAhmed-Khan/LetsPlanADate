@@ -11,23 +11,17 @@ import {Formik} from 'formik';
 import Row from '../../Components/Row';
 import Button from '../../Components/Button';
 import {vh} from '../../Utils/helpers';
+import Header from '../../Components/Header';
 
 const ForgotPassword = () => {
   const [check, setCheck] = useState(false);
 
   return (
     <AppWrapper contentContainerStyle={{paddingTop: '27%'}}>
-      <Text
-        style={styles.title}
-        size={30}
-        family="PlusJakartaSans"
-        weight="bold">
-        Enter Email Address
-      </Text>
-      <Text family="PlusJakartaSans" size={16} style={styles.subheading}>
-        Enter your email address and you will receive a verification code
-      </Text>
-
+      <Header
+        heading=" Enter Email Address"
+        subheading="  Enter your email address and you will receive a verification code"
+      />
       <Formik
         initialValues={{email: ''}}
         onSubmit={values => {

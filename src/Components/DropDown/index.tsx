@@ -1,0 +1,100 @@
+import React, {useState} from 'react';
+import {Modal, TouchableOpacity, View, FlatList, Image} from 'react-native';
+import styles from './styles';
+import {images} from '../../Assets/Images';
+import Text from '../Text';
+
+type DropdownItem = {
+  id: string | number;
+  title: string;
+};
+
+type DropdownProps = {
+  items: DropdownItem[];
+  selectedItem?: DropdownItem | null;
+  onItemSelect: (item: DropdownItem) => void;
+  placeholder?: string;
+  label?: string;
+  required?: boolean;
+};
+
+const Dropdown: React.FC<DropdownProps> = ({
+  items,
+  selectedItem,
+  onItemSelect,
+  placeholder = 'Select',
+  label,
+  required,
+}) => {
+  const [modalVisible, setModalVisible] = useState(false);
+
+  const handleSelect = (item: DropdownItem) => {
+    onItemSelect(item);
+    setModalVisible(false);
+  };
+
+  return (
+    <View style={{marginTop: 10}}>
+      {/* Label */}
+      {label && (
+        <View style={{flexDirection: 'row', marginBottom: 5}}>
+          <Text
+            size={13}
+            family="JosefinSans"
+            weight="bold"
+            style={styles.label}>
+            {label}
+          </Text>
+          <Text style={styles.required}>*</Text>
+        </View>
+      )}
+
+      <TouchableOpacity
+        style={styles.triggerButton}
+        onPress={() => setModalVisible(true)}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}>
+          <Text style={styles.triggerText}>
+            {selectedItem ? selectedItem.title : placeholder}
+          </Text>
+          <Image
+            source={images.icons.down}
+            style={styles.dropdownIcon}
+            resizeMode="contain"
+          />
+        </View>
+      </TouchableOpacity>
+
+      <Modal
+        transparent
+        visible={modalVisible}
+        animationType="fade"
+        onRequestClose={() => setModalVisible(false)}>
+        <TouchableOpacity
+          activeOpacity={1}
+          style={styles.overlay}
+          onPressOut={() => setModalVisible(false)}>
+          <View style={styles.modalContainer}>
+            <FlatList
+              data={items}
+              keyExtractor={item => item.id.toString()}
+              renderItem={({item}) => (
+                <TouchableOpacity
+                  style={styles.itemContainer}
+                  onPress={() => handleSelect(item)}>
+                  <Text style={styles.itemText}>{item.title}</Text>
+                </TouchableOpacity>
+              )}
+            />
+          </View>
+        </TouchableOpacity>
+      </Modal>
+    </View>
+  );
+};
+
+export default Dropdown;
