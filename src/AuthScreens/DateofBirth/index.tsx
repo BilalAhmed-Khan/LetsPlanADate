@@ -27,7 +27,8 @@ const DateofBirth = () => {
           placeholderTextColor={colors.darkBlue}
           required
           textInputContainerStyle={{width: '100%'}}
-          containerStyle={{width: '30%', marginRight: 10, marginTop: -vh * 1.5}} // moved up
+          containerStyle={{width: '30%', marginRight: 10, marginTop: -vh * 1.5}}
+          keyboardType="name-phone-pad"
         />
         <InputField
           returnKeyType="next"
@@ -37,6 +38,7 @@ const DateofBirth = () => {
           required
           textInputContainerStyle={{width: '100%'}}
           containerStyle={{width: '30%', marginRight: 10}}
+          keyboardType="name-phone-pad"
         />
         <InputField
           returnKeyType="next"
@@ -46,6 +48,7 @@ const DateofBirth = () => {
           required
           textInputContainerStyle={{width: '100%'}}
           containerStyle={{width: '30%'}}
+          keyboardType="name-phone-pad"
         />
       </Row>
 
