@@ -1,5 +1,6 @@
 import {StyleSheet} from 'react-native';
 import {vh} from '../../Utils/helpers';
+import {colors} from '../../Utils/color';
 
 export const styles = StyleSheet.create({
   title: {
@@ -13,5 +14,8 @@ export const styles = StyleSheet.create({
     marginTop: vh,
     alignSelf: 'flex-start',
     marginBottom: vh * 2,
+  },
+  required: {
+    color: colors.orange,
   },
 });
