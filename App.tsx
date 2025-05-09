@@ -7,6 +7,7 @@ import SetPassword from './src/AuthScreens/SetPassword';
 import Signup from './src/AuthScreens/SignupScreen';
 import {StatusBar, View} from 'react-native';
 import Username from './src/AuthScreens/UsernameScreen';
+import DateofBirth from './src/AuthScreens/DateofBirth';
 
 function App() {
   useEffect(() => {
@@ -24,7 +25,8 @@ function App() {
       // <VerificationCode />
       // <SetPassword /> */}
       {/* <Signup /> */}
-      <Username />
+      {/* <Username /> */}
+      <DateofBirth />
     </View>
   );
 }
