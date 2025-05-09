@@ -12,6 +12,7 @@ const Username = () => {
         heading="What's Your Username"
         subheading="This is how it will appear on your profile. 
 You can't change this later"
+        showRequired
       />
       <InputField
         returnKeyType="next"
