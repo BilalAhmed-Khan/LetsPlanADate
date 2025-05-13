@@ -1,5 +1,5 @@
 import {StyleSheet} from 'react-native';
-import {vh} from '../../Utils/helpers';
+import {vh, widthPixel} from '../../Utils/helpers';
 import {colors} from '../../Utils/color';
 
 export const styles = StyleSheet.create({

@@ -18,4 +18,5 @@ export const colors = {
   placeholder: '#707C8B',
   pink: '#FF8989',
   lightPink: 'rgba(215, 124, 134, 0.5)',
+  bluecard: '#22689E',
 };

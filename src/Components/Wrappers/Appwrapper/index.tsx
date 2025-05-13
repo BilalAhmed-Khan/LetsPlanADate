@@ -1,5 +1,5 @@
 import React, {FC, ElementType} from 'react';
-import {ImageBackground, View} from 'react-native';
+import {ImageBackground, View, StyleSheet} from 'react-native';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import {images} from '../../../Assets/Images';
 
@@ -18,23 +18,39 @@ const AppWrapper: FC<IWrapper> = ({
 
   const containerProps = scroll
     ? {
-        contentContainerStyle: [
-          {padding: '5%', alignItems: 'center'},
-          contentContainerStyle,
-        ],
+        contentContainerStyle: [styles.scrollContent, contentContainerStyle],
+        keyboardShouldPersistTaps: 'handled',
+        scrollEnabled: true,
       }
     : {
-        style: [
-          {flex: 1, padding: '5%', alignItems: 'center'},
-          contentContainerStyle,
-        ],
+        style: [styles.nonScrollContent, contentContainerStyle],
       };
 
   return (
-    <ImageBackground source={images.main.background} style={{flex: 1}}>
+    <ImageBackground
+      source={images.main.background}
+      style={styles.background}
+      resizeMode="cover">
       <Container {...containerProps}>{children}</Container>
     </ImageBackground>
   );
 };
 
 export default AppWrapper;
+
+const styles = StyleSheet.create({
+  background: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    padding: '5%',
+    paddingBottom: 100,
+    alignItems: 'center',
+  },
+  nonScrollContent: {
+    flex: 1,
+    padding: '5%',
+    alignItems: 'center',
+  },
+});

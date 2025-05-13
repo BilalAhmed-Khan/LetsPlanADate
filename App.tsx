@@ -8,6 +8,10 @@ import Signup from './src/AuthScreens/SignupScreen';
 import {StatusBar, View} from 'react-native';
 import Username from './src/AuthScreens/UsernameScreen';
 import DateofBirth from './src/AuthScreens/DateofBirth';
+import GenderScreen from './src/AuthScreens/GenderScreen';
+import DistancePrefernce from './src/AuthScreens/DistancePrefernce';
+import AboutMe from './src/AuthScreens/AboutMe';
+import OptionScreen from './src/AuthScreens/OptionsScreen';
 
 function App() {
   useEffect(() => {
@@ -26,7 +30,11 @@ function App() {
       // <SetPassword /> */}
       {/* <Signup /> */}
       {/* <Username /> */}
-      <DateofBirth />
+      {/* <DateofBirth /> */}
+      {/* <GenderScreen /> */}
+      {/* <DistancePrefernce /> */}
+      {/* <AboutMe /> */}
+      <OptionScreen />
     </View>
   );
 }

@@ -1,0 +1,146 @@
+import React, {useState, useCallback} from 'react';
+import {View, Text, StyleSheet} from 'react-native';
+import RangeSlider from 'rn-range-slider';
+import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
+
+const DistanceSlider = () => {
+  const [distance, setDistance] = useState(10);
+
+  const handleValueChange = useCallback((low: number, high: number) => {
+    setDistance(low);
+  }, []);
+
+  const renderThumb = () => <View style={styles.thumb} />;
+  const renderRail = () => <View style={styles.rail} />;
+  const renderRailSelected = () => <View style={styles.railSelected} />;
+  const renderNotch = () => <View style={styles.notch} />;
+
+  const scaleValues = Array.from({length: 11}, (_, i) => i * 25);
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.labelContainer}>
+        <Text style={styles.labelText}>Up to: {distance} miles</Text>
+      </View>
+
+      <View style={styles.sliderWrapper}>
+        <RangeSlider
+          style={styles.slider}
+          min={0}
+          max={250}
+          step={1}
+          low={distance}
+          disableRange={true}
+          floatingLabel={false}
+          renderThumb={renderThumb}
+          renderRail={renderRail}
+          renderRailSelected={renderRailSelected}
+          renderNotch={renderNotch}
+          onValueChanged={handleValueChange}
+        />
+
+        <View style={styles.scaleContainer}>
+          {scaleValues.map(value => {
+            const isMajorTick = value % 50 === 0;
+            return (
+              <View
+                key={value}
+                style={[styles.scaleItem, {left: `${(value / 250) * 100}%`}]}>
+                <View style={[styles.tick, !isMajorTick && styles.minorTick]} />
+                {isMajorTick && <Text style={styles.scaleLabel}>{value}</Text>}
+              </View>
+            );
+          })}
+        </View>
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    alignItems: 'center',
+    paddingVertical: 20,
+    width: widthPixel(318),
+  },
+  labelContainer: {
+    width: widthPixel(101),
+    height: heightPixel(37.51),
+    backgroundColor: '#307ECC',
+    borderRadius: vh * 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: vh * 1,
+  },
+  labelText: {
+    color: 'white',
+    fontSize: 13,
+  },
+  sliderWrapper: {
+    width: '100%',
+    position: 'relative',
+    paddingBottom: 29,
+    alignSelf: 'center',
+  },
+  slider: {
+    width: '100%',
+    borderRadius: vh * 7,
+    alignSelf: 'center',
+  },
+  rail: {
+    width: widthPixel(330),
+    height: heightPixel(6.36),
+    borderRadius: vh * 7,
+    backgroundColor: '#98cff7',
+    alignSelf: 'center',
+  },
+  railSelected: {
+    height: heightPixel(6.36),
+    backgroundColor: '#307ECC',
+    borderRadius: vh * 7,
+    alignSelf: 'center',
+  },
+  thumb: {
+    width: widthPixel(19.08),
+    height: heightPixel(19.08),
+    borderRadius: vh * 5,
+    backgroundColor: 'white',
+    borderWidth: 2,
+    borderColor: 'white',
+  },
+  notch: {
+    width: vh,
+    height: vh,
+    borderRadius: vh * 2,
+    backgroundColor: '#307ECC',
+  },
+  scaleContainer: {
+    position: 'absolute',
+    bottom: -5,
+    left: 0,
+    right: 0,
+    height: 30,
+  },
+  scaleItem: {
+    position: 'absolute',
+    alignItems: 'center',
+    transform: [{translateX: 11}],
+  },
+  tick: {
+    width: 1.5,
+    height: 10,
+    backgroundColor: 'gray',
+    marginBottom: 2,
+  },
+  minorTick: {
+    height: 6,
+    backgroundColor: '#bbb',
+  },
+  scaleLabel: {
+    fontSize: 12,
+    color: 'gray',
+    marginTop: 2,
+  },
+});
+
+export default DistanceSlider;
