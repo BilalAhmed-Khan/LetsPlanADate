@@ -81,7 +81,9 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
     paddingHorizontal: 20,
     backgroundColor: 'white',
-    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#1B9EF6',
+    borderRadius: vh * 4,
   },
   question: {
     marginBottom: 16,
