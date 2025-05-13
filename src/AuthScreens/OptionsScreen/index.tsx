@@ -25,7 +25,7 @@ const OptionScreen = () => {
   const [bodyType, setBodyType] = useState('');
 
   return (
-    <AppWrapper contentContainerStyle={{marginTop: '20%'}} scroll>
+    <AppWrapper contentContainerStyle={{paddingTop: '25%'}} scroll>
       <View>
         <Header
           heading="What else makes you, you?"
