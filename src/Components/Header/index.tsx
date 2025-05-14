@@ -4,7 +4,7 @@ import {styles} from './styles';
 
 interface HeaderProps {
   heading: string;
-  subheading: string;
+  subheading?: string;
   showRequired?: boolean;
   headingSize?: number;
 }
@@ -35,9 +35,11 @@ const Header = ({
           )}
         </Text>
       </Row>
-      <Text size={16} family="PlusJakartaSans" style={styles.subheading}>
-        {subheading}
-      </Text>
+      {subheading ? (
+        <Text size={16} family="PlusJakartaSans" style={styles.subheading}>
+          {subheading}
+        </Text>
+      ) : null}
     </>
   );
 };

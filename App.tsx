@@ -12,6 +12,8 @@ import GenderScreen from './src/AuthScreens/GenderScreen';
 import DistancePrefernce from './src/AuthScreens/DistancePrefernce';
 import AboutMe from './src/AuthScreens/AboutMe';
 import OptionScreen from './src/AuthScreens/OptionsScreen';
+import RelationshipScreen from './src/AuthScreens/RleationshipScreen';
+import HobbiesScreen from './src/AuthScreens/HobbiesScreen';
 
 function App() {
   useEffect(() => {
@@ -34,7 +36,9 @@ function App() {
       {/* <GenderScreen /> */}
       {/* <DistancePrefernce /> */}
       {/* <AboutMe /> */}
-      <OptionScreen />
+      {/* <OptionScreen /> */}
+      {/* <RelationshipScreen /> */}
+      <HobbiesScreen />
     </View>
   );
 }

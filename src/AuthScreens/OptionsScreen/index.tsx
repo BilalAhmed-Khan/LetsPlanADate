@@ -7,7 +7,8 @@ import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
 import InputField from '../../Components/InputField';
 import {colors} from '../../Utils/color';
 import Text from '../../Components/Text';
-import {LanguageSelection} from '../../Components/LanguageSelection';
+import {OptionSelection} from '../../Components/LanguageSelection';
+import Button from '../../Components/Button';
 
 const OptionScreen = () => {
   const [selected, setSelected] = useState('');
@@ -23,6 +24,28 @@ const OptionScreen = () => {
   >({});
   const [relationshipStatus, setRelationshipStatus] = useState('');
   const [bodyType, setBodyType] = useState('');
+  const LANGUAGE_OPTIONS = [
+    'English',
+    'Chinese',
+    'Czech',
+    'Danish',
+    'Dutch',
+    'French',
+    'German',
+    'Greek',
+    'Hebrew',
+    'Italian',
+    'Japanese',
+    'Korean',
+    'Norwegian',
+    'Polish',
+    'Portuguese',
+    'Russian',
+    'Sign language',
+    'Spanish',
+    'Swedish',
+    'Other',
+  ];
 
   return (
     <AppWrapper contentContainerStyle={{paddingTop: '25%'}} scroll>
@@ -207,7 +230,11 @@ const OptionScreen = () => {
         </View>
       </View>
       <View style={{marginTop: vh * 2}}>
-        <LanguageSelection onLanguagesChange={setLanguagesSpoken} />
+        <OptionSelection
+          data={LANGUAGE_OPTIONS}
+          title="What languages do you speak?"
+          onChange={setLanguagesSpoken}
+        />
       </View>
       <View style={{marginTop: vh * 2}}>
         <RadioButtonGroup
@@ -244,6 +271,7 @@ const OptionScreen = () => {
           columnLayout
         />
       </View>
+      <Button text="Next" onPress={() => {}} />
     </AppWrapper>
   );
 };
