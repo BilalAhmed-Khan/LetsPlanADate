@@ -14,6 +14,8 @@ import AboutMe from './src/AuthScreens/AboutMe';
 import OptionScreen from './src/AuthScreens/OptionsScreen';
 import RelationshipScreen from './src/AuthScreens/RleationshipScreen';
 import HobbiesScreen from './src/AuthScreens/HobbiesScreen';
+import LifeStyleScreen from './src/AuthScreens/LifeStyleScreen';
+import RecentPictures from './src/AuthScreens/RecentPictures';
 
 function App() {
   useEffect(() => {
@@ -38,7 +40,9 @@ function App() {
       {/* <AboutMe /> */}
       {/* <OptionScreen /> */}
       {/* <RelationshipScreen /> */}
-      <HobbiesScreen />
+      {/* <HobbiesScreen /> */}
+      {/* <LifeStyleScreen /> */}
+      <RecentPictures />
     </View>
   );
 }
