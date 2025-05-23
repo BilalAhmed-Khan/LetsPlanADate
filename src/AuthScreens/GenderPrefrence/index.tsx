@@ -1,0 +1,38 @@
+import React, {useState} from 'react';
+import Header from '../../Components/Header';
+import AppWrapper from '../../Components/Wrappers/Appwrapper';
+import GenderCard from '../../Components/GenderCard';
+import {View} from 'react-native';
+import PreciseRangeSlider from '../../Components/AgeSlider';
+import {vh} from '../../Utils/helpers';
+
+const GenderPreference = () => {
+  const [selectedGender, setSelectedGender] = useState<
+    'man' | 'woman' | 'nonbinary' | null
+  >(null);
+
+  return (
+    <AppWrapper scroll contentContainerStyle={{paddingTop: '25%'}}>
+      <Header
+        heading="More About Your Gender Preference"
+        headingSize={28}
+        subheading="You can choose more than one option and can change anytime"
+      />
+
+      <View style={{marginTop: 20}}>
+        <GenderCard
+          selectedGender={selectedGender}
+          onSelect={setSelectedGender}
+          showCheckboxWhenSelected={true}
+          useCheckboxOnly={true}
+        />
+      </View>
+      <View style={{marginRight: vh * 13, marginBottom: vh}}>
+        <Header heading="Age preference" headingSize={28} showRequired />
+      </View>
+      <PreciseRangeSlider />
+    </AppWrapper>
+  );
+};
+
+export default GenderPreference;

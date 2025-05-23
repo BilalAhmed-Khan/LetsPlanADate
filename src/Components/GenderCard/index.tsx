@@ -1,9 +1,9 @@
 import React from 'react';
-import {View, Image, TouchableOpacity, ViewStyle, Button} from 'react-native';
+import {View, Image, TouchableOpacity, ViewStyle} from 'react-native';
 import styles from './styles';
 import Text from '../Text';
 import {images} from '../../Assets/Images';
-import {colors} from '../../Utils/color';
+import {ToggleButton} from '../ToggleButton';
 
 type Gender = 'man' | 'woman' | 'nonbinary';
 
@@ -42,9 +42,17 @@ interface Props {
   selectedGender: Gender | null;
   onSelect: (gender: Gender) => void;
   iconContainerStyle?: ViewStyle;
+  showCheckboxWhenSelected?: boolean;
+  useCheckboxOnly?: boolean;
 }
 
-const GenderCard = ({selectedGender, onSelect, iconContainerStyle}: Props) => {
+const GenderCard = ({
+  selectedGender,
+  onSelect,
+  iconContainerStyle,
+  showCheckboxWhenSelected = false,
+  useCheckboxOnly = false,
+}: Props) => {
   return (
     <View style={styles.container}>
       {genderOptions.map(option => {
@@ -60,7 +68,8 @@ const GenderCard = ({selectedGender, onSelect, iconContainerStyle}: Props) => {
                 borderWidth: isSelected ? 2 : 1,
               },
             ]}
-            onPress={() => onSelect(option.value)}>
+            onPress={() => onSelect(option.value)}
+            activeOpacity={0.8}>
             <View
               style={[
                 styles.iconContainer,
@@ -71,31 +80,69 @@ const GenderCard = ({selectedGender, onSelect, iconContainerStyle}: Props) => {
               ]}>
               <Image source={option.icon} style={styles.icon} />
             </View>
+
             <Image source={option.image} style={styles.image} />
-            <TouchableOpacity
-              onPress={() => onSelect(option.value)}
-              style={[
-                styles.labelButton,
-                {
-                  backgroundColor: isSelected
-                    ? option.borderColor
-                    : 'transparent',
-                  borderColor: option.borderColor,
-                  borderStyle: isSelected ? 'solid' : 'dotted',
-                },
-              ]}>
-              <Text
-                family="JosefinSans"
-                weight="bold"
+
+            {useCheckboxOnly ? (
+              showCheckboxWhenSelected && (
+                <View
+                  style={{
+                    marginTop: 10,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}>
+                  <ToggleButton
+                    check={isSelected}
+                    setCheck={() => onSelect(option.value)}
+                    borderColor={option.borderColor}
+                    containerStyle={{marginRight: 8}}
+                  />
+                  <Text
+                    style={[
+                      styles.labelText,
+                      {
+                        color: isSelected ? option.borderColor : '#000',
+                      },
+                    ]}>
+                    {option.label}
+                  </Text>
+                </View>
+              )
+            ) : (
+              <View
                 style={[
-                  styles.labelText,
+                  styles.labelButton,
                   {
-                    color: isSelected ? '#fff' : option.borderColor,
+                    backgroundColor: isSelected
+                      ? option.borderColor
+                      : 'transparent',
+                    borderColor: option.borderColor,
+                    borderStyle: isSelected ? 'solid' : 'dotted',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'center',
                   },
                 ]}>
-                {option.label}
-              </Text>
-            </TouchableOpacity>
+                {showCheckboxWhenSelected && (
+                  <ToggleButton
+                    check={isSelected}
+                    setCheck={() => onSelect(option.value)}
+                    borderColor={option.borderColor}
+                    containerStyle={{marginRight: 8}}
+                  />
+                )}
+                <Text
+                  style={[
+                    styles.labelText,
+                    {
+                      color: isSelected ? '#fff' : option.borderColor,
+                    },
+                  ]}>
+                  {option.label}
+                </Text>
+              </View>
+            )}
           </TouchableOpacity>
         );
       })}

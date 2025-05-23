@@ -20,6 +20,7 @@ import AddVideos from './src/AuthScreens/AddVideos';
 import VoiceIntroduction from './src/AuthScreens/VoiceIntroduction';
 import VoiceRecorder from './src/AuthScreens/VoiceRecorder';
 import IntroductionPlayer from './src/AuthScreens/IntroductionPlayer';
+import GenderPrefernece from './src/AuthScreens/GenderPrefrence';
 
 function App() {
   useEffect(() => {
@@ -50,7 +51,8 @@ function App() {
       {/* <AddVideos /> */}
       {/* <VoiceIntroduction /> */}
       {/* <VoiceRecorder /> */}
-      <IntroductionPlayer />
+      {/* <IntroductionPlayer /> */}
+      <GenderPrefernece />
     </View>
   );
 }

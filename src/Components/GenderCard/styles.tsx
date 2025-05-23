@@ -65,6 +65,18 @@ const styles = StyleSheet.create({
     fontSize: 16,
     textAlign: 'center',
   },
+  checkboxContainer: {
+    position: 'absolute',
+    bottom: 12,
+    left: 12,
+  },
+
+  checkbox: {
+    width: 20,
+    height: 20,
+    borderRadius: 4,
+    borderWidth: 2,
+  },
 });
 
 export default styles;
