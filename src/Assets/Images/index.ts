@@ -30,6 +30,9 @@ export const images = {
     camera: require('./Icons/camera.png'),
     womanarrow: require('./Icons/womanarrow.png'),
     manarrow: require('./Icons/manarrow.png'),
+    plus: require('./Icons/plus.png'),
+    video: require('./Icons/video.png'),
+    black: require('./Icons/black.png'),
   },
   main: {
     background: require('./Main/background.png'),

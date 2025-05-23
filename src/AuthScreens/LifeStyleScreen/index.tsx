@@ -1,0 +1,86 @@
+import {useState} from 'react';
+import {View} from 'react-native';
+import Header from '../../Components/Header';
+import {OptionSelection} from '../../Components/LanguageSelection';
+import AppWrapper from '../../Components/Wrappers/Appwrapper';
+import {vh} from '../../Utils/helpers';
+import Button from '../../Components/Button';
+
+const LifeStyleScreen = () => {
+  const [selectedDrink, setSelectedDrink] = useState<Record<string, boolean>>(
+    {},
+  );
+  const [selectedCigarettes, setSelectedCigarettes] = useState<
+    Record<string, boolean>
+  >({});
+  const [selectedWeed, setSelectedWeed] = useState<Record<string, boolean>>({});
+  const [selectedExercise, setSelectedExercise] = useState<
+    Record<string, boolean>
+  >({});
+  const [selectedPets, setSelectedPets] = useState<Record<string, boolean>>({});
+
+  const drinkOptions = ['Non drinker', 'Social drinker', 'Heavy drinker'];
+  const cigaretteOptions = ['Non smoker', 'Social smoker', 'Heavy smoker'];
+  const weedOptions = ['Non smoker', 'Social smoker', 'Heavy smoker'];
+  const exerciseOptions = ['Everyday', 'Often', 'Sometimes', 'Never'];
+  const petOptions = [
+    'Dog',
+    'Cat',
+    'Fish',
+    'Turtle',
+    'Want A Pet',
+    'No',
+    'Dont have, but love them',
+    'Allergic to pets',
+    'Others',
+  ];
+
+  return (
+    <AppWrapper scroll contentContainerStyle={{paddingTop: '25%'}}>
+      <Header heading="Let's talk about lifestyle habits" />
+
+      <View style={{marginBottom: vh}}>
+        <OptionSelection
+          data={drinkOptions}
+          title="Do you drink?"
+          onChange={setSelectedDrink}
+        />
+      </View>
+
+      <View style={{marginBottom: vh}}>
+        <OptionSelection
+          data={cigaretteOptions}
+          title="Do you smoke cigarettes?"
+          onChange={setSelectedCigarettes}
+        />
+      </View>
+
+      <View style={{marginBottom: vh}}>
+        <OptionSelection
+          data={weedOptions}
+          title="Do you smoke weed?"
+          onChange={setSelectedWeed}
+        />
+      </View>
+
+      <View style={{marginBottom: vh}}>
+        <OptionSelection
+          data={exerciseOptions}
+          title="Do you exercise?"
+          onChange={setSelectedExercise}
+        />
+      </View>
+
+      <View style={{marginBottom: vh}}>
+        <OptionSelection
+          data={petOptions}
+          title="Do you have any pets?"
+          onChange={setSelectedPets}
+        />
+      </View>
+      <Button text="Next" onPress={() => {}} />
+    </AppWrapper>
+  );
+};
+
+export default LifeStyleScreen;
