@@ -33,6 +33,9 @@ export const images = {
     plus: require('./Icons/plus.png'),
     video: require('./Icons/video.png'),
     black: require('./Icons/black.png'),
+    recorder: require('./Icons/recorder.png'),
+    play: require('./Icons/play.png'),
+    sound: require('./Icons/sound.png'),
   },
   main: {
     background: require('./Main/background.png'),

@@ -19,4 +19,5 @@ export const colors = {
   pink: '#FF8989',
   lightPink: 'rgba(215, 124, 134, 0.5)',
   bluecard: '#22689E',
+  borderCircle: '#1B9EF6',
 };

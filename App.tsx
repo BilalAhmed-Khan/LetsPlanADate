@@ -16,6 +16,10 @@ import RelationshipScreen from './src/AuthScreens/RleationshipScreen';
 import HobbiesScreen from './src/AuthScreens/HobbiesScreen';
 import LifeStyleScreen from './src/AuthScreens/LifeStyleScreen';
 import RecentPictures from './src/AuthScreens/RecentPictures';
+import AddVideos from './src/AuthScreens/AddVideos';
+import VoiceIntroduction from './src/AuthScreens/VoiceIntroduction';
+import VoiceRecorder from './src/AuthScreens/VoiceRecorder';
+import IntroductionPlayer from './src/AuthScreens/IntroductionPlayer';
 
 function App() {
   useEffect(() => {
@@ -42,7 +46,11 @@ function App() {
       {/* <RelationshipScreen /> */}
       {/* <HobbiesScreen /> */}
       {/* <LifeStyleScreen /> */}
-      <RecentPictures />
+      {/* <RecentPictures /> */}
+      {/* <AddVideos /> */}
+      {/* <VoiceIntroduction /> */}
+      {/* <VoiceRecorder /> */}
+      <IntroductionPlayer />
     </View>
   );
 }
