@@ -21,6 +21,8 @@ import VoiceIntroduction from './src/AuthScreens/VoiceIntroduction';
 import VoiceRecorder from './src/AuthScreens/VoiceRecorder';
 import IntroductionPlayer from './src/AuthScreens/IntroductionPlayer';
 import GenderPrefernece from './src/AuthScreens/GenderPrefrence';
+import PrimaryLocation from './src/AuthScreens/PrimaryLocation';
+import MyProfile from './src/AppScreens/MyProfile';
 
 function App() {
   useEffect(() => {
@@ -52,7 +54,9 @@ function App() {
       {/* <VoiceIntroduction /> */}
       {/* <VoiceRecorder /> */}
       {/* <IntroductionPlayer /> */}
-      <GenderPrefernece />
+      {/* <GenderPrefernece /> */}
+      {/* <PrimaryLocation /> */}
+      <MyProfile />
     </View>
   );
 }

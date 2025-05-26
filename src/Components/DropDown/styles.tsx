@@ -11,8 +11,11 @@ const styles = StyleSheet.create({
     borderColor: '#ccc',
     borderRadius: vh * 4,
     backgroundColor: '#fff',
-    width: vh * 43,
-    height: vh * 7,
+    width: widthPixel(340),
+    height: heightPixel(53),
+    marginLeft: vh * 3,
+    alignSelf: 'center',
+    justifyContent: 'center',
   },
   triggerText: {
     color: colors.black,
@@ -101,7 +104,7 @@ const styles = StyleSheet.create({
     color: colors.darkBlack,
     // marginTop: vh * 0.3,
     marginHorizontal: vh,
-    marginVertical: vh * 0.2,
+    // marginVertical: vh * 0.2,
     fontFamily: fonts.JosefinSans.bold,
   },
   textinput: {
@@ -151,6 +154,7 @@ const styles = StyleSheet.create({
   },
   required: {
     color: colors.orange,
+    right: 9,
   },
   labelcontainer: {
     flexDirection: 'row',

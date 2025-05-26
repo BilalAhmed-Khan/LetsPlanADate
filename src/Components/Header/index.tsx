@@ -7,6 +7,8 @@ interface HeaderProps {
   subheading?: string;
   showRequired?: boolean;
   headingSize?: number;
+  weight?: 'regular' | 'medium' | 'semibold' | 'bold';
+  family?: 'JosefinSans' | 'PlusJakartaSans';
 }
 
 const Header = ({
@@ -14,20 +16,22 @@ const Header = ({
   subheading,
   showRequired = false,
   headingSize = 30,
+  family = 'JosefinSans',
+  weight = 'regular',
 }: HeaderProps) => {
   return (
     <>
       <Row>
         <Text
           size={headingSize}
-          weight="regular"
-          family="JosefinSans"
+          weight={weight}
+          family={family}
           style={styles.title}>
           {heading}
           {showRequired && (
             <Text
-              family="JosefinSans"
-              weight="regular"
+              family={family}
+              weight={weight}
               size={28}
               style={styles.required}>
               *

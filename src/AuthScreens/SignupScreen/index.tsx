@@ -13,20 +13,24 @@ import {ToggleButton} from '../../Components/ToggleButton';
 import Text from '../../Components/Text';
 import Button from '../../Components/Button';
 import {DialogBox} from '../../Components/Popups/DialogBox';
+import {vh} from '../../Utils/helpers';
 
 const Signup = () => {
   const [isDialogVisible, setDialogVisible] = useState(false);
   const [check, setCheck] = useState(false);
-  const [selectedLanguage, setLanguage] = useState<{
+  type DropdownItem = {
     id: number;
     title: string;
-  } | null>(null);
+    style: object;
+  };
 
-  const Language = [
-    {id: 1, title: 'English'},
-    {id: 2, title: 'French'},
-    {id: 3, title: 'Arabic'},
-    {id: 4, title: 'Turkish'},
+  const [selectedLanguage, setLanguage] = useState<DropdownItem | null>(null);
+
+  const Language: DropdownItem[] = [
+    {id: 1, title: 'English', style: {}},
+    {id: 2, title: 'French', style: {}},
+    {id: 3, title: 'Arabic', style: {}},
+    {id: 4, title: 'Turkish', style: {}},
   ];
 
   const handleSignUp = () => {
@@ -82,6 +86,7 @@ const Signup = () => {
         selectedItem={selectedLanguage}
         onItemSelect={item => setLanguage(item)}
         placeholder="Select Language"
+        style={{marginRight: vh * 3}}
       />
       <InputField
         returnKeyType="next"

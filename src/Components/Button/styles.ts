@@ -36,5 +36,6 @@ export const styles = StyleSheet.create({
   secondary_style: {
     borderWidth: 1,
     borderColor: colors.orange,
+    color: colors.orange,
   },
 });

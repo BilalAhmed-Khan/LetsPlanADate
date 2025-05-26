@@ -108,7 +108,7 @@ const InputField = React.forwardRef<Ref, IInputField>(
             },
             multiline && {height: vh * 15, borderRadius: vh},
             textInputContainerStyle,
-            {zIndex: -99},
+            // {zIndex: -99},
           ]}>
           {leftIcon && (
             <View style={styles.leftIcon}>

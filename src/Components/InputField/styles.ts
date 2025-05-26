@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
     marginTop: vh * 3,
     // marginBottom: vh,
     width: '100%',
-    zIndex: -99,
+    // zIndex: -99,
   },
   row: {
     alignItems: 'flex-start',

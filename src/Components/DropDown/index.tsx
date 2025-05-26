@@ -1,5 +1,12 @@
 import React, {useState} from 'react';
-import {Modal, TouchableOpacity, View, FlatList, Image} from 'react-native';
+import {
+  Modal,
+  TouchableOpacity,
+  View,
+  FlatList,
+  Image,
+  ViewStyle,
+} from 'react-native';
 import styles from './styles';
 import {images} from '../../Assets/Images';
 import Text from '../Text';
@@ -7,6 +14,7 @@ import Text from '../Text';
 type DropdownItem = {
   id: string | number;
   title: string;
+  style: ViewStyle;
 };
 
 type DropdownProps = {
@@ -16,6 +24,7 @@ type DropdownProps = {
   placeholder?: string;
   label?: string;
   required?: boolean;
+  style?: ViewStyle;
 };
 
 const Dropdown: React.FC<DropdownProps> = ({
@@ -25,6 +34,7 @@ const Dropdown: React.FC<DropdownProps> = ({
   placeholder = 'Select',
   label,
   required,
+  style,
 }) => {
   const [modalVisible, setModalVisible] = useState(false);
 
@@ -35,7 +45,6 @@ const Dropdown: React.FC<DropdownProps> = ({
 
   return (
     <View style={{marginTop: 10}}>
-      {/* Label */}
       {label && (
         <View style={{flexDirection: 'row', marginBottom: 5}}>
           <Text
@@ -50,7 +59,7 @@ const Dropdown: React.FC<DropdownProps> = ({
       )}
 
       <TouchableOpacity
-        style={styles.triggerButton}
+        style={[styles.triggerButton, style]}
         onPress={() => setModalVisible(true)}>
         <View
           style={{

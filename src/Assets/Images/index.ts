@@ -36,6 +36,10 @@ export const images = {
     recorder: require('./Icons/recorder.png'),
     play: require('./Icons/play.png'),
     sound: require('./Icons/sound.png'),
+    rectangle: require('./Icons/Rectangle.png'),
+    marker: require('./Icons/marker.png'),
+    usa: require('./Icons/usa.png'),
+    man2: require('./Icons/man2.png'),
   },
   main: {
     background: require('./Main/background.png'),

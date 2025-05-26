@@ -1,5 +1,12 @@
-import React, {ElementType, FC, memo} from 'react';
-import {ActivityIndicator, Image, TouchableOpacity, View} from 'react-native';
+import React, {FC, memo} from 'react';
+import {
+  ActivityIndicator,
+  Image,
+  TouchableOpacity,
+  View,
+  StyleProp,
+  ViewStyle,
+} from 'react-native';
 import {styles} from './styles';
 import {IButton} from '../../Interfaces';
 import {colors} from '../../Utils/color';
@@ -15,7 +22,7 @@ const Button: FC<IButton> = ({
   secondary,
   isLoading,
   disabled,
-  rightIcon = true,
+  rightIcon, // now a ReactNode
   size = 16,
 }) => {
   return (
@@ -27,7 +34,7 @@ const Button: FC<IButton> = ({
         secondary && {
           backgroundColor: 'white',
           borderWidth: 1,
-          borderColor: colors.primary,
+          borderColor: colors.orange,
         },
         style,
       ]}>
@@ -38,10 +45,12 @@ const Button: FC<IButton> = ({
           <Text
             weight={weight}
             size={size}
-            style={[styles.textStyle, secondary && {color: colors.primary}]}>
+            style={[styles.textStyle, secondary && {color: colors.orange}]}>
             {text}
           </Text>
-          {rightIcon ? (
+          {rightIcon !== undefined ? (
+            rightIcon // Custom icon
+          ) : (
             <Image
               source={images.icons.forward}
               style={[
@@ -49,7 +58,7 @@ const Button: FC<IButton> = ({
                 secondary && {tintColor: colors.primary},
               ]}
             />
-          ) : null}
+          )}
         </Row>
       )}
     </TouchableOpacity>
