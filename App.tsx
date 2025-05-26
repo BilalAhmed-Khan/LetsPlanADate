@@ -23,6 +23,7 @@ import IntroductionPlayer from './src/AuthScreens/IntroductionPlayer';
 import GenderPrefernece from './src/AuthScreens/GenderPrefrence';
 import PrimaryLocation from './src/AuthScreens/PrimaryLocation';
 import MyProfile from './src/AppScreens/MyProfile';
+import ChangePassword from './src/AppScreens/ChangePassword';
 
 function App() {
   useEffect(() => {
@@ -56,7 +57,8 @@ function App() {
       {/* <IntroductionPlayer /> */}
       {/* <GenderPrefernece /> */}
       {/* <PrimaryLocation /> */}
-      <MyProfile />
+      {/* <MyProfile /> */}
+      <ChangePassword />
     </View>
   );
 }
