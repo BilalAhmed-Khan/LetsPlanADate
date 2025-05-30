@@ -40,6 +40,8 @@ export const images = {
     marker: require('./Icons/marker.png'),
     usa: require('./Icons/usa.png'),
     man2: require('./Icons/man2.png'),
+    pen: require('./Icons/pen.png'),
+    redbin: require('./Icons/redbin.png'),
   },
   main: {
     background: require('./Main/background.png'),

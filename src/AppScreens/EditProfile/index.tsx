@@ -1,0 +1,319 @@
+import React, {useState} from 'react';
+import {
+  Image,
+  TouchableOpacity,
+  View,
+  FlatList,
+  StyleSheet,
+} from 'react-native';
+import Header from '../../Components/Header';
+import AppWrapper from '../../Components/Wrappers/Appwrapper';
+import {images} from '../../Assets/Images';
+import {styles} from './styles';
+import Text from '../../Components/Text';
+import Row from '../../Components/Row';
+import ImageGallery from '../../Components/ImageGallery';
+import VideoGallery from '../../Components/VideoGallery';
+import Button from '../../Components/Button';
+import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
+import InputField from '../../Components/InputField';
+import {colors} from '../../Utils/color';
+import PhoneNumberTextInput from '../../Components/Phone';
+import Dropdown from '../../Components/DropDown';
+import {DialogBox} from '../../Components/Popups/DialogBox';
+
+const EditProfile = () => {
+  const [isDialogVisible, setDialogVisible] = useState(false);
+  const image = [images.icons.man2, images.icons.man2, images.icons.man2];
+  const videoThumbnails = [
+    images.icons.man2,
+    images.icons.man2,
+    images.icons.man2,
+  ];
+
+  type DropdownItem = {
+    id: number;
+    title: string;
+    style: object;
+  };
+
+  const [selectedLanguage, setLanguage] = useState<DropdownItem | null>(null);
+
+  const Language: DropdownItem[] = [
+    {id: 1, title: 'English', style: {}},
+    {id: 2, title: 'French', style: {}},
+    {id: 3, title: 'Arabic', style: {}},
+    {id: 4, title: 'Turkish', style: {}},
+  ];
+  const handleprofile = () => {
+    setDialogVisible(true);
+  };
+
+  const profileQuestions = [
+    {
+      id: '1',
+      title: 'Do you drink?',
+      image: images.icons.pen,
+      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+    },
+    {
+      id: '2',
+      title: 'Do you smoke cigarettes?',
+      image: images.icons.pen,
+      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+    },
+    {
+      id: '3',
+      title: 'Do you smoke weed?',
+      image: images.icons.pen,
+      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+    },
+    {
+      id: '4',
+      title: 'Do you have any pets?',
+      image: images.icons.pen,
+      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+    },
+    {
+      id: '5',
+      title: 'What other habits you avoid?',
+      image: images.icons.pen,
+      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+    },
+    {
+      id: '6',
+      title: 'What’s your communication style?',
+      image: images.icons.pen,
+      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+    },
+    {
+      id: '7',
+      title: 'What’s your love language?',
+      image: images.icons.pen,
+      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+    },
+    {
+      id: '8',
+      title: 'What’s your zodiac sign?',
+      image: images.icons.pen,
+      answer: '',
+    },
+    {
+      id: '9',
+      title: 'Do you have children?',
+      image: images.icons.pen,
+      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+    },
+    {
+      id: '10',
+      title: 'What’s your religion?',
+      image: images.icons.pen,
+      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+    },
+    {
+      id: '11',
+      title: 'What’s your political views?',
+      image: images.icons.pen,
+      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+    },
+    {
+      id: '12',
+      title: 'What’s your occupation?',
+      image: images.icons.pen,
+      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+    },
+    {
+      id: '13',
+      title: 'What’s the languages they speak?',
+      image: images.icons.pen,
+      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+    },
+    {
+      id: '14',
+      title: 'What’s your relationship status?',
+      image: images.icons.pen,
+      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+    },
+  ];
+
+  const renderQuestionItem = ({item}) => (
+    <View style={{marginBottom: vh * 2}}>
+      <Row style={{alignItems: 'center'}}>
+        <Text family="PlusJakartaSans" style={styles.sectionHeader}>
+          {item.title}
+        </Text>
+        <TouchableOpacity>
+          <Image source={item.image} style={styles.flagIcon} />
+        </TouchableOpacity>
+      </Row>
+      {item.answer ? (
+        <Text family="PlusJakartaSans" style={styles.question}>
+          {item.answer}
+        </Text>
+      ) : null}
+    </View>
+  );
+
+  return (
+    <AppWrapper
+      scroll
+      contentContainerStyle={{paddingTop: '10%', paddingHorizontal: '5%'}}>
+      <Header heading="Edit Profile" weight="semibold" headingSize={20} />
+
+      <Image source={images.icons.man} style={styles.image} />
+
+      <View style={styles.container}>
+        <Row>
+          <Text
+            size={15}
+            family="PlusJakartaSans"
+            weight="semibold"
+            style={styles.label}>
+            Username:
+          </Text>
+          <Text
+            size={15}
+            family="PlusJakartaSans"
+            weight="semibold"
+            style={styles.label}>
+            Email Address:
+          </Text>
+        </Row>
+        <Row>
+          <Text style={styles.value}>Elbert</Text>
+          <Text style={styles.value}>elbert@gmail.com</Text>
+        </Row>
+
+        <InputField
+          returnKeyType="next"
+          name="fullname"
+          label="Full Name"
+          placeholder="Elbert Crista"
+          placeholderTextColor={colors.darkBlue}
+          required
+        />
+        <PhoneNumberTextInput />
+        <Dropdown
+          label="Language"
+          required
+          items={Language}
+          selectedItem={selectedLanguage}
+          onItemSelect={item => setLanguage(item)}
+          placeholder="English"
+          style={{marginRight: vh * 3}}
+        />
+
+        <View style={styles.divder}></View>
+        <Row>
+          <Text family="PlusJakartaSans" style={styles.sectionHeader}>
+            About
+          </Text>
+          <TouchableOpacity>
+            <Image source={images.icons.pen} style={styles.flagIcon} />
+          </TouchableOpacity>
+        </Row>
+        <Text family="PlusJakartaSans" style={styles.question}>
+          Just moved back to Jakarta after living at Hongkong. For 13+ years,
+          camas kau dek bek bek
+        </Text>
+        <Row>
+          <Text family="PlusJakartaSans" style={styles.sectionHeader}>
+            Location
+          </Text>
+          <TouchableOpacity>
+            <Image source={images.icons.pen} style={styles.flagIcon} />
+          </TouchableOpacity>
+        </Row>
+        <Text family="PlusJakartaSans" style={styles.question}>
+          Lorem ipsum dolor sit abet, convector adipescent alit.
+        </Text>
+        <Row>
+          <Text family="PlusJakartaSans" style={styles.sectionHeader}>
+            Explore Your Hobbies and Interests
+          </Text>
+          <TouchableOpacity>
+            <Image source={images.icons.pen} style={styles.flagIcon} />
+          </TouchableOpacity>
+        </Row>
+        <Text family="PlusJakartaSans" style={styles.question}>
+          Lorem ipsum dolor sit abet, convector adipescent alit.
+        </Text>
+
+        <Header heading="Lets talk about lifestyle habits" headingSize={22} />
+
+        <FlatList
+          data={profileQuestions}
+          keyExtractor={item => item.id}
+          scrollEnabled={false}
+          renderItem={renderQuestionItem}
+        />
+
+        <View style={styles.divder}></View>
+        <ImageGallery
+          title="Images"
+          source={image}
+          samllIcon={images.icons.pen}
+          showDeleteIcon
+        />
+        <View style={styles.divder}></View>
+
+        <VideoGallery
+          samllIcon={images.icons.pen}
+          title="Videos"
+          source={videoThumbnails}
+          onPlayPress={index => console.log('Play video at index:', index)}
+          showDelete
+        />
+        <Row>
+          <Text family="PlusJakartaSans" size={14} style={styles.title1}>
+            Audio
+          </Text>
+          <TouchableOpacity>
+            <Image source={images.icons.pen} style={styles.flagIcon} />
+          </TouchableOpacity>
+        </Row>
+        <Row>
+          <View style={styles.buttoncontainer2}>
+            <View style={styles.audioWrapper}>
+              <TouchableOpacity>
+                <View style={styles.circle}>
+                  <Image source={images.icons.play} style={styles.play} />
+                </View>
+              </TouchableOpacity>
+              <Image source={images.icons.sound} style={styles.sound} />
+            </View>
+            <View style={styles.timestampRow}>
+              <Text size={12} family="JosefinSans" weight="semibold">
+                00:09
+              </Text>
+              <Text size={12} family="JosefinSans" weight="semibold">
+                00:30
+              </Text>
+            </View>
+          </View>
+        </Row>
+
+        <Button
+          text="Update"
+          style={{
+            width: widthPixel(343),
+            height: heightPixel(56),
+            marginRight: 12,
+          }}
+          onPress={() => {
+            handleprofile();
+          }}
+        />
+      </View>
+      <DialogBox
+        visible={isDialogVisible}
+        onClose={() => setDialogVisible(false)}
+        heading="Success"
+        subheading="Profile has been updated successfully!"
+        status="correct"
+      />
+    </AppWrapper>
+  );
+};
+
+export default EditProfile;

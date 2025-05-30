@@ -24,6 +24,8 @@ import GenderPrefernece from './src/AuthScreens/GenderPrefrence';
 import PrimaryLocation from './src/AuthScreens/PrimaryLocation';
 import MyProfile from './src/AppScreens/MyProfile';
 import ChangePassword from './src/AppScreens/ChangePassword';
+import EditProfile from './src/AppScreens/EditProfile';
+import BlockedUser from './src/AppScreens/BlockedUser/indx';
 
 function App() {
   useEffect(() => {
@@ -58,7 +60,9 @@ function App() {
       {/* <GenderPrefernece /> */}
       {/* <PrimaryLocation /> */}
       {/* <MyProfile /> */}
-      <ChangePassword />
+      {/* <ChangePassword /> */}
+      {/* <EditProfile /> */}
+      <BlockedUser />
     </View>
   );
 }

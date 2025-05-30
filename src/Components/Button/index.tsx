@@ -22,7 +22,7 @@ const Button: FC<IButton> = ({
   secondary,
   isLoading,
   disabled,
-  rightIcon, // now a ReactNode
+  rightIcon,
   size = 16,
 }) => {
   return (

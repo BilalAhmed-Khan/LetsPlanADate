@@ -6,21 +6,39 @@ import {
   FlatList,
   StyleSheet,
   TouchableOpacity,
+  ImageSourcePropType,
 } from 'react-native';
 import {heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
+import Row from '../Row';
+import {images} from '../../Assets/Images';
+
+interface VideoGalleryProps {
+  title: string;
+  source: any[];
+  samllIcon?: ImageSourcePropType;
+  onPlayPress?: (index: number) => void;
+  onDelete?: (index: number) => void;
+  showDelete?: boolean;
+}
 
 const VideoGallery = ({
   title,
   source,
   onPlayPress,
-}: {
-  title: string;
-  source: any[];
-  onPlayPress?: (index: number) => void;
-}) => {
+  samllIcon,
+  onDelete,
+  showDelete = false, // 👈 Default false
+}: VideoGalleryProps) => {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>{title}</Text>
+      <Row>
+        <Text style={styles.title}>{title}</Text>
+        {samllIcon && (
+          <TouchableOpacity>
+            <Image source={samllIcon} style={styles.flagIcon} />
+          </TouchableOpacity>
+        )}
+      </Row>
       <FlatList
         horizontal
         data={source}
@@ -28,15 +46,24 @@ const VideoGallery = ({
         contentContainerStyle={styles.imageList}
         showsHorizontalScrollIndicator={false}
         renderItem={({item, index}) => (
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={() => onPlayPress?.(index)}
-            style={styles.videoItem}>
-            <Image source={item} style={styles.image} />
-            <View style={styles.playIconWrapper}>
-              <View style={styles.playIcon} />
-            </View>
-          </TouchableOpacity>
+          <View style={styles.videoItem}>
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => onPlayPress?.(index)}>
+              <Image source={item} style={styles.image} />
+              <View style={styles.playIconWrapper}>
+                <View style={styles.playIcon} />
+              </View>
+            </TouchableOpacity>
+
+            {showDelete && (
+              <TouchableOpacity
+                style={styles.deleteIconWrapper}
+                onPress={() => onDelete?.(index)}>
+                <Image source={images.icons.redbin} style={styles.deleteIcon} />
+              </TouchableOpacity>
+            )}
+          </View>
         )}
       />
     </View>
@@ -87,6 +114,30 @@ const styles = StyleSheet.create({
     borderTopColor: 'transparent',
     borderBottomColor: 'transparent',
     borderLeftColor: 'white',
+  },
+  flagIcon: {
+    width: widthPixel(15),
+    height: heightPixel(15),
+    resizeMode: 'contain',
+    marginLeft: vh,
+    marginBottom: vh,
+  },
+  deleteIconWrapper: {
+    width: widthPixel(20),
+    height: heightPixel(20),
+    position: 'absolute',
+    top: 5,
+    right: 5,
+    backgroundColor: 'rgba(255, 255, 255, 0.7)',
+    borderRadius: widthPixel(10),
+    padding: 2,
+  },
+  deleteIcon: {
+    width: widthPixel(8),
+    height: heightPixel(9.56),
+    resizeMode: 'contain',
+    alignSelf: 'center',
+    marginTop: vh * 0.3,
   },
 });
 

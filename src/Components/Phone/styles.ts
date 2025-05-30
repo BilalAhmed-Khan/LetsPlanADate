@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
   container: {
     marginTop: vh * 2,
     width: '100%',
-    // backgroundColor:"red"
+    // backgroundColor: 'red',
   },
   label: {
     fontSize: 14,
@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
     shadowRadius: 3,
   },
   textContainerStyle: {
-    // backgroundColor: 'red',
+    backgroundColor: 'white',
     alignItems: 'center',
     borderTopRightRadius: heightPixel(25),
     borderBottomRightRadius: heightPixel(25),

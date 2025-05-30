@@ -1,18 +1,63 @@
 import React from 'react';
-import {View, Text, Image, FlatList, StyleSheet} from 'react-native';
-import {heightPixel, widthPixel} from '../../Utils/helpers';
+import {
+  View,
+  Text,
+  Image,
+  FlatList,
+  StyleSheet,
+  TouchableOpacity,
+  ImageSourcePropType,
+} from 'react-native';
+import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
+import Row from '../Row';
+import {images} from '../../Assets/Images';
 
-const ImageGallery = ({title, source}: {title: string; source: any[]}) => {
+interface ImageGalleryProps {
+  title: string;
+  source: ImageSourcePropType[];
+  samllIcon?: ImageSourcePropType;
+  onDelete?: (index: number) => void;
+  showDeleteIcon?: boolean;
+}
+
+const ImageGallery = ({
+  title,
+  source,
+  samllIcon,
+  onDelete,
+  showDeleteIcon = true,
+}: ImageGalleryProps) => {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>{title}</Text>
+      <Row>
+        <Text style={styles.title}>{title}</Text>
+        {samllIcon && (
+          <TouchableOpacity>
+            <Image source={samllIcon} style={styles.flagIcon} />
+          </TouchableOpacity>
+        )}
+      </Row>
+
       <FlatList
         horizontal
         data={source}
         keyExtractor={(item, index) => index.toString()}
         contentContainerStyle={styles.imageList}
         showsHorizontalScrollIndicator={false}
-        renderItem={({item}) => <Image source={item} style={styles.image} />}
+        renderItem={({item, index}) => (
+          <View style={styles.imageWrapper}>
+            <TouchableOpacity>
+              <Image source={item} style={styles.image} />
+            </TouchableOpacity>
+            {showDeleteIcon && (
+              <TouchableOpacity
+                style={styles.deleteIconWrapper}
+                onPress={() => onDelete?.(index)}>
+                <Image source={images.icons.redbin} style={styles.deleteIcon} />
+              </TouchableOpacity>
+            )}
+          </View>
+        )}
       />
     </View>
   );
@@ -31,10 +76,38 @@ const styles = StyleSheet.create({
   imageList: {
     paddingHorizontal: 16,
   },
+  imageWrapper: {
+    position: 'relative',
+    marginRight: 12,
+  },
   image: {
     width: widthPixel(106),
     height: heightPixel(106),
-    marginRight: 12,
+    borderRadius: 8,
+  },
+  deleteIconWrapper: {
+    width: widthPixel(20),
+    height: heightPixel(20),
+    position: 'absolute',
+    top: 5,
+    right: 5,
+    backgroundColor: 'rgba(255, 255, 255, 0.7)',
+    borderRadius: widthPixel(10),
+    padding: 2,
+  },
+  deleteIcon: {
+    width: widthPixel(8),
+    height: heightPixel(9.56),
+    resizeMode: 'contain',
+    alignSelf: 'center',
+    marginTop: vh * 0.3,
+  },
+  flagIcon: {
+    width: widthPixel(15),
+    height: heightPixel(15),
+    resizeMode: 'contain',
+    marginLeft: vh,
+    marginBottom: vh,
   },
 });
 

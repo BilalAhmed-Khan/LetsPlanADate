@@ -209,7 +209,7 @@ const MyProfile = () => {
           Lorem ipsum dolor sit abet, convector adipescent alit.
         </Text>
         <View style={styles.divder}></View>
-        <ImageGallery title="Images" source={image} />
+        <ImageGallery title="Images" source={image} showDeleteIcon={false} />
         <View style={styles.divder}></View>
 
         <VideoGallery
