@@ -26,6 +26,11 @@ import MyProfile from './src/AppScreens/MyProfile';
 import ChangePassword from './src/AppScreens/ChangePassword';
 import EditProfile from './src/AppScreens/EditProfile';
 import BlockedUser from './src/AppScreens/BlockedUser/indx';
+import Homepage from './src/AppScreens/HomePage';
+import ViewProfile from './src/AppScreens/ViewProfile';
+import SubscriptionFeature from './src/AppScreens/SubscriptionFeature';
+import Subscriptionplan from './src/AppScreens/SubscrptionPlan';
+import PaymentDetails from './src/AppScreens/PaymentDetails';
 
 function App() {
   useEffect(() => {
@@ -62,7 +67,12 @@ function App() {
       {/* <MyProfile /> */}
       {/* <ChangePassword /> */}
       {/* <EditProfile /> */}
-      <BlockedUser />
+      {/* <BlockedUser /> */}
+      {/* <Homepage /> */}
+      {/* <ViewProfile /> */}
+      {/* <SubscriptionFeature /> */}
+      {/* <Subscriptionplan /> */}
+      <PaymentDetails />
     </View>
   );
 }

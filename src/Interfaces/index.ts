@@ -91,7 +91,7 @@ export interface IDialoxgBox {
   visible: boolean;
   button?: {text: string; onPress?: () => void; isLoading?: boolean}[];
   onClose: () => void;
-  heading: string;
+  heading?: string;
   subheading: string;
   status?: 'correct' | 'upload' | 'warning';
 }

@@ -27,7 +27,7 @@ const VideoGallery = ({
   onPlayPress,
   samllIcon,
   onDelete,
-  showDelete = false, // 👈 Default false
+  showDelete = false,
 }: VideoGalleryProps) => {
   return (
     <View style={styles.container}>
@@ -72,7 +72,8 @@ const VideoGallery = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginVertical: vh,
+    // marginVertical: vh,
+    height: heightPixel(180),
   },
   title: {
     fontSize: 14,
@@ -82,6 +83,8 @@ const styles = StyleSheet.create({
   },
   imageList: {
     paddingHorizontal: 16,
+
+    alignItems: 'center',
   },
   videoItem: {
     position: 'relative',

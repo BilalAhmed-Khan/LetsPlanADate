@@ -44,13 +44,15 @@ export const DialogBox: FC<IDialoxgBox> = ({
               status == 'upload' && {tintColor: colors.primary},
             ]}
           />
-          <Text
-            size={26}
-            weight="medium"
-            family="JosefinSans"
-            style={styles.textStyle}>
-            {heading}
-          </Text>
+          {heading && (
+            <Text
+              size={26}
+              weight="medium"
+              family="JosefinSans"
+              style={styles.textStyle}>
+              {heading}
+            </Text>
+          )}
           <Text
             weight="medium"
             size={15}
@@ -69,7 +71,7 @@ export const DialogBox: FC<IDialoxgBox> = ({
                     {
                       alignSelf: 'center',
                       marginTop: 0,
-                      width: button?.length == 1 ? '50%' : '55%',
+                      width: button?.length == 1 ? '50%' : '40%',
                       height: heightPixel(50),
                     },
                   ]}

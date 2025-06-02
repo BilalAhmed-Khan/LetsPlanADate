@@ -64,7 +64,7 @@ const EditProfile = () => {
     },
     {
       id: '3',
-      title: 'Do you smoke weed?',
+      title: 'Do you smoke ?',
       image: images.icons.pen,
       answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
     },

@@ -1,0 +1,163 @@
+import React, {FC, useState} from 'react';
+import {Image, TextInput, TouchableOpacity, View} from 'react-native';
+import styles from './styles';
+import {FormikContextType, useFormikContext} from 'formik';
+import {IInputField} from '../../Interfaces';
+import {colors} from '../../Utils/color';
+import {vh, vw} from '../../Utils/helpers';
+import Text from '../Text';
+import {images} from '../../Assets/Images';
+
+type Ref = TextInput;
+
+const InputFieldwhite = React.forwardRef<Ref, IInputField>(
+  (
+    {
+      name,
+      label,
+      error,
+      leftIcon,
+      children,
+      rightIcon,
+      leftIconStyle,
+      rightIconStyle,
+      onPressRightIcon,
+      secureTextEntry = false,
+      eyeIconStyle,
+      containerStyle,
+      disabled,
+      textInputContainerStyle,
+      placeholderTextColor,
+      onChangeText,
+      value,
+      placeholder,
+      style,
+      labelStyle,
+      returnKeyType,
+      multiline,
+      keyboardType,
+      required,
+      requiredStyle,
+      ...props
+    },
+    ref,
+  ) => {
+    const formik = name ? useFormikContext() : {};
+    const [showPassword, setShowPassword] = useState(secureTextEntry);
+    const [focused, setFocused] = useState(false);
+
+    const inputProps = {
+      editable: !disabled,
+      ...props,
+      ref,
+      placeholderTextColor: placeholderTextColor
+        ? placeholderTextColor
+        : colors.placeholder,
+      secureTextEntry: showPassword,
+      onChangeText: name ? formik?.handleChange(name) : onChangeText,
+      returnKeyType: returnKeyType ? returnKeyType : 'default',
+      autoCorrect: false,
+      keyboardType: keyboardType,
+      value: value,
+      placeholder: placeholder
+        ? placeholder + (required ? '' : ' ')
+        : required
+        ? ''
+        : 'Optional',
+      multiline: multiline ? true : false,
+      style: [
+        styles.textInput,
+        (leftIcon || rightIcon || secureTextEntry) && {width: '90%'},
+        !leftIcon && {paddingLeft: vw * 3},
+        leftIcon && secureTextEntry && {width: '80%'},
+        style,
+      ],
+      onFocus: () => setFocused(true), // ✅ fixed
+      onBlur: () => setFocused(false), // ✅ fixed
+      ...(multiline ? {textAlignVertical: 'top'} : {}),
+    };
+
+    const errorName =
+      name && formik?.touched[name] && formik?.errors[name]
+        ? formik.errors[name]
+        : null;
+
+    return (
+      <View style={[styles.container, containerStyle]}>
+        {label && (
+          <View style={[styles.row]}>
+            <Text
+              family="JosefinSans"
+              size={14}
+              weight="bold"
+              style={[styles.label, focused && {color: 'black'}, labelStyle]}>
+              {label}
+            </Text>
+            {required && (
+              <Text style={[styles.required, requiredStyle]}>*</Text>
+            )}
+          </View>
+        )}
+        <View
+          style={[
+            styles.row,
+            styles.textInputContainer,
+            focused && {
+              borderColor: '#C2CEEE',
+              borderWidth: 5,
+            },
+            multiline && {height: vh * 15, borderRadius: vh},
+            textInputContainerStyle,
+            // {zIndex: -99},
+          ]}>
+          {leftIcon && (
+            <View style={styles.leftIcon}>
+              <Image
+                style={[
+                  styles.inheritContainer,
+                  focused && {tintColor: '#242E49'},
+                  leftIconStyle,
+                ]}
+                source={leftIcon}
+              />
+            </View>
+          )}
+          {children ? (
+            React.cloneElement(children, inputProps)
+          ) : (
+            <TextInput {...inputProps} />
+          )}
+          {rightIcon ? (
+            <TouchableOpacity
+              onPress={onPressRightIcon}
+              style={[styles.eyeView]}>
+              <Image
+                style={[styles.inheritContainer, rightIconStyle]}
+                source={rightIcon}
+              />
+            </TouchableOpacity>
+          ) : secureTextEntry ? (
+            <TouchableOpacity
+              onPress={() => setShowPassword(!showPassword)}
+              disabled={!secureTextEntry}
+              style={[styles.eyeView]}>
+              {secureTextEntry && (
+                <Image
+                  style={[styles.inheritContainer, eyeIconStyle]}
+                  source={
+                    showPassword ? images.icons.hideEye : images.icons.eye
+                  }
+                />
+              )}
+            </TouchableOpacity>
+          ) : null}
+        </View>
+
+        {errorName || error ? (
+          <Text style={styles.errorText}>{errorName || error}</Text>
+        ) : null}
+      </View>
+    );
+  },
+);
+export default InputFieldwhite;

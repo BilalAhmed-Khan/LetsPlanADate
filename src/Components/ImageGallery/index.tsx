@@ -65,7 +65,8 @@ const ImageGallery = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginVertical: 16,
+    height: heightPixel(150),
+    marginVertical: heightPixel(5),
   },
   title: {
     fontSize: 14,
@@ -75,6 +76,8 @@ const styles = StyleSheet.create({
   },
   imageList: {
     paddingHorizontal: 16,
+    alignItems: 'center',
+    // backgroundColor: 'red',
   },
   imageWrapper: {
     position: 'relative',

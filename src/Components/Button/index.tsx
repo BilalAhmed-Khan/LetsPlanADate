@@ -55,7 +55,7 @@ const Button: FC<IButton> = ({
               source={images.icons.forward}
               style={[
                 styles.icon_style,
-                secondary && {tintColor: colors.primary},
+                secondary && {tintColor: colors.orange},
               ]}
             />
           )}

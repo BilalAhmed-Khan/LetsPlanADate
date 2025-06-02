@@ -42,6 +42,12 @@ export const images = {
     man2: require('./Icons/man2.png'),
     pen: require('./Icons/pen.png'),
     redbin: require('./Icons/redbin.png'),
+    dummy: require('./Icons/dummy.png'),
+    correct: require('./Icons/correct.png'),
+    star: require('./Icons/star.png'),
+    red: require('./Icons/red.png'),
+    verified: require('./Icons/verified.png'),
+    pin: require('./Icons/pin.png'),
   },
   main: {
     background: require('./Main/background.png'),

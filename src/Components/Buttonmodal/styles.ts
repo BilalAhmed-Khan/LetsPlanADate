@@ -10,7 +10,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.orange,
   },
   btnStyle: {
     width: '100%',
@@ -32,6 +32,7 @@ export const styles = StyleSheet.create({
     fontSize: vh * 1.8,
     color: 'white',
     marginRight: vw * 3,
+    borderColor: colors.orange,
   },
   secondary_style: {
     borderWidth: 1,

@@ -27,7 +27,8 @@ const Button: FC<IButton> = ({
         secondary && {
           backgroundColor: 'white',
           borderWidth: 1,
-          borderColor: colors.primary,
+          borderColor: colors.orange,
+          width: '40%',
         },
         style,
       ]}>
@@ -38,7 +39,7 @@ const Button: FC<IButton> = ({
           <Text
             weight={weight}
             size={size}
-            style={[styles.textStyle, secondary && {color: colors.primary}]}>
+            style={[styles.textStyle, secondary && {color: colors.orange}]}>
             {text}
           </Text>
         </Row>
