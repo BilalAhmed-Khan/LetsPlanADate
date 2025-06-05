@@ -3,7 +3,7 @@
   "data": [
     {
       "path": "src/Assets/Fonts/index.ts",
-      "sha1": "d488198baf0a4b37b318f7e7e8bee84603045995"
+      "sha1": "5e87817fc119a3a9be3a24d290d08a0f3c08513a"
     },
     {
       "path": "src/Assets/Fonts/JosefinSans-Bold.ttf",
@@ -24,6 +24,10 @@
     {
       "path": "src/Assets/Fonts/PlusJakartaSans-Medium.ttf",
       "sha1": "07f54b7e503556eb04ec994341f8ce13e697f431"
+    },
+    {
+      "path": "src/Assets/Fonts/PlusJakartaSans-SemiBold.ttf",
+      "sha1": "93ab83dcdba88999dfb5844e285229c5da6ae63f"
     }
   ]
 }

@@ -16,7 +16,8 @@
 		7D64A926ECFC4F78A0C0E829 /* JosefinSans-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B28EB853BFB945F4BD7F6B6C /* JosefinSans-Regular.ttf */; };
 		B2AA047F373E4A1CA5B19E7E /* JosefinSans-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3E598E35EF85450AAD53AEE6 /* JosefinSans-SemiBold.ttf */; };
 		3712A23D44C7499AA07D7237 /* PlusJakartaSans-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0D81C5B3E68A41559734DC7F /* PlusJakartaSans-Medium.ttf */; };
-		C9E3E514FD2747609A9AD5EE /* index.ts in Resources */ = {isa = PBXBuildFile; fileRef = 901A784453D54B30BB4619A5 /* index.ts */; };
+		6238F8461F334F8DA7188E0D /* PlusJakartaSans-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7318F16C99D84DC4956B417C /* PlusJakartaSans-SemiBold.ttf */; };
+		1B48EC68CD0D47379404CC3C /* index.ts in Resources */ = {isa = PBXBuildFile; fileRef = ABA0591B09644EB09478F7C5 /* index.ts */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -46,7 +47,8 @@
 		B28EB853BFB945F4BD7F6B6C /* JosefinSans-Regular.ttf */ = {isa = PBXFileReference; name = "JosefinSans-Regular.ttf"; path = "../src/Assets/Fonts/JosefinSans-Regular.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
 		3E598E35EF85450AAD53AEE6 /* JosefinSans-SemiBold.ttf */ = {isa = PBXFileReference; name = "JosefinSans-SemiBold.ttf"; path = "../src/Assets/Fonts/JosefinSans-SemiBold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
 		0D81C5B3E68A41559734DC7F /* PlusJakartaSans-Medium.ttf */ = {isa = PBXFileReference; name = "PlusJakartaSans-Medium.ttf"; path = "../src/Assets/Fonts/PlusJakartaSans-Medium.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
-		901A784453D54B30BB4619A5 /* index.ts */ = {isa = PBXFileReference; name = "index.ts"; path = "../src/Assets/Fonts/index.ts"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		7318F16C99D84DC4956B417C /* PlusJakartaSans-SemiBold.ttf */ = {isa = PBXFileReference; name = "PlusJakartaSans-SemiBold.ttf"; path = "../src/Assets/Fonts/PlusJakartaSans-SemiBold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		ABA0591B09644EB09478F7C5 /* index.ts */ = {isa = PBXFileReference; name = "index.ts"; path = "../src/Assets/Fonts/index.ts"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -137,7 +139,8 @@
 				B28EB853BFB945F4BD7F6B6C /* JosefinSans-Regular.ttf */,
 				3E598E35EF85450AAD53AEE6 /* JosefinSans-SemiBold.ttf */,
 				0D81C5B3E68A41559734DC7F /* PlusJakartaSans-Medium.ttf */,
-				901A784453D54B30BB4619A5 /* index.ts */,
+				7318F16C99D84DC4956B417C /* PlusJakartaSans-SemiBold.ttf */,
+				ABA0591B09644EB09478F7C5 /* index.ts */,
 			);
 			name = Resources;
 			sourceTree = "<group>";
@@ -217,7 +220,8 @@
 				7D64A926ECFC4F78A0C0E829 /* JosefinSans-Regular.ttf in Resources */,
 				B2AA047F373E4A1CA5B19E7E /* JosefinSans-SemiBold.ttf in Resources */,
 				3712A23D44C7499AA07D7237 /* PlusJakartaSans-Medium.ttf in Resources */,
-				C9E3E514FD2747609A9AD5EE /* index.ts in Resources */,
+				6238F8461F334F8DA7188E0D /* PlusJakartaSans-SemiBold.ttf in Resources */,
+				1B48EC68CD0D47379404CC3C /* index.ts in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

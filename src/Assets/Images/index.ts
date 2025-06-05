@@ -48,6 +48,12 @@ export const images = {
     red: require('./Icons/red.png'),
     verified: require('./Icons/verified.png'),
     pin: require('./Icons/pin.png'),
+    venmo: require('./Icons/venmo.png'),
+    paypal: require('./Icons/paypal.png'),
+    zelle: require('./Icons/zelle.png'),
+    doublearrow: require('./Icons/doublearrow.png'),
+    debit: require('./Icons/debit.png'),
+    refer: require('./Icons/refer.png'),
   },
   main: {
     background: require('./Main/background.png'),

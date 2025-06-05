@@ -7,5 +7,6 @@ export const fonts = {
   },
   PlusJakartaSans: {
     medium: 'PlusJakartaSans-Medium',
+    semibold: 'PlusJakartaSans-SemiBold',
   },
 };

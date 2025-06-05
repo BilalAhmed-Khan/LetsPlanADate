@@ -31,6 +31,8 @@ import ViewProfile from './src/AppScreens/ViewProfile';
 import SubscriptionFeature from './src/AppScreens/SubscriptionFeature';
 import Subscriptionplan from './src/AppScreens/SubscrptionPlan';
 import PaymentDetails from './src/AppScreens/PaymentDetails';
+import PaymentMethods from './src/AppScreens/PaymentMethods';
+import ReferAFriend from './src/AppScreens/ReferAFriend';
 
 function App() {
   useEffect(() => {
@@ -72,7 +74,9 @@ function App() {
       {/* <ViewProfile /> */}
       {/* <SubscriptionFeature /> */}
       {/* <Subscriptionplan /> */}
-      <PaymentDetails />
+      {/* <PaymentDetails /> */}
+      {/* <PaymentMethods /> */}
+      <ReferAFriend />
     </View>
   );
 }
