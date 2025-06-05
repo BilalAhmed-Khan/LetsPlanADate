@@ -24,6 +24,7 @@ const Button: FC<IButton> = ({
   disabled,
   rightIcon,
   size = 16,
+  textStyle,
 }) => {
   return (
     <TouchableOpacity
@@ -41,11 +42,15 @@ const Button: FC<IButton> = ({
       {isLoading ? (
         <ActivityIndicator size={'small'} color={'white'} />
       ) : (
-        <Row>
+        <Row align="center" justify="center">
           <Text
             weight={weight}
             size={size}
-            style={[styles.textStyle, secondary && {color: colors.orange}]}>
+            style={[
+              styles.textStyle,
+              secondary && {color: colors.orange},
+              textStyle,
+            ]}>
             {text}
           </Text>
           {rightIcon !== undefined ? (

@@ -1,20 +1,28 @@
-import {Image} from 'react-native';
+import {Image, TextInput, View} from 'react-native';
 import Header from '../../Components/Header';
 import Text from '../../Components/Text';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import {styles} from './styles';
 import {images} from '../../Assets/Images';
+import {heightPixel, widthPixel} from '../../Utils/helpers';
+import {useState} from 'react';
+import Row from '../../Components/Row';
+import Button from '../../Components/Button';
+import {fonts} from '../../Assets/Fonts';
 
 const ReferAFriend = () => {
+  const [text, setText] = useState('');
+
   return (
     <AppWrapper scroll contentContainerStyle={{marginTop: '15%'}}>
       <Header
         heading="Refer a Friend"
         headingSize={20}
         family="JosefinSans"
-        weight="semibold"></Header>
+        weight="semibold"
+      />
       <Text
-        size={15}
+        size={16}
         weight="semibold"
         family="PlusJakartaSans"
         style={styles.subheader}>
@@ -22,7 +30,70 @@ const ReferAFriend = () => {
         a paid subscription
       </Text>
       <Image source={images.icons.refer} style={styles.image2} />
+
+      <View
+        style={{
+          position: 'relative',
+          width: widthPixel(327),
+          height: heightPixel(56),
+          marginTop: heightPixel(20),
+          //   backgroundColor: 'red',
+          //   borderWidth: 2,
+        }}>
+        <Text
+          family="JosefinSans"
+          weight="bold"
+          size={14}
+          style={styles.heading}>
+          Referral code
+        </Text>
+        <View
+          style={{
+            flexDirection: 'row',
+            backgroundColor: 'white',
+            borderRadius: widthPixel(500),
+            borderWidth: 1,
+            borderColor: '#1B9EF6',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            height: '100%',
+            paddingHorizontal: widthPixel(15),
+          }}>
+          <TextInput
+            style={{
+              flex: 1,
+              fontFamily: 'JosefinSans-SemiBold',
+              fontSize: 16,
+              color: '#242E49',
+              padding: 0,
+            }}
+            value={text}
+            onChangeText={setText}
+            placeholder="AbcXdf-1233"
+            placeholderTextColor={'#242E49'}
+          />
+          <Button
+            text="Copy"
+            rightIcon={false}
+            style={{
+              backgroundColor: '#FF6B00',
+              width: widthPixel(90),
+              height: heightPixel(36),
+              borderRadius: widthPixel(25),
+              justifyContent: 'center',
+              alignItems: 'center',
+              marginLeft: widthPixel(10),
+              padding: 0,
+            }}
+            textStyle={{
+              marginRight: 0,
+            }}
+            onPress={() => {}}
+          />
+        </View>
+      </View>
     </AppWrapper>
   );
 };
+
 export default ReferAFriend;

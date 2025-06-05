@@ -51,6 +51,9 @@ const styles = StyleSheet.create({
   PlusJakartaSansmedium: {
     fontFamily: fonts.PlusJakartaSans.medium,
   },
+  PlusJakartaSanssemibold: {
+    fontFamily: fonts.PlusJakartaSans.semibold,
+  },
 });
 
 export default memo(Text);

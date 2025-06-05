@@ -190,13 +190,32 @@ export const styles = StyleSheet.create({
     marginBottom: 8,
   },
   subheader: {
-    width: '80%',
     marginTop: widthPixel(30),
-    alignSelf: 'center',
+    textAlign: 'center',
   },
   image2: {
     width: widthPixel(327),
     height: heightPixel(295),
     resizeMode: 'contain',
+  },
+  input: {
+    height: heightPixel(40),
+    width: widthPixel(210),
+    borderRadius: widthPixel(500),
+    margin: 12,
+    // borderWidth: 1,
+    padding: 10,
+    // borderColor: '#1B9EF6',
+    // backgroundColor: 'white',
+  },
+  star: {
+    color: colors.orange,
+  },
+  heading: {
+    marginBottom: heightPixel(7),
+    // textAlign: 'left',
+    // alignItems: 'flex-start',
+    // backgroundColor: 'green',
+    // width:
   },
 });

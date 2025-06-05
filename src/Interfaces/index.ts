@@ -140,6 +140,7 @@ export interface IButton {
   disabled?: boolean;
   size?: number;
   rightIcon?: boolean;
+  textStyle?: StyleProp<ViewStyle>;
 }
 
 export interface IInputField extends TextInputProps {
