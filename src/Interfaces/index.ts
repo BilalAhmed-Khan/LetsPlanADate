@@ -193,9 +193,26 @@ export type GeneralParamList = {
   AppNavigation: {screen: 'DrawerNavigation'};
   Signup: undefined;
   Login: undefined;
+  GenderScreen: undefined;
   MothersProfile: undefined;
   ForgotOptions: undefined;
   ForgotPassword: undefined;
+  AboutMe: undefined;
+  VoiceIntroduction: undefined;
+  VoiceRecorder: undefined;
+  UsernameScreen: undefined;
+  SetPassword: undefined;
+  RecentPictures: undefined;
+  OptionsScreen: undefined;
+  RelationshipScreen: undefined;
+  IntroductionPlayer: undefined;
+  LifeStyleScreen: undefined;
+  PrimaryLocation: undefined;
+  GenderPrefrence: undefined;
+  HobbiesScreen: undefined;
+  AddVideos: undefined;
+  DateofBirth: undefined;
+  DistancePrefernce: undefined;
   VerificationCode: {email: string};
   RecoverPassword: {email: string; token: string};
   DrawerNavigation: {
@@ -216,6 +233,7 @@ export type GeneralParamList = {
   AboutUs: undefined;
   NotificationStack: {screen: 'NotificationSettings'};
   NotificationSettings: undefined;
+  forgotEmailValidation: undefined;
 };
 
 export type GeneralScreenProps<T extends keyof GeneralParamList> =

@@ -54,6 +54,7 @@ export const images = {
     doublearrow: require('./Icons/doublearrow.png'),
     debit: require('./Icons/debit.png'),
     refer: require('./Icons/refer.png'),
+    coins: require('./Icons/coins.png'),
   },
   main: {
     background: require('./Main/background.png'),

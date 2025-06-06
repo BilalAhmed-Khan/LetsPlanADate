@@ -47,6 +47,7 @@ const styles = StyleSheet.create({
     padding: '5%',
     paddingBottom: 100,
     alignItems: 'center',
+    // backgroundColor: 'green',
   },
   nonScrollContent: {
     flex: 1,

@@ -23,7 +23,7 @@ export const styles = StyleSheet.create({
   assetStyle: {
     flexDirection: 'row',
     alignSelf: 'center',
-    width: '70%',
+    width: '100%',
     marginVertical: vh * 2,
     alignItems: 'center',
     justifyContent: 'space-between',

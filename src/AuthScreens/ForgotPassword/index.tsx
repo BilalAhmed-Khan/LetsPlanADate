@@ -12,16 +12,20 @@ import Row from '../../Components/Row';
 import Button from '../../Components/Button';
 import {vh} from '../../Utils/helpers';
 import Header from '../../Components/Header';
+import {navigate} from '../../Utils/navigation';
 
 const ForgotPassword = () => {
   const [check, setCheck] = useState(false);
 
   return (
     <AppWrapper contentContainerStyle={{paddingTop: '27%'}}>
-      <Header
-        heading=" Enter Email Address"
-        subheading="  Enter your email address and you will receive a verification code"
-      />
+      <View>
+        <Header
+          heading="Enter Email Address"
+          subheading="Enter your email address and you will receive a verification code"
+          subheadingSize={15}
+        />
+      </View>
       <Formik
         initialValues={{email: ''}}
         onSubmit={values => {
@@ -43,10 +47,15 @@ const ForgotPassword = () => {
               weight="bold"
               size={16}
               text="Continue"
-              onPress={() => {}}
+              onPress={() => {
+                navigate('VerificationCode');
+              }}
               style={{marginTop: vh * 3}}
             />
-            <TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => {
+                navigate('Login');
+              }}>
               <Text
                 family="JosefinSans"
                 weight="semibold"

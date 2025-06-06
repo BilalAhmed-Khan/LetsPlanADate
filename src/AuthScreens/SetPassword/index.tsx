@@ -13,19 +13,22 @@ import Button from '../../Components/Button';
 import {vh} from '../../Utils/helpers';
 import {DialogBox} from '../../Components/Popups/DialogBox';
 import Header from '../../Components/Header';
+import {navigate} from '../../Utils/navigation';
 
 const SetPassword = () => {
   const [isDialogVisible, setDialogVisible] = useState(false);
   const handleSignUp = () => {
     setDialogVisible(true);
+    navigate('Login');
   };
   return (
     <AppWrapper contentContainerStyle={{paddingTop: '27%'}}>
-      <Header
-        heading="Set Password"
-        subheading="Set new password for your account"
-      />
-
+      <View style={{alignSelf: 'flex-start'}}>
+        <Header
+          heading="Set Password"
+          subheading="Set new password for your account"
+        />
+      </View>
       <Formik
         initialValues={{Newpassword: '', confirmpassword: ''}}
         onSubmit={values => {
@@ -63,7 +66,10 @@ const SetPassword = () => {
               }}
               style={{marginTop: vh * 3}}
             />
-            <TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => {
+                navigate('Login');
+              }}>
               <Text
                 family="JosefinSans"
                 weight="semibold"

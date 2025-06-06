@@ -1,4 +1,4 @@
-import {TouchableOpacity} from 'react-native';
+import {TouchableOpacity, View} from 'react-native';
 import {images} from '../../Assets/Images';
 import InputField from '../../Components/InputField';
 import Text from '../../Components/Text';
@@ -11,19 +11,22 @@ import Row from '../../Components/Row';
 import Button from '../../Components/Button';
 import {vh} from '../../Utils/helpers';
 import Header from '../../Components/Header';
+import {navigate} from '../../Utils/navigation';
 
 const VerificationCode = () => {
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '27%'}}>
-      <Header
-        heading=" Enter Verification Code"
-        subheading="Enter the verification code sent to your email address"
-      />
-
+    <AppWrapper contentContainerStyle={{paddingTop: '25%'}}>
+      <View>
+        <Header
+          heading=" Enter Verification Code"
+          headingSize={28}
+          subheading="Enter the verification code sent to your email address"
+        />
+      </View>
       <Formik
         initialValues={{verification: ''}}
         onSubmit={values => {
-          console.log('Verification Code:', values);
+          navigate('SetPassword');
         }}>
         {({handleSubmit}) => (
           <>
@@ -59,7 +62,10 @@ const VerificationCode = () => {
               onPress={handleSubmit}
               style={{marginTop: vh * 3}}
             />
-            <TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => {
+                navigate('Login');
+              }}>
               <Text
                 family="JosefinSans"
                 weight="semibold"

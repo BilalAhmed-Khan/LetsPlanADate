@@ -5,7 +5,7 @@ import InputField from '../../Components/InputField';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import {colors} from '../../Utils/color';
 
-const Username = () => {
+const UsernameScreen = () => {
   return (
     <AppWrapper contentContainerStyle={{paddingTop: '23%'}}>
       <Header
@@ -26,4 +26,4 @@ You can't change this later"
     </AppWrapper>
   );
 };
-export default Username;
+export default UsernameScreen;

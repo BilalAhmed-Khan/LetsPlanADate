@@ -10,7 +10,7 @@ import Text from '../../Components/Text';
 import {OptionSelection} from '../../Components/LanguageSelection';
 import Button from '../../Components/Button';
 
-const OptionScreen = () => {
+const OptionsScreen = () => {
   const [selected, setSelected] = useState('');
   const [love, setLove] = useState('');
   const [education, seteducation] = useState('');
@@ -276,4 +276,4 @@ const OptionScreen = () => {
   );
 };
 
-export default OptionScreen;
+export default OptionsScreen;

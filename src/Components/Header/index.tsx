@@ -1,3 +1,4 @@
+import {View} from 'react-native';
 import Row from '../Row';
 import Text from '../Text';
 import {styles} from './styles';
@@ -7,8 +8,10 @@ interface HeaderProps {
   subheading?: string;
   showRequired?: boolean;
   headingSize?: number;
+  subheadingSize?: number;
   weight?: 'regular' | 'medium' | 'semibold' | 'bold';
   family?: 'JosefinSans' | 'PlusJakartaSans';
+  substyle?: React.CSSProperties | object;
 }
 
 const Header = ({
@@ -18,32 +21,39 @@ const Header = ({
   headingSize = 30,
   family = 'JosefinSans',
   weight = 'regular',
+  substyle,
+  subheadingSize = 16,
 }: HeaderProps) => {
   return (
     <>
-      <Row>
-        <Text
-          size={headingSize}
-          weight={weight}
-          family={family}
-          style={styles.title}>
-          {heading}
-          {showRequired && (
-            <Text
-              family={family}
-              weight={weight}
-              size={28}
-              style={styles.required}>
-              *
-            </Text>
-          )}
-        </Text>
-      </Row>
-      {subheading ? (
-        <Text size={16} family="PlusJakartaSans" style={styles.subheading}>
-          {subheading}
-        </Text>
-      ) : null}
+      <View style={{}}>
+        <Row align="flex-start">
+          <Text
+            size={headingSize}
+            weight={weight}
+            family={family}
+            style={styles.title}>
+            {heading}
+            {showRequired && (
+              <Text
+                family={family}
+                weight={weight}
+                size={28}
+                style={styles.required}>
+                *
+              </Text>
+            )}
+          </Text>
+        </Row>
+        {subheading ? (
+          <Text
+            size={subheadingSize}
+            family="PlusJakartaSans"
+            style={[styles.subheading, substyle]}>
+            {subheading}
+          </Text>
+        ) : null}
+      </View>
     </>
   );
 };

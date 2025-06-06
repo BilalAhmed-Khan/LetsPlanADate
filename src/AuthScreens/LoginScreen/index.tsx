@@ -11,6 +11,7 @@ import {Formik} from 'formik';
 import Row from '../../Components/Row';
 import Button from '../../Components/Button';
 import Header from '../../Components/Header';
+import {navigate} from '../../Utils/navigation';
 
 const LoginScreen = () => {
   const [check, setCheck] = useState(false);
@@ -18,7 +19,7 @@ const LoginScreen = () => {
   return (
     <AppWrapper contentContainerStyle={{paddingTop: '27%'}}>
       <Header
-        heading=" Login"
+        heading="Login"
         subheading="Enter your details to log into your account"
       />
 
@@ -49,22 +50,26 @@ const LoginScreen = () => {
               leftIcon={images.icons.lock}
             />
             <Row justify="space-evenly">
-              <View style={styles.assetStyle}>
-                <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                  <ToggleButton check={check} setCheck={setCheck} />
-                  <TouchableOpacity>
-                    <Text style={styles.rememberText} family="JosefinSans">
-                      Remember Me
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-              <Text
-                family="JosefinSans"
-                weight="semibold"
-                style={styles.forget}>
-                Forgot Password?
-              </Text>
+              {/* <View style={styles.assetStyle}> */}
+              <Row style={{width: '60%'}}>
+                <ToggleButton check={check} setCheck={setCheck} />
+
+                <Text style={styles.rememberText} family="JosefinSans">
+                  Remember Me
+                </Text>
+                {/* </View> */}
+              </Row>
+              <TouchableOpacity
+                onPress={() => {
+                  navigate('ForgotPassword');
+                }}>
+                <Text
+                  family="JosefinSans"
+                  weight="semibold"
+                  style={styles.forget}>
+                  Forgot Password?
+                </Text>
+              </TouchableOpacity>
             </Row>
             <Button weight="bold" size={16} text="Sign In" onPress={() => {}} />
           </>
