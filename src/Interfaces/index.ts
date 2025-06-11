@@ -218,7 +218,9 @@ export type GeneralParamList = {
   DrawerNavigation: {
     screen: 'BottomNavigation' | 'NotificationStack' | 'AboutUsStack';
   };
-  BottomNavigation: {screen: 'HomeStack' | 'ContactUsStack' | 'ProfileStack'};
+  BottomNavigation: {
+    screen: 'HomeStack' | 'Settingstack' | 'ChatStack' | 'ProfileStack';
+  };
   AgreementNavigation: {screen: 'Terms & Conditions' | 'Privacy Policy'};
   'Terms & Conditions': undefined;
   'Privacy Policy': undefined;
@@ -234,6 +236,12 @@ export type GeneralParamList = {
   NotificationStack: {screen: 'NotificationSettings'};
   NotificationSettings: undefined;
   forgotEmailValidation: undefined;
+  SubscrptionPlan: undefined;
+  ChatIntroduction: undefined;
+  SubscriptionLogs: undefined;
+  PaymentDetails: undefined;
+  PaymentMethods: undefined;
+  YouTubeWebView: undefined;
 };
 
 export type GeneralScreenProps<T extends keyof GeneralParamList> =

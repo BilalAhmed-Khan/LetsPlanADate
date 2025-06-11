@@ -33,4 +33,8 @@ export const styles = StyleSheet.create({
     textDecorationLine: 'underline',
     alignSelf: 'center',
   },
+  forget2: {
+    color: colors.orange,
+    alignSelf: 'center',
+  },
 });

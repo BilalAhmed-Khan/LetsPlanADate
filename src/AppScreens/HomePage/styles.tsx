@@ -197,6 +197,7 @@ export const styles = StyleSheet.create({
     borderRadius: widthPixel(20),
     marginTop: vh,
     zIndex: -1,
+    overflow: 'visible',
   },
   iconconatiner: {
     backgroundColor: 'rgba(255,255,255,0.2)',
@@ -211,7 +212,7 @@ export const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   person: {
-    width: widthPixel(22),
+    width: widthPixel(20),
     height: heightPixel(22),
     resizeMode: 'contain',
     alignSelf: 'center',

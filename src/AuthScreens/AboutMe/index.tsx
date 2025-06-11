@@ -11,12 +11,10 @@ import Button from '../../Components/Button';
 const AboutMe = () => {
   return (
     <AppWrapper contentContainerStyle={{paddingTop: '25%'}}>
-      <View>
-        <Header
-          heading="About Me"
-          subheading="Share a brief introduction about yourself"
-        />
-      </View>
+      <Header
+        heading="About Me"
+        subheading="Share a brief introduction about yourself"
+      />
       <InputField
         returnKeyType="next"
         name="About"

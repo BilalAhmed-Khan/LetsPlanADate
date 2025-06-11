@@ -26,7 +26,7 @@ const Header = ({
 }: HeaderProps) => {
   return (
     <>
-      <View style={{}}>
+      <View style={{width: '100%'}}>
         <Row align="flex-start">
           <Text
             size={headingSize}

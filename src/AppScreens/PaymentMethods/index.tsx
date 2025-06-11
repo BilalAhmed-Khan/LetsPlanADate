@@ -1,20 +1,28 @@
+import {View} from 'react-native';
 import {images} from '../../Assets/Images';
 import Header from '../../Components/Header';
 import PaymentCard from '../../Components/Paymentcard';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import {heightPixel, widthPixel} from '../../Utils/helpers';
+import {navigate} from '../../Utils/navigation';
 
 const PaymentMethods = () => {
   return (
     <AppWrapper scroll contentContainerStyle={{marginTop: '10%'}}>
-      <Header
-        heading="Payment Methods"
-        family="JosefinSans"
-        weight="semibold"
-        headingSize={20}></Header>
+      <View>
+        <Header
+          heading="Payment Methods"
+          family="JosefinSans"
+          weight="semibold"
+          headingSize={20}></Header>
+      </View>
+
       <PaymentCard
         txt="Debit / Credit Card"
         source={images.icons.debit}
+        onPress={() => {
+          navigate('AppNavigation', {screen: 'PaymentDetails'});
+        }}
         mainstyle={{
           width: widthPixel(28),
           height: heightPixel(20),
@@ -63,6 +71,9 @@ const PaymentMethods = () => {
       />
       <PaymentCard
         txt="Zelle Pay"
+        onPress={() => {
+          navigate('AppNavigation', {screen: 'YouTubeWebView'});
+        }}
         source={images.icons.zelle}
         mainstyle={{
           width: widthPixel(28),

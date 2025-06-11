@@ -57,7 +57,11 @@ const PlanCard = ({
 };
 
 const SubscriptionOptions = () => {
-  const [selected, setSelected] = useState<'yearly' | 'monthly'>('yearly');
+  const [selected, setSelected] = useState<'yearly' | 'monthly' | null>(null);
+
+  function handleSelect(option: 'yearly' | 'monthly') {
+    setSelected(option);
+  }
 
   return (
     <View style={styles.container}>
@@ -66,7 +70,7 @@ const SubscriptionOptions = () => {
         price="$0.00/year"
         desc="Lorem ipsum dolor sit amet, consectetur adipiscing elit."
         selected={selected === 'yearly'}
-        onPress={() => setSelected('yearly')}
+        onPress={() => handleSelect('yearly')}
       />
       <PlanCard
         title="Monthly"
@@ -74,7 +78,7 @@ const SubscriptionOptions = () => {
         originalPrice="$79.99/month"
         desc="Lorem ipsum dolor sit amet"
         selected={selected === 'monthly'}
-        onPress={() => setSelected('monthly')}
+        onPress={() => handleSelect('monthly')}
       />
     </View>
   );

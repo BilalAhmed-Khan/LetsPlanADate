@@ -11,6 +11,8 @@ import {Formik} from 'formik';
 import Button from '../../Components/Button';
 import {DialogBox} from '../../Components/Popups/DialogBox';
 import React, {useState} from 'react';
+import {navigate} from '../../Utils/navigation';
+import AppNavigator from '../../Navigation/AppNavigator';
 
 const PaymentDetails = () => {
   const [isDialogVisible, setDialogVisible] = useState(false);
@@ -28,12 +30,14 @@ const PaymentDetails = () => {
       onSubmit={values => console.log(values)}>
       {() => (
         <AppWrapper scroll contentContainerStyle={{paddingTop: '15%'}}>
-          <Header
-            heading="Payment Details"
-            family="JosefinSans"
-            headingSize={20}
-            weight="semibold"
-          />
+          <View>
+            <Header
+              heading="Payment Details"
+              family="JosefinSans"
+              headingSize={20}
+              weight="semibold"
+            />
+          </View>
           <Text size={15} family="PlusJakartaSans" style={styles.sub}>
             Enter your credit/debit card details to proceed with payment
           </Text>
@@ -69,7 +73,10 @@ const PaymentDetails = () => {
               handlepayment();
             }}
           />
-          <TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => {
+              navigate('AppNavigation', {screen: 'PaymentMethods'});
+            }}>
             <Text
               size={16}
               family="JosefinSans"

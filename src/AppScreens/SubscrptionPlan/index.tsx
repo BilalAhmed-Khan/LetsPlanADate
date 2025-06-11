@@ -1,21 +1,31 @@
+import {View} from 'react-native';
 import Button from '../../Components/Button';
 import Header from '../../Components/Header';
 import SubscriptionOptions from '../../Components/PlanCard';
 import Text from '../../Components/Text';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import {vh} from '../../Utils/helpers';
+import {navigate} from '../../Utils/navigation';
+import AppNavigator from '../../Navigation/AppNavigator';
 
 const Subscriptionplan = () => {
   return (
     <AppWrapper scroll contentContainerStyle={{paddingTop: '15%'}}>
-      <Header
-        heading="Subscription Plans"
-        headingSize={20}
-        family="JosefinSans"
-        weight="semibold"
+      <View>
+        <Header
+          heading="Subscription Plans"
+          headingSize={20}
+          family="JosefinSans"
+          weight="semibold"
+        />
+      </View>
+      <Button
+        text="View Subscription Log"
+        secondary
+        onPress={() => {
+          navigate('AppNavigation', {screen: 'SubscriptionLogs'});
+        }}
       />
-
-      <Button text="View Subscription Log" secondary onPress={() => {}} />
 
       <Text
         size={20}
@@ -45,13 +55,20 @@ const Subscriptionplan = () => {
       </Text>
 
       <SubscriptionOptions />
-      <Button text="Choose Plan" onPress={() => {}} />
-      <Header
-        heading="Standard Subscription Plan"
-        headingSize={20}
+      <Button
+        text="Choose Plan"
+        onPress={() => {
+          navigate('AppNavigation', {screen: 'PaymentDetails'});
+        }}
+      />
+
+      <Text
+        size={20}
         family="JosefinSans"
         weight="semibold"
-      />
+        style={{marginBottom: vh * 3, marginLeft: vh}}>
+        Standard Subscription Plan
+      </Text>
 
       <Text
         family="PlusJakartaSans"
@@ -76,14 +93,20 @@ const Subscriptionplan = () => {
       </Text>
 
       <SubscriptionOptions />
-      <Button text="Choose Plan" onPress={() => {}} />
+      <Button
+        text="Choose Plan"
+        onPress={() => {
+          navigate('AppNavigation', {screen: 'PaymentDetails'});
+        }}
+      />
 
-      <Header
-        heading="Premium Subscription Plan"
-        headingSize={20}
+      <Text
+        size={20}
         family="JosefinSans"
         weight="semibold"
-      />
+        style={{marginBottom: vh * 3, marginLeft: vh}}>
+        Premium Subscription Plan
+      </Text>
 
       <Text
         family="PlusJakartaSans"
@@ -108,7 +131,12 @@ const Subscriptionplan = () => {
       </Text>
 
       <SubscriptionOptions />
-      <Button text="Choose Plan" onPress={() => {}} />
+      <Button
+        text="Choose Plan"
+        onPress={() => {
+          navigate('AppNavigation', {screen: 'PaymentDetails'});
+        }}
+      />
     </AppWrapper>
   );
 };

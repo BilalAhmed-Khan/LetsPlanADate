@@ -14,6 +14,7 @@ import Text from '../../Components/Text';
 import Button from '../../Components/Button';
 import {DialogBox} from '../../Components/Popups/DialogBox';
 import {vh} from '../../Utils/helpers';
+import {navigate} from '../../Utils/navigation';
 
 const Signup = () => {
   const [isDialogVisible, setDialogVisible] = useState(false);
@@ -35,6 +36,7 @@ const Signup = () => {
 
   const handleSignUp = () => {
     setDialogVisible(true);
+    navigate('UsernameScreen');
   };
 
   return (
@@ -122,9 +124,14 @@ const Signup = () => {
         <Text size={14} weight="medium">
           Already have an account?
         </Text>
-        <Text size={14} weight="bold" style={styles.login}>
-          Login
-        </Text>
+        <TouchableOpacity
+          onPress={() => {
+            navigate('Login');
+          }}>
+          <Text size={14} weight="bold" style={styles.login}>
+            Login
+          </Text>
+        </TouchableOpacity>
       </Row>
 
       <DialogBox

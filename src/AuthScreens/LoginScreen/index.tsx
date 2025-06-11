@@ -12,6 +12,7 @@ import Row from '../../Components/Row';
 import Button from '../../Components/Button';
 import Header from '../../Components/Header';
 import {navigate} from '../../Utils/navigation';
+import {heightPixel} from '../../Utils/helpers';
 
 const LoginScreen = () => {
   const [check, setCheck] = useState(false);
@@ -49,9 +50,9 @@ const LoginScreen = () => {
               secureTextEntry
               leftIcon={images.icons.lock}
             />
-            <Row justify="space-evenly">
+            <Row justify="space-between" style={{width: '100%'}}>
               {/* <View style={styles.assetStyle}> */}
-              <Row style={{width: '60%'}}>
+              <Row>
                 <ToggleButton check={check} setCheck={setCheck} />
 
                 <Text style={styles.rememberText} family="JosefinSans">
@@ -71,7 +72,23 @@ const LoginScreen = () => {
                 </Text>
               </TouchableOpacity>
             </Row>
-            <Button weight="bold" size={16} text="Sign In" onPress={() => {}} />
+            <Button
+              weight="bold"
+              size={16}
+              text="Sign In"
+              onPress={() => {
+                navigate('AppNavigation', {screen: 'Home'});
+              }}
+            />
+            <Row style={{marginTop: heightPixel(210)}}>
+              <Text>Dont’ have an account? </Text>
+              <TouchableOpacity
+                onPress={() => {
+                  navigate('Signup');
+                }}>
+                <Text style={styles.forget2}>Signup</Text>
+              </TouchableOpacity>
+            </Row>
           </>
         )}
       </Formik>

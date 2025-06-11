@@ -106,6 +106,7 @@ const styles = StyleSheet.create({
     marginHorizontal: vh,
     // marginVertical: vh * 0.2,
     fontFamily: fonts.JosefinSans.bold,
+    marginLeft: vh * 4,
   },
   textinput: {
     height: heightPixel(60),

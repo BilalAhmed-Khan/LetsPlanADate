@@ -18,8 +18,8 @@ const VerificationCode = () => {
     <AppWrapper contentContainerStyle={{paddingTop: '25%'}}>
       <View>
         <Header
-          heading=" Enter Verification Code"
-          headingSize={28}
+          heading="Enter Verification Code"
+          headingSize={30}
           subheading="Enter the verification code sent to your email address"
         />
       </View>

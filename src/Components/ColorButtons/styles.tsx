@@ -15,12 +15,11 @@ const styles = StyleSheet.create({
     borderRadius: widthPixel(28),
   },
   icon: {
-    width: widthPixel(20),
-    height: heightPixel(20),
+    width: widthPixel(25),
+    height: heightPixel(28),
     resizeMode: 'contain',
+    marginTop: heightPixel(10),
     alignSelf: 'center',
-    justifyContent: 'center',
-    marginTop: vh * 2,
   },
 });
 

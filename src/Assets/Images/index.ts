@@ -55,6 +55,11 @@ export const images = {
     debit: require('./Icons/debit.png'),
     refer: require('./Icons/refer.png'),
     coins: require('./Icons/coins.png'),
+    profile: require('./Icons/profile.png'),
+    chat: require('./Icons/chat.png'),
+    setting: require('./Icons/setting.png'),
+    home: require('./Icons/home.png'),
+    doublechat: require('./Icons/doublechat.png'),
   },
   main: {
     background: require('./Main/background.png'),

@@ -4,6 +4,7 @@ import Header from '../../Components/Header';
 import InputField from '../../Components/InputField';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import {colors} from '../../Utils/color';
+import {navigate} from '../../Utils/navigation';
 
 const UsernameScreen = () => {
   return (
@@ -22,7 +23,12 @@ You can't change this later"
         placeholderTextColor={colors.darkBlue}
         required
       />
-      <Button text="Next" onPress={() => {}} />
+      <Button
+        text="Next"
+        onPress={() => {
+          navigate('DateofBirth');
+        }}
+      />
     </AppWrapper>
   );
 };

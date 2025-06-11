@@ -4,6 +4,7 @@ import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import {vh} from '../../Utils/helpers';
 import DistanceSlider from '../../Components/DistanceSlider';
 import Button from '../../Components/Button';
+import {navigate} from '../../Utils/navigation';
 
 const DistancePrefernce = () => {
   return (
@@ -17,7 +18,12 @@ const DistancePrefernce = () => {
         />
         <DistanceSlider />
       </View>
-      <Button text="Next" onPress={() => {}} />
+      <Button
+        text="Next"
+        onPress={() => {
+          navigate('AboutMe');
+        }}
+      />
     </AppWrapper>
   );
 };

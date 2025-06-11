@@ -6,6 +6,7 @@ import Row from '../../Components/Row';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import {colors} from '../../Utils/color';
 import {vh} from '../../Utils/helpers';
+import {navigate} from '../../Utils/navigation';
 
 const DateofBirth = () => {
   return (
@@ -52,7 +53,12 @@ const DateofBirth = () => {
         />
       </Row>
 
-      <Button text="Next" onPress={() => {}} />
+      <Button
+        text="Next"
+        onPress={() => {
+          navigate('GenderScreen');
+        }}
+      />
     </AppWrapper>
   );
 };

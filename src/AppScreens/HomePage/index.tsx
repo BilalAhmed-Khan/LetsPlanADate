@@ -9,6 +9,7 @@ import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
 import {DialogBox} from '../../Components/Popups/DialogBox';
 import React, {useState} from 'react';
 import {BlurView} from '@react-native-community/blur';
+import {goBack, navigate} from '../../Utils/navigation';
 
 const Homepage = () => {
   const [isDialogVisible, setDialogVisible] = useState(false);
@@ -18,7 +19,10 @@ const Homepage = () => {
   return (
     <AppWrapper scroll contentContainerStyle={{paddingTop: '15%'}}>
       <Row>
-        <TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => {
+            goBack();
+          }}>
           <Image source={images.icons.back} style={styles.flagIcon} />
         </TouchableOpacity>
 
@@ -30,24 +34,39 @@ const Homepage = () => {
           Interact with your Happiness
         </Text>
       </Row>
+
       <TouchableOpacity>
         <View style={styles.iconconatiner}>
-          <BlurView blurType="light" blurAmount={5} style={{flex: 1}}>
-            <Image source={images.icons.person} style={styles.person} />
-          </BlurView>
+          <BlurView
+            blurType="light"
+            blurAmount={5}
+            style={{
+              position: 'absolute',
+              top: 0,
+              bottom: 0,
+              left: 0,
+              right: 0,
+            }}
+          />
+          <Image source={images.icons.person} style={styles.person} />
         </View>
       </TouchableOpacity>
+
       <View style={styles.commentcontainer}>
-        <BlurView blurType="light" blurAmount={7} style={{flex: 1}}>
-          <Text
-            family="PlusJakartaSans"
-            size={12}
-            weight="regular"
-            style={styles.comment}>
-            California (16.8 km away)
-          </Text>
-        </BlurView>
+        <BlurView
+          blurType="light"
+          blurAmount={7}
+          style={{position: 'absolute', top: 0, bottom: 0, left: 0, right: 0}}
+        />
+        <Text
+          family="PlusJakartaSans"
+          size={12}
+          weight="regular"
+          style={styles.comment}>
+          California (16.8 km away)
+        </Text>
       </View>
+
       <Text
         size={22}
         family="PlusJakartaSans"
@@ -58,7 +77,8 @@ const Homepage = () => {
       <Image source={images.icons.verified} style={styles.verified} />
       <View style={styles.Whiteconatiner}>
         <Image source={images.icons.dummy} style={styles.image} />
-        <Row>
+        {/* <Row> */}
+        <View style={{flexDirection: 'row', justifyContent: 'center'}}>
           <ColorButtons
             icon={{width: widthPixel(20), height: heightPixel(28)}}
             source={images.icons.red}
@@ -66,50 +86,54 @@ const Homepage = () => {
               backgroundColor: 'white',
               borderWidth: 1,
               borderColor: 'red',
-              marginLeft: vh * 5,
-              marginBottom: vh * 4,
             }}
             onPress={handleDialog}
           />
           <ColorButtons
             source={images.icons.star}
-            container={{
-              backgroundColor: '#413EC1',
-              marginLeft: vh * 5,
-              marginBottom: vh * 4,
-            }}
             icon={{
               width: widthPixel(25),
               height: heightPixel(28),
               alignSelf: 'center',
+            }}
+            container={{
+              backgroundColor: '#413EC1',
+              marginLeft: widthPixel(10),
+              marginBottom: heightPixel(10),
             }}
           />
           <ColorButtons
             source={images.icons.correct}
             container={{
               backgroundColor: '#3FD027',
-              marginLeft: vh * 5,
-              marginBottom: vh * 4,
+              marginLeft: widthPixel(10),
+              marginBottom: heightPixel(10),
             }}
             icon={{width: widthPixel(25), height: heightPixel(28)}}
             onPress={handleDialog}
           />
-        </Row>
+        </View>
+        {/* </Row> */}
       </View>
       <DialogBox
         visible={isDialogVisible}
         onClose={() => setDialogVisible(false)}
         heading="Buy subscription"
-        subheading="to use this feature you need to upgrade your membership to one of our paid plans."
+        subheading="To use this feature you need to upgrade your membership to one of our paid plans."
         status="warning"
         button={[
           {
             text: 'Upgrade',
-            onPress: () => console.log('Cancel pressed'),
+            onPress: () => {
+              setDialogVisible(false);
+              navigate('AppNavigation', {screen: 'SubscrptionPlan'});
+            },
           },
           {
             text: 'Cancel',
-            onPress: () => console.log('Cancel pressed'),
+            onPress: () => {
+              setDialogVisible(false);
+            },
           },
         ]}
       />

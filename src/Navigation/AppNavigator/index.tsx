@@ -1,0 +1,32 @@
+import {createStackNavigator} from '@react-navigation/stack';
+import {FC} from 'react';
+// import DrawerNavigator from '../DrawerNavigator';
+import {GeneralParamList, GeneralScreenProps} from '../../Interfaces';
+import Homepage from '../../AppScreens/HomePage';
+import Subscriptionplan from '../../AppScreens/SubscrptionPlan';
+import ChatIntroduction from '../../AppScreens/ChatIntroduction';
+import SubscriptionLogs from '../../AppScreens/SubscriptionLogs';
+import PaymentDetails from '../../AppScreens/PaymentDetails';
+import PaymentMethods from '../../AppScreens/PaymentMethods';
+import YouTubeWebView from '../../AppScreens/Youtube';
+
+const Stack = createStackNavigator<GeneralParamList>();
+
+const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
+  return (
+    <Stack.Navigator
+      screenOptions={{
+        headerShown: false,
+      }}>
+      <Stack.Screen name="Home" component={Homepage} />
+      <Stack.Screen name="SubscrptionPlan" component={Subscriptionplan} />
+      <Stack.Screen name="ChatIntroduction" component={ChatIntroduction} />
+      <Stack.Screen name="SubscriptionLogs" component={SubscriptionLogs} />
+      <Stack.Screen name="PaymentDetails" component={PaymentDetails} />
+      <Stack.Screen name="PaymentMethods" component={PaymentMethods} />
+      <Stack.Screen name="YouTubeWebView" component={YouTubeWebView} />
+    </Stack.Navigator>
+  );
+};
+
+export default AppNavigator;
