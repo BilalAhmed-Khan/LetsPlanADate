@@ -242,6 +242,7 @@ export type GeneralParamList = {
   PaymentDetails: undefined;
   PaymentMethods: undefined;
   YouTubeWebView: undefined;
+  ChatScreen: undefined;
 };
 
 export type GeneralScreenProps<T extends keyof GeneralParamList> =

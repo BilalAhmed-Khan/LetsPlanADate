@@ -48,6 +48,9 @@ const PaymentMethods = () => {
           marginLeft: widthPixel(10),
           resizeMode: 'contain',
         }}
+        onPress={() => {
+          navigate('AppNavigation', {screen: 'ChatScreen'});
+        }}
       />
       <PaymentCard
         txt="Paypal Pay"

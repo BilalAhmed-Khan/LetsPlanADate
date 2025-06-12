@@ -9,6 +9,7 @@ import SubscriptionLogs from '../../AppScreens/SubscriptionLogs';
 import PaymentDetails from '../../AppScreens/PaymentDetails';
 import PaymentMethods from '../../AppScreens/PaymentMethods';
 import YouTubeWebView from '../../AppScreens/Youtube';
+import ChatScreen from '../../AppScreens/ChatScreen';
 
 const Stack = createStackNavigator<GeneralParamList>();
 
@@ -25,6 +26,7 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
       <Stack.Screen name="PaymentDetails" component={PaymentDetails} />
       <Stack.Screen name="PaymentMethods" component={PaymentMethods} />
       <Stack.Screen name="YouTubeWebView" component={YouTubeWebView} />
+      <Stack.Screen name="ChatScreen" component={ChatScreen} />
     </Stack.Navigator>
   );
 };
