@@ -60,6 +60,12 @@ export const images = {
     setting: require('./Icons/setting.png'),
     home: require('./Icons/home.png'),
     doublechat: require('./Icons/doublechat.png'),
+    cell: require('./Icons/cell.png'),
+    gift: require('./Icons/gift.png'),
+    record: require('./Icons/record.png'),
+    vertical: require('./Icons/vertical.png'),
+    send: require('./Icons/send.png'),
+    white: require('./Icons/whiteplay.png'),
   },
   main: {
     background: require('./Main/background.png'),

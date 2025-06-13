@@ -7,8 +7,8 @@ export const styles = StyleSheet.create({
     // alignItems: 'flex-start',
     // width: '100%',
     flex: 1,
+    marginTop: vh * 5,
     // flexGrow: 1,
-    // backgroundColor: 'red',
   },
   title: {
     textAlign: 'left',

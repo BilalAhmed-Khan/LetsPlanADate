@@ -10,6 +10,8 @@ import PaymentDetails from '../../AppScreens/PaymentDetails';
 import PaymentMethods from '../../AppScreens/PaymentMethods';
 import YouTubeWebView from '../../AppScreens/Youtube';
 import ChatScreen from '../../AppScreens/ChatScreen';
+import ChatDetails from '../../AppScreens/ChatDetails';
+import WorkTogther from '../../AppScreens/WatchTogrther';
 
 const Stack = createStackNavigator<GeneralParamList>();
 
@@ -27,6 +29,8 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
       <Stack.Screen name="PaymentMethods" component={PaymentMethods} />
       <Stack.Screen name="YouTubeWebView" component={YouTubeWebView} />
       <Stack.Screen name="ChatScreen" component={ChatScreen} />
+      <Stack.Screen name="ChatDetails" component={ChatDetails} />
+      <Stack.Screen name="WorkTogther" component={WorkTogther} />
     </Stack.Navigator>
   );
 };

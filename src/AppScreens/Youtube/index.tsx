@@ -1,18 +1,25 @@
 import React from 'react';
-import {View, StyleSheet} from 'react-native';
+import {View, StyleSheet, StatusBar} from 'react-native';
 import {WebView} from 'react-native-webview';
 import {styles} from './styles';
 
 const YouTubeWebView = () => {
   return (
-    <View style={styles.container}>
-      <WebView
-        source={{uri: 'https://www.youtube.com'}}
-        startInLoadingState
-        javaScriptEnabled
-        domStorageEnabled
+    <>
+      <StatusBar
+        translucent
+        backgroundColor={'transparent'}
+        barStyle={'dark-content'}
       />
-    </View>
+      <View style={styles.container}>
+        <WebView
+          source={{uri: 'https://www.youtube.com'}}
+          startInLoadingState
+          javaScriptEnabled
+          domStorageEnabled
+        />
+      </View>
+    </>
   );
 };
 export default YouTubeWebView;

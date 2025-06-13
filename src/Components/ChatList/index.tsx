@@ -1,0 +1,74 @@
+import React from 'react';
+import {View, FlatList, Image, TouchableOpacity} from 'react-native';
+import styles from './styles';
+import Text from '../Text';
+
+interface ChatItem {
+  id: string;
+  avatar: any;
+  name: string;
+  time: string;
+  message: string;
+  unreadCount: number;
+}
+
+interface ChatListProps {
+  data: ChatItem[];
+  onPressChat?: (item: ChatItem) => void;
+}
+
+const ChatListComponent: React.FC<ChatListProps> = ({
+  data = [],
+  onPressChat,
+}) => {
+  const renderItem = ({item}) => (
+    <TouchableOpacity onPress={() => onPressChat?.(item)}>
+      <View style={styles.chatItem}>
+        <Image source={item.avatar} style={styles.avatar} />
+        <View style={styles.chatInfo}>
+          <View style={styles.header}>
+            <Text
+              family="PlusJakartaSans"
+              weight="semibold"
+              size={15}
+              style={styles.name}>
+              {item.name}
+            </Text>
+            <Text
+              family="PlusJakartaSans"
+              size={10}
+              weight="semibold"
+              style={styles.time}>
+              {item.time}
+            </Text>
+          </View>
+          <View style={styles.footer}>
+            <Text
+              family="PlusJakartaSans"
+              weight="semibold"
+              size={14}
+              style={styles.message}
+              numberOfLines={1}>
+              {item.message}
+            </Text>
+            {item.unreadCount > 0 && (
+              <View style={styles.unreadBadge}>
+                <Text style={styles.unreadText}>{item.unreadCount}</Text>
+              </View>
+            )}
+          </View>
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+
+  return (
+    <FlatList
+      data={data}
+      renderItem={renderItem}
+      keyExtractor={item => item.id}
+    />
+  );
+};
+
+export default ChatListComponent;

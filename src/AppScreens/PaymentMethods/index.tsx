@@ -38,6 +38,9 @@ const PaymentMethods = () => {
           marginLeft: widthPixel(10),
           resizeMode: 'contain',
         }}
+        onPress={() => {
+          navigate('AppNavigation', {screen: 'WorkTogther'});
+        }}
       />
       <PaymentCard
         txt="Apple Pay"
@@ -48,9 +51,7 @@ const PaymentMethods = () => {
           marginLeft: widthPixel(10),
           resizeMode: 'contain',
         }}
-        onPress={() => {
-          navigate('AppNavigation', {screen: 'ChatScreen'});
-        }}
+        onPress={() => {}}
       />
       <PaymentCard
         txt="Paypal Pay"
@@ -74,9 +75,7 @@ const PaymentMethods = () => {
       />
       <PaymentCard
         txt="Zelle Pay"
-        onPress={() => {
-          navigate('AppNavigation', {screen: 'YouTubeWebView'});
-        }}
+        onPress={() => {}}
         source={images.icons.zelle}
         mainstyle={{
           width: widthPixel(28),
