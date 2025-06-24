@@ -4,6 +4,7 @@ import Header from '../../Components/Header';
 import RelationshipCard from '../../Components/RelationshipCard';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import Button from '../../Components/Button';
+import {navigate} from '../../Utils/navigation';
 
 const RelationshipScreen = () => {
   const relationshipOptions = [
@@ -58,6 +59,7 @@ const RelationshipScreen = () => {
             conatainerBorder={item.conatainerBorder}
             pictureBorder={item.pictureBorder}
             text={item.text}
+            onPress={() => {}}
           />
         )}
         columnWrapperStyle={{
@@ -67,7 +69,12 @@ const RelationshipScreen = () => {
         }}
         showsVerticalScrollIndicator={false}
       />
-      <Button text="Next" onPress={() => {}} />
+      <Button
+        text="Next"
+        onPress={() => {
+          navigate('HobbiesScreen');
+        }}
+      />
     </AppWrapper>
   );
 };

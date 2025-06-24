@@ -5,6 +5,7 @@ import {OptionSelection} from '../../Components/LanguageSelection';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import {vh} from '../../Utils/helpers';
 import Button from '../../Components/Button';
+import {navigate} from '../../Utils/navigation';
 
 const LifeStyleScreen = () => {
   const [selectedDrink, setSelectedDrink] = useState<Record<string, boolean>>(
@@ -78,7 +79,12 @@ const LifeStyleScreen = () => {
           onChange={setSelectedPets}
         />
       </View>
-      <Button text="Next" onPress={() => {}} />
+      <Button
+        text="Next"
+        onPress={() => {
+          navigate('RecentPictures');
+        }}
+      />
     </AppWrapper>
   );
 };

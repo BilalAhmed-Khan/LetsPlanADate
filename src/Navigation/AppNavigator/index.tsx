@@ -12,6 +12,7 @@ import YouTubeWebView from '../../AppScreens/Youtube';
 import ChatScreen from '../../AppScreens/ChatScreen';
 import ChatDetails from '../../AppScreens/ChatDetails';
 import WorkTogther from '../../AppScreens/WatchTogrther';
+import ReminderScreen from '../../AppScreens/ReminderScreen';
 
 const Stack = createStackNavigator<GeneralParamList>();
 
@@ -31,6 +32,7 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
       <Stack.Screen name="ChatScreen" component={ChatScreen} />
       <Stack.Screen name="ChatDetails" component={ChatDetails} />
       <Stack.Screen name="WorkTogther" component={WorkTogther} />
+      <Stack.Screen name="ReminderScreen" component={ReminderScreen} />
     </Stack.Navigator>
   );
 };

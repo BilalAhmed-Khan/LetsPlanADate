@@ -6,6 +6,7 @@ import styles from './styles';
 import {images} from '../../Assets/Images';
 import Text from '../../Components/Text';
 import Button from '../../Components/Button';
+import {navigate} from '../../Utils/navigation';
 
 const VoiceIntroduction = () => {
   return (
@@ -24,7 +25,12 @@ const VoiceIntroduction = () => {
       <Text size={28} family="JosefinSans" weight="regular" style={styles.text}>
         Record
       </Text>
-      <Button text="Next" onPress={() => {}} />
+      <Button
+        text="Next"
+        onPress={() => {
+          navigate('VoiceRecorder');
+        }}
+      />
     </AppWrapper>
   );
 };

@@ -7,6 +7,7 @@ import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
 import Text from '../../Components/Text';
 import {styles} from './styles';
 import Button from '../../Components/Button';
+import {navigate} from '../../Utils/navigation';
 
 const AboutMe = () => {
   return (
@@ -49,7 +50,12 @@ const AboutMe = () => {
           borderRadius: vh * 3,
         }}
       />
-      <Button text="Next" onPress={() => {}} />
+      <Button
+        text="Next"
+        onPress={() => {
+          navigate('OptionsScreen');
+        }}
+      />
     </AppWrapper>
   );
 };

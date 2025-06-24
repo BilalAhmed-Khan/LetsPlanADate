@@ -7,6 +7,7 @@ import Text from '../../Components/Text';
 import Button from '../../Components/Button';
 import {vh} from '../../Utils/helpers';
 import Row from '../../Components/Row';
+import {navigate} from '../../Utils/navigation';
 
 const IntroductionPlayer = () => {
   return (
@@ -45,7 +46,12 @@ const IntroductionPlayer = () => {
           </View>
         </View>
       </Row>
-      <Button text="Next" onPress={() => {}} />
+      <Button
+        text="Next"
+        onPress={() => {
+          navigate('GenderPrefrence');
+        }}
+      />
     </AppWrapper>
   );
 };

@@ -5,16 +5,21 @@ import InputField from '../../Components/InputField';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import {colors} from '../../Utils/color';
 import {DialogBox} from '../../Components/Popups/DialogBox';
+import {View} from 'react-native';
+import {navigate} from '../../Utils/navigation';
 
 const ChangePassword = () => {
   const [isDialogVisible, setDialogVisible] = useState(false);
 
   const handleSignUp = () => {
+    navigate('MyProfile');
     setDialogVisible(true);
   };
   return (
     <AppWrapper scroll contentContainerStyle={{marginTop: '5%'}}>
-      <Header heading="Change Password" headingSize={20} />
+      <View>
+        <Header heading="Change Password" headingSize={20} />
+      </View>
       <InputField
         returnKeyType="done"
         name="currentPassword"

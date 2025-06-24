@@ -1,4 +1,10 @@
-import {Image, View} from 'react-native';
+import React from 'react';
+import {
+  Image,
+  View,
+  TouchableOpacity,
+  GestureResponderEvent,
+} from 'react-native';
 import {styles} from './styles';
 import Text from '../Text';
 
@@ -9,6 +15,7 @@ interface RelationshipCardProps {
   conatainerBorder?: string;
   pictureBorder?: string;
   imageBackColor?: string;
+  onPress?: (event: GestureResponderEvent) => void;
 }
 
 const RelationshipCard: React.FC<RelationshipCardProps> = ({
@@ -18,9 +25,12 @@ const RelationshipCard: React.FC<RelationshipCardProps> = ({
   conatainerBorder,
   imageBackColor,
   pictureBorder,
+  onPress,
 }) => {
   return (
-    <View
+    <TouchableOpacity
+      activeOpacity={0.7}
+      onPress={onPress}
       style={[
         styles.container,
         {
@@ -46,7 +56,7 @@ const RelationshipCard: React.FC<RelationshipCardProps> = ({
         style={styles.text}>
         {text}
       </Text>
-    </View>
+    </TouchableOpacity>
   );
 };
 

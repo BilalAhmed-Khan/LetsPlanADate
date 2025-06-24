@@ -66,6 +66,10 @@ export const images = {
     vertical: require('./Icons/vertical.png'),
     send: require('./Icons/send.png'),
     white: require('./Icons/whiteplay.png'),
+    blackminus: require('./Icons/blackminus.png'),
+    orangebell: require('./Icons/orangebell.png'),
+    blackbell: require('./Icons/blackbell.png'),
+    clock: require('./Icons/clock.png'),
   },
   main: {
     background: require('./Main/background.png'),

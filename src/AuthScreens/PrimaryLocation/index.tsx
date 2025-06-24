@@ -14,6 +14,7 @@ import {ViewStyle} from 'react-native';
 import Row from '../../Components/Row';
 import {ToggleButton} from '../../Components/ToggleButton';
 import Button from '../../Components/Button';
+import {navigate} from '../../Utils/navigation';
 
 const PrimaryLocation = () => {
   type DropdownItem = {
@@ -113,7 +114,12 @@ const PrimaryLocation = () => {
           </View>
         </View>
       </Row>
-      <Button text="Next" onPress={() => {}} />
+      <Button
+        text="Next"
+        onPress={() => {
+          navigate('MyProfile');
+        }}
+      />
     </AppWrapper>
   );
 };

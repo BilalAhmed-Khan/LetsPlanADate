@@ -10,6 +10,7 @@ import ImageGallery from '../../Components/ImageGallery';
 import VideoGallery from '../../Components/VideoGallery';
 import Button from '../../Components/Button';
 import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
+import {navigate} from '../../Utils/navigation';
 
 const MyProfile = () => {
   const image = [images.icons.man2, images.icons.man2, images.icons.man2];
@@ -22,7 +23,9 @@ const MyProfile = () => {
     <AppWrapper
       scroll
       contentContainerStyle={{paddingTop: '10%', paddingHorizontal: '5%'}}>
-      <Header heading="My Profile" weight="semibold" headingSize={20} />
+      <View>
+        <Header heading="My Profile" weight="semibold" headingSize={20} />
+      </View>
 
       <Image source={images.icons.man} style={styles.image} />
 
@@ -246,13 +249,17 @@ const MyProfile = () => {
               marginRight: 12,
             }}
             rightIcon={false}
-            onPress={() => {}}
+            onPress={() => {
+              navigate('EditProfile');
+            }}
           />
           <Button
-            text="Edit Profile"
+            text="Change Password"
             style={{width: widthPixel(164), height: heightPixel(49)}}
             rightIcon={false}
-            onPress={() => {}}
+            onPress={() => {
+              navigate('ChangePassword');
+            }}
             secondary
           />
         </Row>

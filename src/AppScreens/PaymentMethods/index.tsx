@@ -51,7 +51,9 @@ const PaymentMethods = () => {
           marginLeft: widthPixel(10),
           resizeMode: 'contain',
         }}
-        onPress={() => {}}
+        onPress={() => {
+          navigate('AppNavigation', {screen: 'ReminderScreen'});
+        }}
       />
       <PaymentCard
         txt="Paypal Pay"

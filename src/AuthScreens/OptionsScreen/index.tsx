@@ -9,6 +9,7 @@ import {colors} from '../../Utils/color';
 import Text from '../../Components/Text';
 import {OptionSelection} from '../../Components/LanguageSelection';
 import Button from '../../Components/Button';
+import {navigate} from '../../Utils/navigation';
 
 const OptionsScreen = () => {
   const [selected, setSelected] = useState('');
@@ -271,7 +272,12 @@ const OptionsScreen = () => {
           columnLayout
         />
       </View>
-      <Button text="Next" onPress={() => {}} />
+      <Button
+        text="Next"
+        onPress={() => {
+          navigate('RelationshipScreen');
+        }}
+      />
     </AppWrapper>
   );
 };

@@ -1,3 +1,4 @@
+import {View} from 'react-native';
 import BlockedUserTable from '../../Components/BlockedUserTable';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
@@ -5,7 +6,9 @@ import AppWrapper from '../../Components/Wrappers/Appwrapper';
 const BlockedUser = () => {
   return (
     <AppWrapper contentContainerStyle={{paddingTop: '10%'}} scroll>
-      <Header heading="Blocked Users" headingSize={20} />
+      <View>
+        <Header heading="Blocked Users" headingSize={20} />
+      </View>
       <BlockedUserTable />
     </AppWrapper>
   );

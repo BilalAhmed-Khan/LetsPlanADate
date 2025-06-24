@@ -22,6 +22,10 @@ import GenderPreference from '../../AuthScreens/GenderPrefrence';
 import DistancePrefernce from '../../AuthScreens/DistancePrefernce';
 import DateofBirth from '../../AuthScreens/DateofBirth';
 import AddVideos from '../../AuthScreens/AddVideos';
+import MyProfile from '../../AppScreens/MyProfile';
+import EditProfile from '../../AppScreens/EditProfile';
+import ChangePassword from '../../AppScreens/ChangePassword';
+import BlockedUser from '../../AppScreens/BlockedUser/indx';
 
 const Stack = createStackNavigator<GeneralParamList>();
 
@@ -52,6 +56,10 @@ const AuthNavigator: FC<GeneralScreenProps<'AuthNavigator'>> = ({}) => {
       <Stack.Screen name="DistancePrefernce" component={DistancePrefernce} />
       <Stack.Screen name="DateofBirth" component={DateofBirth} />
       <Stack.Screen name="AddVideos" component={AddVideos} />
+      <Stack.Screen name="MyProfile" component={MyProfile} />
+      <Stack.Screen name="EditProfile" component={EditProfile} />
+      <Stack.Screen name="ChangePassword" component={ChangePassword} />
+      <Stack.Screen name="BlockedUser" component={BlockedUser} />
     </Stack.Navigator>
   );
 };

@@ -6,6 +6,7 @@ import InputField from '../../Components/InputField';
 import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
 import {colors} from '../../Utils/color';
 import Button from '../../Components/Button';
+import {navigate} from '../../Utils/navigation';
 
 const HobbiesScreen = () => {
   const [sports, setSports] = useState<Record<string, boolean>>({});
@@ -322,7 +323,12 @@ const HobbiesScreen = () => {
           borderRadius: vh * 3,
         }}
       />
-      <Button text="Next" onPress={() => {}} />
+      <Button
+        text="Next"
+        onPress={() => {
+          navigate('LifeStyleScreen');
+        }}
+      />
     </AppWrapper>
   );
 };

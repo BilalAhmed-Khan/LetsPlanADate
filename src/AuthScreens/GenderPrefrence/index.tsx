@@ -5,6 +5,8 @@ import GenderCard from '../../Components/GenderCard';
 import {View} from 'react-native';
 import PreciseRangeSlider from '../../Components/AgeSlider';
 import {vh} from '../../Utils/helpers';
+import Button from '../../Components/Button';
+import {navigate} from '../../Utils/navigation';
 
 const GenderPreference = () => {
   const [selectedGender, setSelectedGender] = useState<
@@ -31,6 +33,12 @@ const GenderPreference = () => {
         <Header heading="Age preference" headingSize={28} showRequired />
       </View>
       <PreciseRangeSlider />
+      <Button
+        text="Next"
+        onPress={() => {
+          navigate('PrimaryLocation');
+        }}
+      />
     </AppWrapper>
   );
 };

@@ -7,6 +7,7 @@ import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import {vh, vw} from '../../Utils/helpers';
 import {AddMore} from '../../Components/AddMore';
 import Button from '../../Components/Button';
+import {navigate} from '../../Utils/navigation';
 
 const imageData = [
   {id: '1', source: images.icons.plus},
@@ -41,7 +42,13 @@ const RecentPictures = () => {
       <View style={{alignSelf: 'flex-start'}}>
         <AddMore onPress={() => {}} />
       </View>
-      <Button text="Next" onPress={() => {}} style={{marginTop: '10%'}} />
+      <Button
+        text="Next"
+        onPress={() => {
+          navigate('AddVideos');
+        }}
+        style={{marginTop: '10%'}}
+      />
     </AppWrapper>
   );
 };

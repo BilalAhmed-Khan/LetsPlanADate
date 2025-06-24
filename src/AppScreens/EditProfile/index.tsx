@@ -21,6 +21,7 @@ import {colors} from '../../Utils/color';
 import PhoneNumberTextInput from '../../Components/Phone';
 import Dropdown from '../../Components/DropDown';
 import {DialogBox} from '../../Components/Popups/DialogBox';
+import {navigate} from '../../Utils/navigation';
 
 const EditProfile = () => {
   const [isDialogVisible, setDialogVisible] = useState(false);
@@ -46,6 +47,7 @@ const EditProfile = () => {
     {id: 4, title: 'Turkish', style: {}},
   ];
   const handleprofile = () => {
+    navigate('BlockedUser');
     setDialogVisible(true);
   };
 
@@ -158,8 +160,9 @@ const EditProfile = () => {
     <AppWrapper
       scroll
       contentContainerStyle={{paddingTop: '10%', paddingHorizontal: '5%'}}>
-      <Header heading="Edit Profile" weight="semibold" headingSize={20} />
-
+      <View>
+        <Header heading="Edit Profile" weight="semibold" headingSize={20} />
+      </View>
       <Image source={images.icons.man} style={styles.image} />
 
       <View style={styles.container}>

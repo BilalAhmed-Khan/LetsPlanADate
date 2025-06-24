@@ -245,6 +245,9 @@ export type GeneralParamList = {
   ChatScreen: undefined;
   ChatDetails: undefined;
   WorkTogther: undefined;
+  ChangePassword: undefined;
+  BlockedUser: undefined;
+  ReminderScreen: undefined;
 };
 
 export type GeneralScreenProps<T extends keyof GeneralParamList> =
