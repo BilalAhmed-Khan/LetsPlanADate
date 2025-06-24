@@ -13,6 +13,8 @@ import ChatScreen from '../../AppScreens/ChatScreen';
 import ChatDetails from '../../AppScreens/ChatDetails';
 import WorkTogther from '../../AppScreens/WatchTogrther';
 import ReminderScreen from '../../AppScreens/ReminderScreen';
+import AutoReply from '../../AppScreens/AutoReply';
+import MyPurchase from '../../AppScreens/MyPurchase';
 
 const Stack = createStackNavigator<GeneralParamList>();
 
@@ -33,6 +35,8 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
       <Stack.Screen name="ChatDetails" component={ChatDetails} />
       <Stack.Screen name="WorkTogther" component={WorkTogther} />
       <Stack.Screen name="ReminderScreen" component={ReminderScreen} />
+      <Stack.Screen name="AutoReply" component={AutoReply} />
+      <Stack.Screen name="MyPurchase" component={MyPurchase} />
     </Stack.Navigator>
   );
 };

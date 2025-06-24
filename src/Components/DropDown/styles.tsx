@@ -21,6 +21,7 @@ const styles = StyleSheet.create({
     color: colors.black,
     fontSize: 16,
     flexShrink: 1,
+    height: '100%',
   },
   dropdownIcon: {
     width: 16,

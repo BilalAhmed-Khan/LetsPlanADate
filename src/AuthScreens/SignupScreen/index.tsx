@@ -138,7 +138,7 @@ const Signup = () => {
         visible={isDialogVisible}
         onClose={() => setDialogVisible(false)}
         heading="Success"
-        subheading="Account Registered successfully!!"
+        subheading="Auto Reply Save Successfully"
         status="correct"
       />
     </AppWrapper>

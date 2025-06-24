@@ -70,6 +70,9 @@ export const images = {
     orangebell: require('./Icons/orangebell.png'),
     blackbell: require('./Icons/blackbell.png'),
     clock: require('./Icons/clock.png'),
+    search: require('./Icons/search.png'),
+    coffee: require('./Icons/coffee.png'),
+    surprise: require('./Icons/surprise.png'),
   },
   main: {
     background: require('./Main/background.png'),
