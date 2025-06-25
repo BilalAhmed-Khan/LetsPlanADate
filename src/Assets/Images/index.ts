@@ -74,6 +74,7 @@ export const images = {
     coffee: require('./Icons/coffee.png'),
     surprise: require('./Icons/surprise.png'),
     people: require('./Icons/people.png'),
+    deer: require('./Icons/deer.png'),
   },
   main: {
     background: require('./Main/background.png'),

@@ -19,6 +19,7 @@ import setting from '../../AppScreens/Setting';
 import UpgradeSubscription from '../../AppScreens/UpgradeSubscription';
 import VerifyYourProfile from '../../AppScreens/VerifyourProfile';
 import HelpCenter from '../../AppScreens/HelpCenter';
+import Faqs from '../../AppScreens/Faqs';
 
 const Stack = createStackNavigator<GeneralParamList>();
 
@@ -48,6 +49,7 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
         component={UpgradeSubscription}
       />
       <Stack.Screen name="HelpCenter" component={HelpCenter} />
+      <Stack.Screen name="Faqs" component={Faqs} />
     </Stack.Navigator>
   );
 };
