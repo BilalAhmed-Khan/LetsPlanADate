@@ -73,6 +73,7 @@ export const images = {
     search: require('./Icons/search.png'),
     coffee: require('./Icons/coffee.png'),
     surprise: require('./Icons/surprise.png'),
+    people: require('./Icons/people.png'),
   },
   main: {
     background: require('./Main/background.png'),
