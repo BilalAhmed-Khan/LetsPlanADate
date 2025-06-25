@@ -17,6 +17,7 @@ import AutoReply from '../../AppScreens/AutoReply';
 import MyPurchase from '../../AppScreens/MyPurchase';
 import setting from '../../AppScreens/Setting';
 import UpgradeSubscription from '../../AppScreens/UpgradeSubscription';
+import VerifyYourProfile from '../../AppScreens/VerifyourProfile';
 
 const Stack = createStackNavigator<GeneralParamList>();
 
@@ -40,6 +41,7 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
       <Stack.Screen name="AutoReply" component={AutoReply} />
       <Stack.Screen name="MyPurchase" component={MyPurchase} />
       <Stack.Screen name="setting" component={setting} />
+      <Stack.Screen name="VerifyYourProfile" component={VerifyYourProfile} />
       <Stack.Screen
         name="UpgradeSubscription"
         component={UpgradeSubscription}
