@@ -1,25 +1,39 @@
-import {Image, TouchableOpacity, View} from 'react-native';
-import styles from './styles';
-import Row from '../Row';
-import {images} from '../../Assets/Images';
-import Text from '../Text';
 import {
-  ImageSourcePropType,
+  Image,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+  TextStyle,
   ImageStyle,
   StyleProp,
   GestureResponderEvent,
 } from 'react-native';
+import styles from './styles';
+import Row from '../Row';
+import {images} from '../../Assets/Images';
+import Text from '../Text';
 
 type PaymentCardProps = {
-  source: ImageSourcePropType;
+  source?: any;
   mainstyle?: StyleProp<ImageStyle>;
   txt: string;
   onPress?: (event: GestureResponderEvent) => void;
+  container?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
+  iconStyle?: StyleProp<ImageStyle>;
 };
 
-const PaymentCard = ({source, mainstyle, txt, onPress}: PaymentCardProps) => {
+const PaymentCard = ({
+  source,
+  mainstyle,
+  txt,
+  onPress,
+  container,
+  textStyle,
+  iconStyle,
+}: PaymentCardProps) => {
   return (
-    <TouchableOpacity style={styles.container} onPress={onPress}>
+    <TouchableOpacity style={[styles.container, container]} onPress={onPress}>
       <Row
         style={{
           justifyContent: 'space-between',
@@ -28,17 +42,20 @@ const PaymentCard = ({source, mainstyle, txt, onPress}: PaymentCardProps) => {
           paddingHorizontal: 12,
         }}>
         <Row style={{alignItems: 'center'}}>
-          <Image source={source} style={mainstyle} />
+          {source ? <Image source={source} style={mainstyle} /> : null}
           <Text
             family="JosefinSans"
             weight="semibold"
             size={16}
-            style={styles.text}>
+            style={[styles.text, textStyle]}>
             {txt}
           </Text>
         </Row>
 
-        <Image source={images.icons.doublearrow} style={styles.double} />
+        <Image
+          source={images.icons.doublearrow}
+          style={[styles.double, iconStyle]}
+        />
       </Row>
     </TouchableOpacity>
   );

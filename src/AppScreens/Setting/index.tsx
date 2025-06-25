@@ -1,0 +1,212 @@
+import React, {useState} from 'react';
+import {FlatList, View} from 'react-native';
+import Header from '../../Components/Header';
+import AppWrapper from '../../Components/Wrappers/Appwrapper';
+import PaymentCard from '../../Components/Paymentcard';
+import {DialogBox} from '../../Components/Popups/DialogBox';
+
+const cardData = [
+  {id: '1', txt: 'Boost Your Profile'},
+  {id: '2', txt: 'Become An Affiliate'},
+  {id: '3', txt: 'Who Can View My Profile'},
+  {id: '4', txt: 'Message Control'},
+  {id: '5', txt: 'Verify Your Profile'},
+  {id: '6', txt: 'Help Center'},
+  {id: '7', txt: 'Deactivate My Account'},
+  {id: '8', txt: 'Delete My Account', isDanger: true},
+  {id: '10', txt: 'Logout', isDanger: true},
+];
+
+const Setting = () => {
+  const [visibleModal, setVisibleModal] = useState<
+    | 'confirm'
+    | 'success'
+    | 'cancel'
+    | 'affiliateWarning'
+    | 'affiliateSuccess'
+    | 'affiliatecancel'
+    | 'BoostSuccess'
+    | 'Deletecancel'
+    | 'Deletesuccess'
+    | null
+  >(null);
+
+  const handleCardPress = item => {
+    if (item.txt === 'Deactivate My Account') {
+      setVisibleModal('confirm');
+    } else if (item.txt === 'Become An Affiliate') {
+      setVisibleModal('affiliateWarning');
+    } else if (item.txt === 'Boost Your Profile') {
+      setVisibleModal('BoostSuccess');
+    } else if (item.txt === 'Delete My Account') {
+      setVisibleModal('Deletecancel');
+    } else {
+      console.log(`Pressed: ${item.txt}`);
+    }
+  };
+
+  const renderItem = ({item}) => (
+    <PaymentCard
+      txt={item.txt}
+      onPress={() => handleCardPress(item)}
+      container={{
+        backgroundColor: item.isDanger ? '#F44336' : '#fff',
+      }}
+      textStyle={{
+        color: item.isDanger ? '#fff' : '#000',
+      }}
+      iconStyle={{
+        tintColor: item.isDanger ? '#fff' : '#000',
+      }}
+    />
+  );
+
+  return (
+    <AppWrapper contentContainerStyle={{paddingTop: '15%'}} scroll={false}>
+      <View>
+        <Header heading="Setting" headingSize={20} />
+      </View>
+      <FlatList
+        data={cardData}
+        renderItem={renderItem}
+        keyExtractor={item => item.id}
+        contentContainerStyle={{paddingBottom: 20}}
+        showsVerticalScrollIndicator={false}
+      />
+
+      <DialogBox
+        visible={visibleModal === 'confirm'}
+        status="warning"
+        heading="Deactivate Account"
+        subheading="Deactivating your account will remove it from being visible to other users, but your profile and all other information will still be saved. You can just log back into the account when you are ready to reactivate it again. Are you sure you want to deactivate your account?"
+        onClose={() => setVisibleModal(null)}
+        button={[
+          {
+            text: 'Yes',
+            onPress: () => setVisibleModal('success'),
+          },
+          {
+            text: 'No',
+            onPress: () => setVisibleModal('cancel'),
+            isLoading: false,
+          },
+        ]}
+      />
+
+      <DialogBox
+        visible={visibleModal === 'success'}
+        status="correct"
+        heading="Successful"
+        subheading="Account deactivated successfully!"
+        onClose={() => setVisibleModal(null)}
+        button={[
+          {
+            text: 'Ok',
+            onPress: () => setVisibleModal(null),
+          },
+        ]}
+      />
+
+      <DialogBox
+        visible={visibleModal === 'cancel'}
+        status="warning"
+        heading="Action Cancelled"
+        subheading="Deactivation was cancelled."
+        onClose={() => setVisibleModal(null)}
+        button={[
+          {
+            text: 'Ok',
+            onPress: () => setVisibleModal(null),
+          },
+        ]}
+      />
+
+      <DialogBox
+        visible={visibleModal === 'affiliateWarning'}
+        status="warning"
+        subheading="Are you sure you want to become an affiliate? This will allow you to promote our services and earn commissions."
+        onClose={() => setVisibleModal(null)}
+        button={[
+          {
+            text: 'Yes',
+            onPress: () => setVisibleModal('affiliateSuccess'),
+          },
+          {
+            text: 'No',
+            onPress: () => setVisibleModal('affiliatecancel'),
+          },
+        ]}
+      />
+
+      <DialogBox
+        visible={visibleModal === 'affiliateSuccess'}
+        status="correct"
+        subheading="Your request has been sent to the admin. After the admin's approval you
+ will get the affiliate link to use."
+        onClose={() => setVisibleModal(null)}
+        button={[
+          {
+            text: 'Done',
+            onPress: () => setVisibleModal(null),
+          },
+        ]}
+      />
+      <DialogBox
+        visible={visibleModal === 'affiliatecancel'}
+        status="warning"
+        subheading="Boost profile helps you elevate
+ your profile to the top. If 
+you click on Boost, 
+it will be applied to your profile. 
+Do you want to boost it now?"
+        onClose={() => setVisibleModal(null)}
+        button={[
+          {
+            text: 'Ok',
+            onPress: () => setVisibleModal(null),
+          },
+        ]}
+      />
+      <DialogBox
+        visible={visibleModal === 'BoostSuccess'}
+        status="correct"
+        heading="Successful"
+        subheading="Your profile is now on Boost!"
+        onClose={() => setVisibleModal(null)}
+      />
+      <DialogBox
+        visible={visibleModal === 'Deletecancel'}
+        status="warning"
+        heading="Delete Account"
+        subheading="Deleting the account is permanent and all of your profile information, messages, matches and everything else will be deleted. Are you sure you want to delete your account? "
+        onClose={() => setVisibleModal(null)}
+        button={[
+          {
+            text: 'Yes',
+            onPress: () => setVisibleModal('Deletesuccess'),
+          },
+          {
+            text: 'No',
+            onPress: () => setVisibleModal(null),
+            isLoading: false,
+          },
+        ]}
+      />
+      <DialogBox
+        visible={visibleModal === 'Deletesuccess'}
+        status="correct"
+        heading="Successful"
+        subheading="Account deleted Successfully!"
+        onClose={() => setVisibleModal(null)}
+        button={[
+          {
+            text: 'Done',
+            onPress: () => setVisibleModal(null),
+          },
+        ]}
+      />
+    </AppWrapper>
+  );
+};
+
+export default Setting;

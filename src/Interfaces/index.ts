@@ -250,6 +250,7 @@ export type GeneralParamList = {
   ReminderScreen: undefined;
   AutoReply: undefined;
   MyPurchase: undefined;
+  setting: undefined;
 };
 
 export type GeneralScreenProps<T extends keyof GeneralParamList> =

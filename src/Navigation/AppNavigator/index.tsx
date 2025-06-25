@@ -15,6 +15,7 @@ import WorkTogther from '../../AppScreens/WatchTogrther';
 import ReminderScreen from '../../AppScreens/ReminderScreen';
 import AutoReply from '../../AppScreens/AutoReply';
 import MyPurchase from '../../AppScreens/MyPurchase';
+import setting from '../../AppScreens/Setting';
 
 const Stack = createStackNavigator<GeneralParamList>();
 
@@ -37,6 +38,7 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
       <Stack.Screen name="ReminderScreen" component={ReminderScreen} />
       <Stack.Screen name="AutoReply" component={AutoReply} />
       <Stack.Screen name="MyPurchase" component={MyPurchase} />
+      <Stack.Screen name="setting" component={setting} />
     </Stack.Navigator>
   );
 };
