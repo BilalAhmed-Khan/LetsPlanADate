@@ -1,5 +1,5 @@
 import {createStackNavigator} from '@react-navigation/stack';
-import {FC} from 'react';
+import {Component, FC} from 'react';
 // import DrawerNavigator from '../DrawerNavigator';
 import {GeneralParamList, GeneralScreenProps} from '../../Interfaces';
 import Homepage from '../../AppScreens/HomePage';
@@ -18,6 +18,7 @@ import MyPurchase from '../../AppScreens/MyPurchase';
 import setting from '../../AppScreens/Setting';
 import UpgradeSubscription from '../../AppScreens/UpgradeSubscription';
 import VerifyYourProfile from '../../AppScreens/VerifyourProfile';
+import HelpCenter from '../../AppScreens/HelpCenter';
 
 const Stack = createStackNavigator<GeneralParamList>();
 
@@ -46,6 +47,7 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
         name="UpgradeSubscription"
         component={UpgradeSubscription}
       />
+      <Stack.Screen name="HelpCenter" component={HelpCenter} />
     </Stack.Navigator>
   );
 };
