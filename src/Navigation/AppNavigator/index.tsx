@@ -24,9 +24,9 @@ import PrivacyPolicy from '../../AppScreens/PrivacyPolicy';
 import AffiliateLink from '../../AppScreens/AffiliateLink';
 import HideProfile from '../../AppScreens/HideProfile';
 import MessageControl from '../../AppScreens/MessageControl';
-import ContactUs from '../../AppScreens/TermOfUse';
 import TermOfUse from '../../AppScreens/TermOfUse';
 import AboutUs from '../../AppScreens/AboutUs';
+import ContactUs from '../../AppScreens/ContactUs';
 
 const Stack = createStackNavigator<GeneralParamList>();
 
