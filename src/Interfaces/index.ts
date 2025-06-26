@@ -258,6 +258,7 @@ export type GeneralParamList = {
   PrivacyPolicy: undefined;
   AffiliateLink: undefined;
   HideProfile: undefined;
+  MessageControl: undefined;
 };
 
 export type GeneralScreenProps<T extends keyof GeneralParamList> =

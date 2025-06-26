@@ -6,6 +6,7 @@ export const styles = StyleSheet.create({
   container: {
     padding: heightPixel(10),
     // backgroundColor: 'red',
+    width: '100%',
   },
   title: {
     textAlign: 'left',

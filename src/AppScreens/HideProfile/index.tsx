@@ -17,7 +17,7 @@ const HideProfile = () => {
         <Header heading="Hide Profile" headingSize={20} weight="semibold" />
       </View>
       <View style={styles.container}>
-        <Row style={{width: '100%'}}>
+        <Row style={{width: '100%'}} align="flex-start">
           <Text
             family="PlusJakartaSans"
             size={14}
