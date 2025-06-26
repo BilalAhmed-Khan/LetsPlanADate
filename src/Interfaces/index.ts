@@ -190,7 +190,7 @@ export type GeneralParamList = {
       | 'MothersProfile'
       | 'ForgotOptions';
   };
-  AppNavigation: {screen: 'DrawerNavigation'};
+  AppNavigation: {screen: 'BottomNavigation' | 'DrawerNavigation'};
   Signup: undefined;
   Login: undefined;
   GenderScreen: undefined;
@@ -219,7 +219,7 @@ export type GeneralParamList = {
     screen: 'BottomNavigation' | 'NotificationStack' | 'AboutUsStack';
   };
   BottomNavigation: {
-    screen: 'HomeStack' | 'Settingstack' | 'ChatStack' | 'ProfileStack';
+    screen: 'HomeStack' | 'ChatStack' | 'ProfileStack' | 'SettingsStack';
   };
   AgreementNavigation: {screen: 'Terms & Conditions' | 'Privacy Policy'};
   'Terms & Conditions': undefined;

@@ -6,9 +6,9 @@ import {images} from '../../Assets/Images';
 
 const icons = {
   Home: images.icons.home,
-  Chat: images.icons.setting,
-  Subscription: images.icons.chat,
+  Chat: images.icons.chat,
   Profile: images.icons.profile,
+  Settings: images.icons.setting,
 };
 
 const CustomBottom = ({
@@ -61,13 +61,13 @@ const CustomBottom = ({
             <View
               style={[
                 styles.icon_box,
-                isFocused && {backgroundColor: colors.primary},
+                isFocused && {backgroundColor: colors.orange},
               ]}>
               <Image
                 source={icons[label]}
                 style={[
                   styles.iconStyle,
-                  {tintColor: isFocused ? colors.secondary : colors.primary},
+                  {tintColor: isFocused ? colors.secondary : colors.gray},
                 ]}
               />
             </View>

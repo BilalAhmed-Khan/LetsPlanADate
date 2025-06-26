@@ -70,7 +70,7 @@ const Setting = () => {
         data={cardData}
         renderItem={renderItem}
         keyExtractor={item => item.id}
-        contentContainerStyle={{paddingBottom: 20}}
+        contentContainerStyle={{paddingBottom: 90}}
         showsVerticalScrollIndicator={false}
       />
 

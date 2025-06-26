@@ -1,6 +1,5 @@
-import {colors} from '@Utils/color';
-import {heightPixel, vh, vw} from '@Utils/helpers';
 import {StyleSheet} from 'react-native';
+import { heightPixel, vh, vw } from '../../Utils/helpers';
 
 export const styles = StyleSheet.create({
   buttonStyle: {
@@ -15,7 +14,7 @@ export const styles = StyleSheet.create({
     resizeMode: 'contain',
   },
   topView: {
-    backgroundColor: colors.white,
+    backgroundColor: "white",
     height: vh * 0.5,
     width: vw * 8,
     borderBottomRightRadius: vh,
@@ -27,7 +26,7 @@ export const styles = StyleSheet.create({
     width: heightPixel(50),
     height: heightPixel(50),
     borderRadius: heightPixel(25),
-    backgroundColor: colors.white,
+    backgroundColor: "white",
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -42,6 +41,6 @@ export const styles = StyleSheet.create({
     width: '90%',
     justifyContent: 'space-evenly',
     boxShadow: '0px 4px 10px rgba(0, 0, 0, 0.25)',
-    shadowColor: colors.black,
+    shadowColor: "black",
   },
 });
