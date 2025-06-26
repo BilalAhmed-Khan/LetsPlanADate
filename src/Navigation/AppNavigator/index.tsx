@@ -24,7 +24,9 @@ import PrivacyPolicy from '../../AppScreens/PrivacyPolicy';
 import AffiliateLink from '../../AppScreens/AffiliateLink';
 import HideProfile from '../../AppScreens/HideProfile';
 import MessageControl from '../../AppScreens/MessageControl';
-import ContactUs from '../../AppScreens/ContactUs';
+import ContactUs from '../../AppScreens/TermOfUse';
+import TermOfUse from '../../AppScreens/TermOfUse';
+import AboutUs from '../../AppScreens/AboutUs';
 
 const Stack = createStackNavigator<GeneralParamList>();
 
@@ -60,6 +62,8 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
       <Stack.Screen name="HideProfile" component={HideProfile} />
       <Stack.Screen name="MessageControl" component={MessageControl} />
       <Stack.Screen name="ContactUs" component={ContactUs} />
+      <Stack.Screen name="TermOfUse" component={TermOfUse} />
+      <Stack.Screen name="AboutUs" component={AboutUs} />
     </Stack.Navigator>
   );
 };

@@ -75,6 +75,9 @@ export const images = {
     surprise: require('./Icons/surprise.png'),
     people: require('./Icons/people.png'),
     deer: require('./Icons/deer.png'),
+    x: require('./Icons/x.png'),
+    instagram: require('./Icons/instagram.png'),
+    indeed: require('./Icons/indeed.png'),
   },
   main: {
     background: require('./Main/background.png'),

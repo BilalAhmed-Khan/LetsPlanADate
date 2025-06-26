@@ -4,9 +4,11 @@ import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import {styles} from './styles';
 import Text from '../../Components/Text';
 import Row from '../../Components/Row';
-import {widthPixel} from '../../Utils/helpers';
+import {heightPixel, widthPixel} from '../../Utils/helpers';
+import AppIcons from '../../Components/AppIcons';
+import {images} from '../../Assets/Images';
 
-const ContactUs = () => {
+const TermOfUse = () => {
   return (
     <AppWrapper contentContainerStyle={{paddingTop: '15%'}} scroll>
       <View>
@@ -40,8 +42,23 @@ const ContactUs = () => {
           </Text>
           <View style={styles.line2}></View>
         </Row>
+        <Row align="center" justify="center">
+          <AppIcons source={images.icons.facebook} />
+          <AppIcons
+            source={images.icons.x}
+            image={{width: widthPixel(20.5), height: heightPixel(21)}}
+          />
+          <AppIcons
+            source={images.icons.instagram}
+            image={{width: widthPixel(26), height: heightPixel(26)}}
+          />
+          <AppIcons
+            source={images.icons.indeed}
+            image={{width: widthPixel(24), height: heightPixel(24)}}
+          />
+        </Row>
       </View>
     </AppWrapper>
   );
 };
-export default ContactUs;
+export default TermOfUse;
