@@ -20,6 +20,7 @@ import UpgradeSubscription from '../../AppScreens/UpgradeSubscription';
 import VerifyYourProfile from '../../AppScreens/VerifyourProfile';
 import HelpCenter from '../../AppScreens/HelpCenter';
 import Faqs from '../../AppScreens/Faqs';
+import PrivacyPolicy from '../../AppScreens/PrivacyPolicy';
 
 const Stack = createStackNavigator<GeneralParamList>();
 
@@ -44,6 +45,7 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
       <Stack.Screen name="MyPurchase" component={MyPurchase} />
       <Stack.Screen name="setting" component={setting} />
       <Stack.Screen name="VerifyYourProfile" component={VerifyYourProfile} />
+      <Stack.Screen name="PrivacyPolicy" component={PrivacyPolicy} />
       <Stack.Screen
         name="UpgradeSubscription"
         component={UpgradeSubscription}

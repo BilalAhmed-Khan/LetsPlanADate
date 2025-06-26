@@ -255,6 +255,7 @@ export type GeneralParamList = {
   VerifyYourProfile: undefined;
   HelpCenter: undefined;
   Faqs: undefined;
+  PrivacyPolicy: undefined;
 };
 
 export type GeneralScreenProps<T extends keyof GeneralParamList> =
