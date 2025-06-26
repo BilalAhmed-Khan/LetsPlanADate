@@ -22,6 +22,7 @@ import HelpCenter from '../../AppScreens/HelpCenter';
 import Faqs from '../../AppScreens/Faqs';
 import PrivacyPolicy from '../../AppScreens/PrivacyPolicy';
 import AffiliateLink from '../../AppScreens/AffiliateLink';
+import HideProfile from '../../AppScreens/HideProfile';
 
 const Stack = createStackNavigator<GeneralParamList>();
 
@@ -54,6 +55,7 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
       <Stack.Screen name="HelpCenter" component={HelpCenter} />
       <Stack.Screen name="Faqs" component={Faqs} />
       <Stack.Screen name="AffiliateLink" component={AffiliateLink} />
+      <Stack.Screen name="HideProfile" component={HideProfile} />
     </Stack.Navigator>
   );
 };
