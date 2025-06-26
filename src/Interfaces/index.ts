@@ -260,6 +260,7 @@ export type GeneralParamList = {
   HideProfile: undefined;
   MessageControl: undefined;
   TermOfUse: undefined;
+  Notifications: undefined;
 };
 
 export type GeneralScreenProps<T extends keyof GeneralParamList> =

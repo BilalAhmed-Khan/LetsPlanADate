@@ -27,6 +27,7 @@ import MessageControl from '../../AppScreens/MessageControl';
 import TermOfUse from '../../AppScreens/TermOfUse';
 import AboutUs from '../../AppScreens/AboutUs';
 import ContactUs from '../../AppScreens/ContactUs';
+import Notifications from '../../AppScreens/Notifications';
 
 const Stack = createStackNavigator<GeneralParamList>();
 
@@ -64,6 +65,7 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
       <Stack.Screen name="ContactUs" component={ContactUs} />
       <Stack.Screen name="TermOfUse" component={TermOfUse} />
       <Stack.Screen name="AboutUs" component={AboutUs} />
+      <Stack.Screen name="Notifications" component={Notifications} />
     </Stack.Navigator>
   );
 };

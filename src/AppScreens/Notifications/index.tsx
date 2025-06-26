@@ -1,0 +1,89 @@
+import React, {useState} from 'react';
+import {FlatList, TouchableOpacity, View} from 'react-native';
+import Header from '../../Components/Header';
+import AppWrapper from '../../Components/Wrappers/Appwrapper';
+import Text from '../../Components/Text';
+import Row from '../../Components/Row';
+import Dropdown from '../../Components/DropDown';
+import {heightPixel, widthPixel} from '../../Utils/helpers';
+import {styles} from './styles';
+import NotificationCard from '../../Components/NotificationCard';
+
+type DropdownItem = {
+  id: string | number;
+  title: string;
+  style: object;
+};
+
+const dropdownItems: DropdownItem[] = [
+  {id: 1, title: 'All', style: {}},
+  {id: 2, title: 'Read', style: {}},
+  {id: 3, title: 'Unread', style: {}},
+];
+
+const Notifications = () => {
+  const [selectedItem, setSelectedItem] = useState<DropdownItem | null>(
+    dropdownItems[0],
+  );
+
+  const notificationsData = [
+    {id: '1', desc: 'Notification 1', date: '2024-06-01', time: '10:00 AM'},
+    {id: '2', desc: 'Notification 2', date: '2024-06-02', time: '11:00 AM'},
+  ];
+
+  const renderNotification = ({item}: {item: any}) => (
+    <NotificationCard
+      desc={item.desc}
+      date={item.date}
+      time={item.time}
+      onMarkUnread={() => console.log('Marked as unread:', item.id)}
+    />
+  );
+
+  return (
+    <AppWrapper contentContainerStyle={{paddingTop: '15%'}} scroll>
+      <View>
+        <Header heading="Notification" headingSize={20} weight="semibold" />
+      </View>
+
+      <Row
+        style={{
+          marginVertical: 20,
+        }}>
+        <View style={{flex: 1}}>
+          <Text size={14} weight="medium" style={{marginBottom: 8}}>
+            Showing
+          </Text>
+          <Dropdown
+            items={dropdownItems}
+            selectedItem={selectedItem}
+            onItemSelect={item => setSelectedItem(item)}
+            placeholder="All"
+            style={{
+              width: widthPixel(126),
+              height: heightPixel(40),
+              justifyContent: 'center',
+              paddingHorizontal: 10,
+              right: 70,
+            }}
+          />
+        </View>
+        <TouchableOpacity>
+          <Text style={styles.mark}>Mark All as Read</Text>
+        </TouchableOpacity>
+      </Row>
+
+      <View style={styles.container}>
+        <FlatList
+          data={notificationsData}
+          keyExtractor={item => item.id}
+          renderItem={renderNotification}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{paddingBottom: 20}}
+        />
+      </View>
+    </AppWrapper>
+  );
+};
+
+export default Notifications;
