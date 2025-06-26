@@ -34,6 +34,48 @@ const AffiliateLink = () => {
           $5 per subscription
         </Text>
       </View>
+      <View style={styles.whiteConatiner}>
+        <Text weight="semibold" size={18}>
+          My Earned Commission
+        </Text>
+        <Text
+          weight="semibold"
+          size={14}
+          family="PlusJakartaSans"
+          style={{marginTop: heightPixel(10)}}>
+          Commission
+        </Text>
+        <Text
+          family="PlusJakartaSans"
+          size={13}
+          style={{marginTop: heightPixel(10)}}>
+          $5
+        </Text>
+        <Text
+          family="PlusJakartaSans"
+          weight="semibold"
+          style={{marginTop: heightPixel(10)}}>
+          This month generated Commission:
+        </Text>
+        <Text
+          family="PlusJakartaSans"
+          size={13}
+          style={{marginTop: heightPixel(10)}}>
+          $78
+        </Text>
+        <Text
+          family="PlusJakartaSans"
+          weight="semibold"
+          style={{marginTop: heightPixel(10)}}>
+          Total Commission till now:
+        </Text>
+        <Text
+          family="PlusJakartaSans"
+          size={13}
+          style={{marginTop: heightPixel(10)}}>
+          $200
+        </Text>
+      </View>
     </AppWrapper>
   );
 };

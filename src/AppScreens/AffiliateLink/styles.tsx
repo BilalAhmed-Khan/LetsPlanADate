@@ -185,14 +185,14 @@ export const styles = StyleSheet.create({
     marginBottom: vh * 2,
   },
   whiteConatiner: {
-    width: widthPixel(355),
+    width: widthPixel(333),
     borderRadius: widthPixel(20),
-    height: heightPixel(340),
+    height: heightPixel(244),
     borderWidth: 1.5,
     borderColor: '#1B9EF6',
     backgroundColor: '#FFFFFF',
     marginTop: vh * 2,
-    padding: vh,
+    padding: heightPixel(20),
     // alignSelf: 'center',
   },
   other: {
