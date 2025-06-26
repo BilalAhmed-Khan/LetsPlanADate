@@ -52,7 +52,7 @@ const PaymentMethods = () => {
           resizeMode: 'contain',
         }}
         onPress={() => {
-          navigate('AppNavigation', {screen: 'PrivacyPolicy'});
+          navigate('AppNavigation', {screen: 'AffiliateLink'});
         }}
       />
       <PaymentCard
