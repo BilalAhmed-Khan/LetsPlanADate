@@ -25,25 +25,45 @@ const Notifications = () => {
   const [selectedItem, setSelectedItem] = useState<DropdownItem | null>(
     dropdownItems[0],
   );
+  const [notifications, setNotifications] = useState([
+    {
+      id: '1',
+      desc: 'Notification 1',
+      date: '2024-06-01',
+      time: '10:00 AM',
+      isRead: false,
+    },
+    {
+      id: '2',
+      desc: 'Notification 2',
+      date: '2024-06-02',
+      time: '11:00 AM',
+      isRead: true,
+    },
+  ]);
 
-  const notificationsData = [
-    {id: '1', desc: 'Notification 1', date: '2024-06-01', time: '10:00 AM'},
-    {id: '2', desc: 'Notification 2', date: '2024-06-02', time: '11:00 AM'},
-  ];
+  const toggleReadStatus = (id: string) => {
+    setNotifications(prev =>
+      prev.map(item =>
+        item.id === id ? {...item, isRead: !item.isRead} : item,
+      ),
+    );
+  };
 
   const renderNotification = ({item}: {item: any}) => (
     <NotificationCard
       desc={item.desc}
       date={item.date}
       time={item.time}
-      onMarkUnread={() => console.log('Marked as unread:', item.id)}
+      isRead={item.isRead}
+      onToggleRead={() => toggleReadStatus(item.id)}
     />
   );
 
   return (
     <AppWrapper contentContainerStyle={{paddingTop: '15%'}} scroll>
       <View>
-        <Header heading="Notification" headingSize={20} weight="semibold" />
+        <Header heading="Notifications" headingSize={20} weight="semibold" />
       </View>
 
       <Row
@@ -75,7 +95,7 @@ const Notifications = () => {
 
       <View style={styles.container}>
         <FlatList
-          data={notificationsData}
+          data={notifications}
           keyExtractor={item => item.id}
           renderItem={renderNotification}
           showsVerticalScrollIndicator={false}

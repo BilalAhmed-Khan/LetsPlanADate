@@ -3,7 +3,7 @@ import {heightPixel, widthPixel} from '../../Utils/helpers';
 
 export const styles = StyleSheet.create({
   container: {
-    width: widthPixel(330),
+    width: widthPixel(333),
     height: heightPixel(100),
     backgroundColor: 'white',
     borderColor: '#1B9EF6',

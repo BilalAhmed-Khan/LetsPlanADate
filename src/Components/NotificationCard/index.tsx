@@ -2,20 +2,22 @@ import React from 'react';
 import {View, Image, TouchableOpacity} from 'react-native';
 import Text from '../Text';
 import {styles} from './styles';
-import {images} from '../../Assets/Images'; // Make sure icons exist here
+import {images} from '../../Assets/Images';
 
 type NotificationCardProps = {
   desc: string;
   date: string;
   time: string;
-  onMarkUnread: () => void;
+  isRead: boolean;
+  onToggleRead: () => void;
 };
 
 const NotificationCard: React.FC<NotificationCardProps> = ({
   desc,
   date,
   time,
-  onMarkUnread,
+  isRead,
+  onToggleRead,
 }) => {
   return (
     <View style={styles.container}>
@@ -38,12 +40,10 @@ const NotificationCard: React.FC<NotificationCardProps> = ({
           </Text>
         </View>
 
-        <TouchableOpacity onPress={onMarkUnread}>
-          <TouchableOpacity>
-            <Text size={12} style={styles.mark}>
-              mark as all read
-            </Text>
-          </TouchableOpacity>
+        <TouchableOpacity onPress={onToggleRead}>
+          <Text size={12} style={styles.mark}>
+            {isRead ? 'Mark as Unread' : 'Mark as Read'}
+          </Text>
         </TouchableOpacity>
       </View>
     </View>
