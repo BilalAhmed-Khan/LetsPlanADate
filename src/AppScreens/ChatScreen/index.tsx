@@ -44,7 +44,6 @@ const ChatScreen = () => {
   return (
     <AppWrapper scroll contentContainerStyle={{paddingTop: '10%'}}>
       <View>
-        <Header heading="Chats" headingSize={20} weight="semibold" />
       </View>
       <Row
         style={{width: '100%', marginTop: heightPixel(20)}}

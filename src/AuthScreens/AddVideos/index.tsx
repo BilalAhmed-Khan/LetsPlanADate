@@ -20,7 +20,7 @@ const imageData = [
 
 const AddVideos = () => {
   return (
-    <AppWrapper scroll={false} contentContainerStyle={{paddingTop: '25%'}}>
+    <AppWrapper scroll={false} contentContainerStyle={{paddingTop: '2%'}}>
       <Header
         heading="Add Your Recent pictures"
         headingSize={28}

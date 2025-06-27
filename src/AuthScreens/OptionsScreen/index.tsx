@@ -49,7 +49,7 @@ const OptionsScreen = () => {
   ];
 
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '25%'}} scroll>
+    <AppWrapper contentContainerStyle={{paddingTop: '2%'}} scroll>
       <View>
         <Header
           heading="What else makes you, you?"

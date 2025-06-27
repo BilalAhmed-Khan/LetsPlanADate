@@ -37,7 +37,7 @@ const LifeStyleScreen = () => {
   ];
 
   return (
-    <AppWrapper scroll contentContainerStyle={{paddingTop: '25%'}}>
+    <AppWrapper scroll contentContainerStyle={{paddingTop: '2%'}}>
       <Header heading="Let's talk about lifestyle habits" />
 
       <View style={{marginBottom: vh}}>

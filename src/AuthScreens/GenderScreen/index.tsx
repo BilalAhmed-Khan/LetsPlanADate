@@ -13,7 +13,7 @@ const GenderScreen = () => {
   >(null);
 
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '25%'}}>
+    <AppWrapper contentContainerStyle={{paddingTop: '2%'}}>
       <Header heading="More About Your Gender" showRequired subheading="" />
       <GenderCard
         selectedGender={selectedGender}

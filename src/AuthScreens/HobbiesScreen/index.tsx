@@ -147,7 +147,7 @@ const HobbiesScreen = () => {
   ];
 
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '10%'}}>
+    <AppWrapper contentContainerStyle={{paddingTop: '2%'}}>
       <Header heading="Your Hobbies and Interests" subheading="" />
 
       <OptionSelection

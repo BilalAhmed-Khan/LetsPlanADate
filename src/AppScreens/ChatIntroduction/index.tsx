@@ -10,14 +10,9 @@ import { navigate } from '../../Utils/navigation';
 
 const ChatIntroduction = () => {
   return (
-    <AppWrapper scroll contentContainerStyle={{paddingTop: '10%'}}>
+    <AppWrapper scroll contentContainerStyle={{paddingTop: '2%'}}>
       <View>
-        <Header
-          heading="Chat"
-          headingSize={20}
-          family="JosefinSans"
-          weight="semibold"
-        />
+   
       </View>
       <Image source={images.icons.doublechat} style={styles.dummy} />
       <Text

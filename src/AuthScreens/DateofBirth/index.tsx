@@ -10,7 +10,7 @@ import {navigate} from '../../Utils/navigation';
 
 const DateofBirth = () => {
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '25%'}}>
+    <AppWrapper contentContainerStyle={{paddingTop: '2%'}}>
       <View style={{marginLeft: vh}}>
         <Header
           heading="Your Date of Birth"

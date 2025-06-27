@@ -1,0 +1,123 @@
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { colors } from "../../Utils/color";
+import { heightPixel, widthPixel } from "../../Utils/helpers";
+import Text from "../Text";
+
+const DrawerItem = ({ label, onPress, isFocused }: any) => {
+
+    return (
+        <TouchableOpacity
+            onPress={onPress}
+            accessibilityRole="button"
+            style={[styles.drawerItem, isFocused && styles.activeItem]}
+        >
+            <View style={[styles.dot, isFocused && styles.activeDot]}></View>
+            <Text 
+                size={16} 
+                weight={isFocused ? "semibold" : "regular"}
+                family="JosefinSans"
+                style={[styles.itemText, isFocused && styles.activeText]}
+            >
+                {label}
+            </Text>
+        </TouchableOpacity>
+    )
+}
+
+const DrawerItemList = ({ opacity, state, descriptors, navigation }: any) => {
+
+    return (
+        <View style={styles.container}>
+            {state.routes.map((route: any, index: number) => {
+                const isFocused = state.index === index;
+                const { options } = descriptors[route.key];
+
+                const onPress = () => {
+                    const event = navigation.emit({
+                        type: 'tabPress',
+                        target: route.key,
+                    })
+                    if (!isFocused && !event.defaultPrevented) {
+                        navigation.navigate(route.name);
+                    }
+                }
+
+                return (
+                    <DrawerItem key={index}
+                        index={index}
+                        label={options.title}
+                        onPress={onPress}
+                        isFocused={isFocused}
+                        styles={styles}
+                        opacity={opacity}
+                        Icon={options.drawerIcon}
+                    />
+                )
+            })}
+            <TouchableOpacity
+                onPress={(() => { })}
+                accessibilityRole="button"
+                style={[styles.drawerItem, styles.logoutItem]}
+            >
+                <View style={[styles.dot, styles.logoutDot]}></View>
+                <Text 
+                    size={16} 
+                    weight="regular"
+                    family="JosefinSans"
+                    style={styles.logoutText}
+                >
+                    Log Out
+                </Text>
+            </TouchableOpacity>
+        </View>
+    )
+}
+
+const styles = StyleSheet.create({
+    container: {
+        paddingTop: heightPixel(20),
+    },
+    drawerItem: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        width: "100%",
+        paddingVertical: heightPixel(12),
+        paddingHorizontal: widthPixel(16),
+        marginBottom: heightPixel(8),
+        borderRadius: heightPixel(8),
+    },
+    activeItem: {
+        backgroundColor: colors.primary,
+    },
+    dot: {
+        width: heightPixel(8),
+        height: heightPixel(8),
+        borderRadius: heightPixel(4),
+        backgroundColor: colors.gray,
+        marginRight: widthPixel(12),
+    },
+    activeDot: {
+        backgroundColor: colors.black,
+    },
+    logoutDot: {
+        backgroundColor: colors.orange,
+    },
+    itemText: {
+        color: colors.black,
+        flex: 1,
+    },
+    activeText: {
+        color: colors.black,
+    },
+    logoutItem: {
+        marginTop: heightPixel(20),
+        borderTopWidth: 1,
+        borderTopColor: colors.lightGray,
+        paddingTop: heightPixel(20),
+    },
+    logoutText: {
+        color: colors.orange,
+    },
+})
+
+export default DrawerItemList;

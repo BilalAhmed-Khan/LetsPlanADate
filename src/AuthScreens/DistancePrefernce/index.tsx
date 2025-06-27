@@ -8,7 +8,7 @@ import {navigate} from '../../Utils/navigation';
 
 const DistancePrefernce = () => {
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '25%'}}>
+    <AppWrapper contentContainerStyle={{paddingTop: '2%'}}>
       <View>
         <Header
           heading="Your Distance Preference "

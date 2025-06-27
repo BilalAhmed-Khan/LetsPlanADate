@@ -1,7 +1,10 @@
-import {View} from 'react-native';
+import {Image, View} from 'react-native';
 import Row from '../Row';
 import Text from '../Text';
 import {styles} from './styles';
+import React from 'react';
+import { heightPixel, widthPixel } from '../../Utils/helpers';
+import { images } from '../../Assets/Images';
 
 interface HeaderProps {
   heading: string;

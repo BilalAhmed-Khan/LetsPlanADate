@@ -43,7 +43,7 @@ const RelationshipScreen = () => {
   ];
 
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '25%'}}>
+    <AppWrapper contentContainerStyle={{paddingTop: '2%'}}>
       <Header
         heading="The type of relationship I'm looking for."
         subheading="Lorem ipsum dolor sit amet, consectetur adipiscing"

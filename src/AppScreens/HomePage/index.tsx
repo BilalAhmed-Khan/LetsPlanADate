@@ -17,7 +17,7 @@ const Homepage = () => {
     setDialogVisible(true);
   };
   return (
-    <AppWrapper scroll contentContainerStyle={{paddingTop: '15%'}}>
+    <AppWrapper scroll contentContainerStyle={{paddingTop: '2%'}}>
       <Row>
         <TouchableOpacity
           onPress={() => {

@@ -11,7 +11,7 @@ import {navigate} from '../../Utils/navigation';
 
 const AboutMe = () => {
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '25%'}}>
+    <AppWrapper contentContainerStyle={{paddingTop: '2%'}}>
       <Header
         heading="About Me"
         subheading="Share a brief introduction about yourself"
