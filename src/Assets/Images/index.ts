@@ -78,6 +78,8 @@ export const images = {
     x: require('./Icons/x.png'),
     instagram: require('./Icons/instagram.png'),
     indeed: require('./Icons/indeed.png'),
+    dante: require('./Icons/dante.png'),
+    filter: require('./Icons/filter.png'),
   },
   main: {
     background: require('./Main/background.png'),
