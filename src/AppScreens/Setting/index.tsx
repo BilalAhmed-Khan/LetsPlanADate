@@ -4,6 +4,7 @@ import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import PaymentCard from '../../Components/Paymentcard';
 import {DialogBox} from '../../Components/Popups/DialogBox';
+import { widthPixel } from '../../Utils/helpers';
 
 const cardData = [
   {id: '1', txt: 'Boost Your Profile'},
@@ -62,7 +63,7 @@ const Setting = () => {
   );
 
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '2%'}} scroll={false}>
+    <AppWrapper contentContainerStyle={{paddingTop: '2%',paddingBottom:widthPixel(90)}} scroll={false}>
       <FlatList
         data={cardData}
         renderItem={renderItem}
