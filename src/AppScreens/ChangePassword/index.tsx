@@ -16,10 +16,8 @@ const ChangePassword = () => {
     setDialogVisible(true);
   };
   return (
-    <AppWrapper scroll contentContainerStyle={{marginTop: '5%'}}>
-      <View>
-        <Header heading="Change Password" headingSize={20} />
-      </View>
+    <AppWrapper scroll contentContainerStyle={{paddingTop: '2%'}}>
+   
       <InputField
         returnKeyType="done"
         name="currentPassword"

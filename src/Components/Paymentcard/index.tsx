@@ -12,6 +12,7 @@ import styles from './styles';
 import Row from '../Row';
 import {images} from '../../Assets/Images';
 import Text from '../Text';
+import {widthPixel} from '../../Utils/helpers';
 
 type PaymentCardProps = {
   source?: any;
@@ -35,19 +36,21 @@ const PaymentCard = ({
   return (
     <TouchableOpacity style={[styles.container, container]} onPress={onPress}>
       <Row
+        justify="space-between"
+        align="center"
         style={{
-          justifyContent: 'space-between',
-          alignItems: 'center',
           flex: 1,
-          paddingHorizontal: 12,
+          paddingHorizontal: widthPixel(12),
         }}>
-        <Row style={{alignItems: 'center'}}>
-          {source ? <Image source={source} style={mainstyle} /> : null}
+        <Row align="center">
+          {source ? (
+            <Image source={source} style={[styles.image, mainstyle]} />
+          ) : null}
           <Text
             family="JosefinSans"
             weight="semibold"
             size={16}
-            style={[styles.text, textStyle]}>
+            style={[textStyle]}>
             {txt}
           </Text>
         </Row>

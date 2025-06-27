@@ -14,7 +14,7 @@ const GenderPreference = () => {
   >(null);
 
   return (
-    <AppWrapper scroll contentContainerStyle={{paddingTop: '25%'}}>
+    <AppWrapper scroll contentContainerStyle={{paddingTop: '2%'}}>
       <Header
         heading="More About Your Gender Preference"
         headingSize={28}

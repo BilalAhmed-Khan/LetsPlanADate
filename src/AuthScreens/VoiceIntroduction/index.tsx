@@ -10,7 +10,7 @@ import {navigate} from '../../Utils/navigation';
 
 const VoiceIntroduction = () => {
   return (
-    <AppWrapper scroll contentContainerStyle={{paddingTop: '25%'}}>
+    <AppWrapper scroll contentContainerStyle={{paddingTop: '2%'}}>
       <View style={{marginLeft: vh}}>
         <Header
           heading="Voice Introduction"

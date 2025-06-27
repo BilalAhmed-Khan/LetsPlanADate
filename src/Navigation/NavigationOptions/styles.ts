@@ -35,9 +35,9 @@ export const styles = StyleSheet.create({
     marginHorizontal: widthPixel(8),
   },
   right_icon_wrapper: {
-    height: heightPixel(55),
-    width: heightPixel(55),
-    borderRadius: heightPixel(55/2),
+    height: heightPixel(44),
+    width: heightPixel(44),
+    borderRadius: heightPixel(44/2),
     alignItems: 'center',
     justifyContent: 'center',
     marginHorizontal: widthPixel(12),

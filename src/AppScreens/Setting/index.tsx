@@ -62,14 +62,12 @@ const Setting = () => {
   );
 
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '15%'}} scroll={false}>
-      <View>
-        <Header heading="Setting" headingSize={20} />
-      </View>
+    <AppWrapper contentContainerStyle={{paddingTop: '2%'}} scroll={false}>
       <FlatList
         data={cardData}
         renderItem={renderItem}
         keyExtractor={item => item.id}
+        style={{width: '100%'}}
         contentContainerStyle={{paddingBottom: 90}}
         showsVerticalScrollIndicator={false}
       />

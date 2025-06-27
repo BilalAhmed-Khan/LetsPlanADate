@@ -159,10 +159,8 @@ const EditProfile = () => {
   return (
     <AppWrapper
       scroll
-      contentContainerStyle={{paddingTop: '10%', paddingHorizontal: '5%'}}>
-      <View>
-        <Header heading="Edit Profile" weight="semibold" headingSize={20} />
-      </View>
+      contentContainerStyle={{paddingTop: '2%', paddingHorizontal: '5%'}}>
+     
       <Image source={images.icons.man} style={styles.image} />
 
       <View style={styles.container}>

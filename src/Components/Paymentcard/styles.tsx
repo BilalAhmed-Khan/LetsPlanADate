@@ -5,11 +5,11 @@ import {fonts} from '../../Assets/Fonts';
 
 const styles = StyleSheet.create({
   container: {
-    width: widthPixel(333),
+    width: '100%',
     height: heightPixel(62),
     backgroundColor: colors.secondary,
     borderColor: colors.primary,
-    borderWidth: 2,
+    borderWidth: heightPixel(2),
     borderRadius: widthPixel(10),
     marginBottom: heightPixel(16),
   },
@@ -17,13 +17,10 @@ const styles = StyleSheet.create({
     width: widthPixel(14),
     height: heightPixel(15.52),
     resizeMode: 'contain',
-    // backgroundColor: 'red',
     marginLeft: 'auto',
   },
-
-  text: {
-    marginLeft: widthPixel(10),
-    marginTop: heightPixel(-3),
+  image: {
+    marginRight: widthPixel(10),
   },
 });
 

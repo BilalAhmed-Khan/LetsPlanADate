@@ -233,7 +233,32 @@ const routes = [
     route_name: 'AddVideos',
     back: true,
     skip: true,
-  }
+  },
+  {
+    route_name:'VoiceIntroduction',
+    back: true,
+    skip: true,
+  },
+  {
+    route_name:'VoiceRecorder',
+    back: true,
+    skip: true,
+  },
+  {
+    route_name:'IntroductionPlayer',
+    back: true,
+    skip: true,
+  },
+  {
+    route_name:'PrimaryLocation',
+    back: true,
+  },
+  {
+    route_name:'GenderPrefrence',
+    back: true,
+  },
+  
+
 ];
 
 const renderLeft = (props: any) => {

@@ -61,10 +61,8 @@ const Notifications = () => {
   );
 
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '15%'}} scroll>
-      <View>
-        <Header heading="Notifications" headingSize={20} weight="semibold" />
-      </View>
+    <AppWrapper contentContainerStyle={{paddingTop: '2%'}} scroll>
+    
 
       <Row
         style={{

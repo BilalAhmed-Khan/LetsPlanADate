@@ -33,7 +33,7 @@ const PrimaryLocation = () => {
     {id: 4, title: 'UK', style: {}},
   ];
   return (
-    <AppWrapper scroll contentContainerStyle={{paddingTop: '20%'}}>
+    <AppWrapper scroll contentContainerStyle={{paddingTop: '2%'}}>
       <View style={{marginRight: vh * 2, marginBottom: vh}}>
         <Header heading="Primary Location" headingSize={28} weight="bold" />
         <Text

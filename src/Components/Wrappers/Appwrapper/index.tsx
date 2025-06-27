@@ -41,6 +41,7 @@ export default AppWrapper;
 const styles = StyleSheet.create({
   background: {
     flex: 1,
+    width: '100%',
   },
   scrollContent: {
     flexGrow: 1,
