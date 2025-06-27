@@ -12,7 +12,7 @@ const ChangePassword = () => {
   const [isDialogVisible, setDialogVisible] = useState(false);
 
   const handleSignUp = () => {
-    navigate('MyProfile');
+    navigate('AuthNavigator', {screen: 'MyProfile'});
     setDialogVisible(true);
   };
   return (

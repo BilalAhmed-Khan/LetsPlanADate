@@ -35,7 +35,7 @@ const Homepage = () => {
         </Text>
       </Row>
 
-      <TouchableOpacity>
+      <TouchableOpacity onPress={() => {navigate('AppNavigation', {screen: 'ViewProfile'})}}>
         <View style={styles.iconconatiner}>
           <BlurView
             blurType="light"

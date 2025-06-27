@@ -250,7 +250,7 @@ const MyProfile = () => {
             }}
             rightIcon={false}
             onPress={() => {
-              navigate('EditProfile');
+              navigate('AuthNavigator', {screen: 'EditProfile'});
             }}
           />
           <Button
@@ -258,7 +258,7 @@ const MyProfile = () => {
             style={{width: widthPixel(164), height: heightPixel(49)}}
             rightIcon={false}
             onPress={() => {
-              navigate('ChangePassword');
+              navigate('AuthNavigator', {screen: 'ChangePassword'});
             }}
             secondary
           />

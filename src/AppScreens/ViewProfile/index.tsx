@@ -128,7 +128,9 @@ const ViewProfile = () => {
         paddingBottom: vh * 10,
         flexGrow: 1,
       }}>
+        <View>
       <Header heading="View Profile" headingSize={20} weight="semibold" />
+      </View>
       <View style={styles.container}>
         <Image source={images.icons.dummy} style={styles.dummy} />
         <Row align="center" justify="flex-start" style={{width: '100%'}}>

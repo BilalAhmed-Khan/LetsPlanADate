@@ -13,6 +13,7 @@ import Button from '../../Components/Button';
 import Header from '../../Components/Header';
 import {navigate} from '../../Utils/navigation';
 import {heightPixel} from '../../Utils/helpers';
+import React from 'react';
 
 const LoginScreen = () => {
   const [check, setCheck] = useState(false);
@@ -77,11 +78,11 @@ const LoginScreen = () => {
               size={16}
               text="Sign In"
               onPress={() => {
-                navigate('AppNavigation', {screen: 'Home'});
+                navigate('AppNavigation', {screen: 'BottomNavigation'});
               }}
             />
             <Row style={{marginTop: heightPixel(210)}}>
-              <Text>Dont’ have an account? </Text>
+              <Text>Dont' have an account? </Text>
               <TouchableOpacity
                 onPress={() => {
                   navigate('Signup');

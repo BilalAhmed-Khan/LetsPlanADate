@@ -21,7 +21,7 @@ const PaymentMethods = () => {
         txt="Debit / Credit Card"
         source={images.icons.debit}
         onPress={() => {
-          navigate('AppNavigation', {screen: 'PaymentDetails'});
+       
         }}
         mainstyle={{
           width: widthPixel(28),
@@ -39,7 +39,6 @@ const PaymentMethods = () => {
           resizeMode: 'contain',
         }}
         onPress={() => {
-          navigate('AppNavigation', {screen: 'WorkTogther'});
         }}
       />
       <PaymentCard

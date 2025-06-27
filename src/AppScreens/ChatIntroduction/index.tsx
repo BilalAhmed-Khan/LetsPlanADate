@@ -6,6 +6,7 @@ import Header from '../../Components/Header';
 import Text from '../../Components/Text';
 import {heightPixel} from '../../Utils/helpers';
 import Button from '../../Components/Button';
+import { navigate } from '../../Utils/navigation';
 
 const ChatIntroduction = () => {
   return (
@@ -34,7 +35,9 @@ const ChatIntroduction = () => {
         When someone likes your profile as well, you will be able to chat with
         them here.
       </Text>
-      <Button text="Back to Swiping" onPress={() => {}} />
+      <Button text="Back to Swiping" onPress={() => {
+        navigate('ChatStack', {screen: 'ChatScreen'})
+      }}/>      
     </AppWrapper>
   );
 };

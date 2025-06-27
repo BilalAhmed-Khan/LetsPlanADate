@@ -261,6 +261,7 @@ export type GeneralParamList = {
   MessageControl: undefined;
   TermOfUse: undefined;
   Notifications: undefined;
+  ViewProfile: undefined;
 };
 
 export type GeneralScreenProps<T extends keyof GeneralParamList> =

@@ -9,7 +9,7 @@ interface ChatItem {
   name: string;
   time: string;
   message: string;
-  unreadCount: number;
+  unreadCount?: number;
 }
 
 interface ChatListProps {
@@ -21,7 +21,7 @@ const ChatListComponent: React.FC<ChatListProps> = ({
   data = [],
   onPressChat,
 }) => {
-  const renderItem = ({item}) => (
+  const renderItem = ({item}: {item: ChatItem}) => (
     <TouchableOpacity onPress={() => onPressChat?.(item)}>
       <View style={styles.chatItem}>
         <Image source={item.avatar} style={styles.avatar} />
@@ -51,7 +51,7 @@ const ChatListComponent: React.FC<ChatListProps> = ({
               numberOfLines={1}>
               {item.message}
             </Text>
-            {item.unreadCount > 0 && (
+            {item.unreadCount && item.unreadCount > 0 && (
               <View style={styles.unreadBadge}>
                 <Text style={styles.unreadText}>{item.unreadCount}</Text>
               </View>

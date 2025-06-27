@@ -7,9 +7,14 @@ import {styles} from './style';
 import {widthPixel, heightPixel} from '../../Utils/helpers';
 import Button from '../../Components/Button';
 import {DialogBox} from '../../Components/Popups/DialogBox';
+import {navigate} from '../../Utils/navigation';
 
 const WatchTogether = () => {
   const [showWarning, setShowWarning] = useState(false);
+
+  const handlePlayButtonPress = () => {
+    navigate('YouTubeWebView');
+  };
 
   return (
     <AppWrapper contentContainerStyle={{flexGrow: 1, paddingTop: '15%'}}>
@@ -19,7 +24,7 @@ const WatchTogether = () => {
 
       <Image source={images.icons.man2} style={styles.videimages} />
 
-      <TouchableOpacity>
+      <TouchableOpacity onPress={handlePlayButtonPress}>
         <Image source={images.icons.white} style={styles.playw} />
       </TouchableOpacity>
 

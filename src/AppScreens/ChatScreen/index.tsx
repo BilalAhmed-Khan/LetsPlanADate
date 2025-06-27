@@ -36,9 +36,9 @@ const mockChatData = [
 ];
 const ChatScreen = () => {
   const handleChatPress = () => {
-    navigate('AppNavigation', {
-      screen: 'ChatDetails',
-      params: {chatId: '12345', name: 'John Doe'},
+    navigate('ChatDetails', {
+      chatId: '12345', 
+      name: 'John Doe'
     });
   };
   return (

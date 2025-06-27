@@ -14,6 +14,8 @@ import {heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
 import Row from '../../Components/Row';
 import Text from '../../Components/Text';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
+import OptionsMenu from '../../Components/MenuPopup';
+import { DialogBox } from '../../Components/Popups/DialogBox';
 
 const ChatDetails: FC<{navigation: any; route: any}> = ({
   navigation,
@@ -21,6 +23,15 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
 }) => {
   const [messages, setMessages] = useState<IMessage[]>([]);
   const [text, setText] = useState('');
+  const [menuVisible, setMenuVisible] = useState(false);
+  const [reportDialogVisible, setReportDialogVisible] = useState(false);
+  const [blockDialogVisible, setBlockDialogVisible] = useState(false);
+  const [blockSuccessDialogVisible, setBlockSuccessDialogVisible] = useState(false);
+  const [watchTogetherDialogVisible, setWatchTogetherDialogVisible] = useState(false);
+  const [watchSuccessDialogVisible, setWatchSuccessDialogVisible] = useState(false);
+  const [unmatchDialogVisible, setUnmatchDialogVisible] = useState(false);
+  const [unmatchSuccessDialogVisible, setUnmatchSuccessDialogVisible] = useState(false);
+  const dotsRef = React.useRef<View>(null);
 
   const {chatId, name} = route.params;
 
@@ -82,6 +93,33 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
       }}
     />
   );
+
+  const handleMenuSelect = (option: string) => {
+    setMenuVisible(false);
+    if (option === 'Block') {
+      setBlockDialogVisible(true);
+      
+    } else if (option === 'Watch Together') {
+      setWatchTogetherDialogVisible(true);
+    } else if (option === 'Un Match') {
+      setUnmatchDialogVisible(true);
+    }
+    else if (option === 'Reminders') {
+      navigate('AppNavigation', {screen: 'ReminderScreen'})
+    }
+    else if (option === 'Greeting Card') {
+      navigate('AppNavigation', {screen: 'MyPurchase'})
+    }
+    else if (option === 'Report User') {
+      setReportDialogVisible(true);
+    }
+ 
+    // etc.
+  };
+
+  const handleDotsPress = () => {
+    setMenuVisible(true);
+  };
 
   return (
     <>
@@ -169,10 +207,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
                 }}
               />
             </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => {
-                navigate('AppNavigation', {screen: 'YouTubeWebView'});
-              }}>
+            <TouchableOpacity onPress={handleDotsPress} ref={dotsRef}>
               <Image
                 source={images.icons.vertical}
                 style={{
@@ -208,6 +243,135 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
           showUserAvatar
         />
       </AppWrapper>
+      <OptionsMenu
+        visible={menuVisible}
+        onClose={() => setMenuVisible(false)}
+        onSelect={handleMenuSelect}
+      />
+          <DialogBox
+        visible={reportDialogVisible}
+        heading='Report User'
+        status="warning"
+        subheading="Are you sure you want to report James Harper?"
+        onClose={() => setReportDialogVisible(false)}
+        button={[
+          {
+            text: 'Yes',
+            onPress: () => setReportDialogVisible(false),
+          },
+          {
+            text: 'No',
+            onPress: () => setReportDialogVisible(false),
+          },
+        ]}
+      />
+           <DialogBox
+        visible={blockDialogVisible}
+        heading='Block User'
+        status="warning"
+        subheading="Are you sure you want to block James Harper?"
+        onClose={() => setBlockDialogVisible(false)}
+        button={[
+          {
+            text: 'Yes',
+            onPress: () => setBlockSuccessDialogVisible(true),
+          },
+          {
+            text: 'No',
+            onPress: () => setBlockDialogVisible(false),
+          },
+        ]}
+      />
+        <DialogBox
+        visible={blockSuccessDialogVisible}
+        status="correct"
+          heading="Blocked User"
+        subheading="James Harper has been blocked successfully!"
+        onClose={() => setBlockSuccessDialogVisible(false)}    
+        button={[
+          {
+            text: 'Done',
+            onPress: () => {
+              setBlockSuccessDialogVisible(false);
+              setBlockDialogVisible(false);
+              navigate("AuthNavigator", {screen: "BlockedUser"})
+            }
+          },
+        ]}
+      />
+               <DialogBox
+          visible={watchTogetherDialogVisible}
+        heading='Accept request'
+        status="warning"
+        subheading="There is a request to watch together from James Harper. Do you want to accept?"
+        onClose={() => setWatchTogetherDialogVisible(false)}
+        button={[
+          {
+            text: 'Yes',
+            onPress: () => {
+              setWatchTogetherDialogVisible(false);
+                setWatchSuccessDialogVisible(true);
+            }   
+          },
+          { 
+            text: 'No',
+            onPress: () => setWatchTogetherDialogVisible(false),
+          },
+        ]}
+      />
+        <DialogBox
+        visible={watchSuccessDialogVisible}
+        status="correct"
+          heading="Watch Together"
+        subheading="You are now watching together with James Harper!"
+        onClose={() => setWatchSuccessDialogVisible(false)}    
+        button={[
+          {
+            text: 'Done',           
+            onPress: () => {
+              setWatchSuccessDialogVisible(false);      
+              setWatchTogetherDialogVisible(false);
+              navigate("AppNavigation", {screen: "YouTubeWebView"})
+            }
+          },
+        ]}
+      />
+             <DialogBox
+          visible={unmatchDialogVisible}
+        heading='Unmatch User'
+        status="warning"
+        subheading="Are you sure you want to unmatch James Harper?"
+        onClose={() => setUnmatchDialogVisible(false)}
+        button={[
+          {
+            text: 'Yes',
+            onPress: () => {
+              setUnmatchDialogVisible(false);
+              setUnmatchSuccessDialogVisible(true);
+              }   
+          },
+          { 
+            text: 'No',
+            onPress: () => setUnmatchDialogVisible(false),
+          },
+        ]}
+      />
+        <DialogBox
+        visible={unmatchSuccessDialogVisible}
+        status="correct"
+          heading="Unmatched User"
+        subheading="James Harper has been unmatched successfully!"
+        onClose={() => setUnmatchSuccessDialogVisible(false)}    
+        button={[
+          {
+            text: 'Done',           
+            onPress: () => {
+              setUnmatchSuccessDialogVisible(false);      
+              setUnmatchDialogVisible(false);
+            }
+          },
+        ]}
+      />
     </>
   );
 };

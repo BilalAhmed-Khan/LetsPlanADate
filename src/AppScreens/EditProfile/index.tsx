@@ -203,7 +203,7 @@ const EditProfile = () => {
           selectedItem={selectedLanguage}
           onItemSelect={item => setLanguage(item)}
           placeholder="English"
-          style={{marginRight: vh * 3}}
+          style={{marginRight: vh * 3,width: widthPixel(320), height:heightPixel(60)}}
         />
 
         <View style={styles.divder}></View>

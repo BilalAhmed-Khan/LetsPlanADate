@@ -4,7 +4,6 @@ import {Component, FC} from 'react';
 import {GeneralParamList, GeneralScreenProps} from '../../Interfaces';
 import {BottomNavigation} from '../BottomNavigation';
 import Subscriptionplan from '../../AppScreens/SubscrptionPlan';
-import ChatIntroduction from '../../AppScreens/ChatIntroduction';
 import SubscriptionLogs from '../../AppScreens/SubscriptionLogs';
 import PaymentDetails from '../../AppScreens/PaymentDetails';
 import PaymentMethods from '../../AppScreens/PaymentMethods';
@@ -26,6 +25,7 @@ import TermOfUse from '../../AppScreens/TermOfUse';
 import AboutUs from '../../AppScreens/AboutUs';
 import ContactUs from '../../AppScreens/ContactUs';
 import Notifications from '../../AppScreens/Notifications';
+import ViewProfile from '../../AppScreens/ViewProfile';
 
 const Stack = createStackNavigator<GeneralParamList>();
 
@@ -35,9 +35,9 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
       screenOptions={{
         headerShown: false,
       }}>
+        <Stack.Screen name="ViewProfile" component={ViewProfile} />
       <Stack.Screen name="BottomNavigation" component={BottomNavigation} />
       <Stack.Screen name="SubscrptionPlan" component={Subscriptionplan} />
-      <Stack.Screen name="ChatIntroduction" component={ChatIntroduction} />
       <Stack.Screen name="SubscriptionLogs" component={SubscriptionLogs} />
       <Stack.Screen name="PaymentDetails" component={PaymentDetails} />
       <Stack.Screen name="PaymentMethods" component={PaymentMethods} />
