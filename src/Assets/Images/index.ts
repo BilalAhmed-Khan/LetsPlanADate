@@ -87,5 +87,6 @@ export const images = {
     background: require('./Main/background.png'),
     warning: require('./Main/warning.png'),
     correct: require('./Main/correct.png'),
+    splash: require('./Main/splash.png'),
   },
 };
