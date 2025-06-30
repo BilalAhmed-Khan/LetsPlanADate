@@ -88,9 +88,9 @@ const routes = [
   {
     route_name: 'SubscriptionLogs',
     title: 'Subscription Logs',
-    notification: true,
-    filter: true,
-    drawer: true,
+    // notification: true,
+    // filter: true,
+    back: true,
   },
   {
     route_name: 'BlockedUser',

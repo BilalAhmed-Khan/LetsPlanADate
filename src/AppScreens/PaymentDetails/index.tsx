@@ -29,15 +29,8 @@ const PaymentDetails = () => {
       }}
       onSubmit={values => console.log(values)}>
       {() => (
-        <AppWrapper scroll contentContainerStyle={{paddingTop: '15%'}}>
-          <View>
-            <Header
-              heading="Payment Details"
-              family="JosefinSans"
-              headingSize={20}
-              weight="semibold"
-            />
-          </View>
+            <AppWrapper scroll contentContainerStyle={{paddingTop: '2%'}}>
+         
           <Text size={15} family="PlusJakartaSans" style={styles.sub}>
             Enter your credit/debit card details to proceed with payment
           </Text>

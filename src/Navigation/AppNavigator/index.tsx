@@ -7,7 +7,6 @@ import Subscriptionplan from '../../AppScreens/SubscrptionPlan';
 import SubscriptionLogs from '../../AppScreens/SubscriptionLogs';
 import PaymentDetails from '../../AppScreens/PaymentDetails';
 import PaymentMethods from '../../AppScreens/PaymentMethods';
-import YouTubeWebView from '../../AppScreens/Youtube';
 import WorkTogther from '../../AppScreens/WatchTogrther';
 import ReminderScreen from '../../AppScreens/ReminderScreen';
 import AutoReply from '../../AppScreens/AutoReply';
@@ -31,6 +30,7 @@ import ChatScreen from '../../AppScreens/ChatScreen';
 import ChatIntroduction from '../../AppScreens/ChatIntroduction';
 import { StackOptions } from '../NavigationOptions';
 import ChatDetails from '../../AppScreens/ChatDetails';
+import YouTubeWebView from '../../AppScreens/Youtube';
 
 const Stack = createStackNavigator<GeneralParamList>();
 
@@ -45,7 +45,7 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
       <Stack.Screen name="SubscriptionLogs" component={SubscriptionLogs} options={StackOptions} />
       <Stack.Screen name="PaymentDetails" component={PaymentDetails} options={StackOptions} />
       <Stack.Screen name="PaymentMethods" component={PaymentMethods} options={StackOptions} />
-      <Stack.Screen name="YouTubeWebView" component={YouTubeWebView} options={StackOptions} />
+      <Stack.Screen name="YouTubeWebView" component={YouTubeWebView}  options={StackOptions} />
       <Stack.Screen name="ChatDetails" component={ChatDetails} options={{ headerShown: false }} />
       <Stack.Screen name="WorkTogther" component={WorkTogther} options={StackOptions} />
       <Stack.Screen name="ReminderScreen" component={ReminderScreen} options={StackOptions} />
