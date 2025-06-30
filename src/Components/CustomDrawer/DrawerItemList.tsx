@@ -2,6 +2,9 @@ import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { colors } from "../../Utils/color";
 import { heightPixel, widthPixel } from "../../Utils/helpers";
 import Text from "../Text";
+import { useState } from "react";
+import { DialogBox } from "../Popups/DialogBox";
+import { navigate } from "../../Utils/navigation";
 
 const DrawerItem = ({ label, onPress, isFocused }: any) => {
 
@@ -25,6 +28,13 @@ const DrawerItem = ({ label, onPress, isFocused }: any) => {
 }
 
 const DrawerItemList = ({ opacity, state, descriptors, navigation }: any) => {
+
+    const [visible, setVisible] = useState(false)
+
+    const handlePress = () => {
+        setVisible(false)
+        navigate("AuthNavigator", { screen: "Login" })
+    }
 
     return (
         <View style={styles.container}>
@@ -55,8 +65,9 @@ const DrawerItemList = ({ opacity, state, descriptors, navigation }: any) => {
                 )
             })}
             <TouchableOpacity
-                onPress={(() => { })}
+                onPress={() => setVisible(true)}
                 accessibilityRole="button"
+                activeOpacity={0.8}
                 style={[styles.drawerItem, styles.logoutItem]}
             >
                 <View style={[styles.dot, styles.logoutDot]}></View>
@@ -65,10 +76,12 @@ const DrawerItemList = ({ opacity, state, descriptors, navigation }: any) => {
                     weight="regular"
                     family="PlusJakartaSans"
                     style={styles.logoutText}
+                    numberOfLines={1}
                 >
                     Log Out
                 </Text>
             </TouchableOpacity>
+            <DialogBox onClose={() => setVisible(false)} visible={visible} heading="Logout"  subheading="Are you sure you want to logout?" status="warning" button={[{ text: "Yes", onPress: handlePress }, { text: "No", onPress: () => setVisible(false) }]} />
         </View>
     )
 }
