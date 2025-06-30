@@ -8,21 +8,11 @@ import {navigate} from '../../Utils/navigation';
 
 const PaymentMethods = () => {
   return (
-    <AppWrapper scroll contentContainerStyle={{marginTop: '10%'}}>
-      <View>
-        <Header
-          heading="Payment Methods"
-          family="JosefinSans"
-          weight="semibold"
-          headingSize={20}></Header>
-      </View>
-
+    <AppWrapper scroll contentContainerStyle={{marginTop: '2%'}}>
       <PaymentCard
         txt="Debit / Credit Card"
         source={images.icons.debit}
-        onPress={() => {
-       
-        }}
+        onPress={() => {}}
         mainstyle={{
           width: widthPixel(28),
           height: heightPixel(20),
@@ -38,8 +28,7 @@ const PaymentMethods = () => {
           marginLeft: widthPixel(10),
           resizeMode: 'contain',
         }}
-        onPress={() => {
-        }}
+        onPress={() => {}}
       />
       <PaymentCard
         txt="Apple Pay"
