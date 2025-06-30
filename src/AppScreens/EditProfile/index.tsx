@@ -5,6 +5,7 @@ import {
   View,
   FlatList,
   StyleSheet,
+  ViewStyle,
 } from 'react-native';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
@@ -33,9 +34,9 @@ const EditProfile = () => {
   ];
 
   type DropdownItem = {
-    id: number;
+    id: string | number;
     title: string;
-    style: object;
+    style: ViewStyle;
   };
 
   const [selectedLanguage, setLanguage] = useState<DropdownItem | null>(null);
@@ -46,9 +47,13 @@ const EditProfile = () => {
     {id: 3, title: 'Arabic', style: {}},
     {id: 4, title: 'Turkish', style: {}},
   ];
+  
   const handleprofile = () => {
-      navigate('DrawerNavigation', { screen: 'BlockedUser' });
     setDialogVisible(true);
+    setTimeout(() => {
+      setDialogVisible(false);
+      navigate('MyProfile');
+    },);
   };
 
   const profileQuestions = [
@@ -138,7 +143,7 @@ const EditProfile = () => {
     },
   ];
 
-  const renderQuestionItem = ({item}) => (
+  const renderQuestionItem = ({item}: {item: any}) => (
     <View style={{marginBottom: vh * 2}}>
       <Row style={{alignItems: 'center'}}>
         <Text family="PlusJakartaSans" style={styles.sectionHeader}>
@@ -193,13 +198,17 @@ const EditProfile = () => {
           placeholderTextColor={colors.darkBlue}
           required
         />
-        <PhoneNumberTextInput />
+        <PhoneNumberTextInput 
+          onChangeText={(text) => console.log('Phone text:', text)}
+          onChangeCountry={(country) => console.log('Country:', country)}
+          onBlur={() => console.log('Phone blur')}
+        />
         <Dropdown
           label="Language"
           required
           items={Language}
           selectedItem={selectedLanguage}
-          onItemSelect={item => setLanguage(item)}
+          onItemSelect={(item: DropdownItem) => setLanguage(item)}
           placeholder="English"
           style={{marginRight: vh * 3,width: widthPixel(320), height:heightPixel(60)}}
         />
