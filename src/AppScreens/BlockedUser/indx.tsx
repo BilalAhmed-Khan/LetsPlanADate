@@ -7,7 +7,7 @@ const BlockedUser = () => {
   return (
     <AppWrapper contentContainerStyle={{paddingTop: '10%'}} scroll>
       <View>
-        <Header heading="Blocked Users" headingSize={20} />
+        <Header heading="Blocked Users" headingSize={20} showMenu={true} />
       </View>
       <BlockedUserTable />
     </AppWrapper>

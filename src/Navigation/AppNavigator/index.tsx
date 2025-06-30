@@ -27,7 +27,6 @@ import Notifications from '../../AppScreens/Notifications';
 import ViewProfile from '../../AppScreens/ViewProfile';
 import EditProfile from '../../AppScreens/EditProfile';
 import ChangePassword from '../../AppScreens/ChangePassword';
-import BlockedUser from '../../AppScreens/BlockedUser/indx';
 import ChatScreen from '../../AppScreens/ChatScreen';
 import ChatIntroduction from '../../AppScreens/ChatIntroduction';
 import { StackOptions } from '../NavigationOptions';
@@ -69,7 +68,6 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
       <Stack.Screen name="Notifications" component={Notifications} options={StackOptions} />
       <Stack.Screen name="EditProfile" component={EditProfile} options={StackOptions} />
       <Stack.Screen name="ChangePassword" component={ChangePassword} options={StackOptions} />
-      <Stack.Screen name="BlockedUser" component={BlockedUser} options={StackOptions} />
       <Stack.Screen name="ChatScreen" component={ChatScreen} options={StackOptions} />
       <Stack.Screen name="ChatIntroduction" component={ChatIntroduction} options={StackOptions} />
     </Stack.Navigator>

@@ -9,6 +9,7 @@ import { DialogBox } from '../Popups/DialogBox';
 import { images } from '../../Assets/Images';
 import { heightPixel, widthPixel } from '../../Utils/helpers';
 import { colors } from '../../Utils/color';
+import { navigate } from '../../Utils/navigation';
 
 function CustomDrawer(props: any) {
 
@@ -16,7 +17,7 @@ function CustomDrawer(props: any) {
 
     const handlePress = () => {
         setVisible(false)
-        // navigation.navigate("AuthNavigation", { screen: "Login" })
+        navigate("AuthNavigation", { screen: "Login" })
     }
 
     return (

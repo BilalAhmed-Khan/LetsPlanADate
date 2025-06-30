@@ -9,7 +9,6 @@ import { colors } from '../../Utils/color';
 const routes = [
   {
     route_name: 'HomePage',
-    // title: 'Home',
     notification: true,
     filter: true,
     drawer: true,
@@ -269,11 +268,13 @@ const renderLeft = (props: any) => {
       <TouchableOpacity
         style={[route?.back ? styles.icon_box_back : styles.icon_box]}
         onPress={route?.back ? goBack : toggleDrawer}>
-        <Image
-          style={styles.icon}
-          tintColor={route?.back ? colors.black : colors.secondary}  
-          source={route?.back ? images.icons.back2 : images.icons.icon}
-        />
+        {route?.back || route?.drawer ? (
+          <Image
+            style={styles.icon}     
+            tintColor={route?.back ? colors.black : colors.secondary}       
+            source={route?.back ? images.icons.back : images.icons.icon}
+          />
+        ) : null}
       </TouchableOpacity>
     );
   }

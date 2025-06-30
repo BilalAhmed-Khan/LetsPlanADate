@@ -22,7 +22,6 @@ import AddVideos from '../../AuthScreens/AddVideos';
 import MyProfile from '../../AppScreens/MyProfile';
 import EditProfile from '../../AppScreens/EditProfile';
 import ChangePassword from '../../AppScreens/ChangePassword';
-import BlockedUser from '../../AppScreens/BlockedUser/indx';
 import { StackOptions } from '../NavigationOptions';
 import RelationshipScreen from '../../AuthScreens/RleationshipScreen';
 import HobbiesScreen from '../../AuthScreens/HobbiesScreen';
@@ -57,7 +56,6 @@ const AuthNavigator: FC<GeneralScreenProps<'AuthNavigator'>> = ({}) => {
       <Stack.Screen name="MyProfile" component={MyProfile} options={StackOptions}/>
       <Stack.Screen name="EditProfile" component={EditProfile} options={StackOptions  } />
       <Stack.Screen name="ChangePassword" component={ChangePassword} options={StackOptions} />
-      <Stack.Screen name="BlockedUser" component={BlockedUser} options={StackOptions} />
     </Stack.Navigator>
   );
 };

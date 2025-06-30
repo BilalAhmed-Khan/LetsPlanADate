@@ -216,7 +216,7 @@ export type GeneralParamList = {
   VerificationCode: {email: string};
   RecoverPassword: {email: string; token: string};
   DrawerNavigation: {
-    screen: 'BottomNavigation' | 'NotificationStack' | 'AboutUsStack';
+    screen: 'BottomNavigation' | 'NotificationStack' | 'AboutUsStack'|'SubscrptionPlan'|'CoinStore'|'ReferAFriend';
   };
   BottomNavigation: {
     screen: 'HomeStack' | 'ChatStack' | 'ProfileStack' | 'SettingsStack';
@@ -262,6 +262,8 @@ export type GeneralParamList = {
   TermOfUse: undefined;
   Notifications: undefined;
   ViewProfile: undefined;
+  CoinStore: undefined;
+  ReferAFriend: undefined;
 };
 
 export type GeneralScreenProps<T extends keyof GeneralParamList> =
