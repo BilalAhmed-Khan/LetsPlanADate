@@ -126,7 +126,7 @@ const Homepage = () => {
             text: 'Upgrade',
             onPress: () => {
               setDialogVisible(false);
-              navigate('AppNavigation', {screen: 'SubscrptionPlan'});
+              navigate('DrawerNavigation', {screen: 'SubscriptionStack'});
             },
           },
           {
