@@ -39,6 +39,7 @@ const styles = StyleSheet.create({
     height: '100%',
     justifyContent: 'center',
     alignItems: 'center',
+    paddingLeft: vw * 1,
   },
   textInput: {
     paddingTop: vh * 1.5,
@@ -49,12 +50,14 @@ const styles = StyleSheet.create({
     color: colors.darkBlue,
     width: '100%',
     fontFamily: fonts.JosefinSans.semibold,
+    paddingVertical: vh * 1.5,
   },
   eyeView: {
     width: '10%',
     justifyContent: 'center',
     alignItems: 'center',
     height: '100%',
+    paddingRight: vw * 1,
   },
   eyeImage: {
     tintColor: colors.darkBlue,

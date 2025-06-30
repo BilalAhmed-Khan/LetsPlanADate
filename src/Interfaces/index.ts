@@ -147,9 +147,9 @@ export interface IInputField extends TextInputProps {
   name?: string;
   label?: string;
   error?: string;
-  leftIcon?: string;
+  leftIcon?: ImageSourcePropType;
   children?: React.ReactNode;
-  rightIcon?: string;
+  rightIcon?: ImageSourcePropType;
   leftIconStyle?: {};
   rightIconStyle?: {};
   onPressRightIcon?: () => void;

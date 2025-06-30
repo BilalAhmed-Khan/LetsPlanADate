@@ -1,5 +1,5 @@
 import React, {FC, useState} from 'react';
-import {Image, TextInput, TouchableOpacity, View} from 'react-native';
+import {Image, TextInput, TouchableOpacity, View, ImageSourcePropType} from 'react-native';
 import styles from './styles';
 import {FormikContextType, useFormikContext} from 'formik';
 import {IInputField} from '../../Interfaces';
@@ -42,7 +42,7 @@ const InputField = React.forwardRef<Ref, IInputField>(
     },
     ref,
   ) => {
-    const formik = name ? useFormikContext() : {};
+    const formik = name ? useFormikContext() : null;
     const [showPassword, setShowPassword] = useState(secureTextEntry);
     const [focused, setFocused] = useState(false);
 
@@ -54,7 +54,7 @@ const InputField = React.forwardRef<Ref, IInputField>(
         ? placeholderTextColor
         : colors.placeholder,
       secureTextEntry: showPassword,
-      onChangeText: name ? formik?.handleChange(name) : onChangeText,
+      onChangeText: name && formik ? formik.handleChange(name) : onChangeText,
       returnKeyType: returnKeyType ? returnKeyType : 'default',
       autoCorrect: false,
       keyboardType: keyboardType,
@@ -72,14 +72,14 @@ const InputField = React.forwardRef<Ref, IInputField>(
         leftIcon && secureTextEntry && {width: '80%'},
         style,
       ],
-      onFocus: () => setFocused(e => !e),
-      onBlur: () => setFocused(e => !e),
-      ...(multiline ? {textAlignVertical: 'top'} : {}),
+      onFocus: () => setFocused(true),
+      onBlur: () => setFocused(false),
+      ...(multiline ? {textAlignVertical: 'top' as const} : {}),
     };
 
     const errorName =
-      name && formik?.touched[name] && formik?.errors[name]
-        ? formik.errors[name]
+      name && formik?.touched[name as keyof typeof formik.touched] && formik?.errors[name as keyof typeof formik.errors]
+        ? formik.errors[name as keyof typeof formik.errors]
         : null;
 
     return (
@@ -108,7 +108,6 @@ const InputField = React.forwardRef<Ref, IInputField>(
             },
             multiline && {height: vh * 15, borderRadius: vh},
             textInputContainerStyle,
-            // {zIndex: -99},
           ]}>
           {leftIcon && (
             <View style={styles.leftIcon}>
@@ -123,7 +122,7 @@ const InputField = React.forwardRef<Ref, IInputField>(
             </View>
           )}
           {children ? (
-            React.cloneElement(children, inputProps)
+            React.cloneElement(children as React.ReactElement, inputProps)
           ) : (
             <TextInput {...inputProps} />
           )}
