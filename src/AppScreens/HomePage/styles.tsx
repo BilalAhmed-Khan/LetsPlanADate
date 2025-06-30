@@ -1,4 +1,4 @@
-import {StyleSheet} from 'react-native';
+import {StyleSheet, Platform} from 'react-native';
 import {heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
 import {colors} from '../../Utils/color';
 
@@ -226,8 +226,8 @@ export const styles = StyleSheet.create({
     height: heightPixel(40),
     backgroundColor: 'rgba(255,255,255,0.2)',
     // backgroundColor: 'red',
-    right: 190,
-    bottom: 602,
+    right: Platform.OS === 'ios' ? widthPixel(190) : 190,
+    bottom: Platform.OS === 'ios' ? heightPixel(100) : 602,
     position: 'absolute',
     zIndex: 999,
   },
@@ -237,8 +237,8 @@ export const styles = StyleSheet.create({
     marginTop: vh * 1.7,
   },
   name: {
-    right: 100,
-    bottom: 350,
+    right: Platform.OS === 'ios' ? widthPixel(100) : 100,
+    bottom: Platform.OS === 'ios' ? heightPixel(150) : 350,
     position: 'absolute',
     zIndex: 999,
     color: 'white',
@@ -247,8 +247,8 @@ export const styles = StyleSheet.create({
   verified: {
     width: widthPixel(22),
     height: heightPixel(22),
-    right: 70,
-    bottom: 350,
+    right: Platform.OS === 'ios' ? widthPixel(70) : 70,
+    bottom: Platform.OS === 'ios' ? heightPixel(150) : 350,
     position: 'absolute',
     zIndex: 999,
   },
