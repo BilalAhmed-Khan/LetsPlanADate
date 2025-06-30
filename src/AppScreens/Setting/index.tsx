@@ -30,6 +30,7 @@ const Setting = () => {
     | 'BoostSuccess'
     | 'Deletecancel'
     | 'Deletesuccess'
+    | 'logoutWarning'
     | null
   >(null);
 
@@ -42,6 +43,8 @@ const Setting = () => {
       setVisibleModal('BoostSuccess');
     } else if (item.txt === 'Delete My Account') {
       setVisibleModal('Deletecancel');
+    } else if (item.txt === 'Logout') {
+      setVisibleModal('logoutWarning');
     } else if (item.txt === 'Verify Your Profile') {
       navigate('VerifyYourProfile');
     } else if (item.txt === 'Help Center') {
@@ -213,6 +216,27 @@ Do you want to boost it now?"
           {
             text: 'Done',
             onPress: () => setVisibleModal(null),
+          },
+        ]}
+      />
+      <DialogBox
+        visible={visibleModal === 'logoutWarning'}
+        status="warning"
+        heading="Logout"
+        subheading="Are you sure you want to logout from your account?"
+        onClose={() => setVisibleModal(null)}
+        button={[
+          {
+            text: 'Yes',
+            onPress: () => {
+              setVisibleModal(null);
+              navigate('AuthNavigator', {screen: 'Login'});
+            },
+          },
+          {
+            text: 'No',
+            onPress: () => setVisibleModal(null),
+            isLoading: false,
           },
         ]}
       />
