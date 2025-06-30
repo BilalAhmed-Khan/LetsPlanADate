@@ -23,10 +23,8 @@ const postalimages = [
 ];
 const PrivacyPolicy = () => {
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '15%'}} scroll>
-      <View>
-        <Header heading="Privacy Policy" headingSize={20} weight="semibold" />
-      </View>
+    <AppWrapper contentContainerStyle={{paddingTop: '2%'}} scroll>
+   
       <View style={styles.container}>
         <Text family="PlusJakartaSans" size={14} style={styles.para1}>
           Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean

@@ -7,10 +7,8 @@ import {heightPixel} from '../../Utils/helpers';
 
 const AffiliateLink = () => {
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '15%'}}>
-      <View>
-        <Header heading="Affiliate Link" headingSize={20} weight="semibold" />
-      </View>
+    <AppWrapper contentContainerStyle={{paddingTop: '2%'}}>
+     
       <View style={styles.container}>
         <Text weight="regular" size={24} style={styles.afflitaeheading}>
           Make extra money by sharing Let’s Plan A Date with others

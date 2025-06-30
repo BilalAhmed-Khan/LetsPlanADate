@@ -3,6 +3,7 @@ import {FlatList, View} from 'react-native';
 import CoinsCard from '../../Components/CoinsCard';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
+import { navigate } from '../../Utils/navigation';
 
 const coinData = [
   {id: '1', text: '50 Coins', buttonText: 'Buy $ 6.99'},
@@ -18,7 +19,11 @@ const CoinsStore = () => {
         data={coinData}
         keyExtractor={item => item.id}
         renderItem={({item}) => (
-          <CoinsCard text={item.text} buttontext={item.buttonText} />
+          <CoinsCard 
+            text={item.text} 
+            buttontext={item.buttonText}  
+            onPress={() => navigate('AppNavigation', { screen: 'PaymentMethods' })}
+          />
         )}
         contentContainerStyle={{paddingBottom: 20}}
         showsVerticalScrollIndicator={false}

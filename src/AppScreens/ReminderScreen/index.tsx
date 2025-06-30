@@ -47,16 +47,8 @@ const ReminderScreen = () => {
   ];
 
   return (
-    <AppWrapper scroll contentContainerStyle={{paddingTop: '15%'}}>
-      {/* <Image source={images.icons.back} style={styles.back} /> */}
-      <View>
-        <Header
-          heading="Reminders"
-          family="JosefinSans"
-          weight="semibold"
-          headingSize={20}
-        />
-      </View>
+    <AppWrapper scroll contentContainerStyle={{paddingTop: '2%'}}>
+  
       <View>
         <View
           style={{

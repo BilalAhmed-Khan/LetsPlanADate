@@ -19,10 +19,8 @@ const AutoReply = () => {
     setDialogVisible(true);
   };
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '15%'}} scroll>
-      <View>
-        <Header heading="Auto Reply" headingSize={20} family="JosefinSans" />
-      </View>
+    <AppWrapper contentContainerStyle={{paddingTop: '2%'}} scroll>
+  
       <InputField
         returnKeyType="next"
         name="reply"

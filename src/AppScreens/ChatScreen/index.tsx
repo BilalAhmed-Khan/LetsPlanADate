@@ -51,7 +51,7 @@ const ChatScreen = () => {
         <Text size={16} weight="semibold">
           23-03-2025
         </Text>
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => navigate('AppNavigation', { screen: 'AutoReply' })}>
           <Text size={14} weight="semibold" style={styles.auto}>
             Auto Reply
           </Text>

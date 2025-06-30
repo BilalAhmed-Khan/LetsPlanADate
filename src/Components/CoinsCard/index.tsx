@@ -9,9 +9,10 @@ import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
 type CoinsCardProps = {
   text: string;
   buttontext: string;
+  onPress: () => void;
 };
 
-const CoinsCard = ({text, buttontext}: CoinsCardProps) => {
+const CoinsCard = ({text, buttontext, onPress}: CoinsCardProps) => {
   return (
     <View style={styles.container}>
       <Row style={{alignItems: 'center'}}>

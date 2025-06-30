@@ -32,9 +32,7 @@ const data = [
 const Faqs = () => {
   return (
     <AppWrapper contentContainerStyle={{paddingTop: '15%'}}>
-      <View>
-        <Header heading="FAQ's" headingSize={20} weight="semibold" />
-      </View>
+  
       <FlatList
         showsVerticalScrollIndicator={false}
         data={data}

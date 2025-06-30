@@ -9,6 +9,7 @@ import {images} from '../../Assets/Images';
 import styles from './styles';
 import StickerCard from '../../Components/StickerCard';
 import {DialogBox} from '../../Components/Popups/DialogBox';
+import { navigate } from '../../Utils/navigation';
 
 const MyPurchase = () => {
   const [selectedthing, setselectedthing] = useState<DropdownItem | null>(null);
@@ -48,10 +49,8 @@ const MyPurchase = () => {
   ];
 
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '15%'}}>
-      <View>
-        <Header heading="Gift Shop" headingSize={20} />
-      </View>
+    <AppWrapper contentContainerStyle={{paddingTop: '2%'}}>
+  
       <View style={{marginTop: heightPixel(20), alignSelf: 'center'}}>
         <Dropdown
           items={Items}
@@ -233,7 +232,10 @@ const MyPurchase = () => {
           button={[
             {
               text: 'Okay',
-              onPress: () => setDialogState(null),
+              onPress: () => {
+                setDialogState(null);
+                navigate('AppNavigation', { screen: 'UpgradeSubscription' });
+              },
               isLoading: false,
             },
           ]}

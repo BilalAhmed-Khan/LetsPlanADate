@@ -5,6 +5,7 @@ import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import PaymentCard from '../../Components/Paymentcard';
 import {DialogBox} from '../../Components/Popups/DialogBox';
 import { widthPixel } from '../../Utils/helpers';
+import {navigate} from '../../Utils/navigation';
 
 const cardData = [
   {id: '1', txt: 'Boost Your Profile'},
@@ -32,7 +33,7 @@ const Setting = () => {
     | null
   >(null);
 
-  const handleCardPress = item => {
+  const handleCardPress = (item: {id: string; txt: string; isDanger?: boolean}) => {
     if (item.txt === 'Deactivate My Account') {
       setVisibleModal('confirm');
     } else if (item.txt === 'Become An Affiliate') {
@@ -41,12 +42,20 @@ const Setting = () => {
       setVisibleModal('BoostSuccess');
     } else if (item.txt === 'Delete My Account') {
       setVisibleModal('Deletecancel');
+    } else if (item.txt === 'Verify Your Profile') {
+      navigate('VerifyYourProfile');
+    } else if (item.txt === 'Help Center') {
+      navigate('HelpCenter');
+    } else if (item.txt === 'Who Can View My Profile') {
+      navigate('HideProfile');
+    } else if (item.txt === 'Message Control') {
+      navigate('MessageControl');
     } else {
       console.log(`Pressed: ${item.txt}`);
     }
   };
 
-  const renderItem = ({item}) => (
+  const renderItem = ({item}: {item: {id: string; txt: string; isDanger?: boolean}}) => (
     <PaymentCard
       txt={item.txt}
       onPress={() => handleCardPress(item)}
@@ -128,7 +137,10 @@ const Setting = () => {
         button={[
           {
             text: 'Yes',
-            onPress: () => setVisibleModal('affiliateSuccess'),
+            onPress: () => {
+              setVisibleModal('affiliateSuccess');
+              navigate('AppNavigation', { screen: 'AffiliateLink' });
+            },
           },
           {
             text: 'No',

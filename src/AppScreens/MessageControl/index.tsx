@@ -10,10 +10,8 @@ import {useState} from 'react';
 const MessageControl = () => {
   const [isProfileHidden, setIsProfileHidden] = useState(false);
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '15%'}} scroll>
-      <View>
-        <Header heading="Message Control" headingSize={20} weight="semibold" />
-      </View>
+    <AppWrapper contentContainerStyle={{paddingTop: '2%'}} scroll>
+     
       <View style={styles.container}>
         <Row style={{width: '100%'}}>
           <Text

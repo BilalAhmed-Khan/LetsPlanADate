@@ -24,6 +24,11 @@ export const BottomNavigation: FC<
         name="HomeStack"
         component={HomeStack}
       />
+        <Bottom.Screen
+          options={{title: 'Settings'}}
+          name="SettingsStack"
+          component={SettingsStack}
+        />
       <Bottom.Screen
         options={{title: 'Chat'}}
         name="ChatStack"
@@ -33,11 +38,6 @@ export const BottomNavigation: FC<
         options={{title: 'Profile'}}
         name="ProfileStack"
         component={ProfileStack}
-      />
-      <Bottom.Screen
-        options={{title: 'Settings'}}
-        name="SettingsStack"
-        component={SettingsStack}
       />
     </Bottom.Navigator>
   );

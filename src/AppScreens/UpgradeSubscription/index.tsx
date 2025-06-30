@@ -5,10 +5,11 @@ import {styles} from './styles';
 import Text from '../../Components/Text';
 import Button from '../../Components/Button';
 import {heightPixel} from '../../Utils/helpers';
+import { navigate } from '../../Utils/navigation';
 
 const UpgradeSubscription = () => {
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '10%'}} scroll>
+    <AppWrapper contentContainerStyle={{paddingTop: '2%'}} scroll>
       <Image source={images.icons.people} style={styles.image} />
       <Text
         size={19}
@@ -29,7 +30,7 @@ const UpgradeSubscription = () => {
       </Text>
       <Button
         text="Upgrade My Membership"
-        onPress={() => {}}
+        onPress={() => {navigate('DrawerNavigation', { screen: 'SubscriptionStack' })}}  
         style={{marginTop: heightPixel(40)}}
       />
     </AppWrapper>

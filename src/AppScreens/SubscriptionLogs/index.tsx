@@ -7,15 +7,8 @@ import {styles} from './styles';
 
 const SubscriptionLogs = () => {
   return (
-    <AppWrapper scroll contentContainerStyle={{paddingTop: '15%'}}>
-      <View>
-        <Header
-          heading="Subscription Logs"
-          family="JosefinSans"
-          weight="semibold"
-          headingSize={20}
-        />
-      </View>
+    <AppWrapper scroll contentContainerStyle={{paddingTop: '2%'}}>
+   
       <Text family="JosefinSans" size={22} style={styles.headers}>
         Current Subscription
       </Text>

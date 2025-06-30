@@ -10,15 +10,8 @@ import AppNavigator from '../../Navigation/AppNavigator';
 
 const Subscriptionplan = () => {
   return (
-    <AppWrapper scroll contentContainerStyle={{paddingTop: '15%'}}>
-      <View>
-        <Header
-          heading="Subscription Plans"
-          headingSize={20}
-          family="JosefinSans"
-          weight="semibold"
-        />
-      </View>
+    <AppWrapper scroll contentContainerStyle={{paddingTop: '2%'}}>
+
       <Button
         text="View Subscription Log"
         secondary

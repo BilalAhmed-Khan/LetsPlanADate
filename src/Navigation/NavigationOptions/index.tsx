@@ -40,38 +40,32 @@ const routes = [
   {
     route_name: 'PrivacyPolicy',
     title: 'Privacy Policy',
-    notification: true,
-    drawer: true,
+    back: true,
   },
   {
     route_name: 'TermOfUse',
     title: 'Terms of Use',
-    notification: true,
-    drawer: true,
+    back: true,
   },
   {
     route_name: 'Faqs',
     title: 'FAQs',
-    notification: true,
-    drawer: true,
+    back: true,
   },
   {
     route_name: 'HelpCenter',
     title: 'Help Center',
-    notification: true,
-    drawer: true,
+    back: true,
   },
   {
     route_name: 'ReferAFriend',
     title: 'Refer a Friend',
-    notification: true,
-    drawer: true,
+    back: true,
   },
   {
     route_name: 'AffiliateLink',
     title: 'Affiliate Link',
-    notification: true,
-    drawer: true,
+    back: true,
   },
   {
     route_name: 'CoinsStore',
@@ -87,9 +81,9 @@ const routes = [
   },
   {
     route_name: 'MyPurchase',
-    title: 'My Purchases',
-    notification: true,
-    drawer: true,
+    title: 'Gift Shop',
+    back: true,
+    filter: true,
   },
   {
     route_name: 'SubscriptionLogs',
@@ -124,11 +118,11 @@ const routes = [
     title: 'Change Password',
     back: true,
   },
-  {
-    route_name: 'VerifyourProfile',
-    title: 'Verify Profile',
-    back: true,
-  },
+  // {
+  //   route_name: 'VerifyourProfile',
+  //   title: 'Verify Profile',
+  //   back: true,
+  // },
   {
     route_name: 'HideProfile',
     title: 'Hide Profile',
@@ -199,11 +193,11 @@ const routes = [
     title: 'Subscription Features',
     back: true,
   },
-  {
-    route_name: 'UpgradeSubscription',
-    title: 'Upgrade Subscription',
-    back: true,
-  },
+  // {
+  //   route_name: 'UpgradeSubscription',
+  //   title: 'Upgrade Subscription',
+  //   back: true,
+  // },
   {
     route_name: 'OptionsScreen',
     back: true,
@@ -278,7 +272,7 @@ const renderLeft = (props: any) => {
           <Image
             style={styles.icon}
             tintColor={colors.black}
-            source={images.icons.back}
+            source={images.icons.back2}
           />
       </TouchableOpacity>
     );
