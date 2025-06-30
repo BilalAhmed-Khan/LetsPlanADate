@@ -309,15 +309,45 @@ const renderRight = (props: any) => {
         </Text>
       </TouchableOpacity>
     );
-  } else if (route?.notification || route?.filter) {
+  } else if (route?.notification && route?.filter) {
+    return (
+      <View style={{ flexDirection: 'row' }}>
+        <TouchableOpacity
+          style={[styles.right_icon_wrapper, styles.right_box]}
+          onPress={() => navigate('Notifications')}>
+          <Image
+            source={images.icons.bell}
+            style={styles.icon}
+          />
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.right_icon_wrapper, styles.right_box]}
+          onPress={() => navigate('Filter')}>
+          <Image
+            source={images.icons.filter}
+            style={styles.icon}
+          />
+        </TouchableOpacity>
+      </View>
+    );
+  } else if (route?.notification) {
     return (
       <TouchableOpacity
         style={[styles.right_icon_wrapper, styles.right_box]}
-        onPress={() =>
-          navigate(route?.notification ? 'Notifications' : 'Filter')
-        }>
+        onPress={() => navigate('Notifications')}>
         <Image
-          source={route?.notification ? images.icons.bell : images.icons.filter}
+          source={images.icons.bell}
+          style={styles.icon}
+        />
+      </TouchableOpacity>
+    );
+  } else if (route?.filter) {
+    return (
+      <TouchableOpacity
+        style={[styles.right_icon_wrapper, styles.right_box]}
+        onPress={() => navigate('Filter')}>
+        <Image
+          source={images.icons.filter}
           style={styles.icon}
         />
       </TouchableOpacity>
