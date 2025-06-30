@@ -10,6 +10,7 @@ const helpCenterData = [
   { id: '2', txt: 'Terms Of Use', route: 'TermOfUse' },
   { id: '3', txt: "FAQ's", route: 'Faqs' },
   { id: '4', txt: 'Privacy Policy', route: 'PrivacyPolicy' },
+  { id: '4', txt: 'About Us', route: 'AboutUs' },
 ];
 
 const HelpCenter = () => {

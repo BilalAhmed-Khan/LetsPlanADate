@@ -28,8 +28,7 @@ const routes = [
   {
     route_name: 'AboutUs',
     title: 'About Us',
-    notification: true,
-    drawer: true,
+    back: true,
   },
   {
     route_name: 'ContactUs',

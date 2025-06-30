@@ -10,10 +10,8 @@ import {images} from '../../Assets/Images';
 
 const AboutUs = () => {
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '15%'}} scroll>
-      <View>
-        <Header heading="About Us" headingSize={20} weight="semibold" />
-      </View>
+    <AppWrapper contentContainerStyle={{paddingTop: '2%'}} scroll>
+     
       <View style={styles.container}>
         <Text size={14} family="PlusJakartaSans" style={styles.para1}>
           Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean
