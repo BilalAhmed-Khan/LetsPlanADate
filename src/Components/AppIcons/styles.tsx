@@ -10,6 +10,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.secondary,
     borderRadius: widthPixel(53.07 / 2),
     margin: heightPixel(5),
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   double: {
     width: widthPixel(14),
@@ -27,8 +29,6 @@ const styles = StyleSheet.create({
     width: widthPixel(40),
     height: heightPixel(40),
     resizeMode: 'contain',
-    alignSelf: 'center',
-    paddingTop: heightPixel(50),
   },
 });
 

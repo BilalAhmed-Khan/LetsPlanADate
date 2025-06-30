@@ -9,9 +9,13 @@ interface AppIconsProps {
 
 const AppIcons = ({source, onPress, image}: AppIconsProps) => {
   return (
-    <TouchableOpacity onPress={onPress}>
+    <TouchableOpacity onPress={onPress} activeOpacity={0.7}>
       <View style={styles.container}>
-        <Image source={source} style={[styles.image, image]} />
+        <Image 
+          source={source} 
+          style={[styles.image, image]} 
+          resizeMode="contain"
+        />
       </View>
     </TouchableOpacity>
   );
