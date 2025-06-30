@@ -17,7 +17,7 @@ const routes = [
     route_name: 'MyProfile',
     title: 'My Profile',
     notification: true,
-    drawer: true,
+    back: true,
   },
   {
     route_name: 'Setting',
