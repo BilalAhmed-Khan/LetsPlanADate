@@ -14,13 +14,8 @@ const ReferAFriend = () => {
   const [text, setText] = useState('');
 
   return (
-    <AppWrapper scroll contentContainerStyle={{marginTop: '15%'}}>
-      <Header
-        heading="Refer a Friend"
-        headingSize={20}
-        family="JosefinSans"
-        weight="semibold"
-      />
+    <AppWrapper scroll contentContainerStyle={{marginTop: '2%'}}>
+  
       <Text
         size={16}
         weight="semibold"

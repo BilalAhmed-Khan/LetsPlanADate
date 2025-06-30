@@ -10,6 +10,7 @@ import { images } from '../../Assets/Images';
 import { heightPixel, widthPixel } from '../../Utils/helpers';
 import { colors } from '../../Utils/color';
 import { navigate } from '../../Utils/navigation';
+import AppWrapper from '../Wrappers/Appwrapper';
 
 function CustomDrawer(props: any) {
 
@@ -21,6 +22,8 @@ function CustomDrawer(props: any) {
     }
 
     return (
+        <AppWrapper>
+        
         <Animated.View style={styles.mainStyle}>
             <DialogBox onClose={() => setVisible(false)} visible={visible} heading='Are You Sure You Want To Logout?' button={[{ text: "Yes", onPress: handlePress }, { text: "No", onPress: () => setVisible(false) }]} subheading={''} />
             <View style={styles.headerContainer}>
@@ -30,29 +33,29 @@ function CustomDrawer(props: any) {
                 <DrawerItemList {...props} />
             </DrawerContentScrollView>
         </Animated.View>
+        </AppWrapper>
     );
 }
 
 const styles = StyleSheet.create({
     mainStyle: {
         flex: 1,
-        backgroundColor: colors.secondary,
+        // backgroundColor:'red',
+        width: '100%',
+        // paddingRight: widthPixel(30),
     },
     headerContainer: {
         paddingTop: heightPixel(60),
-        paddingBottom: heightPixel(20),
-        paddingHorizontal: widthPixel(20),
-        borderBottomWidth: 1,
-        borderBottomColor: colors.lightGray,
+ 
     },
     imageStyle: {
-        width: widthPixel(120),
-        height: heightPixel(60),
+        width: widthPixel(130),
+        height: heightPixel(147),
         resizeMode: 'contain',
     },
     scrollView: {
         flex: 1,
-        paddingHorizontal: widthPixel(20),
+        // paddingHorizontal: widthPixel(20),
     },
 })
 

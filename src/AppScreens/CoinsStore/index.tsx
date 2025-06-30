@@ -12,13 +12,8 @@ const coinData = [
 
 const CoinsStore = () => {
   return (
-    <AppWrapper scroll={false} contentContainerStyle={{marginTop: '15%'}}>
-      <Header
-        heading="Coin Store"
-        family="JosefinSans"
-        weight="semibold"
-        headingSize={20}
-      />
+    <AppWrapper scroll={false} contentContainerStyle={{marginTop: '2%'}}>
+  
       <FlatList
         data={coinData}
         keyExtractor={item => item.id}

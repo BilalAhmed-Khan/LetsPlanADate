@@ -5,7 +5,7 @@ import BlockedUser from '../../AppScreens/BlockedUser/indx';
 
 const Stack = createStackNavigator();
 
-const BlockedUserStack = () => (
+const BlockStack = () => (
   <Stack.Navigator>
     <Stack.Screen 
       name="BlockedUser" 
@@ -15,4 +15,4 @@ const BlockedUserStack = () => (
   </Stack.Navigator>
 );
 
-export default BlockedUserStack; 
+export default BlockStack;

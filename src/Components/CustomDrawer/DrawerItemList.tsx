@@ -13,9 +13,9 @@ const DrawerItem = ({ label, onPress, isFocused }: any) => {
         >
             <View style={[styles.dot, isFocused && styles.activeDot]}></View>
             <Text 
-                size={16} 
+                size={14} 
                 weight={isFocused ? "semibold" : "regular"}
-                family="JosefinSans"
+                family="PlusJakartaSans"
                 style={[styles.itemText, isFocused && styles.activeText]}
             >
                 {label}
@@ -61,9 +61,9 @@ const DrawerItemList = ({ opacity, state, descriptors, navigation }: any) => {
             >
                 <View style={[styles.dot, styles.logoutDot]}></View>
                 <Text 
-                    size={16} 
+                    size={14} 
                     weight="regular"
-                    family="JosefinSans"
+                    family="PlusJakartaSans"
                     style={styles.logoutText}
                 >
                     Log Out
@@ -75,14 +75,16 @@ const DrawerItemList = ({ opacity, state, descriptors, navigation }: any) => {
 
 const styles = StyleSheet.create({
     container: {
-        paddingTop: heightPixel(20),
+        width: '100%',
+        paddingTop: heightPixel(10),
+        // paddingRight: widthPixel(30),
     },
     drawerItem: {
         flexDirection: 'row',
         alignItems: 'center',
         width: "100%",
         paddingVertical: heightPixel(12),
-        paddingHorizontal: widthPixel(16),
+        paddingHorizontal: widthPixel(10),
         marginBottom: heightPixel(8),
         borderRadius: heightPixel(8),
     },
@@ -93,8 +95,8 @@ const styles = StyleSheet.create({
         width: heightPixel(8),
         height: heightPixel(8),
         borderRadius: heightPixel(4),
-        backgroundColor: colors.gray,
-        marginRight: widthPixel(12),
+        backgroundColor: colors.orange,
+        marginRight: widthPixel(9),
     },
     activeDot: {
         backgroundColor: colors.black,
@@ -110,13 +112,13 @@ const styles = StyleSheet.create({
         color: colors.black,
     },
     logoutItem: {
-        marginTop: heightPixel(20),
-        borderTopWidth: 1,
+        // marginTop: heightPixel(20),
+        // borderTopWidth: 1,
         borderTopColor: colors.lightGray,
-        paddingTop: heightPixel(20),
+        // paddingTop: heightPixel(20),
     },
     logoutText: {
-        color: colors.orange,
+        color: colors.black,
     },
 })
 

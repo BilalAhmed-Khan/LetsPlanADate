@@ -47,7 +47,7 @@ const EditProfile = () => {
     {id: 4, title: 'Turkish', style: {}},
   ];
   const handleprofile = () => {
-    navigate('BlockedUser');
+      navigate('DrawerNavigation', { screen: 'BlockedUser' });
     setDialogVisible(true);
   };
 
@@ -84,19 +84,19 @@ const EditProfile = () => {
     },
     {
       id: '6',
-      title: 'What’s your communication style?',
+      title: "What's your communication style?",
       image: images.icons.pen,
       answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
     },
     {
       id: '7',
-      title: 'What’s your love language?',
+      title: "What's your love language?",
       image: images.icons.pen,
       answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
     },
     {
       id: '8',
-      title: 'What’s your zodiac sign?',
+      title: "What's your zodiac sign?",
       image: images.icons.pen,
       answer: '',
     },
@@ -108,31 +108,31 @@ const EditProfile = () => {
     },
     {
       id: '10',
-      title: 'What’s your religion?',
+      title: "What's your religion?",
       image: images.icons.pen,
       answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
     },
     {
       id: '11',
-      title: 'What’s your political views?',
+      title: "What's your political views?",
       image: images.icons.pen,
       answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
     },
     {
       id: '12',
-      title: 'What’s your occupation?',
+      title: "What's your occupation?",
       image: images.icons.pen,
       answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
     },
     {
       id: '13',
-      title: 'What’s the languages they speak?',
+      title: "What languages do you speak?",
       image: images.icons.pen,
       answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
     },
     {
       id: '14',
-      title: 'What’s your relationship status?',
+      title: "What's your relationship status?",
       image: images.icons.pen,
       answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
     },

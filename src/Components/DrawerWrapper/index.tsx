@@ -3,6 +3,7 @@ import React, { FC } from 'react'
 import { View } from 'react-native'
 import Animated, { interpolate, interpolateColor, useAnimatedStyle } from 'react-native-reanimated';
 import { colors } from '../../Utils/color';
+import AppWrapper from '../Wrappers/Appwrapper';
 
 interface IDrawerWrapper {
     children: React.ReactNode
@@ -36,7 +37,7 @@ const DrawerWrapper: FC<IDrawerWrapper> = ({ children }) => {
     })
 
     return (
-        <View style={{ flex: 1, backgroundColor: colors.secondary }}>
+        <View style={{ flex: 1, backgroundColor:'rgba(195, 232, 255, 1)' }}>
             <Animated.View style={[animateStyle, {
                 flex: 1, overflow: 'hidden', borderWidth: 1, borderColor: colors.primary,
                 // borderRadius: 10

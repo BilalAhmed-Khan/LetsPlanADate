@@ -1,10 +1,10 @@
-import { Image, TouchableOpacity, View } from 'react-native';
-import { styles } from './styles';
-import { StackNavigationOptions } from '@react-navigation/stack';
-import { images } from '../../Assets/Images';
-import { goBack, navigate, toggleDrawer } from '../../Utils/navigation';
+import {Image, TouchableOpacity, View} from 'react-native';
+import {styles} from './styles';
+import {StackNavigationOptions} from '@react-navigation/stack';
+import {images} from '../../Assets/Images';
+import {goBack, navigate, toggleDrawer} from '../../Utils/navigation';
 import Text from '../../Components/Text';
-import { colors } from '../../Utils/color';
+import {colors} from '../../Utils/color';
 
 const routes = [
   {
@@ -234,47 +234,62 @@ const routes = [
     skip: true,
   },
   {
-    route_name:'VoiceIntroduction',
+    route_name: 'VoiceIntroduction',
     back: true,
     skip: true,
   },
   {
-    route_name:'VoiceRecorder',
+    route_name: 'VoiceRecorder',
     back: true,
     skip: true,
   },
   {
-    route_name:'IntroductionPlayer',
+    route_name: 'IntroductionPlayer',
     back: true,
     skip: true,
   },
   {
-    route_name:'PrimaryLocation',
+    route_name: 'PrimaryLocation',
     back: true,
   },
   {
-    route_name:'GenderPrefrence',
+    route_name: 'GenderPrefrence',
     back: true,
   },
-  
-
+  {
+    route_name: 'BlockedUser',
+    drawer: true,
+  },
+  {
+    route_name: 'CoinStore',
+    title: 'Coin Store',
+    drawer: true,
+  },
 ];
 
 const renderLeft = (props: any) => {
   let route = routes.find(item => item.route_name === props?.route?.name);
 
-  if (route && (route?.back || route?.drawer)) {
+  if (route?.back) {
     return (
       <TouchableOpacity
-        style={[route?.back ? styles.icon_box_back : styles.icon_box]}
-        onPress={route?.back ? goBack : toggleDrawer}>
-        {route?.back || route?.drawer ? (
+        style={styles.icon_box_back}
+        onPress={() => goBack()}>
           <Image
-            style={styles.icon}     
-            tintColor={route?.back ? colors.black : colors.secondary}       
-            source={route?.back ? images.icons.back : images.icons.icon}
+            style={styles.icon}
+            tintColor={colors.black}
+            source={images.icons.back}
           />
-        ) : null}
+      </TouchableOpacity>
+    );
+  } else if (route?.drawer) {
+    return (
+      <TouchableOpacity style={styles.icon_box} onPress={toggleDrawer}>
+        <Image
+          style={styles.icon}
+          tintColor={colors.secondary}
+          source={images.icons.icon}
+        />
       </TouchableOpacity>
     );
   }
@@ -351,5 +366,4 @@ const StackOptions = (props: any): StackNavigationOptions => {
   };
 };
 
-export { StackOptions };
-
+export {StackOptions};

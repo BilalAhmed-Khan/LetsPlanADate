@@ -5,10 +5,10 @@ import DrawerWrapper from '../../Components/DrawerWrapper';
 import { GeneralParamList } from '../../Interfaces';
 import CustomDrawer from '../../Components/CustomDrawer';
 import SubscriptionStack from '../StackNavigation/SubscriptonStack';
-import BlockedUserStack from '../StackNavigation/BlockStack';
 import CoinStoreStack from '../StackNavigation/CoinStoreStack';
 import ReferAFriendStack from '../StackNavigation/ReferAFriendSatck';
-import BlockedUser from '../../AppScreens/BlockedUser/indx';
+import BlockStack from '../StackNavigation/BlockStack';
+import SettingsStack from '../StackNavigation/SettingsStack';
 
 const Drawer = createDrawerNavigator<GeneralParamList>();
 
@@ -24,10 +24,10 @@ const DrawerNavigator: FC = () => {
   return (
     <Drawer.Navigator
       screenOptions={{
-        headerShown: false,
+        headerShown: false, 
         drawerType: 'back',
         overlayColor: 'transparent',
-        drawerStyle: {
+        drawerStyle: {      
           width: '75%',
           backgroundColor: '#FFFFFF',
         },
@@ -41,22 +41,28 @@ const DrawerNavigator: FC = () => {
         options={{ title: 'Home' }}
       />
       <Drawer.Screen
-        name="SubscrptionPlan"
+        name="SubscriptionStack"
         component={SubscriptionStack}
-        options={{ title: 'Subscription' }}
+        options={{ title: 'Subscription Plans' }}
       />
-      <Drawer.Screen
-        name="BlockedUser"
-        component={BlockedUser}
-        options={{ title: 'Blocked Users' }}
-      />
-      <Drawer.Screen
-        name="CoinStore"
+        <Drawer.Screen
+        name="CoinStoreStack"
         component={CoinStoreStack}
         options={{ title: 'Coin Store' }}
       />
       <Drawer.Screen
-        name="ReferAFriend"
+        name="BlockStack"
+        component={BlockStack}
+        options={{ title: 'Blocked User' }}
+      />
+      <Drawer.Screen
+        name="SettingsStack"
+        component={SettingsStack}
+        options={{ title: 'Settings' }}
+      />
+    
+      <Drawer.Screen
+        name="ReferAFriendStack"
         component={ReferAFriendStack}
         options={{ title: 'Refer a Friend' }}
       />

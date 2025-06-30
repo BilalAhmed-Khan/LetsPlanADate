@@ -29,6 +29,7 @@ const LoginScreen = () => {
         initialValues={{email: '', password: ''}}
         onSubmit={values => {
           console.log('Login:', values);
+          // navigate('AppNavigation', { screen: 'DrawerNavigation' });
         }}>
         {() => (
           <>
@@ -78,7 +79,7 @@ const LoginScreen = () => {
               size={16}
               text="Sign In"
               onPress={() => {
-                navigate('AppNavigation', {screen: 'BottomNavigation'});
+                navigate('AppNavigation', {screen: 'DrawerNavigation'});
               }}
             />
             <Row style={{marginTop: heightPixel(210)}}>

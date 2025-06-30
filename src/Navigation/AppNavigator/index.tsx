@@ -36,10 +36,11 @@ const Stack = createStackNavigator<GeneralParamList>();
 
 const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
   return (
-    <Stack.Navigator>
+    <Stack.Navigator
+    initialRouteName='DrawerNavigation'
+    >
       <Stack.Screen name="DrawerNavigation" component={DrawerNavigator} options={{ headerShown: false }} />
       <Stack.Screen name="ViewProfile" component={ViewProfile} options={StackOptions} />
-      <Stack.Screen name="BottomNavigation" component={BottomNavigation} options={{ headerShown: false }} />
       <Stack.Screen name="SubscrptionPlan" component={Subscriptionplan} options={StackOptions} />
       <Stack.Screen name="SubscriptionLogs" component={SubscriptionLogs} options={StackOptions} />
       <Stack.Screen name="PaymentDetails" component={PaymentDetails} options={StackOptions} />
