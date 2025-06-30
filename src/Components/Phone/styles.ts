@@ -48,12 +48,13 @@ const styles = StyleSheet.create({
     color: colors.black,
     fontSize: 14,
     fontFamily: fonts.JosefinSans.semibold,
-    lineHeight: font(25),
+    // lineHeight: font(20),
     textAlignVertical: 'center',
     fontWeight: '400',
     height: '100%',
     paddingVertical: 0,
     marginVertical: 0,
+    marginTop: heightPixel(3),
   },
   codeTextStyle: {
     color: colors.black,
@@ -61,6 +62,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.JosefinSans.semibold,
     fontWeight: '600',
     alignSelf: 'center',
+    paddingTop: heightPixel(3),
   },
   required: {
     color: colors.orange,
