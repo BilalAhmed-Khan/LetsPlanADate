@@ -45,13 +45,13 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
       <Stack.Screen name="SubscriptionLogs" component={SubscriptionLogs} options={StackOptions} />
       <Stack.Screen name="PaymentDetails" component={PaymentDetails} options={StackOptions} />
       <Stack.Screen name="PaymentMethods" component={PaymentMethods} options={StackOptions} />
-      <Stack.Screen name="YouTubeWebView" component={YouTubeWebView}  options={StackOptions} />
+      <Stack.Screen name="YouTubeWebView" component={YouTubeWebView}  options={{ headerShown: false }} />
       <Stack.Screen name="ChatDetails" component={ChatDetails} options={{ headerShown: false }} />
       <Stack.Screen name="WorkTogther" component={WorkTogther} options={StackOptions} />
       <Stack.Screen name="ReminderScreen" component={ReminderScreen} options={StackOptions} />
       <Stack.Screen name="AutoReply" component={AutoReply} options={StackOptions} />
       <Stack.Screen name="MyPurchase" component={MyPurchase} options={StackOptions} />
-      <Stack.Screen name="VerifyYourProfile" component={VerifyYourProfile} options={StackOptions} />
+      <Stack.Screen name="VerifyYourProfile" component={VerifyYourProfile} options={{ headerShown: false }} />
       <Stack.Screen name="PrivacyPolicy" component={PrivacyPolicy} options={StackOptions} />
       <Stack.Screen
         name="UpgradeSubscription"
