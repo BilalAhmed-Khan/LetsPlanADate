@@ -8,7 +8,7 @@ import Button from '../../Components/Button';
 
 const VerifyYourProfile = () => {
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '8%'}}>
+    <AppWrapper contentContainerStyle={{paddingTop: '10%'}}>
       <View>
         <Header
           heading="Verify Your Profile"
