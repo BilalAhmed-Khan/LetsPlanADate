@@ -52,7 +52,7 @@ const OptionsScreen = () => {
     <AppWrapper contentContainerStyle={{paddingTop: '2%'}} scroll>
       <View>
         <Header
-          heading="What else makes you, you?"
+          heading="What Else Makes You, You?"
           subheading=""
           headingSize={28}
         />
@@ -80,9 +80,9 @@ const OptionsScreen = () => {
             'Physical touch',
             'Quality time',
             'Acts of service',
-            'Gift Giving',
-            'Receiving Gifts',
-            'Words of Affirmation',
+            'Gift giving',
+            'Receiving gifts',
+            'Words of affirmation',
           ]}
           selectedOption={love}
           onSelect={setLove}

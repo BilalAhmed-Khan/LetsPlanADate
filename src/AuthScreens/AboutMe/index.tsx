@@ -30,17 +30,18 @@ const AboutMe = () => {
           borderRadius: vh * 3,
         }}
       />
-      <Text
+      {/* <Text
         family="JosefinSans"
         weight="semibold"
         size={16}
         style={styles.text}>
         Tell us about your ideal match
-      </Text>
+      </Text> */}
       <InputField
         returnKeyType="next"
         name="About"
         label="About My Match "
+        placeholder=" Tell us about your ideal match"
         placeholderTextColor={colors.darkBlue}
         required
         multiline

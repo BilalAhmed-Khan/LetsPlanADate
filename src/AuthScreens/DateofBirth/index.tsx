@@ -13,7 +13,7 @@ const DateofBirth = () => {
     <AppWrapper contentContainerStyle={{paddingTop: '2%'}}>
       <View style={{marginLeft: vh}}>
         <Header
-          heading="Your Date of Birth"
+          heading="Your Date Of Birth"
           subheading="Your profile will show your age not your date of birth"
           showRequired
         />
@@ -23,7 +23,7 @@ const DateofBirth = () => {
         <InputField
           returnKeyType="next"
           name="month"
-          label="Birth Date"
+          label="Birth date"
           placeholder="MM"
           placeholderTextColor={colors.darkBlue}
           required

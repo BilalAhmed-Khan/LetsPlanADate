@@ -20,7 +20,7 @@ const DistanceSlider = () => {
   return (
     <View style={styles.container}>
       <View style={styles.labelContainer}>
-        <Text style={styles.labelText}>Up to: {distance} miles</Text>
+        <Text style={styles.labelText}>Up to {distance} miles</Text>
       </View>
 
       <View style={styles.sliderWrapper}>
