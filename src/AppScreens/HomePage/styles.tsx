@@ -206,7 +206,7 @@ export const styles = StyleSheet.create({
     height: heightPixel(40),
     borderRadius: widthPixel(20),
     left: 115,
-    bottom: -120,
+    bottom: -140,
     position: 'absolute',
     zIndex: 999,
     overflow: 'hidden',

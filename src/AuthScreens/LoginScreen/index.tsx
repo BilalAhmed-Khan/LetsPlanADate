@@ -37,7 +37,7 @@ const LoginScreen = () => {
               returnKeyType="next"
               name="email"
               label="Email Address"
-              placeholder="Enter your Email Address"
+              placeholder="Enter Email Address"
               placeholderTextColor={colors.darkBlue}
               required
               leftIcon={images.icons.mail}

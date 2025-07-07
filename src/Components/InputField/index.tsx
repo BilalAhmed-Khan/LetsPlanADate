@@ -1,5 +1,11 @@
 import React, {FC, useState} from 'react';
-import {Image, TextInput, TouchableOpacity, View, ImageSourcePropType} from 'react-native';
+import {
+  Image,
+  TextInput,
+  TouchableOpacity,
+  View,
+  ImageSourcePropType,
+} from 'react-native';
 import styles from './styles';
 import {FormikContextType, useFormikContext} from 'formik';
 import {IInputField} from '../../Interfaces';
@@ -78,7 +84,9 @@ const InputField = React.forwardRef<Ref, IInputField>(
     };
 
     const errorName =
-      name && formik?.touched[name as keyof typeof formik.touched] && formik?.errors[name as keyof typeof formik.errors]
+      name &&
+      formik?.touched[name as keyof typeof formik.touched] &&
+      formik?.errors[name as keyof typeof formik.errors]
         ? formik.errors[name as keyof typeof formik.errors]
         : null;
 

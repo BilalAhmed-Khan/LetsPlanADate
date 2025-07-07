@@ -1,5 +1,5 @@
 import {Platform, StyleSheet} from 'react-native';
-import {font, heightPixel, vh, vw} from '../../Utils/helpers';
+import {font, heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
 import {colors} from '../../Utils/color';
 import {fonts} from '../../Assets/Fonts';
 
@@ -24,6 +24,9 @@ const styles = StyleSheet.create({
   required: {
     fontSize: vh * 1.6,
     color: '#FF6700',
+    // backgroundColor: 'red',
+    right: 10,
+    top: 3,
   },
   textInputContainer: {
     paddingHorizontal: vw * 1.5,
