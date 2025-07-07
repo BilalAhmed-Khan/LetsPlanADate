@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {View, StyleSheet} from 'react-native';
-import {vh} from '../../Utils/helpers';
-import {ToggleButton} from '../ToggleButton';
+import {vh, widthPixel} from '../../Utils/helpers';
+import {OptionButton} from '../OptionButton';
 import Text from '../Text';
 import Row from '../Row';
 
@@ -45,7 +45,7 @@ export const OptionSelection: React.FC<OptionSelectionProps> = ({
       <View style={styles.optionList}>
         {data.map((option: string, index: number) => (
           <View key={option} style={styles.optionItem}>
-            <ToggleButton
+            <OptionButton
               check={selectedOptions[option] || false}
               setCheck={() => handleToggle(option)}
             />
@@ -60,7 +60,7 @@ export const OptionSelection: React.FC<OptionSelectionProps> = ({
                   </Text>
                 )}
                 <Text
-                  size={14}
+                  size={13}
                   family="PlusJakartaSans"
                   style={[styles.optionText, {flexShrink: 1}]}>
                   {option}
@@ -80,8 +80,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     backgroundColor: 'white',
     borderWidth: 1,
-    borderColor: '#1B9EF6',
-    borderRadius: vh * 4,
+    borderColor: '#5494DA',
+    borderRadius: widthPixel(10),
   },
   title: {
     marginBottom: 16,

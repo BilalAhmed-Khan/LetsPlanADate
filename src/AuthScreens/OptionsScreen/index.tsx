@@ -10,6 +10,7 @@ import Text from '../../Components/Text';
 import {OptionSelection} from '../../Components/LanguageSelection';
 import Button from '../../Components/Button';
 import {navigate} from '../../Utils/navigation';
+import HeightSlider from '../../Components/HeightSlider';
 
 const OptionsScreen = () => {
   const [selected, setSelected] = useState('');
@@ -272,12 +273,14 @@ const OptionsScreen = () => {
           columnLayout
         />
       </View>
+      <HeightSlider/>
       <Button
         text="Next"
         onPress={() => {
           navigate('RelationshipScreen');
         }}
       />
+
     </AppWrapper>
   );
 };

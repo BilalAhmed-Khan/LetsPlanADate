@@ -22,7 +22,7 @@ const RecentPictures = () => {
   return (
     <AppWrapper scroll={false} contentContainerStyle={{paddingTop: '2%'}}>
       <Header
-        heading="Add Your Recent pictures"
+        heading="Add Your Recent Pictures"
         headingSize={28}
         subheading="These images will be visible on your profile"
       />

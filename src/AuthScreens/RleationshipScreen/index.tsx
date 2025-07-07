@@ -5,6 +5,7 @@ import RelationshipCard from '../../Components/RelationshipCard';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import Button from '../../Components/Button';
 import {navigate} from '../../Utils/navigation';
+import { heightPixel, widthPixel } from '../../Utils/helpers';
 
 const RelationshipScreen = () => {
   const relationshipOptions = [
@@ -34,7 +35,23 @@ const RelationshipScreen = () => {
     },
     {
       id: '4',
+      source: images.icons.woman,
+      containerBgColor: '#F3F0FF',
+      conatainerBorder: '#C6B7FF',
+      pictureBorder: '#806EFF',
+      text: 'Marriage',
+    },
+    {
+      id: '5',
       source: images.icons.man,
+      containerBgColor: '#F0F8FF',
+      conatainerBorder: '#B0D0FF',
+      pictureBorder: '#4D7FFF',
+      text: 'Friendship',
+    },
+    {
+      id: '6',
+      source: images.icons.woman,
       containerBgColor: '#F3F0FF',
       conatainerBorder: '#C6B7FF',
       pictureBorder: '#806EFF',
@@ -45,7 +62,8 @@ const RelationshipScreen = () => {
   return (
     <AppWrapper contentContainerStyle={{paddingTop: '2%'}}>
       <Header
-        heading="The type of relationship I'm looking for."
+        heading="The Type Of Relationship I'm Looking For."
+        headingSize={28}
         subheading="Lorem ipsum dolor sit amet, consectetur adipiscing"
       />
       <FlatList
@@ -63,9 +81,15 @@ const RelationshipScreen = () => {
           />
         )}
         columnWrapperStyle={{
-          justifyContent: 'space-between',
-          paddingHorizontal: 16,
-          marginBottom: 16,
+          // justifyContent: 'space-between',
+          marginBottom: heightPixel(16),
+          paddingHorizontal: widthPixel(16),
+          alignItems: 'center',
+          justifyContent: 'center',
+          flex:1
+        }}
+        contentContainerStyle={{
+          // backgroundColor:'red'
         }}
         showsVerticalScrollIndicator={false}
       />

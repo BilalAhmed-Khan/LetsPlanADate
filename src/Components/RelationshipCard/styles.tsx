@@ -4,7 +4,7 @@ import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
 
 export const styles = StyleSheet.create({
   container: {
-    width: '48%',
+    width: '50%',
     height: heightPixel(163),
     borderRadius: vh * 4,
     alignItems: 'center',
@@ -12,6 +12,8 @@ export const styles = StyleSheet.create({
     paddingVertical: heightPixel(10),
     borderWidth: 2,
     marginBottom: 8,
+    marginRight: widthPixel(8),
+    // backgroundColor: 'red',
   },
   imageWrapper: {
     width: widthPixel(72),

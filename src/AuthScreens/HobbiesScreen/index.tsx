@@ -148,9 +148,10 @@ const HobbiesScreen = () => {
 
   return (
     <AppWrapper contentContainerStyle={{paddingTop: '2%'}}>
-      <Header heading="Your Hobbies and Interests" subheading="" />
+      <Header heading="Your Hobbies and Interests" headingSize={28} />
 
       <OptionSelection
+
         data={SPORT_OPTIONS}
         title="Outdoor and Sports Hobbies:"
         onChange={setSports}
@@ -158,6 +159,7 @@ const HobbiesScreen = () => {
         containerStyle={{
           backgroundColor: 'transparent',
           borderColor: 'transparent',
+          paddingHorizontal:0,
         }}
       />
       <InputField
@@ -171,7 +173,7 @@ const HobbiesScreen = () => {
         textInputContainerStyle={{
           height: heightPixel(202),
           width: widthPixel(343),
-          borderRadius: vh * 3,
+          borderRadius: widthPixel(10),
         }}
       />
 
@@ -183,6 +185,7 @@ const HobbiesScreen = () => {
         containerStyle={{
           backgroundColor: 'transparent',
           borderColor: 'transparent',
+          paddingHorizontal:0,
         }}
       />
       <InputField
@@ -196,7 +199,7 @@ const HobbiesScreen = () => {
         textInputContainerStyle={{
           height: heightPixel(202),
           width: widthPixel(343),
-          borderRadius: vh * 3,
+          borderRadius: widthPixel(10),
         }}
       />
 
@@ -208,6 +211,7 @@ const HobbiesScreen = () => {
         containerStyle={{
           backgroundColor: 'transparent',
           borderColor: 'transparent',
+          paddingHorizontal:0,
         }}
       />
       <InputField
@@ -221,7 +225,7 @@ const HobbiesScreen = () => {
         textInputContainerStyle={{
           height: heightPixel(202),
           width: widthPixel(343),
-          borderRadius: vh * 3,
+          borderRadius: widthPixel(10),
         }}
       />
 
@@ -233,6 +237,7 @@ const HobbiesScreen = () => {
         containerStyle={{
           backgroundColor: 'transparent',
           borderColor: 'transparent',
+          paddingHorizontal:0,
         }}
       />
       <InputField
@@ -246,7 +251,7 @@ const HobbiesScreen = () => {
         textInputContainerStyle={{
           height: heightPixel(202),
           width: widthPixel(343),
-          borderRadius: vh * 3,
+          borderRadius: widthPixel(10),
         }}
       />
       <OptionSelection
@@ -257,6 +262,7 @@ const HobbiesScreen = () => {
         containerStyle={{
           backgroundColor: 'transparent',
           borderColor: 'transparent',
+          paddingHorizontal:0,
         }}
       />
       <InputField
@@ -270,7 +276,7 @@ const HobbiesScreen = () => {
         textInputContainerStyle={{
           height: heightPixel(202),
           width: widthPixel(343),
-          borderRadius: vh * 3,
+          borderRadius: widthPixel(10),
         }}
       />
 
@@ -282,6 +288,7 @@ const HobbiesScreen = () => {
         containerStyle={{
           backgroundColor: 'transparent',
           borderColor: 'transparent',
+          paddingHorizontal:0,
         }}
       />
       <InputField
@@ -295,7 +302,7 @@ const HobbiesScreen = () => {
         textInputContainerStyle={{
           height: heightPixel(202),
           width: widthPixel(343),
-          borderRadius: vh * 3,
+          borderRadius: widthPixel(10),
         }}
       />
 
@@ -307,6 +314,7 @@ const HobbiesScreen = () => {
         containerStyle={{
           backgroundColor: 'transparent',
           borderColor: 'transparent',
+          paddingHorizontal:0,
         }}
       />
       <InputField
@@ -320,7 +328,7 @@ const HobbiesScreen = () => {
         textInputContainerStyle={{
           height: heightPixel(202),
           width: widthPixel(343),
-          borderRadius: vh * 3,
+          borderRadius: widthPixel(10),
         }}
       />
       <Button

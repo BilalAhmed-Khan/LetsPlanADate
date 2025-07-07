@@ -22,9 +22,9 @@ const AddVideos = () => {
   return (
     <AppWrapper scroll={false} contentContainerStyle={{paddingTop: '2%'}}>
       <Header
-        heading="Add Your Recent pictures"
+        heading="Add Your Recent Videos"
         headingSize={28}
-        subheading="These images will be visible on your profile"
+        subheading="These videos will be visible on your profile"
       />
 
       <FlatList
