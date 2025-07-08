@@ -4,7 +4,7 @@ import {styles} from './styles';
 import {BlurView} from '@react-native-community/blur';
 import {IDialoxgBox} from '../../../Interfaces';
 import {images} from '../../../Assets/Images';
-import {heightPixel, vh} from '../../../Utils/helpers';
+import {heightPixel, vh, widthPixel} from '../../../Utils/helpers';
 import {colors} from '../../../Utils/color';
 import Text from '../../Text';
 import Row from '../../Row';
@@ -32,7 +32,7 @@ export const DialogBox: FC<IDialoxgBox> = ({
           <TouchableOpacity onPress={onClose} style={styles.crossContainer}>
             <Image
               source={images.icons.cross}
-              style={{width: vh * 1.5, height: vh * 1.5}}
+              style={{width:widthPixel(12), height: heightPixel(12)}}
             />
           </TouchableOpacity>
           <Image

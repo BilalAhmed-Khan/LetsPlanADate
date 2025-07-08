@@ -9,6 +9,7 @@ import CoinStoreStack from '../StackNavigation/CoinStoreStack';
 import ReferAFriendStack from '../StackNavigation/ReferAFriendSatck';
 import BlockStack from '../StackNavigation/BlockStack';
 import SettingsStack from '../StackNavigation/SettingsStack';
+import Notifications from '../../AppScreens/Notifications';
 
 const Drawer = createDrawerNavigator<GeneralParamList>();
 
@@ -65,6 +66,11 @@ const DrawerNavigator: FC = () => {
         name="ReferAFriendStack"
         component={ReferAFriendStack}
         options={{ title: 'Refer a Friend' }}
+      />
+      <Drawer.Screen
+        name="Notifications"
+        component={Notifications}
+        options={{ title: 'Notifications' }}
       />
     </Drawer.Navigator>
   );

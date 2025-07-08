@@ -66,6 +66,7 @@ const styles = StyleSheet.create({
   },
   required: {
     color: colors.orange,
+    right:widthPixel(8)
   },
   labelcontainer: {
     flexDirection: 'row',

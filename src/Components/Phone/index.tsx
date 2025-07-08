@@ -37,7 +37,7 @@ const PhoneNumberTextInput: React.FC<PhoneNumberTextInputProps> = props => {
           family="JosefinSans"
           weight="bold"
           style={[styles.label, isFocused && {color: 'black'}]}>
-          Phone Number
+          Phone #
         </Text>
         <Text style={styles.required}>*</Text>
       </View>
@@ -61,7 +61,7 @@ const PhoneNumberTextInput: React.FC<PhoneNumberTextInputProps> = props => {
         }}
         onChangeFormattedText={onChangeText}
         onChangeCountry={handleChangeCountry}
-        defaultCode={defaultCode as any || 'GB'}
+        defaultCode={defaultCode as any || 'US'}
         value={value || ''}
       />
 

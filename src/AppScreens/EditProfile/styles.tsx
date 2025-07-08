@@ -5,7 +5,7 @@ import {colors} from '../../Utils/color';
 export const styles = StyleSheet.create({
   container: {
     width: '100%',
-    padding: vh,
+    // padding: heightPixel(10),
     // backgroundColor: 'red',
   },
   title: {
@@ -87,14 +87,16 @@ export const styles = StyleSheet.create({
   },
   label: {
     fontSize: 15,
-    width: '70%',
+    // width: '70%',
     color: '#242E49',
     fontWeight: '600',
+    marginTop:heightPixel(10)
   },
   value: {
     fontSize: 13,
     color: '#666666',
-    width: '70%',
+    // width: '70%',
+    marginTop:heightPixel(10)
   },
   flagIcon: {
     width: widthPixel(15),
@@ -142,40 +144,26 @@ export const styles = StyleSheet.create({
   //   text: {
   //     color: colors.borderCircle,
   //   },
-  buttoncontainer2: {
-    width: widthPixel(341.94),
-    height: heightPixel(81.68),
-    borderRadius: widthPixel(10),
-    borderColor: colors.borderCircle,
-    backgroundColor: colors.secondary,
-    borderWidth: 1,
-  },
-  circle: {
-    width: widthPixel(38),
-    height: heightPixel(38),
-    borderRadius: widthPixel(19),
-    backgroundColor: '#5494DA',
-    marginRight: vh,
-  },
   play: {
-    width: widthPixel(14.41),
-    height: heightPixel(19.66),
+    width: widthPixel(15),
+    height: heightPixel(15),
     resizeMode: 'contain',
     alignSelf: 'center',
-    marginTop: vh,
+       marginTop:heightPixel(12),
   },
   sound: {
-    width: widthPixel(265.38),
+    width: widthPixel(245),
     height: heightPixel(54.98),
     resizeMode: 'contain',
-    marginTop: vh * 1,
+    // backgroundColor:'red',
+    marginTop:heightPixel(10),
+    marginRight:widthPixel(30),
   },
   audioWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-start',
     paddingHorizontal: vh * 2,
-    marginTop: vh * 1,
     flex: 1,
   },
   timestampRow: {
@@ -184,9 +172,40 @@ export const styles = StyleSheet.create({
     paddingHorizontal: vh * 2,
     marginBottom: vh * 1,
   },
+
+  coinIcon: {
+    width: widthPixel(18),
+    height: heightPixel(18),
+    resizeMode: 'contain',
+    marginLeft: widthPixel(7),
+  },
+  sound2: {
+    width: widthPixel(15),
+    height: heightPixel(15),
+    resizeMode: 'contain',
+    // backgroundColor:'red',
+    marginTop:heightPixel(10),
+    marginRight:widthPixel(30),
+  },
+  circle: {
+    width: widthPixel(38),
+    height: heightPixel(38),
+    borderRadius: widthPixel(38/2),
+    backgroundColor: '#5494DA',
+    marginRight:widthPixel(10),
+    marginTop:heightPixel(12),
+  },
   title1: {
     fontWeight: '700',
     marginLeft: 10,
     marginBottom: 8,
+  },
+  buttoncontainer2: {
+    width: widthPixel(335.94),
+    borderRadius: widthPixel(10),
+    borderColor: colors.borderCircle,
+    backgroundColor: colors.secondary,
+    borderWidth: 1,
+    marginTop: vh,
   },
 });

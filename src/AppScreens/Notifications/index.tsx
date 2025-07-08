@@ -61,7 +61,7 @@ const Notifications = () => {
   );
 
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '2%'}} scroll>
+    <AppWrapper contentContainerStyle={{paddingTop: '5%'}} scroll>
     
 
       <Row

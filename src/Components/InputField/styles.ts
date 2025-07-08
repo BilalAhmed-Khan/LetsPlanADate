@@ -61,6 +61,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: '100%',
     paddingRight: vw * 1,
+    marginTop:heightPixel(1.2),
   },
   eyeImage: {
     tintColor: colors.darkBlue,

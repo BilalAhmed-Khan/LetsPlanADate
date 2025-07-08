@@ -22,7 +22,7 @@ import {colors} from '../../Utils/color';
 import PhoneNumberTextInput from '../../Components/Phone';
 import Dropdown from '../../Components/DropDown';
 import {DialogBox} from '../../Components/Popups/DialogBox';
-import {navigate} from '../../Utils/navigation';
+import {goBack, navigate} from '../../Utils/navigation';
 
 const EditProfile = () => {
   const [isDialogVisible, setDialogVisible] = useState(false);
@@ -50,10 +50,6 @@ const EditProfile = () => {
   
   const handleprofile = () => {
     setDialogVisible(true);
-    setTimeout(() => {
-      setDialogVisible(false);
-      navigate('MyProfile');
-    },);
   };
 
   const profileQuestions = [
@@ -169,27 +165,19 @@ const EditProfile = () => {
       <Image source={images.icons.man} style={styles.image} />
 
       <View style={styles.container}>
-        <Row>
-          <Text
-            size={15}
-            family="PlusJakartaSans"
-            weight="semibold"
-            style={styles.label}>
-            Username:
-          </Text>
-          <Text
-            size={15}
-            family="PlusJakartaSans"
-            weight="semibold"
-            style={styles.label}>
-            Email Address:
-          </Text>
+   
+        <Row justify='space-between'>
+        <View style={{marginLeft:widthPixel(10)}}>
+          <View>
+          <Text size={14} family="PlusJakartaSans" weight="semibold" style={styles.label}>Username:</Text>
+          <Text size={14} family="PlusJakartaSans" weight="semibold" style={styles.value}>Elbert</Text>
+          </View>
+        </View>
+        <View>
+        <Text size={14} family="PlusJakartaSans" weight="semibold" style={styles.label}>Email Address:</Text>
+        <Text size={14} family="PlusJakartaSans" weight="semibold" style={styles.value}>elbert@gmail.com</Text>
+        </View>
         </Row>
-        <Row>
-          <Text style={styles.value}>Elbert</Text>
-          <Text style={styles.value}>elbert@gmail.com</Text>
-        </Row>
-
         <InputField
           returnKeyType="next"
           name="fullname"
@@ -202,6 +190,7 @@ const EditProfile = () => {
           onChangeText={(text) => console.log('Phone text:', text)}
           onChangeCountry={(country) => console.log('Country:', country)}
           onBlur={() => console.log('Phone blur')}
+          placeholder='1234343434'
         />
         <Dropdown
           label="Language"
@@ -210,7 +199,7 @@ const EditProfile = () => {
           selectedItem={selectedLanguage}
           onItemSelect={(item: DropdownItem) => setLanguage(item)}
           placeholder="English"
-          style={{marginRight: vh * 3,width: widthPixel(320), height:heightPixel(60)}}
+          style={{marginRight: vh * 3,width: widthPixel(340), height:heightPixel(60)}}
         />
 
         <View style={styles.divder}></View>
@@ -283,25 +272,25 @@ const EditProfile = () => {
           </TouchableOpacity>
         </Row>
         <Row>
-          <View style={styles.buttoncontainer2}>
-            <View style={styles.audioWrapper}>
-              <TouchableOpacity>
-                <View style={styles.circle}>
-                  <Image source={images.icons.play} style={styles.play} />
-                </View>
-              </TouchableOpacity>
-              <Image source={images.icons.sound} style={styles.sound} />
-            </View>
-            <View style={styles.timestampRow}>
-              <Text size={12} family="JosefinSans" weight="semibold">
-                00:09
-              </Text>
-              <Text size={12} family="JosefinSans" weight="semibold">
-                00:30
-              </Text>
-            </View>
+        <View style={styles.buttoncontainer2}>
+          <View style={styles.audioWrapper}>
+            <TouchableOpacity>
+              <View style={styles.circle}>
+                <Image source={images.icons.play} style={styles.play} />
+              </View>
+            </TouchableOpacity>
+            <Image source={images.icons.sound} style={styles.sound} />
           </View>
-        </Row>
+          <View style={styles.timestampRow}>
+            <Text size={12} family="JosefinSans" weight="semibold">
+              00:09
+            </Text>
+            <Text size={12} family="JosefinSans" weight="semibold">
+              00:30
+            </Text>
+          </View>
+        </View>
+      </Row>
 
         <Button
           text="Update"
@@ -317,7 +306,10 @@ const EditProfile = () => {
       </View>
       <DialogBox
         visible={isDialogVisible}
-        onClose={() => setDialogVisible(false)}
+        onClose={() => {
+          setDialogVisible(false);
+          goBack();
+        }}
         heading="Success"
         subheading="Profile has been updated successfully!"
         status="correct"

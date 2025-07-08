@@ -17,7 +17,7 @@ const routes = [
     route_name: 'MyProfile',
     title: 'My Profile',
     notification: true,
-    back: true,
+    drawer: true,
   },
   {
     route_name: 'Setting',
@@ -313,7 +313,7 @@ const renderRight = (props: any) => {
       <View style={{ flexDirection: 'row' }}>
         <TouchableOpacity
           style={[styles.right_icon_wrapper, styles.right_box]}
-          onPress={() => navigate('Notifications')}>
+          onPress={() => navigate( 'Notifications')}>
           <Image
             source={images.icons.bell}
             style={styles.icon}

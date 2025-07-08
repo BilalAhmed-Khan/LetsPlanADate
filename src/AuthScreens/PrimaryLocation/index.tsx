@@ -118,7 +118,7 @@ const PrimaryLocation = () => {
       <Button
         text="Next"
         onPress={() => {
-          navigate('MyProfile');
+          navigate('Login');
         }}
       />
     </AppWrapper>
