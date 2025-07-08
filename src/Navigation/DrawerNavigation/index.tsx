@@ -13,14 +13,6 @@ import Notifications from '../../AppScreens/Notifications';
 
 const Drawer = createDrawerNavigator<GeneralParamList>();
 
-const withDrawerWrapper = (Component: FC<any>) => {
-  return (props: any) => (
-    <DrawerWrapper>
-      <Component {...props} />
-    </DrawerWrapper>
-  );
-};
-
 const DrawerNavigator: FC = () => {
   return (
     <Drawer.Navigator
@@ -29,49 +21,81 @@ const DrawerNavigator: FC = () => {
         drawerType: 'back',
         overlayColor: 'transparent',
         drawerStyle: {      
-          width: '75%',
+          width: '55%',
           backgroundColor: '#FFFFFF',
         },
         swipeEnabled: false,
       }}
       drawerContent={props => <CustomDrawer {...props} />}
     >
-      <Drawer.Screen
-        name="BottomNavigation"
-        component={withDrawerWrapper(BottomNavigation)}
-        options={{ title: 'Home' }}
-      />
+      <Drawer.Screen name="BottomNavigation" options={{ title: 'Home' }}>
+        {props => (
+          <DrawerWrapper>
+            <BottomNavigation {...props} />
+          </DrawerWrapper>
+        )}
+      </Drawer.Screen>
       <Drawer.Screen
         name="SubscriptionStack"
-        component={SubscriptionStack}
         options={{ title: 'Subscription Plans' }}
-      />
+      >
+        {props => (
+          <DrawerWrapper>
+            <SubscriptionStack {...props} />
+          </DrawerWrapper>
+        )}
+      </Drawer.Screen>
         <Drawer.Screen
         name="CoinStoreStack"
-        component={CoinStoreStack}
         options={{ title: 'Coin Store' }}
-      />
+      >
+        {props => (
+          <DrawerWrapper>
+            <CoinStoreStack {...props} />
+          </DrawerWrapper>
+        )}
+      </Drawer.Screen>
       <Drawer.Screen
         name="BlockStack"
-        component={BlockStack}
         options={{ title: 'Blocked User' }}
-      />
-      <Drawer.Screen
+      >
+        {props => (
+          <DrawerWrapper>
+            <BlockStack {...props} />
+          </DrawerWrapper>
+        )}
+      </Drawer.Screen>
+      {/* <Drawer.Screen
         name="SettingsStack"
-        component={SettingsStack}
         options={{ title: 'Settings' }}
-      />
+      >
+        {props => (
+          <DrawerWrapper>
+            <SettingsStack {...props} />
+          </DrawerWrapper>
+        )}
+      </Drawer.Screen> */}
     
       <Drawer.Screen
         name="ReferAFriendStack"
-        component={ReferAFriendStack}
         options={{ title: 'Refer a Friend' }}
-      />
+      >
+        {props => (
+          <DrawerWrapper>
+            <ReferAFriendStack {...props} />
+          </DrawerWrapper>
+        )}
+      </Drawer.Screen>
       <Drawer.Screen
         name="Notifications"
-        component={Notifications}
         options={{ title: 'Notifications' }}
-      />
+      >
+        {props => (
+          <DrawerWrapper>
+            <Notifications {...props} />
+          </DrawerWrapper>
+        )}
+      </Drawer.Screen>
     </Drawer.Navigator>
   );
 };

@@ -52,7 +52,7 @@ export const styles = StyleSheet.create({
   cross:{
     position: 'absolute',
     top: 8,
-    right: 55,
+    right: 50,
     width: widthPixel(11),
     height: heightPixel(11),
     resizeMode: 'contain',
