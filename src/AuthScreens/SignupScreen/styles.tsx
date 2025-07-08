@@ -59,4 +59,15 @@ export const styles = StyleSheet.create({
     color: colors.orange,
     marginLeft: vh * 0.4,
   },
+  label:{
+    fontSize: 14,
+    color: colors.darkBlack,
+    marginTop: vh * 0.3,
+    // marginHorizobacntal: vh,
+    // marginVertical: vh * 0.4,
+    marginLeft:widthPixel(10),
+    textAlign:'left',
+    // backgroundColor:'green',
+    width:'100%',
+  }
 });

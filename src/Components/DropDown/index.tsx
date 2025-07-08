@@ -25,6 +25,7 @@ type DropdownProps = {
   label?: string;
   required?: boolean;
   style?: ViewStyle;
+  labelStyle?: ViewStyle;
 };
 
 const Dropdown: React.FC<DropdownProps> = ({
@@ -35,6 +36,7 @@ const Dropdown: React.FC<DropdownProps> = ({
   label,
   required,
   style,
+  labelStyle,
 }) => {
   const [modalVisible, setModalVisible] = useState(false);
 
@@ -51,7 +53,7 @@ const Dropdown: React.FC<DropdownProps> = ({
             size={13}
             family="JosefinSans"
             weight="bold"
-            style={styles.label}>
+            style={[styles.label,labelStyle]}>
             {label}
           </Text>
           {required && <Text style={styles.required}>*</Text>}

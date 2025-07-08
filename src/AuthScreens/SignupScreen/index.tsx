@@ -13,7 +13,7 @@ import {ToggleButton} from '../../Components/ToggleButton';
 import Text from '../../Components/Text';
 import Button from '../../Components/Button';
 import {DialogBox} from '../../Components/Popups/DialogBox';
-import {vh} from '../../Utils/helpers';
+import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
 import {navigate} from '../../Utils/navigation';
 
 const Signup = () => {
@@ -58,7 +58,7 @@ const Signup = () => {
         returnKeyType="next"
         name="fullname"
         label="Full name"
-        placeholder="Enter Full Name"
+        placeholder="Enter full name"
         placeholderTextColor={colors.darkBlue}
         required
       />
@@ -67,7 +67,7 @@ const Signup = () => {
         returnKeyType="next"
         name="password"
         label="Password"
-        placeholder="Enter Password"
+        placeholder="Enter password"
         placeholderTextColor={colors.darkBlue}
         required
         secureTextEntry
@@ -76,32 +76,34 @@ const Signup = () => {
         returnKeyType="next"
         name="confrimpassword"
         label="Confirm Password"
-        placeholder="Confirm Password"
+        placeholder="Confirm password"
         placeholderTextColor={colors.darkBlue}
         required
         secureTextEntry
       />
+      {/* <Text size={14} family="JosefinSans" weight="bold" style={styles.label}>Language</Text> */}
       <Dropdown
-        label="Language"
+      labelStyle={{marginLeft:widthPixel(35)}}
+      label="Language"
         required
         items={Language}
         selectedItem={selectedLanguage}
         onItemSelect={item => setLanguage(item)}
-        placeholder="Select Language"
-        style={{marginRight: vh * 3}}
+        placeholder="Select language"
+        style={{marginRight: vh * 3,width: widthPixel(340), height:heightPixel(60)}}
       />
       <InputField
         returnKeyType="next"
         name="referalcode"
-        label="Referral Code"
-        placeholder="Enter Referral Code (Optional)"
+        label="Referral code"
+        placeholder="Enter referral code (Optional)"    
         placeholderTextColor={colors.darkBlue}
       />
       <InputField
         returnKeyType="next"
         name="AffiliateCode"
-        label="Affiliate Code"
-        placeholder="Enter Affiliate Code (Optional)"
+        label="Affiliate code"
+        placeholder="Enter affiliate code (Optional)"
         placeholderTextColor={colors.darkBlue}
       />
 

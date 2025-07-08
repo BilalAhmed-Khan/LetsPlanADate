@@ -47,7 +47,7 @@ const PhoneNumberTextInput: React.FC<PhoneNumberTextInputProps> = props => {
           styles.textinput,
           isFocused && {borderColor: '#C2CEEE'},
         ]}
-        placeholder="Enter Contact Number"
+        placeholder="Enter Phone#"
         textContainerStyle={styles.textContainerStyle}
         textInputStyle={styles.textInputStyle}
         codeTextStyle={styles.codeTextStyle}
