@@ -294,7 +294,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
             onPress: () => {
               setBlockSuccessDialogVisible(false);
               setBlockDialogVisible(false);
-              navigate("DrawerNavigation", { screen: "BlockedUser" })
+              navigate("DrawerNavigation", { screen: "BlockStack" })
             }
           },
         ]}

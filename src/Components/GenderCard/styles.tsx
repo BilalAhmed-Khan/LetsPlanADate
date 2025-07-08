@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
   card: {
     width: widthPixel(160),
     height: heightPixel(200),
-    borderRadius: vh * 5,
+    borderRadius: heightPixel(20),
     paddingTop: vh * 2,
     alignItems: 'center',
     backgroundColor: '#fff',
