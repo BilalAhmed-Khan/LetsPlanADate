@@ -34,7 +34,7 @@ const routes = [
     route_name: 'ContactUs',
     title: 'Contact Us',
     notification: true,
-    drawer: true,
+    back: true,
   },
   {
     route_name: 'PrivacyPolicy',

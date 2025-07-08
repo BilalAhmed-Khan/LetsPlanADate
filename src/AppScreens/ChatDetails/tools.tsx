@@ -7,7 +7,7 @@ import {
   Bubble,
 } from 'react-native-gifted-chat';
 import type {IMessage} from 'react-native-gifted-chat';
-import {Image, Platform, TouchableOpacity, View} from 'react-native';
+import {Image, KeyboardAvoidingView, Platform, TouchableOpacity, View} from 'react-native';
 import {heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
 import {colors} from '../../Utils/color';
 import {images} from '../../Assets/Images';
@@ -20,6 +20,10 @@ export const renderInputToolbar = (
   onSend: (messages: IMessage[]) => void,
 ) => {
   return (
+    <KeyboardAvoidingView 
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    style={{flex: 1}}
+    >
     <View
       style={{
         flexDirection: 'row',
@@ -103,6 +107,7 @@ export const renderInputToolbar = (
         />
       </TouchableOpacity>
     </View>
+    </KeyboardAvoidingView>
   );
 };
 

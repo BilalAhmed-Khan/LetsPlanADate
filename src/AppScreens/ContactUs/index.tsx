@@ -19,8 +19,8 @@ const ContactUs = () => {
       <InputField
         returnKeyType="next"
         name="fullname"
-        label="Full name"
-        placeholder="Enter Full Name"
+        label="Full Name"
+        placeholder="Enter full name"
         placeholderTextColor={colors.darkBlue}
         required
       />
@@ -37,7 +37,7 @@ const ContactUs = () => {
         name="Message"
         label="Message "
         placeholderTextColor={colors.darkBlue}
-        placeholder="Write Message"
+        placeholder="Write message"
         required
         multiline
         textInputContainerStyle={{
@@ -56,7 +56,7 @@ const ContactUs = () => {
       <DialogBox
         visible={isDialogVisible}
         onClose={() => setDialogVisible(false)}
-        heading="Success"
+        heading="Successful"
         subheading="Your message has been submitted successfully!"
         status="correct"
       />
