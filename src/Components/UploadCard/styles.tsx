@@ -48,5 +48,16 @@ export const styles = StyleSheet.create({
     textDecorationLine: 'underline',
     alignSelf: 'center',
     marginTop: vh * 5,
+  },  
+  cross:{
+    position: 'absolute',
+    top: 8,
+    right: 55,
+    width: widthPixel(11),
+    height: heightPixel(11),
+    resizeMode: 'contain',
+    alignSelf: 'center',
+    marginTop:heightPixel(60),    
   },
 });
+

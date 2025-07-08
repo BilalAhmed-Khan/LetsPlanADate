@@ -43,8 +43,8 @@ const PrimaryLocation = () => {
           style={styles.text}>
           City and state you are located in
         </Text>
-        <Text family="PlusJakartaSans" weight="medium" size={16}>
-          Please provide your current city and state.
+        <Text family="PlusJakartaSans" weight="medium" size={15}>
+        Set your location so you can find matches in your area
         </Text>
       </View>
       <View style={styles.imageConatiner}>
@@ -80,14 +80,15 @@ const PrimaryLocation = () => {
           }}
         />
         <Dropdown
+        required={false}
           label="Country"
           items={Country}
           selectedItem={selectedcountry}
           onItemSelect={item => setCountry(item)}
           placeholder="Select Country"
           style={{
-            width: widthPixel(300),
-            height: heightPixel(55),
+            width: widthPixel(293),
+            height: heightPixel(48),
             marginRight: vh * 5,
             borderColor: '#C2CEEE',
             borderWidth: 3,

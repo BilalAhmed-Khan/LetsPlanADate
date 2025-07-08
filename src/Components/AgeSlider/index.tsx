@@ -1,6 +1,7 @@
 import React, {useState, useCallback} from 'react';
 import {View, Text, StyleSheet} from 'react-native';
 import RangeSlider from 'rn-range-slider';
+import { heightPixel, widthPixel } from '../../Utils/helpers';
 
 const AgeSlider = () => {
   const [minAge, setMinAge] = useState(25);
@@ -36,8 +37,8 @@ const AgeSlider = () => {
           high={maxAge}
           floatingLabel={false}
           renderThumb={renderThumb}
-          renderRail={renderRail}
-          renderRailSelected={renderRailSelected}
+          renderRail={() => <View style={{ height: heightPixel(6), borderRadius: 3, backgroundColor: '#98cff7', flex: 1 }} />}
+          renderRailSelected={() => <View style={{ height: heightPixel(6), borderRadius: 3, backgroundColor: '#307ECC', flex: 1 }} />}
           renderNotch={renderNotch}
           onValueChanged={handleValueChange}
         />
@@ -89,9 +90,9 @@ const styles = StyleSheet.create({
     height: 60,
   },
   rail: {
-    height: 4,
-    backgroundColor: '#32A6F9',
-    borderRadius: 2,
+    height: 6,
+    backgroundColor: '#98cff7',
+    borderRadius: 2,  
   },
   railSelected: {
     height: 4,
@@ -99,12 +100,10 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   thumb: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
+    width: widthPixel(20),
+    height: heightPixel(20),
+    borderRadius: widthPixel(20/2),
     backgroundColor: '#fff',
-    borderWidth: 2,
-    borderColor: '#4a90e2',
   },
   notch: {
     width: 6,

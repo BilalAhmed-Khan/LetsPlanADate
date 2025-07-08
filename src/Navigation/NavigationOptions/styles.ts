@@ -8,7 +8,7 @@ export const styles = StyleSheet.create({
     height: heightPixel(24),
     resizeMode: 'contain',
 
-    tintColor: colors.black,
+    // tintColor: colors.black,
   },
   icon_box: {
     height: heightPixel(44),

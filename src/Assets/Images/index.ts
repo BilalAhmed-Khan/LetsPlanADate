@@ -82,6 +82,8 @@ export const images = {
     filter: require('./Icons/filter.png'),
     icon: require('./Icons/Icon.png'),
     back2: require('./Icons/back2.png'),
+    bluecross: require('./Icons/bluecross.png'),
+    dropdown: require('./Icons/dropdown.png'),
   },
   main: {
     background: require('./Main/background.png'),

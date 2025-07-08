@@ -54,7 +54,7 @@ const Dropdown: React.FC<DropdownProps> = ({
             style={styles.label}>
             {label}
           </Text>
-          <Text style={styles.required}>*</Text>
+          {required && <Text style={styles.required}>*</Text>}
         </View>
       )}
 
@@ -71,7 +71,7 @@ const Dropdown: React.FC<DropdownProps> = ({
             {selectedItem ? selectedItem.title : placeholder}
           </Text>
           <Image
-            source={images.icons.down}
+            source={images.icons.dropdown}
             style={styles.dropdownIcon}
             resizeMode="contain"
           />

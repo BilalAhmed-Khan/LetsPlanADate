@@ -22,12 +22,14 @@ const styles = StyleSheet.create({
     fontSize: 16,
     flexShrink: 1,
     height: '100%',
+    fontFamily: fonts.JosefinSans.semibold,
   },
   dropdownIcon: {
-    width: 16,
-    height: 16,
+    width: widthPixel(11),
+    height: heightPixel(7),
     tintColor: '#000',
-    marginLeft: 8,
+    marginLeft: widthPixel(10),
+    marginTop: heightPixel(10),
   },
   overlay: {
     flex: 1,
@@ -107,7 +109,7 @@ const styles = StyleSheet.create({
     marginHorizontal: vh,
     // marginVertical: vh * 0.2,
     fontFamily: fonts.JosefinSans.bold,
-    marginLeft: vh * 4,
+    // marginLeft: vh * 4,
   },
   textinput: {
     height: heightPixel(60),

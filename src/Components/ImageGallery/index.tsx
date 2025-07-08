@@ -67,15 +67,16 @@ const styles = StyleSheet.create({
   container: {
     height: heightPixel(150),
     marginVertical: heightPixel(5),
+    marginRight:widthPixel(10),
   },
   title: {
     fontSize: 14,
     fontWeight: '600',
-    marginLeft: 16,
-    marginBottom: 8,
+    marginRight: widthPixel(10),
+    marginBottom: heightPixel(5),
   },
   imageList: {
-    paddingHorizontal: 16,
+    // paddingHorizontal: heightPixel(0),
     alignItems: 'center',
     // backgroundColor: 'red',
   },

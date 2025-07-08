@@ -35,7 +35,7 @@ const AddVideos = () => {
         columnWrapperStyle={{justifyContent: 'space-between', marginBottom: 20}}
         renderItem={({item}) => (
           <View style={{width: '33%'}}>
-            <UploadCard source={item.source} />
+            <UploadCard source={item.source} visible={true} />
           </View>
         )}
       />

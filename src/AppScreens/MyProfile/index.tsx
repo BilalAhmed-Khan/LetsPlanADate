@@ -35,73 +35,36 @@ const MyProfile = () => {
         Profile is on Boost
       </Text>
       <View style={styles.container}>
-        <Row style={{width: '100%'}} justify="space-evenly">
-          <View style={{width: '50%'}}>
-            <Text
-              size={15}
-              family="PlusJakartaSans"
-              weight="semibold"
-              style={styles.label}>
-              Username:
-            </Text>
-            <Text style={styles.value}>Elbert James</Text>
-          </View>
-          <View style={{width: '50%'}}>
-            <Text
-              size={15}
-              family="PlusJakartaSans"
-              weight="semibold"
-              style={styles.label}>
-              Coins:
-            </Text>
-            <Text style={styles.value}>50 🪙</Text>
-          </View>
-        </Row>
-        <Row style={{width: '100%'}} justify="space-evenly">
-          <View style={{width: '50%'}}>
-            <Text
-              size={15}
-              family="PlusJakartaSans"
-              weight="semibold"
-              style={styles.label}>
-              Phone #:
-            </Text>
-            <View style={{flexDirection: 'row', alignItems: 'center'}}>
-              <Image source={images.icons.usa} style={styles.flagIcon} />
-              <Text size={13} family="PlusJakartaSans" style={styles.value}>
-                0-00000-00
-              </Text>
-            </View>
-          </View>
-          <View style={{width: '60%'}}>
-            <Text
-              family="PlusJakartaSans"
-              weight="semibold"
-              style={styles.label}>
-              Email Address:
-            </Text>
-            <Text
-              size={13}
-              family="PlusJakartaSans"
-              style={styles.value}
-              lines={1}>
-              elbert@gmail.com
-            </Text>
-          </View>
-        </Row>
+        <View style={{flexDirection:'row',justifyContent:'space-between'}}> 
+
         <View>
-          <Text
-            size={15}
-            family="PlusJakartaSans"
-            weight="semibold"
-            style={styles.label}>
-            Language:
+          <Text size={15} family="PlusJakartaSans" weight="semibold" style={styles.label}>
+            Username:
           </Text>
+          <Text style={styles.value}>Elbert James</Text>
+          <Text size={15} family="PlusJakartaSans" weight="semibold" style={styles.label}>Phone Number:</Text>
+          <Row>
+          <Image source={images.icons.usa} style={styles.flagIcon} />
+          <Text style={styles.value}>0-00000-00</Text>
+          </Row>
+          <Text size={15} family="PlusJakartaSans" weight="semibold" style={styles.label}>Language:</Text>
           <Text style={styles.value}>English</Text>
-        </View>
-        <TouchableOpacity style={styles.buyButton}>
+          <TouchableOpacity style={styles.buyButton}>
           <Text style={styles.buyButtonText}>Buy Coins</Text>
         </TouchableOpacity>
+        </View>
+        <View>
+        <Text size={15} family="PlusJakartaSans" weight="semibold" style={styles.label}>
+            Coins:
+          </Text>
+          <Row>
+          <Text style={styles.value} >50</Text>
+          <Image  source={images.icons.coins} style={styles.coinIcon} />
+          </Row>
+          <Text size={15} family="PlusJakartaSans" weight="semibold" style={styles.label}>Email Address:</Text>
+          <Text style={styles.value}>elbert@gmail.com</Text>
+        </View>
+        </View>
         <View style={styles.divder}></View>
         <Text family="PlusJakartaSans" style={styles.sectionHeader}>
           About
@@ -218,33 +181,36 @@ const MyProfile = () => {
           source={videoThumbnails}
           onPlayPress={index => console.log('Play video at index:', index)}
         />
-        <Row>
-          <View style={styles.buttoncontainer2}>
-            <View style={styles.audioWrapper}>
-              <TouchableOpacity>
-                <View style={styles.circle}>
-                  <Image source={images.icons.play} style={styles.play} />
-                </View>
-              </TouchableOpacity>
-              <Image source={images.icons.sound} style={styles.sound} />
-            </View>
-            <View style={styles.timestampRow}>
-              <Text size={12} family="JosefinSans" weight="semibold">
-                00:09
-              </Text>
-              <Text size={12} family="JosefinSans" weight="semibold">
-                00:30
-              </Text>
-            </View>
+        <Text size={14} family="PlusJakartaSans" style={styles.label2}>
+        Audio
+        </Text>
+       <Row>
+        <View style={styles.buttoncontainer2}>
+          <View style={styles.audioWrapper}>
+            <TouchableOpacity>
+              <View style={styles.circle}>
+                <Image source={images.icons.play} style={styles.play} />
+              </View>
+            </TouchableOpacity>
+            <Image source={images.icons.sound} style={styles.sound} />
           </View>
-        </Row>
-        <Row>
+          <View style={styles.timestampRow}>
+            <Text size={12} family="JosefinSans" weight="semibold">
+              00:09
+            </Text>
+            <Text size={12} family="JosefinSans" weight="semibold">
+              00:30
+            </Text>
+          </View>
+        </View>
+      </Row>
+        <Row style={{ width: "100%"}} justify='space-between'>
           <Button
             text="Edit Profile"
             style={{
-              width: widthPixel(164),
+              width: widthPixel(150),
               height: heightPixel(49),
-              marginRight: 12,
+              // marginRight: widthPixel(10),
             }}
             rightIcon={false}
             onPress={() => {
@@ -253,7 +219,7 @@ const MyProfile = () => {
           />
           <Button
             text="Change Password"
-            style={{width: widthPixel(164), height: heightPixel(49)}}
+            style={{width: widthPixel(150), height: heightPixel(49)}}
             rightIcon={false}
             onPress={() => {
               navigate('AuthNavigator', {screen: 'ChangePassword'});

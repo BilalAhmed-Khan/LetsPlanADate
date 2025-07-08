@@ -40,6 +40,7 @@ const VideoGallery = ({
         )}
       </Row>
       <FlatList
+        // style={{width:'100%',backgroundColor:'red'}}
         horizontal
         data={source}
         keyExtractor={(_, index) => index.toString()}
@@ -74,15 +75,17 @@ const styles = StyleSheet.create({
   container: {
     // marginVertical: vh,
     height: heightPixel(180),
+    // marginRight:widthPixel(10),
+    // marginVertical:heightPixel(10),
   },
   title: {
     fontSize: 14,
     fontWeight: '600',
-    marginLeft: 16,
-    marginBottom: 8,
+    marginRight: widthPixel(10),
+    marginBottom: heightPixel(5),
   },
   imageList: {
-    paddingHorizontal: 16,
+    // paddingHorizontal: heightPixel(8),
 
     alignItems: 'center',
   },
