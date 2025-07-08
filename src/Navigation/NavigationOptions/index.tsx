@@ -201,6 +201,7 @@ const routes = [
     route_name: 'OptionsScreen',
     back: true,
     skip: true,
+    skipTo: 'HobbiesScreen',
   },
   {
     route_name: 'RelationshipScreen',
@@ -210,36 +211,43 @@ const routes = [
     route_name: 'HobbiesScreen',
     back: true,
     skip: true,
+    skipTo: 'LifeStyleScreen',
   },
   {
     route_name: 'LifeStyleScreen',
     back: true,
     skip: true,
+    skipTo: 'RecentPictures',
   },
   {
     route_name: 'RecentPictures',
     back: true,
     skip: true,
+    skipTo: 'AddVideos',
   },
   {
     route_name: 'AddVideos',
     back: true,
     skip: true,
+    skipTo: 'VoiceIntroduction',
   },
   {
     route_name: 'VoiceIntroduction',
     back: true,
     skip: true,
+    skipTo: 'VoiceRecorder',
   },
   {
     route_name: 'VoiceRecorder',
     back: true,
     skip: true,
+    skipTo: 'IntroductionPlayer',
   },
   {
     route_name: 'IntroductionPlayer',
     back: true,
     skip: true,
+    skipTo: 'PrimaryLocation',
   },
   {
     route_name: 'PrimaryLocation',
@@ -297,7 +305,9 @@ const renderRight = (props: any) => {
       <TouchableOpacity
         style={styles.skip_button}
         onPress={() => {
-          navigate(route?.route_name);
+          if (route?.skipTo) {
+            navigate(route.skipTo);
+          }
         }}>
         <Text
           size={16}
