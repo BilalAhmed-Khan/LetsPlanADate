@@ -36,7 +36,6 @@ const Signup = () => {
 
   const handleSignUp = () => {
     setDialogVisible(true);
-    navigate('UsernameScreen');
   };
 
   return (
@@ -138,9 +137,12 @@ const Signup = () => {
 
       <DialogBox
         visible={isDialogVisible}
-        onClose={() => setDialogVisible(false)}
-        heading="Success"
-        subheading="Auto Reply Save Successfully"
+        onClose={() => {
+          setDialogVisible(false);
+          navigate('UsernameScreen');
+        }}
+        heading="Successful"
+        subheading="Account registered successfully!"
         status="correct"
       />
     </AppWrapper>

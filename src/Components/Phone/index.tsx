@@ -52,7 +52,7 @@ const PhoneNumberTextInput: React.FC<PhoneNumberTextInputProps> = props => {
         textInputStyle={styles.textInputStyle}
         codeTextStyle={styles.codeTextStyle}
         textInputProps={{
-          placeholderTextColor: colors.placeholder,
+          placeholderTextColor: colors.black,
           onFocus: () => setIsFocused(true),
           onBlur: (e: any) => {
             setIsFocused(false);

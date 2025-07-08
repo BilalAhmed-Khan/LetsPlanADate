@@ -45,6 +45,7 @@ export const styles = StyleSheet.create({
     width: widthPixel(30),
     height: heightPixel(29),
     resizeMode: 'contain',
+    marginTop:heightPixel(13),
   },
 
   image: {
