@@ -123,7 +123,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
 
   return (
     <>
-      <AppWrapper contentContainerStyle={{paddingBottom: 0}}>
+      <AppWrapper contentContainerStyle={{paddingBottom: heightPixel(30)}}>
         <StatusBar
           translucent
           backgroundColor={'transparent'}
@@ -134,7 +134,6 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
             flexDirection: 'row',
             alignItems: 'center',
             paddingTop: heightPixel(30),
-            // paddingHorizontal: widthPixel(20),
             justifyContent: 'space-between',
           }}>
           <TouchableOpacity onPress={goBack}>

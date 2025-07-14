@@ -20,10 +20,11 @@ export const renderInputToolbar = (
   onSend: (messages: IMessage[]) => void,
 ) => {
   return (
-    <KeyboardAvoidingView 
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    style={{flex: 1}}
-    >
+    // <KeyboardAvoidingView 
+    //   behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    //   keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+    // style={{flex: 1}}
+    // >
     <View
       style={{
         flexDirection: 'row',
@@ -107,7 +108,7 @@ export const renderInputToolbar = (
         />
       </TouchableOpacity>
     </View>
-    </KeyboardAvoidingView>
+    // </KeyboardAvoidingView>
   );
 };
 

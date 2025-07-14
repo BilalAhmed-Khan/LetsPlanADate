@@ -28,49 +28,148 @@ import EditProfile from '../../AppScreens/EditProfile';
 import ChangePassword from '../../AppScreens/ChangePassword';
 import ChatScreen from '../../AppScreens/ChatScreen';
 import ChatIntroduction from '../../AppScreens/ChatIntroduction';
-import { StackOptions } from '../NavigationOptions';
+import {StackOptions} from '../NavigationOptions';
 import ChatDetails from '../../AppScreens/ChatDetails';
 import YouTubeWebView from '../../AppScreens/Youtube';
+import ProfileStack from '../StackNavigation/ProfileStack';
 
 const Stack = createStackNavigator<GeneralParamList>();
 
 const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
   return (
-    <Stack.Navigator
-    initialRouteName='DrawerNavigation'
-    >
-      <Stack.Screen name="DrawerNavigation" component={DrawerNavigator} options={{ headerShown: false }} />
-      <Stack.Screen name="ViewProfile" component={ViewProfile} options={StackOptions} />
-      <Stack.Screen name="SubscrptionPlan" component={Subscriptionplan} options={StackOptions} />
-      <Stack.Screen name="SubscriptionLogs" component={SubscriptionLogs} options={StackOptions} />
-      <Stack.Screen name="PaymentDetails" component={PaymentDetails} options={StackOptions} />
-      <Stack.Screen name="PaymentMethods" component={PaymentMethods} options={StackOptions} />
-      <Stack.Screen name="YouTubeWebView" component={YouTubeWebView}  options={{ headerShown: false }} />
-      <Stack.Screen name="ChatDetails" component={ChatDetails} options={{ headerShown: false }} />
-      <Stack.Screen name="WorkTogther" component={WorkTogther} options={StackOptions} />
-      <Stack.Screen name="ReminderScreen" component={ReminderScreen} options={StackOptions} />
-      <Stack.Screen name="AutoReply" component={AutoReply} options={StackOptions} />
-      <Stack.Screen name="MyPurchase" component={MyPurchase} options={StackOptions} />
-      <Stack.Screen name="VerifyYourProfile" component={VerifyYourProfile} options={{ headerShown: false }} />
-      <Stack.Screen name="PrivacyPolicy" component={PrivacyPolicy} options={StackOptions} />
+    <Stack.Navigator initialRouteName="DrawerNavigation">
+      <Stack.Screen
+        name="DrawerNavigation"
+        component={DrawerNavigator}
+        options={{headerShown: false}}
+      />
+      <Stack.Screen
+        name="ViewProfile"
+        component={ViewProfile}
+        options={StackOptions}
+      />
+      <Stack.Screen
+        name="SubscrptionPlan"
+        component={Subscriptionplan}
+        options={StackOptions}
+      />
+      <Stack.Screen
+        name="SubscriptionLogs"
+        component={SubscriptionLogs}
+        options={StackOptions}
+      />
+      <Stack.Screen
+        name="PaymentDetails"
+        component={PaymentDetails}
+        options={StackOptions}
+      />
+      <Stack.Screen
+        name="PaymentMethods"
+        component={PaymentMethods}
+        options={StackOptions}
+      />
+      <Stack.Screen
+        name="YouTubeWebView"
+        component={YouTubeWebView}
+        options={{headerShown: false}}
+      />
+      <Stack.Screen
+        name="ChatDetails"
+        component={ChatDetails}
+        options={{headerShown: false}}
+      />
+      <Stack.Screen
+        name="WorkTogther"
+        component={WorkTogther}
+        options={StackOptions}
+      />
+      <Stack.Screen
+        name="ReminderScreen"
+        component={ReminderScreen}
+        options={StackOptions}
+      />
+      <Stack.Screen
+        name="AutoReply"
+        component={AutoReply}
+        options={StackOptions}
+      />
+      <Stack.Screen
+        name="MyPurchase"
+        component={MyPurchase}
+        options={StackOptions}
+      />
+      <Stack.Screen
+        name="VerifyYourProfile"
+        component={VerifyYourProfile}
+        options={{headerShown: false}}
+      />
+      <Stack.Screen
+        name="PrivacyPolicy"
+        component={PrivacyPolicy}
+        options={StackOptions}
+      />
       <Stack.Screen
         name="UpgradeSubscription"
         component={UpgradeSubscription}
         options={StackOptions}
       />
-      <Stack.Screen name="HelpCenter" component={HelpCenter} options={StackOptions} />
+      <Stack.Screen
+        name="HelpCenter"
+        component={HelpCenter}
+        options={StackOptions}
+      />
       <Stack.Screen name="Faqs" component={Faqs} options={StackOptions} />
-      <Stack.Screen name="AffiliateLink" component={AffiliateLink} options={StackOptions} />
-      <Stack.Screen name="HideProfile" component={HideProfile} options={StackOptions} />
-      <Stack.Screen name="MessageControl" component={MessageControl} options={StackOptions} />
-      <Stack.Screen name="ContactUs" component={ContactUs} options={StackOptions} />
-      <Stack.Screen name="TermOfUse" component={TermOfUse} options={StackOptions} />
+      <Stack.Screen
+        name="AffiliateLink"
+        component={AffiliateLink}
+        options={StackOptions}
+      />
+      <Stack.Screen
+        name="HideProfile"
+        component={HideProfile}
+        options={StackOptions}
+      />
+      <Stack.Screen
+        name="MessageControl"
+        component={MessageControl}
+        options={StackOptions}
+      />
+      <Stack.Screen
+        name="ContactUs"
+        component={ContactUs}
+        options={StackOptions}
+      />
+      <Stack.Screen
+        name="TermOfUse"
+        component={TermOfUse}
+        options={StackOptions}
+      />
       <Stack.Screen name="AboutUs" component={AboutUs} options={StackOptions} />
-      <Stack.Screen name="Notifications" component={Notifications} options={StackOptions} />
-      <Stack.Screen name="EditProfile" component={EditProfile} options={StackOptions} />
-      <Stack.Screen name="ChangePassword" component={ChangePassword} options={StackOptions} />
-      <Stack.Screen name="ChatScreen" component={ChatScreen} options={StackOptions} />
-      <Stack.Screen name="ChatIntroduction" component={ChatIntroduction} options={StackOptions} />
+      <Stack.Screen
+        name="Notifications"
+        component={Notifications}
+        options={StackOptions}
+      />
+      <Stack.Screen
+        name="EditProfile"
+        component={EditProfile}
+        options={StackOptions}
+      />
+      <Stack.Screen
+        name="ChangePassword"
+        component={ChangePassword}
+        options={StackOptions}
+      />
+      <Stack.Screen
+        name="ChatScreen"
+        component={ChatScreen}
+        options={StackOptions}
+      />
+      <Stack.Screen
+        name="ChatIntroduction"
+        component={ChatIntroduction}
+        options={StackOptions}
+      />
     </Stack.Navigator>
   );
 };
