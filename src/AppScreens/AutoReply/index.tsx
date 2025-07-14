@@ -78,7 +78,7 @@ const AutoReply = () => {
         visible={isDialogVisible}
         onClose={() => setDialogVisible(false)}
         heading="Success"
-        subheading="Account Registered successfully!!"
+        subheading="Auto reply saved successfully!!"
         status="correct"
       />
     </AppWrapper>
