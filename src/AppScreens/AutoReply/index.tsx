@@ -43,7 +43,7 @@ const AutoReply = () => {
           <CircleToggle />
           <View style={styles.whitecontainer}>
             <Text size={11} style={styles.border} weight="semibold">
-              Hi! Thanks for accepting my request.
+            Hi! Thanks for accepting my request..
             </Text>
           </View>
         </Row>
@@ -52,7 +52,7 @@ const AutoReply = () => {
           <CircleToggle />
           <View style={styles.whitecontainer}>
             <Text size={11} style={styles.border} weight="semibold">
-              Hello! I look forward to connecting with you.
+            Hello ! i am offline talk to you later
             </Text>
           </View>
         </Row>
@@ -61,7 +61,7 @@ const AutoReply = () => {
           <CircleToggle />
           <View style={styles.whitecontainer}>
             <Text size={11} style={styles.border} weight="semibold">
-              Thank you! Let’s chat soon.
+            Hello ! lets talk laater i am busy right now
             </Text>
           </View>
         </Row>

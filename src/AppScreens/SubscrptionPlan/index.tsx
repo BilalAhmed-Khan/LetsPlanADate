@@ -24,20 +24,20 @@ const Subscriptionplan = () => {
         size={20}
         family="JosefinSans"
         weight="semibold"
-        style={{marginBottom: vh * 3, marginLeft: vh}}>
+        style={{marginBottom: vh * 3,width:'95%'}}>
         Basic Subscription Plan
       </Text>
 
-      <Text family="PlusJakartaSans" size={14}>
+      <Text family="PlusJakartaSans" size={14}  style={{marginTop: vh,width:'95%'}}>
         • Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean
-        euismod.
+           euismod.
       </Text>
       <Text
         family="PlusJakartaSans"
         size={14}
-        style={{marginTop: vh, marginLeft: vh}}>
+        style={{marginTop: vh,width:'95%'}}>
         • Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean
-        euismod.
+          euismod.
       </Text>
       <Text
         family="PlusJakartaSans"
@@ -59,28 +59,28 @@ const Subscriptionplan = () => {
         size={20}
         family="JosefinSans"
         weight="semibold"
-        style={{marginBottom: vh * 3, marginLeft: vh}}>
+        style={{marginBottom: vh * 3,width:'95%'}}>
         Standard Subscription Plan
       </Text>
 
       <Text
         family="PlusJakartaSans"
         size={14}
-        style={{marginTop: vh, marginLeft: vh}}>
+        style={{marginTop: vh,width:'95%'}}>
         • Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean
         euismod.
       </Text>
       <Text
         family="PlusJakartaSans"
         size={14}
-        style={{marginTop: vh, marginLeft: vh}}>
+        style={{marginTop: vh,width:'95%'}}>
         • Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean
         euismod.
       </Text>
       <Text
         family="PlusJakartaSans"
         size={14}
-        style={{marginTop: vh, marginBottom: vh * 2, marginLeft: vh}}>
+        style={{marginTop: vh, marginBottom: vh * 2,width:'95%'}}>
         • Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean
         euismod.
       </Text>
@@ -97,28 +97,28 @@ const Subscriptionplan = () => {
         size={20}
         family="JosefinSans"
         weight="semibold"
-        style={{marginBottom: vh * 3, marginLeft: vh}}>
+        style={{marginBottom: vh * 3,width:'95%'}}>
         Premium Subscription Plan
       </Text>
 
       <Text
         family="PlusJakartaSans"
         size={14}
-        style={{marginTop: vh, marginLeft: vh}}>
+        style={{marginTop: vh,width:'95%'}}>
         • Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean
         euismod.
       </Text>
       <Text
         family="PlusJakartaSans"
         size={14}
-        style={{marginTop: vh, marginLeft: vh}}>
+        style={{marginTop: vh,width:'95%'}}>
         • Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean
         euismod.
       </Text>
       <Text
         family="PlusJakartaSans"
         size={14}
-        style={{marginTop: vh, marginBottom: vh * 2, marginLeft: vh}}>
+              style={{marginTop: vh, marginBottom: vh * 2,width:'95%'}}>
         • Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean
         euismod.
       </Text>
