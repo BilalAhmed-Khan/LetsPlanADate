@@ -251,7 +251,7 @@ const Setting = () => {
 <DeleteModal
   visible={visibleModal === 'DeleteModal'}   
   onClose={() => setVisibleModal(null)}
-  heading="Why are you deactivating your account?"
+  heading="Tell Us Why You're Deleting Or Deactivating Your Account"
   subheading=""
   onPress={() => {
     setVisibleModal('confirm'); // After DeleteModal, show confirm DialogBox

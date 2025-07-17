@@ -85,7 +85,7 @@ export const DeleteModal    : FC<IDeleteModal> = ({
                   {heading}
                 </Text>
               )}
-              <TouchableOpacity onPress={onClose} style={[styles.crossContainer, {position: 'absolute', right: 0}]}> 
+              <TouchableOpacity onPress={onClose} style={[styles.crossContainer, {position: 'absolute', right: 0,top:heightPixel(10)}]}> 
                 <Image
                   source={images.icons.cross}
                   style={{
