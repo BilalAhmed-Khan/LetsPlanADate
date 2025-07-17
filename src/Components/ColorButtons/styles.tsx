@@ -1,7 +1,5 @@
-import {StyleSheet} from 'react-native';
-import {colors} from '../../Utils/color';
-import {font, heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
-import {fonts} from '../../Assets/Fonts';
+import { StyleSheet } from 'react-native';
+import { heightPixel, widthPixel } from '../../Utils/helpers';
 
 const styles = StyleSheet.create({
   main: {
@@ -13,12 +11,13 @@ const styles = StyleSheet.create({
     width: widthPixel(56),
     height: heightPixel(56),
     borderRadius: widthPixel(28),
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   icon: {
-    width: widthPixel(25),
+    width: heightPixel(28),
     height: heightPixel(28),
     resizeMode: 'contain',
-    marginTop: heightPixel(10),
     alignSelf: 'center',
   },
 });

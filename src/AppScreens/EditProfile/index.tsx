@@ -53,94 +53,31 @@ const EditProfile = () => {
   };
 
   const profileQuestions = [
-    {
-      id: '1',
-      title: 'Do you drink?',
-      image: images.icons.pen,
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
-    },
-    {
-      id: '2',
-      title: 'Do you smoke cigarettes?',
-      image: images.icons.pen,
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
-    },
-    {
-      id: '3',
-      title: 'Do you smoke ?',
-      image: images.icons.pen,
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
-    },
-    {
-      id: '4',
-      title: 'Do you have any pets?',
-      image: images.icons.pen,
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
-    },
-    {
-      id: '5',
-      title: 'What other habits you avoid?',
-      image: images.icons.pen,
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
-    },
-    {
-      id: '6',
-      title: "What's your communication style?",
-      image: images.icons.pen,
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
-    },
-    {
-      id: '7',
-      title: "What's your love language?",
-      image: images.icons.pen,
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
-    },
-    {
-      id: '8',
-      title: "What's your zodiac sign?",
-      image: images.icons.pen,
-      answer: '',
-    },
-    {
-      id: '9',
-      title: 'Do you have children?',
-      image: images.icons.pen,
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
-    },
-    {
-      id: '10',
-      title: "What's your religion?",
-      image: images.icons.pen,
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
-    },
-    {
-      id: '11',
-      title: "What's your political views?",
-      image: images.icons.pen,
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
-    },
-    {
-      id: '12',
-      title: "What's your occupation?",
-      image: images.icons.pen,
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
-    },
-    {
-      id: '13',
-      title: "What languages do you speak?",
-      image: images.icons.pen,
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
-    },
-    {
-      id: '14',
-      title: "What's your relationship status?",
-      image: images.icons.pen,
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
-    },
+    { id: '1', title: 'What are you looking for?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '2', title: 'Do you drink?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '3', title: 'Do you smoke cigarettes?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '4', title: 'Do you smoke weed?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '5', title: 'Do you exercise?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '6', title: 'Do you have any pets?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '7', title: 'What makes you, you?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '8', title: 'What\'s your communication style?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '9', title: 'What\'s your highest education level?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '10', title: 'What languages do you speak?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '11', title: 'What\'s your zodiac sign?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '12', title: 'Do you have children?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '13', title: 'What are your political views?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '14', title: 'What\'s your religion?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '15', title: 'What\'s your occupation?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '16', title: 'Who do you want to plan a date with?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '17', title: 'What\'s your ethnicity?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '18', title: 'What language do you prefer?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '19', title: 'What\'s your relationship status?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '20', title: 'What\'s your body type?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '21', title: 'What\'s your height?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
   ];
 
   const renderQuestionItem = ({item}: {item: any}) => (
-    <View style={{marginBottom: vh * 2}}>
+      <View>
       <Row style={{alignItems: 'center'}}>
         <Text family="PlusJakartaSans" style={styles.sectionHeader}>
           {item.title}

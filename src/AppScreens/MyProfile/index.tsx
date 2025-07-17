@@ -1,5 +1,5 @@
 import React from 'react';
-import {Image, TouchableOpacity, View} from 'react-native';
+import {Image, TouchableOpacity, View, FlatList} from 'react-native';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import {images} from '../../Assets/Images';
@@ -19,6 +19,46 @@ const MyProfile = () => {
     images.icons.man2,
     images.icons.man2,
   ];
+
+  const profileQuestions = [
+    { id: '1', title: 'Do you drink?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '2', title: 'Do you smoke cigarettes?',  answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '3', title: 'Do you smoke weed?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '4', title: 'Do you exercise?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '5', title: 'Do you have any pets?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '6', title: 'What makes you, you?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '7', title: 'What\'s your communication style?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '8', title: 'What\'s your highest education level?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '9', title: 'What other habits you avoid?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '10', title: 'What language do you speak?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '11', title: 'Who do you want to plan a date with?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '12', title: 'What\'s your political view?' , answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '13', title: 'What\'s your occupation?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '14', title: 'When I am looking to plan a date with?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '15', title: 'What\'s your ethnicity?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '16', title: 'What\'s your body type?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '17', title: 'What\'s your religion?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '18', title: 'Do you have children?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+  ];
+
+  const renderQuestionItem = ({item}: {item: any}) => (
+    <View >
+      <Row style={{alignItems: 'center'}}>
+        <Text family="PlusJakartaSans" style={styles.sectionHeader}>
+          {item.title}
+        </Text>
+        <TouchableOpacity>
+          <Image source={item.image} style={styles.flagIcon} />
+        </TouchableOpacity>
+      </Row>
+      {item.answer ? (
+        <Text family="PlusJakartaSans" style={styles.question}>
+          {item.answer}
+        </Text>
+      ) : null}
+    </View>
+  );
+
   return (
     <AppWrapper
       scroll
@@ -90,88 +130,14 @@ const MyProfile = () => {
 
         <Header heading="Lets talk about lifestyle habits" headingSize={22} />
 
-        <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-          Do you drink?
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.question}>
-          Lorem ipsum dolor sit abet, convector adipescent alit.
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-          Do you smoke cigarettes?
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.question}>
-          Lorem ipsum dolor sit abet, convector adipescent alit.
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-          Do you smoke weed?
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.question}>
-          Lorem ipsum dolor sit abet, convector adipescent alit.
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-          Do you have any pets?
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.question}>
-          Lorem ipsum dolor sit abet, convector adipescent alit.
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-          What other habits you avoid?
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.question}>
-          Lorem ipsum dolor sit abet, convector adipescent alit.
-        </Text>
+        <FlatList
+          data={profileQuestions}
+          keyExtractor={item => item.id}
+          scrollEnabled={false}
+          renderItem={renderQuestionItem}
+        />
 
-        <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-          What’s your communication style?
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.question}>
-          Lorem ipsum dolor sit abet, convector adipescent alit.
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-          What’s your love language?
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.question}>
-          Lorem ipsum dolor sit abet, convector adipescent alit.
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-          What’s your zodiac sign?
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-          Do you have children?
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.question}>
-          Lorem ipsum dolor sit abet, convector adipescent alit.
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-          What’s your religion?
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.question}>
-          Lorem ipsum dolor sit abet, convector adipescent alit.
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-          What’s your political views?
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.question}>
-          Lorem ipsum dolor sit abet, convector adipescent alit.
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-          What’s your occupation?
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.question}>
-          Lorem ipsum dolor sit abet, convector adipescent alit.
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-          What’s the languages they speak?
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.question}>
-          Lorem ipsum dolor sit abet, convector adipescent alit.
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-          What’s your relationship status?
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.question}>
-          Lorem ipsum dolor sit abet, convector adipescent alit.
-        </Text>
+       
         <View style={styles.divder}></View>
         <ImageGallery title="Images" source={image} showDeleteIcon={false} />
         <View style={styles.divder}></View>

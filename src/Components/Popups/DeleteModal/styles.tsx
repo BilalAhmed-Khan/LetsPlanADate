@@ -18,18 +18,18 @@ export const styles = StyleSheet.create({
     
   },
   dialogContainer: {
-    width:widthPixel(339),
+    padding: vh * 1,
     minHeight  :'50%',
-    // height: vh * 47,
+    width:widthPixel(339),
     backgroundColor: '#C3E8FF',
     borderRadius: heightPixel(20),
     borderWidth: heightPixel(1.5),
     borderColor: colors.orange,
-    padding: vh * 1,
+    paddingHorizontal:widthPixel(19),
   },
   crossContainer: {
-    height: heightPixel(25),
     width: widthPixel(25),
+    height: heightPixel(25),
     borderRadius: heightPixel(25/2),
     backgroundColor: colors.red,
     alignSelf: 'flex-end',
@@ -118,7 +118,6 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 10,
     position: 'relative',
   },
   inputText: {

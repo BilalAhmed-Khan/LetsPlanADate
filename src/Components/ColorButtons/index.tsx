@@ -1,12 +1,12 @@
 import React from 'react';
 import {
   Image,
-  View,
   ImageSourcePropType,
-  StyleProp,
-  ViewStyle,
   ImageStyle,
+  StyleProp,
   TouchableOpacity,
+  View,
+  ViewStyle,
 } from 'react-native';
 import styles from './styles';
 

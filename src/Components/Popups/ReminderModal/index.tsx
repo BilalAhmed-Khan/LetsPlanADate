@@ -174,7 +174,7 @@ const ReminderModal: FC<{
             style={{
               width: widthPixel(140),
               alignSelf: 'center',
-              marginTop: heightPixel(44),
+              marginTop: heightPixel(10),
               borderRadius: heightPixel(44 / 2),
             }}
             rightIcon

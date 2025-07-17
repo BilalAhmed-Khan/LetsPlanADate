@@ -122,6 +122,13 @@ export interface IDeleteModal {
   status?: 'correct' | 'upload' | 'warning';
   onPress: () => void;
 }
+export interface IVerifyModal {
+  visible: boolean;
+  onClose: () => void;
+  heading: string;
+  subheading: string;
+  onPress: () => void;
+}
 export interface IPhoneNumberInput {
   required?: boolean;
   requiredStyle?: StyleProp<ViewStyle>;

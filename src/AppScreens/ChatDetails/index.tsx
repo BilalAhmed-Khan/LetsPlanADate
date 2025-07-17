@@ -420,7 +420,6 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
             onPress: () => {
               setReasonBoxVisible(true);
               setRemoveAccessDialogVisible(false);
-              setRemoveAccessSuccessDialogVisible(true);
             }
           },
           {

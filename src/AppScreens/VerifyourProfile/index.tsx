@@ -5,8 +5,11 @@ import Text from '../../Components/Text';
 import {styles} from './styles';
 import {heightPixel, widthPixel} from '../../Utils/helpers';
 import Button from '../../Components/Button';
+import React, { useState } from 'react';
+import { VerifyModal } from '../../Components/Popups/VerifyModal';
 
 const VerifyYourProfile = () => {
+  const [modalVisible, setModalVisible] = useState(false);
   return (
     <AppWrapper contentContainerStyle={{paddingTop: '10%'}}>
       <View>
@@ -41,9 +44,16 @@ const VerifyYourProfile = () => {
             width: widthPixel(343),
             height: heightPixel(56),
           }}
-          onPress={() => {}}
+          onPress={() => setModalVisible(true)}
         />
       </View>
+      <VerifyModal
+        visible={modalVisible}
+        onClose={() => setModalVisible(false)}
+        onPress={() => setModalVisible(false)}
+        heading="Verify"
+        subheading="Upload your driver's license or government issued ID and take a selfie to verify your identity. Once your identity is verified you will get a blue check next to your profile name."
+      />
     </AppWrapper>
   );
 };

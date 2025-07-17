@@ -54,9 +54,9 @@ export default StyleSheet.create({
   },
   unreadText: {
     color: '#fff',
-    fontSize: 12,
+    fontSize: 10,
     fontWeight: 'bold',
     textAlign: 'center',
-    marginTop: heightPixel(2),
+    marginTop: heightPixel(3),
   },
 });

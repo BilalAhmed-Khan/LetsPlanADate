@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
     width: widthPixel(15),
     height: heightPixel(15),
     resizeMode: 'contain',
-    marginLeft: vh,
+    alignSelf: 'flex-end',
     marginBottom: vh,
   },
   deleteIconWrapper: {

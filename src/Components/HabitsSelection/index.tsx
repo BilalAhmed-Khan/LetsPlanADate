@@ -6,7 +6,7 @@ import Text from '../Text';
 import Row from '../Row';
 
 interface HabitsSelectionProps {
-  title: string;
+  title?: string;
   data: string[];
   onChange: (selected: Record<string, boolean>) => void;
   containerStyle?: object;
@@ -15,7 +15,7 @@ interface HabitsSelectionProps {
   optionItemStyle?: object;
 }
 
-  export const HabitsSelection: React.FC<HabitsSelectionProps> = ({
+export const HabitsSelection: React.FC<HabitsSelectionProps> = ({
   title,
   data,
   onChange,
@@ -39,13 +39,15 @@ interface HabitsSelectionProps {
 
   return (
     <View style={[styles.container, containerStyle]}>
-      <Text
-        size={20}
-        family="JosefinSans"
-        weight="semibold"
-        style={styles.title}>
-        {title}
-      </Text>
+      {title && (
+        <Text
+          size={20}
+          family="JosefinSans"
+          weight="semibold"
+          style={styles.title}>
+          {title}
+        </Text>
+      )}
       <View style={[styles.optionList, optionListStyle]}>
         {data.map((option: string, index: number) => (
           <View key={option} style={[styles.optionItem, optionItemStyle]}>

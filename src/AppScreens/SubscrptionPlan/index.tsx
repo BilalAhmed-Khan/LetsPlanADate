@@ -24,7 +24,7 @@ const Subscriptionplan = () => {
         size={20}
         family="JosefinSans"
         weight="semibold"
-        style={{marginBottom: vh * 3,width:'95%'}}>
+        style={{marginBottom: vh * 3,width:'100%',alignSelf:'center',textAlign:'center'}}>
         Basic Subscription Plan
       </Text>
 
@@ -59,7 +59,7 @@ const Subscriptionplan = () => {
         size={20}
         family="JosefinSans"
         weight="semibold"
-        style={{marginBottom: vh * 3,width:'95%'}}>
+        style={{marginBottom: vh * 3,width:'100%',alignSelf:'center',textAlign:'center'}}>
         Standard Subscription Plan
       </Text>
 
@@ -97,7 +97,7 @@ const Subscriptionplan = () => {
         size={20}
         family="JosefinSans"
         weight="semibold"
-        style={{marginBottom: vh * 3,width:'95%'}}>
+        style={{marginBottom: vh * 3,width:'100%',alignSelf:'center',textAlign:'center'}}>
         Premium Subscription Plan
       </Text>
 

@@ -1,55 +1,38 @@
-import React, {FC, useState} from 'react';
-import {
-  Image,
-  Modal,
-  TouchableOpacity,
-  View,
-  TouchableWithoutFeedback,
-} from 'react-native';
-import {BlurView} from '@react-native-community/blur';
-import {IDeleteModal, IReasonBox} from '../../../Interfaces';
-import {images} from '../../../Assets/Images';
-import {heightPixel, vh, vw, widthPixel} from '../../../Utils/helpers';
-import {colors} from '../../../Utils/color';
-import Text from '../../Text';
-import InputField from '../../InputField';
+import { BlurView } from '@react-native-community/blur';
+import React, { FC, useState } from 'react';
+import { Image, Modal, TouchableOpacity, View } from 'react-native';
+import { images } from '../../../Assets/Images';
+import { IDeleteModal } from '../../../Interfaces';
+import { heightPixel, widthPixel } from '../../../Utils/helpers';
 import Button from '../../Button';
-import {styles} from './styles';
-import Row from '../../Row';
 import { HabitsSelection } from '../../HabitsSelection';
+import InputField from '../../InputField';
+import Text from '../../Text';
+import { styles } from './styles';
 
-export const DeleteModal    : FC<IDeleteModal> = ({
+export const DeleteModal: FC<IDeleteModal> = ({
   visible,
   onClose,
   heading,
   subheading,
   onPress,
-    }) => {
-        const OPTIONS = [
-                "I don't like auto-renewal",
-                "Missing functionality / Features",
-                "I have privacy concerns",
-                "The members are rude",
-                "I found someone",
-                "Too many scammers / Fake profiles",
-                "I am taking a break",
-                "Site is too difficult to use",
-                "I'm not having any luck on the site",
-                 "Other",
-          ];
+}) => {
+  const OPTIONS = [
+    "I don't like auto-renewal",
+    'Missing functionality / Features',
+    'I have privacy concerns',
+    'The members are rude',
+    'I found someone',
+    'Too many scammers / Fake profiles',
+    'I am taking a break',
+    'Site is too difficult to use',
+    "I'm not having any luck on the site",
+    'Other',
+  ];
   const [otherReason, setOtherReason] = useState('');
   const [selectedOptions, setSelectedOptions] = useState<any>({});
 
   const handleSubmit = () => {
-    // Collect selected reasons
-    // const reasons = Object.keys(selectedOptions).filter(
-    //   (key) => selectedOptions[key]
-    // );
-    // let finalReasons = reasons;
-    // if (reasons.includes('Other') && otherReason.trim()) {
-    //   finalReasons = reasons.filter(r => r !== 'Other').concat(otherReason.trim());
-    // }
-    // onPress(finalReasons);
     onPress();
   };
 
@@ -73,19 +56,33 @@ export const DeleteModal    : FC<IDeleteModal> = ({
       <View style={styles.modalContainer}>
         <View style={styles.dialogContainer}>
           <View style={styles.headerRow}>
-            {/* Centered heading, close button at top right */}
-            <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'center', width: '100%'}}>
+            <View
+              style={{
+                width: '100%',
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}>
               {heading && (
                 <Text
                   size={26}
                   weight="regular"
                   family="JosefinSans"
-                  style={[styles.title, {textAlign: 'center', flex: 1}]}
-                >
+                  style={[styles.title, {textAlign: 'left', flex: 1}]}>
                   {heading}
                 </Text>
               )}
-              <TouchableOpacity onPress={onClose} style={[styles.crossContainer, {position: 'absolute', right: 0,top:heightPixel(10)}]}> 
+
+              <TouchableOpacity
+                onPress={onClose}
+                style={[
+                  styles.crossContainer,
+                  {
+                    position: 'absolute',
+                    right: widthPixel(-15),
+                    top: heightPixel(7),
+                  },
+                ]}>
                 <Image
                   source={images.icons.cross}
                   style={{
@@ -97,11 +94,16 @@ export const DeleteModal    : FC<IDeleteModal> = ({
               </TouchableOpacity>
             </View>
           </View>
+
           {subheading ? (
             <Text
               size={16}
               family="JosefinSans"
-              style={{textAlign: 'center', marginBottom: widthPixel(10), color: '#333'}}>
+              style={{
+                color: '#333',
+                textAlign: 'center',
+                marginBottom: widthPixel(10),
+              }}>
               {subheading}
             </Text>
           ) : null}
@@ -111,13 +113,12 @@ export const DeleteModal    : FC<IDeleteModal> = ({
             title=""
             onChange={setSelectedOptions}
             containerStyle={{
-              backgroundColor:'transparent',
-              width:'100%',
-              borderWidth:0,
-              borderColor:'transparent',
-              borderRadius:0,
-              padding:0,
-              margin:0,
+              width: '100%',
+              paddingVertical: 0,
+              paddingHorizontal: 0,
+              marginTop: widthPixel(5),
+              borderColor: 'transparent',
+              backgroundColor: 'transparent',
             }}
             optionListStyle={{flexDirection: 'column', flexWrap: 'nowrap'}}
             optionItemStyle={{width: '100%'}}
