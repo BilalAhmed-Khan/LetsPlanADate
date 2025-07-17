@@ -98,14 +98,14 @@ export const ReasonBox: FC<IReasonBox> = ({
             style={styles.textareaText}
             returnKeyType="default"
           />
-          <TouchableWithoutFeedback onPress={handleFilePick}>
+          <TouchableOpacity onPress={handleFilePick}>
             <View style={styles.uploadBox}>
               <Image source={images.icons.upload} style={styles.uploadIcon} />
               <Text style={styles.uploadText} size={15} family="JosefinSans">
                 Upload Files (PDF, Docx, JPG)
               </Text>
             </View>
-          </TouchableWithoutFeedback>
+          </TouchableOpacity>
           <Button
           rightIcon
             text="Submit"

@@ -96,6 +96,8 @@ export const images = {
     R8: require('./Icons/R8.png'),
     R9: require('./Icons/R9.png'),
     R10: require('./Icons/R10.png'),
+    bclock: require('./Icons/bclock.png'),
+    bcalander: require('./Icons/bcalander.png'),
   },
   main: {
     background: require('./Main/background.png'),

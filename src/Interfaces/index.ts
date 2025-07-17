@@ -104,6 +104,15 @@ export interface IReasonBox {
   status?: 'correct' | 'upload' | 'warning';
   onPress: () => void;
 }
+export interface IReminderModal {
+  visible: boolean;
+  button?: {text: string; onPress?: () => void; isLoading?: boolean}[];
+  onClose: () => void;
+  heading?: string;
+  subheading: string;
+  status?: 'correct' | 'upload' | 'warning';
+  onPress: () => void;
+}
 export interface IPhoneNumberInput {
   required?: boolean;
   requiredStyle?: StyleProp<ViewStyle>;

@@ -9,9 +9,11 @@ import Button from '../../Components/Button';
 import {heightPixel, widthPixel} from '../../Utils/helpers';
 import ReminderCard from '../../Components/ReminderCard';
 import {FlatList} from 'react-native-gesture-handler';
+import React, {useState} from 'react';
+import ReminderModal from '../../Components/Popups/ReminderModal';
 
 const ReminderScreen = () => {
-  const Reminders = [
+  const [reminders, setReminders] = useState([
     {
       id: 1,
       title: 'Reminder Title',
@@ -44,11 +46,26 @@ const ReminderScreen = () => {
       time: '1:00 AM',
       read: false,
     },
-  ];
+  ]);
+  const [modalVisible, setModalVisible] = useState(false);
+
+  const handleAddReminder = (data: {title: string; description: string; date: string; time: string}) => {
+    setReminders(prev => [
+      ...prev,
+      {
+        id: prev.length + 1,
+        title: data.title,
+        subtext: data.description,
+        rdate: data.date,
+        time: data.time,
+        read: false,
+      },
+    ]);
+    setModalVisible(false);
+  };
 
   return (
     <AppWrapper scroll contentContainerStyle={{paddingTop: '2%'}}>
-  
       <View>
         <View
           style={{
@@ -66,13 +83,13 @@ const ReminderScreen = () => {
               width: widthPixel(160),
               height: heightPixel(44),
             }}
-            onPress={() => {}}
+            onPress={() => setModalVisible(true)}
           />
         </View>
       </View>
 
       <FlatList
-        data={Reminders}
+        data={reminders}
         renderItem={({item}) => (
           <ReminderCard
             title={item.title}
@@ -83,6 +100,11 @@ const ReminderScreen = () => {
           />
         )}
         keyExtractor={(item, index) => index.toString()}
+      />
+      <ReminderModal
+        visible={modalVisible}
+        onClose={() => setModalVisible(false)}
+        onSave={handleAddReminder}
       />
     </AppWrapper>
   );
