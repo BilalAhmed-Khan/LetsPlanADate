@@ -32,6 +32,7 @@ import {StackOptions} from '../NavigationOptions';
 import ChatDetails from '../../AppScreens/ChatDetails';
 import YouTubeWebView from '../../AppScreens/Youtube';
 import ProfileStack from '../StackNavigation/ProfileStack';
+import ViewProfileStack from '../StackNavigation/ViewProfile';
 
 const Stack = createStackNavigator<GeneralParamList>();
 
@@ -43,11 +44,11 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
         component={DrawerNavigator}
         options={{headerShown: false}}
       />
-      <Stack.Screen
+      {/* <Stack.Screen
         name="ViewProfile"
         component={ViewProfile}
         options={StackOptions}
-      />
+      /> */}
       <Stack.Screen
         name="SubscrptionPlan"
         component={Subscriptionplan}
@@ -169,6 +170,12 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
         name="ChatIntroduction"
         component={ChatIntroduction}
         options={StackOptions}
+      />
+      <Stack.Screen
+            name="ViewProfileStack"
+        component={ViewProfileStack}
+        // options={StackOptions}
+        options={{headerShown: false}}
       />
     </Stack.Navigator>
   );

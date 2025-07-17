@@ -20,7 +20,7 @@ const VerificationCode = () => {
         <Header
           heading="Enter Verification Code"
           headingSize={30}
-          subheading="Enter the verification code sent to your email address"
+          subheading="Enter the verification code you received via email."
         />
       </View>
       <Formik
@@ -37,7 +37,7 @@ const VerificationCode = () => {
               placeholder="Enter verification code"
               placeholderTextColor={colors.darkBlue}
               required
-              leftIcon={images.icons.mail}
+              // leftIcon={images.icons.mail}
             />
 
             <Row justify="space-between" style={styles.assetStyle}>

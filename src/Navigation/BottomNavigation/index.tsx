@@ -6,6 +6,7 @@ import {GeneralScreenProps} from '../../Interfaces';
 import ChatStack from '../StackNavigation/ChatStack';
 import ProfileStack from '../StackNavigation/ProfileStack';
 import SettingsStack from '../StackNavigation/SettingsStack';
+import ViewProfileStack from '../StackNavigation/ViewProfile';
 
 const Bottom = createMaterialTopTabNavigator();
 
@@ -39,6 +40,11 @@ export const BottomNavigation: FC<
         name="ProfileStack"
         component={ProfileStack}
       />
+         {/* <Bottom.Screen
+        options={{title: 'ViewProfile'}}
+        name="ViewProfileStack"
+        component={ViewProfileStack}
+      /> */}
     </Bottom.Navigator>
   );
 }; 

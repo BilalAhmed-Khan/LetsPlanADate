@@ -28,14 +28,14 @@ const Notifications = () => {
   const [notifications, setNotifications] = useState([
     {
       id: '1',
-      desc: 'Notification 1',
+      desc: 'Get notifications for winding down, reflecting, and prepping for tomorrow.',
       date: '2024-06-01',
       time: '10:00 AM',
       isRead: false,
     },
     {
       id: '2',
-      desc: 'Notification 2',
+      desc: 'Get notifications for winding down, reflecting, and prepping for tomorrow.',
       date: '2024-06-02',
       time: '11:00 AM',
       isRead: true,

@@ -22,7 +22,7 @@ const ForgotPassword = () => {
       <View>
         <Header
           heading="Enter Email Address"
-          subheading="Enter your email address and you will receive a verification code"
+          subheading="Enter your email address and you will receive a verification code shortly."
           subheadingSize={15}
         />
       </View>
@@ -37,7 +37,7 @@ const ForgotPassword = () => {
               returnKeyType="next"
               name="email"
               label="Email Address"
-              placeholder="Enter your Email Address"
+              placeholder="Enter email address"
               placeholderTextColor={colors.darkBlue}
               required
               leftIcon={images.icons.mail}

@@ -4,6 +4,7 @@ import Slider from 'rn-range-slider';
 import { styles } from './styles';
 import Text from '../Text';
 import { heightPixel, widthPixel } from '../../Utils/helpers';
+import { colors } from '../../Utils/color';
 
 // Helper to convert decimal feet to feet and inches string
 const feetToFeetInches = (value: number) => {
@@ -31,7 +32,7 @@ const HeightSlider = () => {
           disableRange={true}
           floatingLabel={false}
           onValueChanged={setHeight}
-          renderThumb={() => <View style={{ width: 24, height: heightPixel(24), borderRadius: 12, backgroundColor: '#fff', borderWidth: 2, borderColor: '#307ECC' }} />}
+          renderThumb={() => <View style={{ width: 24, height: heightPixel(24), borderRadius: 12, backgroundColor: '#fff', borderWidth: 2, borderColor: colors.primary }} />}
           renderRail={() => <View style={{ height: heightPixel(6), borderRadius: 3, backgroundColor: '#98cff7', flex: 1 }} />}
           renderRailSelected={() => <View style={{ height: heightPixel(6), borderRadius: 3, backgroundColor: '#307ECC', flex: 1 }} />}
         />

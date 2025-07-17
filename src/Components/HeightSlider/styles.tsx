@@ -5,8 +5,8 @@ export const styles = StyleSheet.create({
   container: {
     paddingHorizontal: widthPixel(10),
     backgroundColor: colors.secondary,
-    borderRadius: 15,
-    width: widthPixel(333),
+    borderRadius: heightPixel(15),
+    width: '100%',
     height: heightPixel(177),
     alignSelf: 'center',
     borderWidth: 3,

@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import {View, StyleSheet} from 'react-native';
-import {vh, widthPixel} from '../../Utils/helpers';
+import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
 import {OptionButton} from '../OptionButton';
 import Text from '../Text';
 import Row from '../Row';
@@ -36,7 +36,7 @@ export const OptionSelection: React.FC<OptionSelectionProps> = ({
   return (
     <View style={[styles.container, containerStyle]}>
       <Text
-        size={20}
+        size={18}
         family="JosefinSans"
         weight="semibold"
         style={styles.title}>
@@ -56,15 +56,15 @@ export const OptionSelection: React.FC<OptionSelectionProps> = ({
                     size={14}
                     family="PlusJakartaSans"
                     style={styles.optionText}>
-                    {index + 1}.
+                    {index + 1}.{option}.
                   </Text>
                 )}
-                <Text
-                  size={13}
+                {/* <Text
+                  size={14}
                   family="PlusJakartaSans"
                   style={[styles.optionText, {flexShrink: 1}]}>
                   {option}
-                </Text>
+                </Text> */}
               </View>
             </Row>
           </View>
@@ -76,28 +76,31 @@ export const OptionSelection: React.FC<OptionSelectionProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    paddingVertical: 20,
-    paddingHorizontal: 20,
+    width: '100%',
+    paddingVertical: widthPixel(13),
+    paddingHorizontal: widthPixel(13),
     backgroundColor: 'white',
     borderWidth: 1,
     borderColor: '#5494DA',
-    borderRadius: widthPixel(10),
+    borderRadius: widthPixel(20),
   },
   title: {
-    marginBottom: 16,
+    marginBottom: widthPixel(3),
   },
   optionList: {
+    // width: '100%',
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
   },
   optionItem: {
-    width: '46%',
+    width: '44.5%',
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: widthPixel(5),
   },
   optionText: {
-    marginLeft: vh * 0.5,
+    // paddingRight: widthPixel(5),
+    marginLeft: widthPixel(5),
   },
 });

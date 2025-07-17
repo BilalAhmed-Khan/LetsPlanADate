@@ -123,10 +123,11 @@ export const styles = StyleSheet.create({
   },
   sectionHeader: {
     fontSize: 16,
-    fontWeight: '600',
+    // fontWeight: '600',
     marginBottom: vh,
     alignSelf: 'flex-start',
     textAlign: 'left',
+    color: '#242E49',
     // backgroundColor: 'red',
   },
 

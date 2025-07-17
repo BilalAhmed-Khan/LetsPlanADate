@@ -1,4 +1,4 @@
-import {FlatList} from 'react-native';
+import {FlatList, View} from 'react-native';
 import {images} from '../../Assets/Images';
 import Header from '../../Components/Header';
 import RelationshipCard from '../../Components/RelationshipCard';
@@ -11,61 +11,96 @@ const RelationshipScreen = () => {
   const relationshipOptions = [
     {
       id: '1',
-      source: images.icons.man,
+      source: images.icons.R1,
       containerBgColor: '#FFF0F0',
       conatainerBorder: '#FFB0B0',
       pictureBorder: '#FF4D4D',
-      text: 'Serious Marriage',
+      text: 'Serious relationship',
     },
     {
       id: '2',
-      source: images.icons.man,
-      containerBgColor: '#FFFCED',
-      conatainerBorder: '#FFD001',
-      pictureBorder: '#FFD001',
-      text: 'Best friend',
+      source: images.icons.R2,
+      containerBgColor: '#DDF1FF',
+      conatainerBorder: '#1B9EF6',
+      pictureBorder: '#1B9EF6',
+      text: 'Marriage',
     },
     {
       id: '3',
-      source: images.icons.man,
-      containerBgColor: '#F0F8FF',
-      conatainerBorder: '#B0D0FF',
-      pictureBorder: '#4D7FFF',
-      text: 'Friendship',
+      source: images.icons.R3,
+        containerBgColor: '#FFFCED',
+        conatainerBorder: '#FFD001',
+        pictureBorder: '#FFD001',
+      text: 'Casual dating',
     },
     {
       id: '4',
-      source: images.icons.woman,
+      source: images.icons.R4,
       containerBgColor: '#F3F0FF',
       conatainerBorder: '#C6B7FF',
       pictureBorder: '#806EFF',
-      text: 'Marriage',
+      text: 'Platonic friendships',
     },
     {
       id: '5',
-      source: images.icons.man,
-      containerBgColor: '#F0F8FF',
-      conatainerBorder: '#B0D0FF',
-      pictureBorder: '#4D7FFF',
-      text: 'Friendship',
+      source: images.icons.R5,
+      containerBgColor: '#FFEDEF',
+      conatainerBorder: '#FF8989',
+      pictureBorder: '#FF8989',
+      text: 'Nothing serious',
     },
     {
       id: '6',
-      source: images.icons.woman,
-      containerBgColor: '#F3F0FF',
-      conatainerBorder: '#C6B7FF',
-      pictureBorder: '#806EFF',
-      text: 'Marriage',
+      source: images.icons.R6,
+      containerBgColor: '#DDF1FF',
+      conatainerBorder: '#1B9EF6',
+      pictureBorder: '#1B9EF6',
+      text: 'Monogamous',
     },
+    {
+      id: '7',
+      source: images.icons.R7,
+      containerBgColor: '#FFFCED',
+      conatainerBorder: '#FFD001',
+      pictureBorder: '#FFD001',
+      text: 'Open to anything',
+    },
+      {
+        id: '8',
+        source: images.icons.R8,
+        containerBgColor: '#FAF5FF',
+        conatainerBorder: '#C488FF',
+        pictureBorder: '#C488FF',
+        text: 'Non-monogamous',
+      },
+      {
+        id: '9',
+        source: images.icons.R9,
+        containerBgColor: '#FFEDEF',
+        conatainerBorder: '#FF8989',
+        pictureBorder: '#FF8989',
+        text: 'No strings attached',
+      },
+      {
+        id: '10',
+        source: images.icons.R10,
+        containerBgColor: '#DDF1FF',
+        conatainerBorder: '#1B9EF6',
+        pictureBorder: '#1B9EF6',
+        text: 'Other',
+      },
   ];
 
   return (
     <AppWrapper contentContainerStyle={{paddingTop: '2%'}}>
-      <Header
-        heading="The Type Of Relationship I'm Looking For."
-        headingSize={28}
-        subheading="Lorem ipsum dolor sit amet, consectetur adipiscing"
-      />
+      <View style={{alignSelf: 'flex-start', marginBottom: widthPixel(10)}}>
+        <Header
+          heading="The Type Of Relationship I'm Looking For."
+          headingSize={28}
+          // subheading="Lorem ipsum dolor sit amet, consectetur adipiscing"
+        />
+      </View>
+      
       <FlatList
         data={relationshipOptions}
         keyExtractor={item => item.id}

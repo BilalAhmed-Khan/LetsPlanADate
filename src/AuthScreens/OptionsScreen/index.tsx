@@ -11,6 +11,7 @@ import {OptionSelection} from '../../Components/LanguageSelection';
 import Button from '../../Components/Button';
 import {navigate} from '../../Utils/navigation';
 import HeightSlider from '../../Components/HeightSlider';
+import { HabitsSelection } from '../../Components/HabitsSelection';
 
 const OptionsScreen = () => {
   const [selected, setSelected] = useState('');
@@ -53,7 +54,7 @@ const OptionsScreen = () => {
     <AppWrapper contentContainerStyle={{paddingTop: '2%'}} scroll>
       <View>
         <Header
-          heading="What Else Makes You, You?"
+          heading="What Makes You, You?"
           subheading=""
           headingSize={28}
         />
@@ -83,7 +84,7 @@ const OptionsScreen = () => {
             'Acts of service',
             'Gift giving',
             'Receiving gifts',
-            'Words of affirmation',
+            'Words of Affirmation',
           ]}
           selectedOption={love}
           onSelect={setLove}
@@ -232,7 +233,7 @@ const OptionsScreen = () => {
         </View>
       </View>
       <View style={{marginTop: vh * 2}}>
-        <OptionSelection
+        <HabitsSelection
           data={LANGUAGE_OPTIONS}
           title="What languages do you speak?"
           onChange={setLanguagesSpoken}

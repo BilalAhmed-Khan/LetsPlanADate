@@ -9,11 +9,12 @@ import {navigate} from '../../Utils/navigation';
 const DistancePrefernce = () => {
   return (
     <AppWrapper contentContainerStyle={{paddingTop: '2%'}}>
-      <View>
+      <View style={{width: '100%'}}>
         <Header
           heading="Your Distance Preference "
           showRequired
           subheading="Use the slider to set the distance you would like potential matches to be located"
+          subheadingSize={16}
           headingSize={26}
         />
         <DistanceSlider />

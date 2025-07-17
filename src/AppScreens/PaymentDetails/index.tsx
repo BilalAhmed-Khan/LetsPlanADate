@@ -14,7 +14,7 @@ import React, {useState} from 'react';
 import {navigate} from '../../Utils/navigation';
 import AppNavigator from '../../Navigation/AppNavigator';
 
-const PaymentDetails = () => {
+const PaymentDetails = ({route}: {route: any}) => {
   const [isDialogVisible, setDialogVisible] = useState(false);
 
   const handlepayment = () => {
@@ -39,6 +39,7 @@ const PaymentDetails = () => {
           </Text>
           <View style={styles.whiteConatiner}>
             <InputFieldwhite
+              returnKeyType='next'
               name="CardholderName"
               label="Cardholder Name"
               placeholder="Enter Cardholder Name"
@@ -47,12 +48,14 @@ const PaymentDetails = () => {
             />
             <InputFieldwhite
               required
+              returnKeyType='next'
               name="CVV"
               label="CVV No."
               placeholder="Enter CVV Number"
               placeholderTextColor={colors.darkBlue}
             />
             <InputFieldwhite
+              returnKeyType='done'
               name="zipcode"
               label="Billing zip code"
               placeholder="Enter billing zip code"

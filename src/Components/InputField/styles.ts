@@ -25,8 +25,8 @@ const styles = StyleSheet.create({
     fontSize: vh * 1.6,
     color: '#FF6700',
     // backgroundColor: 'red',
-    right: 10,
-    top: 3,
+    right: heightPixel(4),
+    top: heightPixel(1),
   },
   textInputContainer: {
     paddingHorizontal: vw * 1.5,

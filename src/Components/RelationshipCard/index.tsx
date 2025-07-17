@@ -51,8 +51,8 @@ const RelationshipCard: React.FC<RelationshipCardProps> = ({
       />
       <Text
         family="PlusJakartaSans"
-        weight="medium"
-        size={13}
+        weight="semibold"
+        size={14}
         style={styles.text}>
         {text}
       </Text>

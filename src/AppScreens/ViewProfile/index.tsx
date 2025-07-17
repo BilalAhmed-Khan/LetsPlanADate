@@ -30,76 +30,120 @@ const ViewProfile = () => {
     },
     {
       id: '3',
-      title: 'Do you smoke?',
+      title: 'Do you smoke weed?',
 
       answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
     },
     {
       id: '4',
-      title: 'Do you have any pets?',
+      title: 'Do you have any exercise?',
 
       answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
     },
     {
       id: '5',
-      title: 'What other habits you avoid?',
+      title: 'Do you have any pets?',
 
       answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
     },
     {
       id: '6',
-      title: 'What’s your communication style?',
+      title: 'What makes you,you?',
 
       answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
     },
     {
       id: '7',
-      title: 'What’s your love language?',
+      title: 'What’s your communication style?',
 
       answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
     },
     {
       id: '8',
-      title: 'What’s your zodiac sign?',
+      title: 'What\'s your highest education level?',
 
       answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
     },
     {
       id: '9',
-      title: 'Do you have children?',
+      title: 'What’s your love language?',
 
       answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
     },
     {
       id: '10',
-      title: 'What’s your religion?',
+      title: 'What’s your zodiac sign?',
 
       answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
     },
     {
       id: '11',
-      title: 'What’s your political views?',
+      title: 'Do you have children?',
 
       answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
     },
     {
       id: '12',
-      title: 'What’s your occupation?',
+      title: 'What’s your religion?',
 
       answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
     },
     {
       id: '13',
-      title: 'What’s the languages they speak?',
+      title: 'What’s your occupation?',
 
       answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
     },
     {
       id: '14',
+      title: 'Who do you want to plan a date with?',
+
+      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+    },
+    {
+      id: '15',
+      title: 'What your political views?',
+
+      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+    },
+    {
+      id: '16',
+      title: 'What’s your ethnicity?',
+
+      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+    },
+    {
+      id: '17',
+      title: 'What Languages do you speak?',
+
+      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+    },
+    {
+      id: '18',
       title: 'What’s your relationship status?',
 
       answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
     },
+    {
+      id: '19',
+      title: 'What’s your body type?',
+
+      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+    },
+    {
+      id: '20',
+      title: 'What’s your relationship status?',
+
+      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+    },
+    {
+      id: '21',
+      title: 'What’s your height?',
+
+      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+    },
+    
+    
   ];
   const renderQuestionItem = ({item}) => (
     <View
@@ -110,6 +154,7 @@ const ViewProfile = () => {
       }}>
       <Text
         family="PlusJakartaSans"
+        weight='semibold'
         style={[styles.sectionHeader, {textAlign: 'left'}]}>
         {item.title}
       </Text>
@@ -123,11 +168,7 @@ const ViewProfile = () => {
   return (
     <AppWrapper
       scroll
-      contentContainerStyle={{
-        paddingTop: '2%',
-        paddingBottom: vh * 10,
-        flexGrow: 1,
-      }}>
+ >
       
       <View style={styles.container}>
         <Image source={images.icons.dummy} style={styles.dummy} />

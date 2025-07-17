@@ -31,13 +31,14 @@ const Homepage = () => {
           size={20}
           weight="semibold"
           style={styles.header}>
-          Interact with your Happiness
+          Interact With Your Happiness
         </Text>
       </Row>
 
       <TouchableOpacity
         onPress={() => {
-                navigate('BottomNavigation', {screen: 'ProfileStack', params: {screen: 'ViewProfile'}});      
+                // navigate('BottomNavigation', {screen: 'ProfileStack', params: {screen: 'ViewProfile'}});  
+                navigate('ViewProfileStack');
         }}>
         <View style={styles.iconconatiner}>
           <BlurView

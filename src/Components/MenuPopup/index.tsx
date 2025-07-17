@@ -1,5 +1,5 @@
 import React from 'react';
-import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { Modal, View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import styles from './styles';
 
 const options = [
@@ -10,6 +10,8 @@ const options = [
   'Block',
   'Reminders',
   'Watch Together',
+  'Send request for the private content',
+  'Add/Remove private content access',
 ];
 
 interface OptionsMenuProps {
@@ -27,11 +29,13 @@ const OptionsMenu: React.FC<OptionsMenuProps> = ({ visible, onClose, onSelect })
   >
     <TouchableOpacity style={styles.overlay} activeOpacity={1} onPress={onClose}>
       <View style={styles.menu}>
-        {options.map(option => (
-          <TouchableOpacity key={option} onPress={() => onSelect(option)} style={styles.item}>
-            <Text style={styles.text}>{option}</Text>
-          </TouchableOpacity>
-        ))}
+        <ScrollView>
+          {options.map(option => (
+            <TouchableOpacity key={option} onPress={() => onSelect(option)} style={styles.item}>
+              <Text style={styles.text}>{option}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
       </View>
     </TouchableOpacity>
   </Modal>

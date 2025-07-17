@@ -2,7 +2,7 @@ import React, {FC} from 'react';
 import {Image, StyleSheet, TouchableOpacity, View} from 'react-native';
 import Row from '../Row';
 import Text from '../Text';
-import {heightPixel, vh, vw} from '../../Utils/helpers';
+import {heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
 import {colors} from '../../Utils/color';
 import {images} from '../../Assets/Images';
 
@@ -34,6 +34,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 2,
     borderColor: colors.black,
+    marginLeft: widthPixel(11),
     // backgroundColor: colors.primary,
   },
   icon_style: {

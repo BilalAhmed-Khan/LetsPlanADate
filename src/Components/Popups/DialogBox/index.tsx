@@ -20,7 +20,7 @@ export const DialogBox: FC<IDialoxgBox> = ({
   status = 'correct',
 }) => {
   return (
-    <Modal visible={visible} transparent animationType="fade">
+    <Modal visible={visible} transparent animationType="fade"statusBarTranslucent>
       <BlurView
         style={styles.absoluteStyle}
         blurType="light"

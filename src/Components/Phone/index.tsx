@@ -37,7 +37,7 @@ const PhoneNumberTextInput: React.FC<PhoneNumberTextInputProps> = props => {
           family="JosefinSans"
           weight="bold"
           style={[styles.label, isFocused && {color: 'black'}]}>
-          Phone #
+          Phone Number
         </Text>
         <Text style={styles.required}>*</Text>
       </View>
@@ -47,7 +47,7 @@ const PhoneNumberTextInput: React.FC<PhoneNumberTextInputProps> = props => {
           styles.textinput,
           isFocused && {borderColor: '#C2CEEE'},
         ]}
-        placeholder="Enter Phone#"
+        placeholder="Enter phone #"
         textContainerStyle={styles.textContainerStyle}
         textInputStyle={styles.textInputStyle}
         codeTextStyle={styles.codeTextStyle}

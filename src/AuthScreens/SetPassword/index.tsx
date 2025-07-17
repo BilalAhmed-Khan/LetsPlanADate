@@ -19,7 +19,7 @@ const SetPassword = () => {
   const [isDialogVisible, setDialogVisible] = useState(false);
   const handleSignUp = () => {
     setDialogVisible(true);
-    navigate('Login');
+    // navigate('Login');
   };
   return (
     <AppWrapper contentContainerStyle={{paddingTop: '27%'}}>
@@ -83,7 +83,10 @@ const SetPassword = () => {
       </Formik>
       <DialogBox
         visible={isDialogVisible}
-        onClose={() => setDialogVisible(false)}
+        onClose={() => {
+          setDialogVisible(false);
+          navigate('Login');
+        }}
         heading="Success"
         subheading="Password updated successfully!"
         status="correct"

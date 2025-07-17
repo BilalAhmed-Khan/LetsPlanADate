@@ -40,7 +40,7 @@ const Setting = () => {
     } else if (item.txt === 'Become An Affiliate') {
       setVisibleModal('affiliateWarning');
     } else if (item.txt === 'Boost Your Profile') {
-      setVisibleModal('BoostSuccess');
+      setVisibleModal('affiliatecancel');
     } else if (item.txt === 'Delete My Account') {
       setVisibleModal('Deletecancel');
     } else if (item.txt === 'Logout') {
@@ -135,19 +135,20 @@ const Setting = () => {
       <DialogBox
         visible={visibleModal === 'affiliateWarning'}
         status="warning"
-        subheading="Are you sure you want to become an affiliate? This will allow you to promote our services and earn commissions."
+        heading="Become an Affiliate"
+       subheading='Are you sure you want to become an affiliate? '
         onClose={() => setVisibleModal(null)}
         button={[
           {
             text: 'Yes',
             onPress: () => {
               setVisibleModal('affiliateSuccess');
-              navigate('AppNavigation', { screen: 'AffiliateLink' });
+              
             },
           },
           {
             text: 'No',
-            onPress: () => setVisibleModal('affiliatecancel'),
+            onPress: () => setVisibleModal(null),
           },
         ]}
       />
@@ -161,23 +162,27 @@ const Setting = () => {
         button={[
           {
             text: 'Done',
-            onPress: () => setVisibleModal(null),
+            onPress: () => {
+              setVisibleModal(null);
+              navigate('AppNavigation', { screen: 'AffiliateLink' });
+            },
           },
         ]}
       />
       <DialogBox
         visible={visibleModal === 'affiliatecancel'}
         status="warning"
-        subheading="Boost profile helps you elevate
- your profile to the top. If 
-you click on Boost, 
-it will be applied to your profile. 
-Do you want to boost it now?"
+        subheading="Boost profile helps you elevate your profile to the top. If you click on Boost, it will be applied to your profile. Do you want to boost it now?"
         onClose={() => setVisibleModal(null)}
         button={[
           {
-            text: 'Ok',
+            text: 'Yes',
+            onPress: () => setVisibleModal('BoostSuccess'),
+          },
+          {
+            text: 'No',
             onPress: () => setVisibleModal(null),
+            isLoading: false,
           },
         ]}
       />

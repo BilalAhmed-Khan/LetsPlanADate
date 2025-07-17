@@ -24,4 +24,18 @@ export const styles = StyleSheet.create({
     marginVertical: 0,
     paddingVertical: 0,
   },
+  buyButton: {
+    backgroundColor: '#F05209',
+    borderRadius: widthPixel(20),
+    width: widthPixel(100),
+    height: heightPixel(30),
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: 'auto',
+  },
+  buyButtonText: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 13,
+  },
 });

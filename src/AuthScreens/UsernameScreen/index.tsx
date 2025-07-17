@@ -21,7 +21,7 @@ You can't change this later"
         returnKeyType="next"
         name="username"
         label="Username"
-        placeholder="Enter Username"
+        placeholder="Enter username"
         placeholderTextColor={colors.darkBlue}
         required
       />

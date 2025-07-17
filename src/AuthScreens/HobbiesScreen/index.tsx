@@ -11,32 +11,46 @@ import {navigate} from '../../Utils/navigation';
 const HobbiesScreen = () => {
   const [sports, setSports] = useState<Record<string, boolean>>({});
   const [artHobbies, setArtHobbies] = useState<Record<string, boolean>>({});
+  const [intellect, setIntellect] = useState<Record<string, boolean>>({});
   const [culinary, setCulinary] = useState<Record<string, boolean>>({});
   const [fitness, setFitness] = useState<Record<string, boolean>>({});
   const [adventure, setAdventure] = useState<Record<string, boolean>>({});
   const [techGaming, setTechGaming] = useState<Record<string, boolean>>({});
   const [community, setCommunity] = useState<Record<string, boolean>>({});
-
+  const [intellectOther, setIntellectOther] = useState<string>('');
   const SPORT_OPTIONS = [
-    'Soccer',
-    'Basketball',
-    'Baseball',
-    'Tennis',
-    'Cricket',
-    'Rugby',
-    'Golf',
     'Swimming',
-    'Running',
-    'Cycling',
-    'Boxing',
-    'MMA',
-    'Table Tennis',
+    'Basketball',
+    'Soccer',
+    'Football',
+    'Tennis',
     'Volleyball',
-    'Badminton',
+    'Baseball',
+    'Cycling',
+    'Running',
+    'Hiking',
     'Skiing',
     'Snowboarding',
-    'Skateboarding',
+    'Rock climbing',
     'Surfing',
+    'Skateboarding',
+    'Martial arts',
+    'Yoga',
+    'Golf',
+    'Archery',
+    'Badminton',
+    'Table tennis',
+    'Cricket',
+    'Horseback',
+    'Riding',
+    'Fishing',
+    'Kayaking',
+    'Sailing',
+    'Canoeing',
+    'CrossFit',
+    'Fencing',
+    'Softball',
+    'Hunting',
     'Other',
   ];
 
@@ -47,41 +61,60 @@ const HobbiesScreen = () => {
     'Sculpting',
     'Pottery',
     'Calligraphy',
-    'Graphic Design',
+    'Graphic design',
     'Animation',
     'Writing',
     'Poetry',
-    'Creative Writing',
+    'Creative writing',
     'Acting',
     'Singing',
-    'Music Production',
-    'Film Making',
+    'Gardening',
+    'Music production',
+    'Film making',
     'Knitting',
     'Dancing',
     'Music',
     'Sewing',
     'Crafting',
     'Origami',
-    'Woodworking',
-    'Gardening',
+    'Playing musical instruments (Ex: Guitar, Piano, Violin)',
     'Other',
   ];
+  const INTELLECT_OPTIONS = [
+    'Reading',
+    'Puzzles (Ex: Crosswords, Sudoku)',
+    'Chess',
+    'Learning new languages',
+    'Blogging',
+    'Coding/Programming',
+    'Astronomy',
+    'History research',
+    'Geocaching',
+    'Philosophy',
+    'Debate',
+    'Public speaking',
+    'Public service',
+    'Volunteering',
+    'Watching documentaries',
+    'Other',
+  ];
+  
 
-  const CULINARY_OPTIONS = [
+  const LIFESTYLE_OPTIONS = [
     'Cooking',
     'Baking',
     'Mixology',
-    'Wine Tasting',
+    'Wine tasting',
     'Gardening (Herb, Vegetable, or Flower)',
     'Homebrewing',
-    'Traveling',
-    'DIY Projects',
     'Fermenting',
-    'Interior Design',
-    'Collecting (e.g., stamps, coins)',
-    'Potluck Organizing',
-    'Home Improvement',
-    'Animal Care (Pet Sitting, Dog Walking)',
+    'Traveling',
+    'Collecting (Ex., stamps, coins)',
+    'DIY projects',
+    'Home improvement',
+    'Interior design',
+    'Animal care (Pet Sitting, Dog Walking)',
+    'Potluck organizing',
     'Other',
   ];
 
@@ -90,58 +123,59 @@ const HobbiesScreen = () => {
     'Pilates',
     'Martial Arts (e.g., Karate, Taekwondo, Judo)',
     'Aerobics',
-    'CrossFit',
     'Zumba',
-    'Stretching',
+    'CrossFit',
     'Weightlifting',
+    'Stretching',
+    'Mindfulness practices',
     'Aromatherapy',
-    'Mindfulness Practices',
+    'Nutrition planning',
     'Health & Wellness Coaching',
-    'Nutrition Planning',
+    'Jogging/Running',
     'Other',
   ];
   const ADVENTURE_OPTIONS = [
-    'Camping',
-    'Backpacking',
-    'Hiking',
-    'Drone Flying',
-    'Birdwatching',
-    'Urban Exploration',
-    'Traveling',
-    'Road Tripping',
-    'Geocaching',
-    'Photography (Travel/Nature)',
-    'Wildlife Observation',
-    'Other',
+  'Camping',
+  'Traveling',
+  'Backpacking',
+  'Road tripping',
+  'Rving',
+  'Geocaching',
+  'Drone flying',
+  'Photography (Travel and Nature)',
+  'Birdwatching',
+  'Urban exploration',
+  'Wildlife observation',
+  'Other',
   ];
 
   const TECH_GAMING_OPTIONS = [
-    'Video Gaming',
-    'Virtual Reality Gaming',
+    'Video gaming',
+    'Virtual reality gaming',
     'Esports',
     'Drones',
-    'App Development',
-    'Game Development',
+    'App development',
+    'Game development',
     'Robotics',
-    '3D Printing',
-    'Augmented Reality',
-    'VR/AR Exploration',
-    'Electronic Music Production',
+    '3D printing',
+    'Augmented reality',
+    'VR/AR exploration',
+    'Electronic music production',
     'Other',
   ];
 
   const COMMUNITY_OPTIONS = [
     'Meetup Groups',
-    'Charity Work',
+    'Charity work',
     'Networking',
-    'Organizing Events',
-    'Blogging / Vlogging',
-    'Public Speaking',
-    'Panel Running',
-    'Book Clubs',
-    'Debate Teams',
-    'Hosting Dinner Parties',
-    'Social Media Content Creation / Influencing',
+    'Organizing events',
+    'Blogging / vlogging',
+    'Public speaking',
+    'Panel running',
+    'Book clubs',
+    'Debate teams',
+    'Hosting dinner parties',
+    'Social media content creation / influencing',
     'Mentoring',
     'Other',
   ];
@@ -151,7 +185,6 @@ const HobbiesScreen = () => {
       <Header heading="Your Hobbies and Interests" headingSize={28} />
 
       <OptionSelection
-
         data={SPORT_OPTIONS}
         title="Outdoor and Sports Hobbies:"
         onChange={setSports}
@@ -188,9 +221,9 @@ const HobbiesScreen = () => {
           paddingHorizontal:0,
         }}
       />
-      <InputField
+        <InputField
         returnKeyType="next"
-        name="artOther"
+        name="intellectOther"
         label="Others"
         placeholder="Write here"
         placeholderTextColor={colors.darkBlue}
@@ -204,10 +237,36 @@ const HobbiesScreen = () => {
       />
 
       <OptionSelection
-        data={CULINARY_OPTIONS}
+        data={INTELLECT_OPTIONS}
+        title="Intellectual and Educational Hobbies:"
+        onChange={setIntellect}
+        id={INTELLECT_OPTIONS}
+        containerStyle={{
+          backgroundColor: 'transparent',
+          borderColor: 'transparent',
+          paddingHorizontal:0,
+        }}
+      />
+      <InputField
+        returnKeyType="next"
+        name="intellectOther"
+        label="Others"
+        placeholder="Write here"
+        placeholderTextColor={colors.darkBlue}
+        required
+        multiline
+        textInputContainerStyle={{
+          height: heightPixel(202),
+          width: widthPixel(343),
+          borderRadius: widthPixel(10),
+        }}
+      />
+
+      <OptionSelection
+        data={LIFESTYLE_OPTIONS}
         title="Culinary and Lifestyle Hobbies:"
         onChange={setCulinary}
-        id={CULINARY_OPTIONS}
+        id={LIFESTYLE_OPTIONS}
         containerStyle={{
           backgroundColor: 'transparent',
           borderColor: 'transparent',
@@ -223,7 +282,7 @@ const HobbiesScreen = () => {
         required
         multiline
         textInputContainerStyle={{
-          height: heightPixel(202),
+          height: heightPixel(180),
           width: widthPixel(343),
           borderRadius: widthPixel(10),
         }}
@@ -249,7 +308,7 @@ const HobbiesScreen = () => {
         required
         multiline
         textInputContainerStyle={{
-          height: heightPixel(202),
+          height: heightPixel(180),
           width: widthPixel(343),
           borderRadius: widthPixel(10),
         }}
@@ -274,7 +333,7 @@ const HobbiesScreen = () => {
         required
         multiline
         textInputContainerStyle={{
-          height: heightPixel(202),
+          height: heightPixel(180),
           width: widthPixel(343),
           borderRadius: widthPixel(10),
         }}
@@ -300,7 +359,7 @@ const HobbiesScreen = () => {
         required
         multiline
         textInputContainerStyle={{
-          height: heightPixel(202),
+          height: heightPixel(180),
           width: widthPixel(343),
           borderRadius: widthPixel(10),
         }}
@@ -326,7 +385,7 @@ const HobbiesScreen = () => {
         required
         multiline
         textInputContainerStyle={{
-          height: heightPixel(202),
+          height: heightPixel(180),
           width: widthPixel(343),
           borderRadius: widthPixel(10),
         }}

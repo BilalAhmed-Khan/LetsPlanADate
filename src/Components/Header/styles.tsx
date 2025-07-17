@@ -13,7 +13,8 @@ export const styles = StyleSheet.create({
     textAlign: 'left',
     marginTop: vh,
     alignSelf: 'flex-start',
-    marginBottom: vh * 2,
+    marginBottom: widthPixel(15),
+    
   },
   required: {
     color: colors.orange,

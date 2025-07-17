@@ -6,6 +6,7 @@ import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import {vh} from '../../Utils/helpers';
 import Button from '../../Components/Button';
 import {navigate} from '../../Utils/navigation';
+import { HabitsSelection } from '../../Components/HabitsSelection';
 
 const LifeStyleScreen = () => {
   const [selectedDrink, setSelectedDrink] = useState<Record<string, boolean>>(
@@ -31,7 +32,7 @@ const LifeStyleScreen = () => {
     'Turtle',
     'Want A Pet',
     'No',
-    'Dont have, but love them',
+    'Don\'t have, but love them',
     'Allergic to pets',
     'Others',
   ];
@@ -41,7 +42,7 @@ const LifeStyleScreen = () => {
       <Header heading="Let's Talk About Lifestyle Habits" headingSize={28} />
 
       <View style={{marginBottom: vh}}>
-        <OptionSelection
+        <HabitsSelection
           data={drinkOptions}
           title="Do you drink?"
           onChange={setSelectedDrink}
@@ -49,7 +50,7 @@ const LifeStyleScreen = () => {
       </View>
 
       <View style={{marginBottom: vh}}>
-        <OptionSelection
+        <HabitsSelection
           data={cigaretteOptions}
           title="Do you smoke cigarettes?"
           onChange={setSelectedCigarettes}
@@ -57,7 +58,7 @@ const LifeStyleScreen = () => {
       </View>
 
       <View style={{marginBottom: vh}}>
-        <OptionSelection
+        <HabitsSelection
           data={weedOptions}
           title="Do you smoke weed?"
           onChange={setSelectedWeed}
@@ -65,7 +66,7 @@ const LifeStyleScreen = () => {
       </View>
 
       <View style={{marginBottom: vh}}>
-        <OptionSelection
+        <HabitsSelection
           data={exerciseOptions}
           title="Do you exercise?"
           onChange={setSelectedExercise}
@@ -73,7 +74,7 @@ const LifeStyleScreen = () => {
       </View>
 
       <View style={{marginBottom: vh}}>
-        <OptionSelection
+          <HabitsSelection
           data={petOptions}
           title="Do you have any pets?"
           onChange={setSelectedPets}

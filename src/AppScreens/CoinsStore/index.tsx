@@ -9,6 +9,12 @@ const coinData = [
   {id: '1', text: '50 Coins', buttonText: 'Buy $ 6.99'},
   {id: '2', text: '100 Coins', buttonText: 'Buy $ 12.99'},
   {id: '3', text: '200 Coins', buttonText: 'Buy $ 22.99'},
+  {id: '4', text: '300 Coins', buttonText: 'Buy $ 49.99'},
+  {id: '5', text: '1000 Coins', buttonText: 'Buy $ 99.99'}, 
+  {id: '6', text: '2000 Coins', buttonText: 'Buy $ 199.99'},
+  {id: '7', text: '5000 Coins', buttonText: 'Buy $ 499.99'},
+  {id: '8', text: '10000 Coins', buttonText: 'Buy $ 999.99'},
+
 ];
 
 const CoinsStore = () => {
@@ -22,7 +28,7 @@ const CoinsStore = () => {
           <CoinsCard 
             text={item.text} 
             buttontext={item.buttonText}  
-            onPress={() => navigate('AppNavigation', { screen: 'PaymentMethods' })}
+              onPress={() => navigate('PaymentDetails', {coins: item.text})}
           />
         )}
         contentContainerStyle={{paddingBottom: 20}}

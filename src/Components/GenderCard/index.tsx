@@ -36,6 +36,15 @@ const genderOptions: GenderOption[] = [
     borderColor: '#FF6757',
     iconBackgroundColor: '#FF6757',
   },
+  {
+    label: 'Non-Binary',
+    value: 'nonbinary',
+    image: images.icons.binaryman,
+    icon: images.icons.nonbinary,
+    color: '#F4E4FF',
+    borderColor: '#BB53FF',
+    iconBackgroundColor: '#BB53FF',
+  },
 ];
 
 interface Props {
@@ -54,98 +63,194 @@ const GenderCard = ({
   useCheckboxOnly = false,
 }: Props) => {
   return (
-    <View style={styles.container}>
-      {genderOptions.map(option => {
-        const isSelected = selectedGender === option.value;
-        return (
-          <TouchableOpacity
-            key={option.value}
-            style={[
-              styles.card,
-              {
-                backgroundColor: option.color,
-                borderColor: isSelected ? option.borderColor : '#ccc',
-                borderWidth: isSelected ? 2 : 1,
-              },
-            ]}
-            onPress={() => onSelect(option.value)}
-            activeOpacity={0.8}>
-            <View
+    <View>
+      {/* Top row: Man and Woman */}
+      <View style={{ flexDirection: 'row', justifyContent: 'center', marginBottom: 24 }}>
+        {genderOptions.slice(0, 2).map((option, idx) => {
+          const isSelected = selectedGender === option.value;
+          return (
+            <TouchableOpacity
+              key={option.value}
               style={[
-                styles.iconContainer,
+                styles.card,
                 {
-                  backgroundColor: option.iconBackgroundColor,
+                  backgroundColor: option.color,
+                  borderColor: isSelected ? option.borderColor : '#ccc',
+                  borderWidth: isSelected ? 2 : 1,
+                  marginRight: idx === 0 ? 16 : 0, // space between the two cards
                 },
-                iconContainerStyle,
-              ]}>
-              <Image source={option.icon} style={styles.icon} />
-            </View>
-
-            <Image source={option.image} style={styles.image} />
-
-            {useCheckboxOnly ? (
-              showCheckboxWhenSelected && (
+              ]}
+              onPress={() => onSelect(option.value)}
+              activeOpacity={0.8}>
+              <View
+                style={[
+                  styles.iconContainer,
+                  {
+                    backgroundColor: option.iconBackgroundColor,
+                  },
+                  iconContainerStyle,
+                ]}>
+                <Image source={option.icon} style={styles.icon} />
+              </View>
+              <Image source={option.image} style={styles.image} />
+              {useCheckboxOnly ? (
+                showCheckboxWhenSelected && (
+                  <View
+                    style={{
+                      marginTop: 10,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}>
+                    <ToggleButton
+                      check={isSelected}
+                      setCheck={() => onSelect(option.value)}
+                      borderColor={option.borderColor}
+                      containerStyle={{marginRight: 8}}
+                    />
+                    <Text
+                      style={[
+                        styles.labelText,
+                        {
+                          color: isSelected ? option.borderColor : '#000',
+                        },
+                      ]}>
+                      {option.label}
+                    </Text>
+                  </View>
+                )
+              ) : (
                 <View
-                  style={{
-                    marginTop: 10,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}>
-                  <ToggleButton
-                    check={isSelected}
-                    setCheck={() => onSelect(option.value)}
-                    borderColor={option.borderColor}
-                    containerStyle={{marginRight: 8}}
-                  />
+                  style={[
+                    styles.labelButton,
+                    {
+                      backgroundColor: isSelected
+                        ? option.borderColor
+                        : 'transparent',
+                      borderColor: option.borderColor,
+                      borderStyle: isSelected ? 'solid' : 'dotted',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    },
+                  ]}>
+                  {showCheckboxWhenSelected && (
+                    <ToggleButton
+                      check={isSelected}
+                      setCheck={() => onSelect(option.value)}
+                      borderColor={option.borderColor}
+                      containerStyle={{marginRight: 8}}
+                    />
+                  )}
                   <Text
                     style={[
                       styles.labelText,
                       {
-                        color: isSelected ? option.borderColor : '#000',
+                        color: isSelected ? '#fff' : option.borderColor,
                       },
                     ]}>
                     {option.label}
                   </Text>
                 </View>
-              )
-            ) : (
+              )}
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+      {/* Bottom row: Non Binary centered */}
+      <View style={{ alignItems: 'center' }}>
+        {(() => {
+          const option = genderOptions[2];
+          const isSelected = selectedGender === option.value;
+          return (
+            <TouchableOpacity
+              key={option.value}
+              style={[
+                styles.card,
+                {
+                  backgroundColor: option.color,
+                  borderColor: isSelected ? option.borderColor : '#ccc',
+                  borderWidth: isSelected ? 2 : 1,
+                  // No custom width, use styles.card width
+                },
+              ]}
+              onPress={() => onSelect(option.value)}
+              activeOpacity={0.8}>
               <View
                 style={[
-                  styles.labelButton,
+                  styles.iconContainer,
                   {
-                    backgroundColor: isSelected
-                      ? option.borderColor
-                      : 'transparent',
-                    borderColor: option.borderColor,
-                    borderStyle: isSelected ? 'solid' : 'dotted',
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'center',
+                    backgroundColor: option.iconBackgroundColor,
                   },
+                  iconContainerStyle,
                 ]}>
-                {showCheckboxWhenSelected && (
-                  <ToggleButton
-                    check={isSelected}
-                    setCheck={() => onSelect(option.value)}
-                    borderColor={option.borderColor}
-                    containerStyle={{marginRight: 8}}
-                  />
-                )}
-                <Text
+                <Image source={option.icon} style={styles.icon} />
+              </View>
+              <Image source={option.image} style={styles.image} />
+              {useCheckboxOnly ? (
+                showCheckboxWhenSelected && (
+                  <View
+                    style={{
+                      marginTop: 10,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}>
+                    <ToggleButton
+                      check={isSelected}
+                      setCheck={() => onSelect(option.value)}
+                      borderColor={option.borderColor}
+                      containerStyle={{marginRight: 8}}
+                    />
+                    <Text
+                      style={[
+                        styles.labelText,
+                        {
+                          color: isSelected ? option.borderColor : '#000',
+                        },
+                      ]}>
+                      {option.label}
+                    </Text>
+                  </View>
+                )
+              ) : (
+                <View
                   style={[
-                    styles.labelText,
+                    styles.labelButton,
                     {
-                      color: isSelected ? '#fff' : option.borderColor,
+                      backgroundColor: isSelected
+                        ? option.borderColor
+                        : 'transparent',
+                      borderColor: option.borderColor,
+                      borderStyle: isSelected ? 'solid' : 'dotted',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'center',
                     },
                   ]}>
-                  {option.label}
-                </Text>
-              </View>
-            )}
-          </TouchableOpacity>
-        );
-      })}
+                  {showCheckboxWhenSelected && (
+                    <ToggleButton
+                      check={isSelected}
+                      setCheck={() => onSelect(option.value)}
+                      borderColor={option.borderColor}
+                      containerStyle={{marginRight: 8}}
+                    />
+                  )}
+                  <Text
+                    style={[
+                      styles.labelText,
+                      {
+                        color: isSelected ? '#fff' : option.borderColor,
+                      },
+                    ]}>
+                    {option.label}
+                  </Text>
+                </View>
+              )}
+            </TouchableOpacity>
+          );
+        })()}
+      </View>
     </View>
   );
 };

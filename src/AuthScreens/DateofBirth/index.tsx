@@ -11,10 +11,11 @@ import {navigate} from '../../Utils/navigation';
 const DateofBirth = () => {
   return (
     <AppWrapper contentContainerStyle={{paddingTop: '2%'}}>
-      <View style={{marginLeft: vh}}>
+      <View style={{marginLeft: vh,width:'100%'}}>
         <Header
           heading="Your Date Of Birth"
           subheading="Your profile will show your age not your date of birth"
+          subheadingSize={17}
           showRequired
         />
       </View>

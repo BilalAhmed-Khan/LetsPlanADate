@@ -13,11 +13,11 @@ const ProfileStack = () => (
       component={MyProfile}
       options={StackOptions}
     />
-    <Stack.Screen
+    {/* <Stack.Screen
       name="ViewProfile"
       component={ViewProfile}
       options={StackOptions}
-    />
+    /> */}
   </Stack.Navigator>
 );
 

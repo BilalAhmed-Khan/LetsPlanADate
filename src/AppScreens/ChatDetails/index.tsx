@@ -16,6 +16,7 @@ import Text from '../../Components/Text';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import OptionsMenu from '../../Components/MenuPopup';
 import { DialogBox } from '../../Components/Popups/DialogBox';
+import { ReasonBox } from '../../Components/Popups/ReasonBox';
 
 const ChatDetails: FC<{navigation: any; route: any}> = ({
   navigation,
@@ -31,7 +32,12 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
   const [watchSuccessDialogVisible, setWatchSuccessDialogVisible] = useState(false);
   const [unmatchDialogVisible, setUnmatchDialogVisible] = useState(false);
   const [unmatchSuccessDialogVisible, setUnmatchSuccessDialogVisible] = useState(false);
-  const dotsRef = React.useRef<View>(null);
+  const [privateContentDialogVisible, setPrivateContentDialogVisible] = useState(false);
+  const [removeAccessDialogVisible, setRemoveAccessDialogVisible] = useState(false);
+  const [removeAccessSuccessDialogVisible, setRemoveAccessSuccessDialogVisible] = useState(false);
+  const [reasonBoxVisible, setReasonBoxVisible] = useState(false);
+  const [permissionDialogVisible, setPermissionDialogVisible] = useState(false);
+      const dotsRef = React.useRef<View>(null);
 
   const {chatId, name} = route.params;
 
@@ -54,7 +60,6 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
         user: {
           _id: 2,
           name: 'User',
-          // avatar: images.icons.f2,
         },
       },
     ]);
@@ -112,7 +117,15 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
     }
     else if (option === 'Report User') {
       setReportDialogVisible(true);
+      }
+    else if (option === 'Send request for the private content') {
+      setPrivateContentDialogVisible(true);
+      setMenuVisible(false);
     }
+    else if (option === 'Add/Remove private content access') {
+      setRemoveAccessDialogVisible(true);
+      setMenuVisible(false);
+      } 
  
     // etc.
   };
@@ -371,6 +384,111 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
           },
         ]}
       />
+      <DialogBox
+        visible={privateContentDialogVisible}
+        heading='Permission Request'
+        status="warning"
+        subheading="James Harper  requests to see your private content. Do you want to give them permission?"
+        onClose={() => {
+          setPrivateContentDialogVisible(false);
+         
+        }}
+        button={[
+          {
+            text: 'Yes',
+            onPress: () => {
+              setReasonBoxVisible(true);
+              setPrivateContentDialogVisible(false);
+              }   
+          },
+          { 
+            text: 'No',
+            onPress: () => setPrivateContentDialogVisible(false),
+          },
+        ]}
+        
+      />
+            <DialogBox
+        visible={removeAccessDialogVisible}
+        heading='Remove Acess'
+        status="warning"
+        subheading="You want to remove the access of James Harper from your private content?"
+        onClose={() => setRemoveAccessDialogVisible(false)}
+        button={[
+          {
+            text: 'Yes',
+            onPress: () => {
+              setReasonBoxVisible(true);
+              setRemoveAccessDialogVisible(false);
+              setRemoveAccessSuccessDialogVisible(true);
+            }
+          },
+          {
+            text: 'No',
+            onPress: () => {
+              setRemoveAccessDialogVisible(false);
+              setReasonBoxVisible(false);
+            },
+          },
+        ]}
+        />
+        <ReasonBox  
+  visible={reasonBoxVisible}
+  onClose={() => setReasonBoxVisible(false)}
+  heading="Reason"
+  subheading=""
+  onPress={() => {
+    setReasonBoxVisible(false);   
+    setPrivateContentDialogVisible(false);
+    setPermissionDialogVisible(true);
+  }}
+  button={[
+    {
+      text: 'Submit',
+      onPress: () => {
+        setReasonBoxVisible(false);   
+        if (privateContentDialogVisible) {
+          setPrivateContentDialogVisible(false);    
+          setPermissionDialogVisible(true); 
+        } else if (!privateContentDialogVisible) {
+          setRemoveAccessSuccessDialogVisible(true);
+        }
+      },
+    },
+  ]}    
+/>
+<DialogBox  
+  visible={permissionDialogVisible}
+  heading='Successful'
+  status="correct"
+  subheading="James Harper permission granted successfully!"
+  onClose={() => setPermissionDialogVisible(false)}
+  button={[
+    {
+      text: 'Done',
+      onPress: () => {
+        setPermissionDialogVisible(false);
+        setPrivateContentDialogVisible(false);
+      }
+    },
+  ]}
+/>  
+<DialogBox  
+  visible={removeAccessSuccessDialogVisible}
+  heading='Successful'
+  status="correct"
+  subheading="James Harper  access removed successfully!"
+  onClose={() => setRemoveAccessSuccessDialogVisible(false)}
+  button={[
+    {
+      text: 'Done',
+      onPress: () => {
+        setRemoveAccessSuccessDialogVisible(false);
+        setReasonBoxVisible(false);
+      }
+    },
+  ]}
+/>  
     </>
   );
 };

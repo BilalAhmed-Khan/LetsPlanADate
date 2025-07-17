@@ -5,6 +5,7 @@ import {images} from '../../Assets/Images';
 import Text from '../Text';
 import Button from '../Button';
 import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
+import { navigate } from '../../Utils/navigation';
 
 type CoinsCardProps = {
   text: string;
@@ -22,14 +23,12 @@ const CoinsCard = ({text, buttontext, onPress}: CoinsCardProps) => {
         </Text>
         <Button
           text={buttontext}
-          onPress={() => {}}
-          rightIcon
-          style={{
-            width: widthPixel(100),
-            height: heightPixel(35),
-            marginLeft: 'auto',
-            marginRight: vh,
+          onPress={()=>{
+            navigate('AppNavigation', { screen: 'PaymentDetails' });
           }}
+          rightIcon
+          style={styles.buyButton}
+          textStyle={styles.buyButtonText}
           size={13}
         />
       </Row>
