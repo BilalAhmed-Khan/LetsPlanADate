@@ -11,6 +11,8 @@ interface HabitsSelectionProps {
   onChange: (selected: Record<string, boolean>) => void;
   containerStyle?: object;
   id?: string;
+  optionListStyle?: object;
+  optionItemStyle?: object;
 }
 
   export const HabitsSelection: React.FC<HabitsSelectionProps> = ({
@@ -19,6 +21,8 @@ interface HabitsSelectionProps {
   onChange,
   containerStyle,
   id,
+  optionListStyle,
+  optionItemStyle,
 }) => {
   const [selectedOptions, setSelectedOptions] = useState<
     Record<string, boolean>
@@ -42,9 +46,9 @@ interface HabitsSelectionProps {
         style={styles.title}>
         {title}
       </Text>
-      <View style={styles.optionList}>
+      <View style={[styles.optionList, optionListStyle]}>
         {data.map((option: string, index: number) => (
-          <View key={option} style={styles.optionItem}>
+          <View key={option} style={[styles.optionItem, optionItemStyle]}>
             <OptionButton
               check={selectedOptions[option] || false}
               setCheck={() => handleToggle(option)}

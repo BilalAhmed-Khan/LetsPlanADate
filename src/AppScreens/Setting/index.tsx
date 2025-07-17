@@ -6,6 +6,7 @@ import PaymentCard from '../../Components/Paymentcard';
 import {DialogBox} from '../../Components/Popups/DialogBox';
 import { widthPixel } from '../../Utils/helpers';
 import {navigate} from '../../Utils/navigation';
+import { DeleteModal } from '../../Components/Popups/DeleteModal';
 
 const cardData = [
   {id: '1', txt: 'Boost Your Profile'},
@@ -31,12 +32,13 @@ const Setting = () => {
     | 'Deletecancel'
     | 'Deletesuccess'
     | 'logoutWarning'
+    | 'DeleteModal'
     | null
   >(null);
 
   const handleCardPress = (item: {id: string; txt: string; isDanger?: boolean}) => {
     if (item.txt === 'Deactivate My Account') {
-      setVisibleModal('confirm');
+      setVisibleModal('DeleteModal'); // Show DeleteModal first
     } else if (item.txt === 'Become An Affiliate') {
       setVisibleModal('affiliateWarning');
     } else if (item.txt === 'Boost Your Profile') {
@@ -245,6 +247,16 @@ const Setting = () => {
           },
         ]}
       />
+
+<DeleteModal
+  visible={visibleModal === 'DeleteModal'}   
+  onClose={() => setVisibleModal(null)}
+  heading="Why are you deactivating your account?"
+  subheading=""
+  onPress={() => {
+    setVisibleModal('confirm'); // After DeleteModal, show confirm DialogBox
+  }}
+/>
     </AppWrapper>
   );
 };

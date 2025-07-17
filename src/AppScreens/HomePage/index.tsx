@@ -37,7 +37,6 @@ const Homepage = () => {
 
       <TouchableOpacity
         onPress={() => {
-                // navigate('BottomNavigation', {screen: 'ProfileStack', params: {screen: 'ViewProfile'}});  
                 navigate('ViewProfileStack');
         }}>
         <View style={styles.iconconatiner}>
