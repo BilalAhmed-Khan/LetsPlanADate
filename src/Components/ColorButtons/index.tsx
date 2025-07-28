@@ -25,10 +25,8 @@ const ColorButton: React.FC<ColorButtonProps> = ({
 }) => {
   return (
     <TouchableOpacity onPress={onPress}>
-      <View style={styles.main}>
-        <View style={[styles.container, container]}>
-          <Image source={source} style={[styles.icon, icon]} />
-        </View>
+      <View style={[styles.container, container]}>
+        <Image source={source} style={[styles.icon, icon]} />
       </View>
     </TouchableOpacity>
   );

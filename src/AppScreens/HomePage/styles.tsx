@@ -55,10 +55,9 @@ export const styles = StyleSheet.create({
   image: {
     width: widthPixel(327),
     height: heightPixel(380),
+    borderRadius: widthPixel(20),
     resizeMode: 'contain',
     alignItems: 'center',
-    marginTop: vh * 2,
-    marginLeft: vh,
   },
   login: {
     color: colors.orange,
@@ -188,16 +187,17 @@ export const styles = StyleSheet.create({
     marginBottom: 8,
   },
   header: {
-    marginLeft: vh * 1.5,
+    paddingHorizontal: widthPixel(5),
+    // marginLeft: vh * 1.5,
   },
   Whiteconatiner: {
     backgroundColor: 'white',
     width: widthPixel(343),
     height: heightPixel(492),
     borderRadius: widthPixel(20),
-    marginTop: vh,
-    zIndex: -1,
-    overflow: 'visible',
+    // marginTop: vh,
+    // zIndex: -1,
+    // overflow: 'visible',
   },
   iconconatiner: {
     backgroundColor: 'rgba(255,255,255,0.2)',
@@ -251,5 +251,27 @@ export const styles = StyleSheet.create({
     bottom: Platform.OS === 'ios' ? heightPixel(300) : heightPixel(300),
     position: 'absolute',
     zIndex: 999,
+  },
+  backstyle: {
+    width: widthPixel(30),
+    height: heightPixel(30),
+    borderRadius: widthPixel(30 / 2),
+    borderColor: colors.darkBlack,
+    borderWidth: 1.5,
+    justifyContent: 'flex-start',
+    // backgroundColor: 'green',
+  },
+  backbutton: {
+    width: widthPixel(15),
+    height: heightPixel(15),
+    resizeMode: 'contain',
+    alignSelf: 'center',
+    // backgroundColor: 'red',
+    marginTop: heightPixel(6),
+    // paddingTop: heightPixel(4),
+  },
+  secondaryHeader: {
+    width: '100%',
+    // paddingBottom: heightPixel(10),
   },
 });

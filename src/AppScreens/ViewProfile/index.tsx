@@ -60,7 +60,7 @@ const ViewProfile = () => {
     },
     {
       id: '8',
-      title: 'What\'s your highest education level?',
+      title: "What's your highest education level?",
 
       answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
     },
@@ -142,19 +142,17 @@ const ViewProfile = () => {
 
       answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
     },
-    
-    
   ];
   const renderQuestionItem = ({item}) => (
     <View
       style={{
-        marginBottom: vh * 2,
+        marginBottom: vh,
         width: '100%',
         alignSelf: 'flex-start',
       }}>
       <Text
         family="PlusJakartaSans"
-        weight='semibold'
+        weight="semibold"
         style={[styles.sectionHeader, {textAlign: 'left'}]}>
         {item.title}
       </Text>
@@ -166,10 +164,7 @@ const ViewProfile = () => {
     </View>
   );
   return (
-    <AppWrapper
-      scroll
- >
-      
+    <AppWrapper scroll>
       <View style={styles.container}>
         <Image source={images.icons.dummy} style={styles.dummy} />
         <Row align="center" justify="flex-start" style={{width: '100%'}}>
