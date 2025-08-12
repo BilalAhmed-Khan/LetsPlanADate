@@ -13,7 +13,7 @@ const DateofBirth = () => {
     <AppWrapper contentContainerStyle={{paddingTop: '2%'}}>
       <View style={{marginLeft: vh,width:'100%'}}>
         <Header
-          heading="Your Date Of Birth"
+          heading="Your Birth Date"
           subheading="Your profile will show your age not your date of birth"
           subheadingSize={17}
           showRequired

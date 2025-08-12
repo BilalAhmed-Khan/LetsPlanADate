@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
   Image,
   TouchableOpacity,
@@ -9,20 +9,20 @@ import {
 } from 'react-native';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
-import {images} from '../../Assets/Images';
-import {styles} from './styles';
+import { images } from '../../Assets/Images';
+import { styles } from './styles';
 import Text from '../../Components/Text';
 import Row from '../../Components/Row';
 import ImageGallery from '../../Components/ImageGallery';
 import VideoGallery from '../../Components/VideoGallery';
 import Button from '../../Components/Button';
-import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
+import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 import InputField from '../../Components/InputField';
-import {colors} from '../../Utils/color';
+import { colors } from '../../Utils/color';
 import PhoneNumberTextInput from '../../Components/Phone';
 import Dropdown from '../../Components/DropDown';
-import {DialogBox} from '../../Components/Popups/DialogBox';
-import {goBack, navigate} from '../../Utils/navigation';
+import { DialogBox } from '../../Components/Popups/DialogBox';
+import { goBack, navigate } from '../../Utils/navigation';
 
 const EditProfile = () => {
   const [isDialogVisible, setDialogVisible] = useState(false);
@@ -42,43 +42,43 @@ const EditProfile = () => {
   const [selectedLanguage, setLanguage] = useState<DropdownItem | null>(null);
 
   const Language: DropdownItem[] = [
-    {id: 1, title: 'English', style: {}},
-    {id: 2, title: 'French', style: {}},
-    {id: 3, title: 'Arabic', style: {}},
-    {id: 4, title: 'Turkish', style: {}},
+    { id: 1, title: 'English', style: {} },
+    { id: 2, title: 'French', style: {} },
+    { id: 3, title: 'Arabic', style: {} },
+    { id: 4, title: 'Turkish', style: {} },
   ];
-  
+
   const handleprofile = () => {
     setDialogVisible(true);
   };
 
   const profileQuestions = [
-    { id: '1', title: 'What are you looking for?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '2', title: 'Do you drink?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '3', title: 'Do you smoke cigarettes?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '4', title: 'Do you smoke weed?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '5', title: 'Do you exercise?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '6', title: 'Do you have any pets?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '7', title: 'What makes you, you?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '8', title: 'What\'s your communication style?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '9', title: 'What\'s your highest education level?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '10', title: 'What languages do you speak?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '11', title: 'What\'s your zodiac sign?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '12', title: 'Do you have children?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '13', title: 'What are your political views?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '14', title: 'What\'s your religion?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '15', title: 'What\'s your occupation?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '16', title: 'Who do you want to plan a date with?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '17', title: 'What\'s your ethnicity?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '18', title: 'What language do you prefer?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '19', title: 'What\'s your relationship status?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '20', title: 'What\'s your body type?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '21', title: 'What\'s your height?', image: images.icons.pen, answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '1', title: 'Do you drink?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '2', title: 'Do you smoke cigarettes?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '3', title: 'Do you smoke weed?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '4', title: 'Do you exercise?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '5', title: 'Do you have any pets?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '6', title: 'What makes you, you?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '7', title: 'What\'s your communication style?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '8', title: 'What\'s your highest education level?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '9', title: 'What languages do you speak?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '10', title: 'Who do you want to plan a date with?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '11', title: "What's your zodiac sign?", answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '12', title: 'Do you have children?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '13', title: "What's your religion?", answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '14', title: 'What are your political views?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '15', title: "What's your occupation?", answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '16', title: 'Who I am looking to plan a date with?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '17', title: "What's your ethnicity?", answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '18', title: 'What languages do you prefer?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '19', title: "What's your relationship status?", answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '20', title: "What's your body type?", answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '21', title: "What's your height?", answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
   ];
 
-  const renderQuestionItem = ({item}: {item: any}) => (
-      <View>
-      <Row style={{alignItems: 'center'}}>
+  const renderQuestionItem = ({ item }: { item: any }) => (
+    <View>
+      <Row style={{ alignItems: 'center' }}>
         <Text family="PlusJakartaSans" style={styles.sectionHeader}>
           {item.title}
         </Text>
@@ -97,23 +97,23 @@ const EditProfile = () => {
   return (
     <AppWrapper
       scroll
-      contentContainerStyle={{paddingTop: '2%', paddingHorizontal: '5%'}}>
-     
+      contentContainerStyle={{ paddingTop: '2%', paddingHorizontal: '5%' }}>
+
       <Image source={images.icons.man} style={styles.image} />
 
       <View style={styles.container}>
-   
+
         <Row justify='space-between'>
-        <View style={{marginLeft:widthPixel(10)}}>
-          <View>
-          <Text size={14} family="PlusJakartaSans" weight="semibold" style={styles.label}>Username:</Text>
-          <Text size={14} family="PlusJakartaSans" weight="semibold" style={styles.value}>Elbert</Text>
+          <View style={{ marginLeft: widthPixel(10) }}>
+            <View>
+              <Text size={14} family="PlusJakartaSans" weight="semibold" style={styles.label}>Username:</Text>
+              <Text size={14} family="PlusJakartaSans" weight="semibold" style={styles.value}>Elbert</Text>
+            </View>
           </View>
-        </View>
-        <View>
-        <Text size={14} family="PlusJakartaSans" weight="semibold" style={styles.label}>Email Address:</Text>
-        <Text size={14} family="PlusJakartaSans" weight="semibold" style={styles.value}>elbert@gmail.com</Text>
-        </View>
+          <View>
+            <Text size={14} family="PlusJakartaSans" weight="semibold" style={styles.label}>Email Address:</Text>
+            <Text size={14} family="PlusJakartaSans" weight="semibold" style={styles.value}>elbert@gmail.com</Text>
+          </View>
         </Row>
         <InputField
           returnKeyType="next"
@@ -123,7 +123,7 @@ const EditProfile = () => {
           placeholderTextColor={colors.darkBlue}
           required
         />
-        <PhoneNumberTextInput 
+        <PhoneNumberTextInput
           onChangeText={(text) => console.log('Phone text:', text)}
           onChangeCountry={(country) => console.log('Country:', country)}
           onBlur={() => console.log('Phone blur')}
@@ -136,7 +136,7 @@ const EditProfile = () => {
           selectedItem={selectedLanguage}
           onItemSelect={(item: DropdownItem) => setLanguage(item)}
           placeholder="English"
-          style={{marginRight: vh * 3,width: widthPixel(340), height:heightPixel(60)}}
+          style={{ marginRight: vh * 3, width: widthPixel(340), height: heightPixel(60) }}
         />
 
         <View style={styles.divder}></View>
@@ -166,6 +166,18 @@ const EditProfile = () => {
         <Row>
           <Text family="PlusJakartaSans" style={styles.sectionHeader}>
             Explore Your Hobbies and Interests
+          </Text>
+          <TouchableOpacity>
+            <Image source={images.icons.pen} style={styles.flagIcon} />
+          </TouchableOpacity>
+        </Row>
+        <Text family="PlusJakartaSans" style={styles.question}>
+          Lorem ipsum dolor sit abet, convector adipescent alit.
+        </Text>
+
+        <Row>
+          <Text family="PlusJakartaSans" style={styles.sectionHeader}>
+            What are you looking for?
           </Text>
           <TouchableOpacity>
             <Image source={images.icons.pen} style={styles.flagIcon} />
@@ -209,25 +221,25 @@ const EditProfile = () => {
           </TouchableOpacity>
         </Row>
         <Row>
-        <View style={styles.buttoncontainer2}>
-          <View style={styles.audioWrapper}>
-            <TouchableOpacity>
-              <View style={styles.circle}>
-                <Image source={images.icons.play} style={styles.play} />
-              </View>
-            </TouchableOpacity>
-            <Image source={images.icons.sound} style={styles.sound} />
+          <View style={styles.buttoncontainer2}>
+            <View style={styles.audioWrapper}>
+              <TouchableOpacity>
+                <View style={styles.circle}>
+                  <Image source={images.icons.play} style={styles.play} />
+                </View>
+              </TouchableOpacity>
+              <Image source={images.icons.sound} style={styles.sound} />
+            </View>
+            <View style={styles.timestampRow}>
+              <Text size={12} family="JosefinSans" weight="semibold">
+                00:09
+              </Text>
+              <Text size={12} family="JosefinSans" weight="semibold">
+                00:30
+              </Text>
+            </View>
           </View>
-          <View style={styles.timestampRow}>
-            <Text size={12} family="JosefinSans" weight="semibold">
-              00:09
-            </Text>
-            <Text size={12} family="JosefinSans" weight="semibold">
-              00:30
-            </Text>
-          </View>
-        </View>
-      </Row>
+        </Row>
 
         <Button
           text="Update"

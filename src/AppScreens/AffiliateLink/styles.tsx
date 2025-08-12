@@ -202,4 +202,10 @@ export const styles = StyleSheet.create({
   afflitaeheading: {
     textAlign: 'left',
   },
+  italicText:{
+    textDecorationLine:'underline',
+    fontStyle:'italic'
+  
+
+  },
 });
