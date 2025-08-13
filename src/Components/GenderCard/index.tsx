@@ -37,7 +37,7 @@ const genderOptions: GenderOption[] = [
     iconBackgroundColor: '#FF6757',
   },
   {
-    label: 'Non-Binary',
+    label: 'Non Binary',
     value: 'nonbinary',
     image: images.icons.binaryman,
     icon: images.icons.nonbinary,

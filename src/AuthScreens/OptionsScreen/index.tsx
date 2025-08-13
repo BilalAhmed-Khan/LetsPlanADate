@@ -84,7 +84,7 @@ const OptionsScreen = () => {
             'Acts of service',
             'Gift giving',
             'Receiving gifts',
-            'Words of Affirmation',
+            'Words of affirmation',
           ]}
           selectedOption={love}
           onSelect={setLove}
@@ -117,7 +117,7 @@ const OptionsScreen = () => {
         <InputField
           returnKeyType="next"
           name="occupation"
-          placeholder="Wrtie here"
+          placeholder="Write here"
           placeholderTextColor={colors.darkBlue}
           multiline
           textInputContainerStyle={{
@@ -215,7 +215,7 @@ const OptionsScreen = () => {
               'Asian',
               'Black/African Descent',
               'Caribbean',
-              'Caucasian/white',
+              'Caucasian/White',
               'Christian/Catholic',
               'Christian/LDS',
               'East Indian',
@@ -267,7 +267,7 @@ const OptionsScreen = () => {
             'Curvy',
             'Full figured',
             'Petite',
-            'Heavy Set',
+            'Heavy set',
           ]}
           selectedOption={bodyType}
           onSelect={setBodyType}

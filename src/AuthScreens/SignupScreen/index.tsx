@@ -56,7 +56,7 @@ const Signup = () => {
       <InputField
         returnKeyType="next"
         name="fullname"
-        label="Full name"
+        label="Full Name"
         placeholder="Enter full name"
         placeholderTextColor={colors.darkBlue}
         required
@@ -83,7 +83,7 @@ const Signup = () => {
       {/* <Text size={14} family="JosefinSans" weight="bold" style={styles.label}>Language</Text> */}
       <Dropdown
       labelStyle={{marginLeft:widthPixel(35)}}
-      label="Language"
+      label="Select Language"
         required
         items={Language}
         selectedItem={selectedLanguage}
@@ -94,14 +94,14 @@ const Signup = () => {
       <InputField
         returnKeyType="next"
         name="referalcode"
-        label="Referral code"
+        label="Referral Code"
         placeholder="Enter referral code (Optional)"    
         placeholderTextColor={colors.darkBlue}
       />
       <InputField
         returnKeyType="next"
         name="AffiliateCode"
-        label="Affiliate code"
+        label="Affiliate Code"
         placeholder="Enter affiliate code (Optional)"
         placeholderTextColor={colors.darkBlue}
       />

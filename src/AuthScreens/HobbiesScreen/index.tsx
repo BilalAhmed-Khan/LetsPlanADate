@@ -73,7 +73,7 @@ const HobbiesScreen = () => {
     'Film making',
     'Knitting',
     'Dancing',
-    'Music',
+    'Woodworking',
     'Sewing',
     'Crafting',
     'Origami',
@@ -169,7 +169,7 @@ const HobbiesScreen = () => {
     'Charity work',
     'Networking',
     'Organizing events',
-    'Blogging / vlogging',
+    'Blogging / Vlogging',
     'Public speaking',
     'Event planning',
     'Book clubs',
@@ -194,6 +194,7 @@ const HobbiesScreen = () => {
           borderColor: 'transparent',
           paddingHorizontal:0,
         }}
+        length={SPORT_OPTIONS?.length}
       />
       <InputField
         returnKeyType="next"
@@ -220,6 +221,7 @@ const HobbiesScreen = () => {
           borderColor: 'transparent',
           paddingHorizontal:0,
         }}
+        length={ART_HOBBY_OPTIONS?.length}
       />
         <InputField
         returnKeyType="next"
@@ -246,6 +248,7 @@ const HobbiesScreen = () => {
           borderColor: 'transparent',
           paddingHorizontal:0,
         }}
+        length={INTELLECT_OPTIONS?.length}
       />
       <InputField
         returnKeyType="next"
@@ -272,6 +275,7 @@ const HobbiesScreen = () => {
           borderColor: 'transparent',
           paddingHorizontal:0,
         }}
+        length={LIFESTYLE_OPTIONS?.length}
       />
       <InputField
         returnKeyType="next"
@@ -298,6 +302,7 @@ const HobbiesScreen = () => {
           borderColor: 'transparent',
           paddingHorizontal:0,
         }}
+        length={FITNESS_OPTIONS?.length}
       />
       <InputField
         returnKeyType="next"
@@ -323,6 +328,7 @@ const HobbiesScreen = () => {
           borderColor: 'transparent',
           paddingHorizontal:0,
         }}
+        length={ADVENTURE_OPTIONS?.length}
       />
       <InputField
         returnKeyType="next"
@@ -349,6 +355,7 @@ const HobbiesScreen = () => {
           borderColor: 'transparent',
           paddingHorizontal:0,
         }}
+        length={TECH_GAMING_OPTIONS?.length}
       />
       <InputField
         returnKeyType="next"
@@ -375,6 +382,7 @@ const HobbiesScreen = () => {
           borderColor: 'transparent',
           paddingHorizontal:0,
         }}
+        length={COMMUNITY_OPTIONS?.length}
       />
       <InputField
         returnKeyType="next"
