@@ -56,7 +56,7 @@ const Dropdown: React.FC<DropdownProps> = ({
             style={[styles.label,labelStyle]}>
             {label}
           </Text>
-          {required && <Text style={styles.required}>*</Text>}
+          {required && <Text style={styles.required}> *</Text>}
         </View>
       )}
 

@@ -80,14 +80,13 @@ const MyProfile = () => {
       </Text>
       <View style={styles.container}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-
           <View>
             <Text size={15} family="PlusJakartaSans" weight="semibold" style={styles.label}>
               Username:
             </Text>
             <Text style={styles.value}>Elbert James</Text>
-            <Text size={15} family="PlusJakartaSans" weight="semibold" style={styles.label}>Phone Number:</Text>
-            <Row>
+            <Text size={15} family="PlusJakartaSans" weight="semibold" style={styles.label}>Phone #:</Text>
+            <Row align='center' style={{ marginVertical: 0 }}>
               <Image source={images.icons.usa} style={styles.flagIcon} />
               <Text style={styles.value}>0-00000-00</Text>
             </Row>
@@ -101,7 +100,7 @@ const MyProfile = () => {
             <Text size={15} family="PlusJakartaSans" weight="semibold" style={styles.label}>
               Coins:
             </Text>
-            <Row>
+            <Row style={{ marginVertical: 0 }}>
               <Text style={styles.value} >50</Text>
               <Image source={images.icons.coins} style={styles.coinIcon} />
             </Row>
@@ -126,7 +125,7 @@ const MyProfile = () => {
         </Text>
 
         <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-          Explore Your Hobbies and Interests
+          Explore your hobbies and interests
         </Text>
         <Text family="PlusJakartaSans" style={styles.question}>
           Lorem ipsum dolor sit abet, convector adipescent alit.

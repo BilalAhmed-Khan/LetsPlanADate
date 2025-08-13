@@ -130,7 +130,7 @@ const EditProfile = () => {
           placeholder='1234343434'
         />
         <Dropdown
-          label="Language"
+          label="Select Language"
           required
           items={Language}
           selectedItem={selectedLanguage}
@@ -165,7 +165,7 @@ const EditProfile = () => {
         </Text>
         <Row>
           <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-            Explore Your Hobbies and Interests
+            Explore your hobbies and interests
           </Text>
           <TouchableOpacity>
             <Image source={images.icons.pen} style={styles.flagIcon} />
@@ -259,7 +259,7 @@ const EditProfile = () => {
           setDialogVisible(false);
           goBack();
         }}
-        heading="Success"
+        heading="Successful"
         subheading="Profile has been updated successfully!"
         status="correct"
       />

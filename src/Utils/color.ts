@@ -6,7 +6,6 @@ export const colors = {
   border: '#9EA7B8',
   orange: '#FF6700',
   purple: '#413EC1',
-
   lightGray: '#F1F2F4',
   darkGray: '#5D6A85',
   gray: '#999999',

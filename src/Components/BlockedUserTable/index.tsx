@@ -1,13 +1,16 @@
 import React from 'react';
-import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
-import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
+import Text from '../Text';
+import Row from '../Row';
+import { colors } from '../../Utils/color';
 
 const blockedUsers = [
-  {id: 1, name: 'Eva Thomson'},
-  {id: 2, name: 'Abbey Thomson'},
-  {id: 3, name: 'Thomson James'},
-  {id: 4, name: 'Maxliam James'},
-  {id: 5, name: 'Maxliam James'},
+  { id: 1, name: 'Eva Thomson', status: "Block" },
+  { id: 2, name: 'Abbey Thomson', status: "Block" },
+  { id: 3, name: 'Thomson James', status: "Block" },
+  { id: 4, name: 'Maxliam James', status: "Block" },
+  { id: 5, name: 'Maxliam James', status: "Block" },
 ];
 
 const BlockedUserTable = () => {
@@ -17,32 +20,75 @@ const BlockedUserTable = () => {
 
   return (
     <View style={styles.table}>
+      <Row style={{ backgroundColor: colors.secondary, marginVertical: 0, paddingVertical: heightPixel(12), borderBottomWidth: 1, borderColor: '#999999' }}>
+        <View style={{ flex: 0.15, alignItems: "center" }}>
+          <Text weight='semibold' family='PlusJakartaSans'>#</Text>
+        </View>
+        <View style={{ flex: 0.35 }}>
+          <Text weight='semibold' family='PlusJakartaSans'>Username</Text>
+        </View>
+        <View style={{ flex: 0.25 }}>
+          <Text weight='semibold' family='PlusJakartaSans'>Status</Text>
+        </View>
+        <View style={{ flex: 0.25 }}>
+          <Text weight='semibold' family='PlusJakartaSans'>Wants to</Text>
+        </View>
+      </Row>
+      {
+        blockedUsers?.map((item, index) => (
+          <Row style={{ marginVertical: 0, paddingVertical: heightPixel(12), borderBottomWidth: index < blockedUsers.length - 1 ? 1 : 0, borderColor: '#999999' }}>
+            <View style={{ flex: 0.15, alignItems: "center" }}>
+              <Text weight='semibold' size={16}>{index + 1}</Text>
+            </View>
+            <View style={{ flex: 0.35 }}>
+              <Text lines={1} >{item.name}</Text>
+            </View>
+            <View style={{ flex: 0.25 }}>
+              <Text style={{ color: colors.purple }} family='PlusJakartaSans' weight='semibold' size={12}>{item.status}</Text>
+            </View>
+            <View style={{ flex: 0.25 }}>
+              <Text style={{ color: colors.purple, textDecorationLine: "underline" }} family='PlusJakartaSans' weight='semibold' size={12}>Unblock</Text>
+            </View>
+          </Row >
+        ))
+      }
+    </View >
+  )
+
+  return (
+    <View style={styles.table}>
       <View style={[styles.row, styles.headerRow]}>
-        <Text style={[styles.cell, styles.headerCell, {width: widthPixel(50)}]}>
+        <Text style={[styles.cell, styles.headerCell, { flex: 0.1 }]}>
           #
         </Text>
-        <Text style={[styles.cell, styles.usernameCell, {flex: 1}]}>
+        <Text style={[styles.cell, styles.usernameCell, { flex: 0.6 }]}>
           Username
         </Text>
-        <Text style={[styles.cell, styles.headerCell, {width: widthPixel(80)}]}>
+        <Text style={[styles.cell, styles.headerCell, { flex: 0.15 }]}>
           Status
+        </Text>
+        <Text style={[styles.cell, styles.headerCell, { flex: 0.15 }]}>
+          Wants to
         </Text>
       </View>
 
       {blockedUsers.map((item, index) => (
         <View key={item.id} style={styles.row}>
-          <Text style={[styles.cell, {width: widthPixel(50)}]}>
+          <Text style={[styles.cell, { flex: 0.1 }]}>
             {index + 1}
           </Text>
-          <Text style={[styles.cell, {flex: 1, paddingLeft: widthPixel(60)}]}>
+          <Text style={[styles.cell, { flex: 0.6 }]}>
             {item.name}
+          </Text>
+          <Text style={[styles.cell, { flex: 0.15 }]}>
+            {item.status}
           </Text>
           <TouchableOpacity onPress={() => handleUnblock(item.id)}>
             <Text
               style={[
                 styles.cell,
                 styles.unblockText,
-                {width: widthPixel(80)},
+                { flex: 0.15 }
               ]}>
               Unblock
             </Text>
@@ -55,12 +101,12 @@ const BlockedUserTable = () => {
 
 const styles = StyleSheet.create({
   table: {
-    width: widthPixel(333),
-    marginTop: vh * 4,
-    borderWidth: 1.5,
+    width: "100%",
+    borderWidth: 1,
     borderColor: '#999999',
     borderRadius: 6,
-    marginHorizontal: 16,
+    overflow: "hidden"
+    // marginHorizontal: 16,
   },
   row: {
     flexDirection: 'row',
@@ -72,9 +118,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   cell: {
-    paddingVertical: heightPixel(12),
-    paddingHorizontal: widthPixel(12),
-    fontSize: 14,
+    // paddingVertical: heightPixel(12),
+    // paddingHorizontal: widthPixel(12),
     color: '#333',
   },
   headerCell: {

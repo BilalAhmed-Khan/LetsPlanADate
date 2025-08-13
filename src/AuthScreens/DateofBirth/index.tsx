@@ -24,7 +24,7 @@ const DateofBirth = () => {
         <InputField
           returnKeyType="next"
           name="month"
-          label="Birth date"
+          label="Birth Date"
           placeholder="MM"
           placeholderTextColor={colors.darkBlue}
           required

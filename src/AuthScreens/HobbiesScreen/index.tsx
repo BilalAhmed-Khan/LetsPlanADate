@@ -1,12 +1,12 @@
-import {useState} from 'react';
+import { useState } from 'react';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
-import {OptionSelection} from '../../Components/LanguageSelection';
+import { OptionSelection } from '../../Components/LanguageSelection';
 import InputField from '../../Components/InputField';
-import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
-import {colors} from '../../Utils/color';
+import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
+import { colors } from '../../Utils/color';
 import Button from '../../Components/Button';
-import {navigate} from '../../Utils/navigation';
+import { navigate } from '../../Utils/navigation';
 
 const HobbiesScreen = () => {
   const [sports, setSports] = useState<Record<string, boolean>>({});
@@ -98,7 +98,7 @@ const HobbiesScreen = () => {
     'Watching documentaries',
     'Other',
   ];
-  
+
 
   const LIFESTYLE_OPTIONS = [
     'Cooking',
@@ -135,18 +135,18 @@ const HobbiesScreen = () => {
     'Other',
   ];
   const ADVENTURE_OPTIONS = [
-  'Camping',
-  'Traveling',
-  'Backpacking',
-  'Road tripping',
-  'Hiking',
-  'Geocaching',
-  'Drone flying',
-  'Photography (Travel and Nature)',
-  'Birdwatching',
-  'Urban exploration',
-  'Wildlife observation',
-  'Other',
+    'Camping',
+    'Traveling',
+    'Backpacking',
+    'Road tripping',
+    'Hiking',
+    'Geocaching',
+    'Drone flying',
+    'Photography (Travel and Nature)',
+    'Birdwatching',
+    'Urban exploration',
+    'Wildlife observation',
+    'Other',
   ];
 
   const TECH_GAMING_OPTIONS = [
@@ -181,7 +181,7 @@ const HobbiesScreen = () => {
   ];
 
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '2%'}}>
+    <AppWrapper contentContainerStyle={{ paddingTop: '2%' }}>
       <Header heading="Your Hobbies and Interests" headingSize={28} />
 
       <OptionSelection
@@ -192,7 +192,7 @@ const HobbiesScreen = () => {
         containerStyle={{
           backgroundColor: 'transparent',
           borderColor: 'transparent',
-          paddingHorizontal:0,
+          paddingHorizontal: 0,
         }}
         length={SPORT_OPTIONS?.length}
       />
@@ -219,11 +219,11 @@ const HobbiesScreen = () => {
         containerStyle={{
           backgroundColor: 'transparent',
           borderColor: 'transparent',
-          paddingHorizontal:0,
+          paddingHorizontal: 0,
         }}
         length={ART_HOBBY_OPTIONS?.length}
       />
-        <InputField
+      <InputField
         returnKeyType="next"
         name="intellectOther"
         label="Others"
@@ -246,10 +246,11 @@ const HobbiesScreen = () => {
         containerStyle={{
           backgroundColor: 'transparent',
           borderColor: 'transparent',
-          paddingHorizontal:0,
+          paddingHorizontal: 0,
         }}
         length={INTELLECT_OPTIONS?.length}
       />
+
       <InputField
         returnKeyType="next"
         name="intellectOther"
@@ -273,7 +274,7 @@ const HobbiesScreen = () => {
         containerStyle={{
           backgroundColor: 'transparent',
           borderColor: 'transparent',
-          paddingHorizontal:0,
+          paddingHorizontal: 0,
         }}
         length={LIFESTYLE_OPTIONS?.length}
       />
@@ -300,7 +301,7 @@ const HobbiesScreen = () => {
         containerStyle={{
           backgroundColor: 'transparent',
           borderColor: 'transparent',
-          paddingHorizontal:0,
+          paddingHorizontal: 0,
         }}
         length={FITNESS_OPTIONS?.length}
       />
@@ -326,7 +327,7 @@ const HobbiesScreen = () => {
         containerStyle={{
           backgroundColor: 'transparent',
           borderColor: 'transparent',
-          paddingHorizontal:0,
+          paddingHorizontal: 0,
         }}
         length={ADVENTURE_OPTIONS?.length}
       />
@@ -353,7 +354,7 @@ const HobbiesScreen = () => {
         containerStyle={{
           backgroundColor: 'transparent',
           borderColor: 'transparent',
-          paddingHorizontal:0,
+          paddingHorizontal: 0,
         }}
         length={TECH_GAMING_OPTIONS?.length}
       />
@@ -380,7 +381,7 @@ const HobbiesScreen = () => {
         containerStyle={{
           backgroundColor: 'transparent',
           borderColor: 'transparent',
-          paddingHorizontal:0,
+          paddingHorizontal: 0,
         }}
         length={COMMUNITY_OPTIONS?.length}
       />

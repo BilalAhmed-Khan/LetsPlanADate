@@ -16,7 +16,7 @@ const GenderPreference = () => {
   return (
     <AppWrapper scroll contentContainerStyle={{paddingTop: '2%'}}>
       <Header
-        heading="More About Your Gender Preference"
+        heading="What’s Your Gender Preference"
         headingSize={28}
         subheading="You can choose more than one option and can change anytime"
       />
