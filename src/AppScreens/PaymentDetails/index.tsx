@@ -1,20 +1,20 @@
-import {TouchableOpacity, View} from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import Text from '../../Components/Text';
-import {styles} from './styles';
+import { styles } from './styles';
 import InputField from '../../Components/InputField';
-import {heightPixel, widthPixel} from '../../Utils/helpers';
-import {colors} from '../../Utils/color';
+import { heightPixel, widthPixel } from '../../Utils/helpers';
+import { colors } from '../../Utils/color';
 import InputFieldwhite from '../../Components/InputFieldwhite';
-import {Formik} from 'formik';
+import { Formik } from 'formik';
 import Button from '../../Components/Button';
-import {DialogBox} from '../../Components/Popups/DialogBox';
-import React, {useState} from 'react';
-import {navigate} from '../../Utils/navigation';
+import { DialogBox } from '../../Components/Popups/DialogBox';
+import React, { useState } from 'react';
+import { navigate } from '../../Utils/navigation';
 import AppNavigator from '../../Navigation/AppNavigator';
 
-const PaymentDetails = ({route}: {route: any}) => {
+const PaymentDetails = ({ route }: { route: any }) => {
   const [isDialogVisible, setDialogVisible] = useState(false);
 
   const handlepayment = () => {
@@ -29,10 +29,10 @@ const PaymentDetails = ({route}: {route: any}) => {
       }}
       onSubmit={values => console.log(values)}>
       {() => (
-            <AppWrapper scroll contentContainerStyle={{paddingTop: '2%'}}>
-         
-          <Text size={15} family="PlusJakartaSans" style={styles.sub}>
-            Enter your credit/debit card details to proceed with payment
+        <AppWrapper scroll contentContainerStyle={{ paddingTop: '2%' }}>
+
+          <Text size={15} family="PlusJakartaSans" weight='medium' style={styles.sub}>
+            Enter your credit card details to proceed with payment
           </Text>
           <Text family="JosefinSans" weight="bold" size={20}>
             Billing Price: 0.00
@@ -42,7 +42,7 @@ const PaymentDetails = ({route}: {route: any}) => {
               returnKeyType='next'
               name="CardholderName"
               label="Cardholder Name"
-              placeholder="Enter Cardholder Name"
+              placeholder="Enter cardholder name"
               placeholderTextColor={colors.darkBlue}
               required
             />
@@ -51,27 +51,27 @@ const PaymentDetails = ({route}: {route: any}) => {
               returnKeyType='next'
               name="CVV"
               label="CVV No."
-              placeholder="Enter CVV Number"
+              placeholder="Enter CVV number"
               placeholderTextColor={colors.darkBlue}
             />
             <InputFieldwhite
               returnKeyType='done'
               name="zipcode"
-              label="Billing zip code"
+              label="Billing Zip Code"
               placeholder="Enter billing zip code"
               placeholderTextColor={colors.darkBlue}
               required
             />
           </View>
           <Button
-            text="Pay now"
+            text="Pay Now"
             onPress={() => {
               handlepayment();
             }}
           />
           <TouchableOpacity
             onPress={() => {
-              navigate('AppNavigation', {screen: 'PaymentMethods'});
+              navigate('AppNavigation', { screen: 'PaymentMethods' });
             }}>
             <Text
               size={16}

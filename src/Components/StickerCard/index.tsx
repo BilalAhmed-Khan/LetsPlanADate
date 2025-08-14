@@ -1,8 +1,10 @@
-import React, {useState} from 'react';
-import {View, Image, TouchableOpacity} from 'react-native';
-import {images} from '../../Assets/Images';
+import React, { useState } from 'react';
+import { View, Image, TouchableOpacity } from 'react-native';
+import { images } from '../../Assets/Images';
 import Text from '../Text';
 import styles from './styles';
+import Row from '../Row';
+import { widthPixel } from '../../Utils/helpers';
 
 interface StickerCardProps {
   imageSource: any;
@@ -43,11 +45,16 @@ const StickerCard: React.FC<StickerCardProps> = ({
       onPress={onPress}
       activeOpacity={0.8}
       style={styles.container}>
-      <Image source={imageSource} style={styles.stickerImage} />
-      <View style={styles.infoSection}>
-        <Text style={styles.title}>{title}</Text>
-        <Text style={styles.description}>{description}</Text>
-
+      <View style={{ flex: 0.35 }}>
+        <Image source={imageSource} style={styles.stickerImage} />
+      </View>
+      <View style={{ flex: 0.65, justifyContent: "space-evenly", height: "100%" }}>
+        <Text size={16} weight='semibold'>{title}</Text>
+        <Text style={styles.description} size={12} family='PlusJakartaSans' lines={2} weight='semibold'>{description}</Text>
+        <Row style={{ marginVertical: 0, gap: widthPixel(6) }} align='center'>
+          <Image source={images.icons.coins} style={styles.icon} />
+          <Text size={12} weight='semibold'>{price} coins</Text>
+        </Row>
         <View style={styles.priceRow}>
           {showQuantityBox && !showQuantityControls && (
             <View style={styles.quantityBox}>
@@ -60,28 +67,27 @@ const StickerCard: React.FC<StickerCardProps> = ({
               <TouchableOpacity
                 onPress={handleDecrease}
                 style={styles.circleButton}>
-                <Text style={styles.circleButtonText}>−</Text>
+                <Text style={styles.circleButtonText} family='PlusJakartaSans'>−</Text>
               </TouchableOpacity>
-              <Text style={styles.quantityText}>{currentQty}</Text>
+              <Text style={styles.quantityText} size={16} weight='semibold' family='PlusJakartaSans'>{currentQty}</Text>
               <TouchableOpacity
                 onPress={handleIncrease}
                 style={styles.circleButton}>
-                <Text style={styles.circleButtonText}>＋</Text>
+                <Text style={styles.circleButtonText} family='PlusJakartaSans'>＋</Text>
               </TouchableOpacity>
             </View>
           )}
-
-          <Image source={images.icons.coins} style={styles.icon} />
-          <Text style={styles.price}>{price} coins</Text>
+          {showBuyButton && (
+            <TouchableOpacity onPress={handleBuy} style={styles.buyButton}>
+              <Image source={images.icons.surprise} style={styles.buyIcon} />
+              <Text size={10} family='PlusJakartaSans' weight='medium' >Buy</Text>
+            </TouchableOpacity>
+          )}
         </View>
 
-        {showBuyButton && (
-          <TouchableOpacity onPress={handleBuy} style={styles.buyButton}>
-            <Image source={images.icons.surprise} style={styles.buyIcon} />
-            <Text style={styles.buyText}>Buy</Text>
-          </TouchableOpacity>
-        )}
+
       </View>
+
     </TouchableOpacity>
   );
 };

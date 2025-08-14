@@ -1,6 +1,6 @@
-import {StyleSheet, Platform} from 'react-native';
-import {heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
-import {colors} from '../../Utils/color';
+import { StyleSheet, Platform } from 'react-native';
+import { heightPixel, vh, vw, widthPixel } from '../../Utils/helpers';
+import { colors } from '../../Utils/color';
 
 export const styles = StyleSheet.create({
   container: {
@@ -258,7 +258,8 @@ export const styles = StyleSheet.create({
     borderRadius: widthPixel(30 / 2),
     borderColor: colors.darkBlack,
     borderWidth: 1.5,
-    justifyContent: 'flex-start',
+    justifyContent: 'center',
+    alignItems: "center",
     // backgroundColor: 'green',
   },
   backbutton: {
@@ -267,7 +268,6 @@ export const styles = StyleSheet.create({
     resizeMode: 'contain',
     alignSelf: 'center',
     // backgroundColor: 'red',
-    marginTop: heightPixel(6),
     // paddingTop: heightPixel(4),
   },
   secondaryHeader: {

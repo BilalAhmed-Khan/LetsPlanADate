@@ -1,17 +1,18 @@
 import React from 'react';
-import { Modal, View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
+import { Modal, View, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import styles from './styles';
+import Text from '../Text';
 
 const options = [
-  'Report User',
-  'Play Game',
-  'Un Match',
-  'Greeting Card',
+  'Report user',
+  'Play game',
+  'Un match',
+  'Greeting cards',
   'Block',
   'Reminders',
-  'Watch Together',
   'Send request for the private content',
   'Add/Remove private content access',
+  'Watch together',
 ];
 
 interface OptionsMenuProps {
@@ -29,10 +30,10 @@ const OptionsMenu: React.FC<OptionsMenuProps> = ({ visible, onClose, onSelect })
   >
     <TouchableOpacity style={styles.overlay} activeOpacity={1} onPress={onClose}>
       <View style={styles.menu}>
-        <ScrollView>
-          {options.map(option => (
-            <TouchableOpacity key={option} onPress={() => onSelect(option)} style={styles.item}>
-              <Text style={styles.text}>{option}</Text>
+        <ScrollView showsVerticalScrollIndicator={false}>
+          {options.map((option, index) => (
+            <TouchableOpacity key={option} onPress={() => onSelect(option)} style={[styles.item, { borderBottomWidth: index < options?.length - 1 ? 1.5 : 0 }]}>
+              <Text style={styles.text} family='PlusJakartaSans' size={8} weight='semibold'>{option}</Text>
             </TouchableOpacity>
           ))}
         </ScrollView>

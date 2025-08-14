@@ -36,7 +36,7 @@ const ViewProfile = () => {
     },
     {
       id: '4',
-      title: 'Do you have any exercise?',
+      title: 'Do you exercise?',
 
       answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
     },

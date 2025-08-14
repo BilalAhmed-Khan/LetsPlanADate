@@ -1,4 +1,4 @@
-import React, {FC, memo} from 'react';
+import React, { FC, memo } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -7,12 +7,12 @@ import {
   StyleProp,
   ViewStyle,
 } from 'react-native';
-import {styles} from './styles';
-import {IButton} from '../../Interfaces';
-import {colors} from '../../Utils/color';
+import { styles } from './styles';
+import { IButton } from '../../Interfaces';
+import { colors } from '../../Utils/color';
 import Row from '../Row';
 import Text from '../Text';
-import {images} from '../../Assets/Images';
+import { images } from '../../Assets/Images';
 
 const Button: FC<IButton> = ({
   text,
@@ -48,7 +48,7 @@ const Button: FC<IButton> = ({
             size={size}
             style={[
               styles.textStyle,
-              secondary && {color: colors.orange},
+              secondary && { color: colors.orange },
               textStyle,
             ]}>
             {text}
@@ -60,7 +60,7 @@ const Button: FC<IButton> = ({
               source={images.icons.forward}
               style={[
                 styles.icon_style,
-                secondary && {tintColor: colors.orange},
+                secondary && { tintColor: colors.orange },
               ]}
             />
           )}

@@ -1,10 +1,10 @@
-import {StyleSheet} from 'react-native';
-import {colors} from '../../Utils/color';
-import {vh} from '../../Utils/helpers';
+import { StyleSheet } from 'react-native';
+import { colors } from '../../Utils/color';
+import { vh } from '../../Utils/helpers';
 
 export const styles = StyleSheet.create({
   mainStyle: {
-    borderWidth: 1.6,
+    borderWidth: 1.5,
     borderColor: colors.primary,
     borderRadius: vh * 0.6,
     width: vh * 2,

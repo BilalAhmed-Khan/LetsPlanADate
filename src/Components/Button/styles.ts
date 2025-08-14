@@ -1,6 +1,6 @@
-import {StyleSheet} from 'react-native';
-import {heightPixel, vh, vw} from '../../Utils/helpers';
-import {colors} from '../../Utils/color';
+import { StyleSheet } from 'react-native';
+import { heightPixel, vh, vw } from '../../Utils/helpers';
+import { colors } from '../../Utils/color';
 
 export const styles = StyleSheet.create({
   linearGradient: {
@@ -27,12 +27,12 @@ export const styles = StyleSheet.create({
     width: heightPixel(22),
     resizeMode: 'contain',
     marginTop: vh,
+    marginLeft: vw * 3,
   },
   textStyle: {
-    fontSize: vh * 1.8,
     color: 'white',
-    marginRight: vw * 3,
-    textAlign:'center',
+    // marginRight: vw * 3,
+    textAlign: 'center',
     // marginBottom: heightPixel(-5),
   },
   secondary_style: {

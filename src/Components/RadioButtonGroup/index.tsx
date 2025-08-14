@@ -1,6 +1,6 @@
 import React from 'react';
-import {View, TouchableOpacity, StyleSheet} from 'react-native';
-import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { font, heightPixel, vh, widthPixel } from '../../Utils/helpers';
 import Text from '../Text';
 
 interface RadioButtonGroupProps {
@@ -60,6 +60,7 @@ const styles = StyleSheet.create({
   },
   question: {
     marginBottom: heightPixel(16),
+    lineHeight: font(26)
   },
   optionsContainer: {
     flexDirection: 'row',
@@ -82,11 +83,12 @@ const styles = StyleSheet.create({
     height: heightPixel(20),
     width: heightPixel(20),
     borderRadius: heightPixel(10),
-    borderWidth: 2,
+    borderWidth: 1.5,
     borderColor: '#4da6ff',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: widthPixel(8),
+    backgroundColor: "#D8F0FF"
   },
   radioInner: {
     height: heightPixel(10),

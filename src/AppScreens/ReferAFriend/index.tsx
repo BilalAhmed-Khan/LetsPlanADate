@@ -1,21 +1,22 @@
-import {Image, TextInput, View} from 'react-native';
+import { Image, TextInput, View } from 'react-native';
 import Header from '../../Components/Header';
 import Text from '../../Components/Text';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
-import {styles} from './styles';
-import {images} from '../../Assets/Images';
-import {heightPixel, widthPixel} from '../../Utils/helpers';
-import {useState} from 'react';
+import { styles } from './styles';
+import { images } from '../../Assets/Images';
+import { heightPixel, widthPixel } from '../../Utils/helpers';
+import { useState } from 'react';
 import Row from '../../Components/Row';
 import Button from '../../Components/Button';
-import {fonts} from '../../Assets/Fonts';
+import { fonts } from '../../Assets/Fonts';
+import { colors } from '../../Utils/color';
 
 const ReferAFriend = () => {
   const [text, setText] = useState('');
 
   return (
-    <AppWrapper scroll contentContainerStyle={{marginTop: '2%'}}>
-  
+    <AppWrapper scroll contentContainerStyle={{ marginTop: '2%' }}>
+
       <Text
         size={16}
         weight="semibold"
@@ -40,7 +41,7 @@ const ReferAFriend = () => {
           weight="bold"
           size={14}
           style={styles.heading}>
-          Referral code
+          Referral Code <Text style={{ color: colors.red }}>*</Text>
         </Text>
         <View
           style={{
@@ -83,7 +84,7 @@ const ReferAFriend = () => {
             textStyle={{
               marginRight: 0,
             }}
-            onPress={() => {}}
+            onPress={() => { }}
           />
         </View>
       </View>

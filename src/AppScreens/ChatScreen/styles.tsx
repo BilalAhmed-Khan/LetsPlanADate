@@ -1,6 +1,6 @@
-import {StyleSheet} from 'react-native';
-import {heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
-import {colors} from '../../Utils/color';
+import { StyleSheet } from 'react-native';
+import { heightPixel, vh, vw, widthPixel } from '../../Utils/helpers';
+import { colors } from '../../Utils/color';
 
 export const styles = StyleSheet.create({
   container: {
@@ -231,7 +231,6 @@ export const styles = StyleSheet.create({
     borderBottomColor: colors.purple,
   },
   seconddate: {
-    marginTop: heightPixel(20),
-    marginLeft: widthPixel(10),
+    marginTop: heightPixel(15),
   },
 });

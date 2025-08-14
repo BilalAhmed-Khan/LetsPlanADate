@@ -4,7 +4,7 @@ export const colors = {
   black: '#333333',
   darkBlack: '#111111',
   border: '#9EA7B8',
-  orange: '#FF6700',
+  orange: '#F05209',
   purple: '#413EC1',
   lightGray: '#F1F2F4',
   darkGray: '#5D6A85',
@@ -19,4 +19,5 @@ export const colors = {
   lightPink: 'rgba(215, 124, 134, 0.5)',
   bluecard: '#22689E',
   borderCircle: '#1B9EF6',
+  lightestGray: '#A5A5A5',
 };

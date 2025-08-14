@@ -1,26 +1,26 @@
-import React, {FC, useState} from 'react';
-import {Image, Modal, TouchableOpacity, View} from 'react-native';
-import {styles} from './styles';
-import {BlurView} from '@react-native-community/blur';
-import {IDialoxgBox} from '../../../Interfaces';
-import {images} from '../../../Assets/Images';
-import {heightPixel, vh, widthPixel} from '../../../Utils/helpers';
-import {colors} from '../../../Utils/color';
-import Text from '../../Text';
-import Row from '../../Row';
-import Button from '../../Button';
+import { BlurView } from '@react-native-community/blur';
+import React, { FC } from 'react';
+import { Image, Modal, TouchableOpacity, View } from 'react-native';
+import { images } from '../../../Assets/Images';
+import { IDialoxgBox } from '../../../Interfaces';
+import { colors } from '../../../Utils/color';
+import { heightPixel, vh, widthPixel } from '../../../Utils/helpers';
 import Buttonmodal from '../../Buttonmodal';
+import Row from '../../Row';
+import Text from '../../Text';
+import { styles } from './styles';
+import LinearGradient from 'react-native-linear-gradient';
 
 export const DialogBox: FC<IDialoxgBox> = ({
   visible,
-  button = [{text: 'Ok', isLoading: false}],
+  button = [{ text: 'Ok', isLoading: false }],
   onClose,
   heading,
   subheading,
   status = 'correct',
 }) => {
   return (
-    <Modal visible={visible} transparent animationType="fade"statusBarTranslucent>
+    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent>
       <BlurView
         style={styles.absoluteStyle}
         blurType="light"
@@ -28,11 +28,12 @@ export const DialogBox: FC<IDialoxgBox> = ({
         reducedTransparencyFallbackColor="white"
       />
       <View style={styles.modalContainer}>
-        <View style={styles.dialogContainer}>
+        <LinearGradient colors={['#FFF', '#C3E8FF']} style={styles.dialogContainer}>
+          {/* <View > */}
           <TouchableOpacity onPress={onClose} style={styles.crossContainer}>
             <Image
               source={images.icons.cross}
-              style={{width:widthPixel(12), height: heightPixel(12)}}
+              style={{ width: widthPixel(12), height: heightPixel(12) }}
             />
           </TouchableOpacity>
           <Image
@@ -40,8 +41,8 @@ export const DialogBox: FC<IDialoxgBox> = ({
               status == 'warning' ? images.main.warning : images.main.correct
             }
             style={[
-              {width: vh * 12, height: vh * 12, alignSelf: 'center'},
-              status == 'upload' && {tintColor: colors.primary},
+              { width: vh * 12, height: vh * 12, alignSelf: 'center' },
+              status == 'upload' && { tintColor: colors.primary },
             ]}
           />
           {heading && (
@@ -54,12 +55,13 @@ export const DialogBox: FC<IDialoxgBox> = ({
             </Text>
           )}
           <Text
+            family='PlusJakartaSans'
             weight="medium"
             size={15}
             style={[styles.textStyle, styles.sub_text]}>
             {subheading}
           </Text>
-          <Row justify="space-evenly">
+          <Row justify="space-evenly" align='center' style={{ width: "85%" }}>
             {button.map((x, i) => {
               return (
                 <Buttonmodal
@@ -70,8 +72,8 @@ export const DialogBox: FC<IDialoxgBox> = ({
                   style={[
                     {
                       alignSelf: 'center',
-                      marginTop: 0,
-                      width: button?.length == 1 ? '50%' : '40%',
+                      marginVertical: 0,
+                      width: "40%",
                       height: heightPixel(50),
                     },
                   ]}
@@ -80,7 +82,8 @@ export const DialogBox: FC<IDialoxgBox> = ({
               );
             })}
           </Row>
-        </View>
+          {/* </View> */}
+        </LinearGradient>
       </View>
     </Modal>
   );

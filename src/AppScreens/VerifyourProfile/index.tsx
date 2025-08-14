@@ -1,9 +1,9 @@
-import {View} from 'react-native';
+import { View } from 'react-native';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import Text from '../../Components/Text';
-import {styles} from './styles';
-import {heightPixel, widthPixel} from '../../Utils/helpers';
+import { styles } from './styles';
+import { heightPixel, widthPixel } from '../../Utils/helpers';
 import Button from '../../Components/Button';
 import React, { useState } from 'react';
 import { VerifyModal } from '../../Components/Popups/VerifyModal';
@@ -11,7 +11,7 @@ import { VerifyModal } from '../../Components/Popups/VerifyModal';
 const VerifyYourProfile = () => {
   const [modalVisible, setModalVisible] = useState(false);
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '10%'}}>
+    <AppWrapper contentContainerStyle={{ paddingTop: '10%' }}>
       <View>
         <Header
           heading="Verify Your Profile"
@@ -34,10 +34,10 @@ const VerifyYourProfile = () => {
           mollis orci, sed rhoncus sapien nunc eget odio. Lorem ipsum dolor sit
           amet
         </Text>
-        <Text size={22} weight="regular" style={{paddingTop: heightPixel(10)}}>
-          Get more responses:
+        <Text size={22} weight="regular">
+          Get More Responses:
         </Text>
-        <Text style={styles.Res}>Show you are Real</Text>
+        <Text style={styles.Res} weight='semibold'>Show you are real</Text>
         <Button
           text="Verify Now"
           style={{

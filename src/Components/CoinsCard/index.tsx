@@ -28,8 +28,7 @@ const CoinsCard = ({text, buttontext, onPress}: CoinsCardProps) => {
           }}
           rightIcon
           style={styles.buyButton}
-          textStyle={styles.buyButtonText}
-          size={13}
+          size={12}
         />
       </Row>
     </View>

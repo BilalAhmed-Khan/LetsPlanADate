@@ -139,7 +139,7 @@ const routes = [
   },
   {
     route_name: 'ChatScreen',
-    title: 'Chat',
+    title: 'Chats',
     back: true,
   },
   {
@@ -358,8 +358,28 @@ const renderRight = (props: any) => {
     );
   }
   else if (route?.notification && route?.filter) {
-  return (
-    <View style={{ flexDirection: 'row' }}>
+    return (
+      <View style={{ flexDirection: 'row' }}>
+        <TouchableOpacity
+          style={[styles.right_icon_wrapper, styles.right_box]}
+          onPress={() => navigate('Notifications')}>
+          <Image
+            source={images.icons.bell}
+            style={styles.icon}
+          />
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.right_icon_wrapper, styles.right_box]}
+          onPress={() => navigate('Filter')}>
+          <Image
+            source={images.icons.filter}
+            style={styles.icon}
+          />
+        </TouchableOpacity>
+      </View>
+    );
+  } else if (route?.notification) {
+    return (
       <TouchableOpacity
         style={[styles.right_icon_wrapper, styles.right_box]}
         onPress={() => navigate('Notifications')}>
@@ -368,41 +388,22 @@ const renderRight = (props: any) => {
           style={styles.icon}
         />
       </TouchableOpacity>
+    );
+  } else if (route?.filter) {
+    return (
       <TouchableOpacity
         style={[styles.right_icon_wrapper, styles.right_box]}
-        onPress={() => navigate('Filter')}>
+      // onPress={() => navigate('Filter')}
+      >
         <Image
           source={images.icons.filter}
           style={styles.icon}
         />
       </TouchableOpacity>
-    </View>
-  );
-} else if (route?.notification) {
-  return (
-    <TouchableOpacity
-      style={[styles.right_icon_wrapper, styles.right_box]}
-      onPress={() => navigate('Notifications')}>
-      <Image
-        source={images.icons.bell}
-        style={styles.icon}
-      />
-    </TouchableOpacity>
-  );
-} else if (route?.filter) {
-  return (
-    <TouchableOpacity
-      style={[styles.right_icon_wrapper, styles.right_box]}
-      onPress={() => navigate('Filter')}>
-      <Image
-        source={images.icons.filter}
-        style={styles.icon}
-      />
-    </TouchableOpacity>
-  );
-}
+    );
+  }
 
-return null;
+  return null;
 };
 
 const renderTitle = (props: any) => {

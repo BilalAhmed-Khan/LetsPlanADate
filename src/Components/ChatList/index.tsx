@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, FlatList, Image, TouchableOpacity} from 'react-native';
+import { View, FlatList, Image, TouchableOpacity } from 'react-native';
 import styles from './styles';
 import Text from '../Text';
 
@@ -21,7 +21,7 @@ const ChatListComponent: React.FC<ChatListProps> = ({
   data = [],
   onPressChat,
 }) => {
-  const renderItem = ({item}: {item: ChatItem}) => (
+  const renderItem = ({ item }: { item: ChatItem }) => (
     <TouchableOpacity onPress={() => onPressChat?.(item)}>
       <View style={styles.chatItem}>
         <Image source={item.avatar} style={styles.avatar} />
@@ -30,8 +30,7 @@ const ChatListComponent: React.FC<ChatListProps> = ({
             <Text
               family="PlusJakartaSans"
               weight="semibold"
-              size={15}
-              style={styles.name}>
+              size={16}>
               {item.name}
             </Text>
             <Text
@@ -53,7 +52,7 @@ const ChatListComponent: React.FC<ChatListProps> = ({
             </Text>
             {item.unreadCount && item.unreadCount > 0 && (
               <View style={styles.unreadBadge}>
-                <Text style={styles.unreadText}>{item.unreadCount}</Text>
+                <Text style={styles.unreadText} size={10} family='PlusJakartaSans' weight='semibold'>{item.unreadCount}</Text>
               </View>
             )}
           </View>

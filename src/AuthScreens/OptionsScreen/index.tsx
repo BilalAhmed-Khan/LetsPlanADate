@@ -1,15 +1,15 @@
-import {View} from 'react-native';
+import { View } from 'react-native';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import Header from '../../Components/Header';
-import {useState} from 'react';
+import { useState } from 'react';
 import RadioButtonGroup from '../../Components/RadioButtonGroup';
-import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
+import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 import InputField from '../../Components/InputField';
-import {colors} from '../../Utils/color';
+import { colors } from '../../Utils/color';
 import Text from '../../Components/Text';
-import {OptionSelection} from '../../Components/LanguageSelection';
+import { OptionSelection } from '../../Components/LanguageSelection';
 import Button from '../../Components/Button';
-import {navigate} from '../../Utils/navigation';
+import { navigate } from '../../Utils/navigation';
 import HeightSlider from '../../Components/HeightSlider';
 import { HabitsSelection } from '../../Components/HabitsSelection';
 
@@ -51,7 +51,7 @@ const OptionsScreen = () => {
   ];
 
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '2%'}} scroll>
+    <AppWrapper contentContainerStyle={{ paddingTop: '2%' }} scroll>
       <View>
         <Header
           heading="What Makes You, You?"
@@ -60,7 +60,7 @@ const OptionsScreen = () => {
         />
       </View>
 
-      <View style={{marginTop: vh * 3}}>
+      <View style={{ marginTop: vh * 3 }}>
         <RadioButtonGroup
           question="What's your communication style?"
           options={[
@@ -75,7 +75,7 @@ const OptionsScreen = () => {
         />
       </View>
 
-      <View style={{marginTop: vh * 2}}>
+      <View style={{ marginTop: vh * 2 }}>
         <RadioButtonGroup
           question="What's your love language?"
           options={[
@@ -90,7 +90,7 @@ const OptionsScreen = () => {
           onSelect={setLove}
         />
       </View>
-      <View style={{marginTop: vh * 2}}>
+      <View style={{ marginTop: vh * 2 }}>
         <RadioButtonGroup
           question="What's your highest education level"
           options={[
@@ -105,12 +105,12 @@ const OptionsScreen = () => {
           onSelect={seteducation}
         />
       </View>
-      <View style={{marginTop: vh * 2, width: widthPixel(343)}}>
+      <View style={{ marginTop: vh * 2, width: widthPixel(343) }}>
         <Text
           size={20}
           family="JosefinSans"
           weight="semibold"
-          style={{marginBottom: heightPixel(1)}}>
+          style={{ marginBottom: heightPixel(1) }}>
           What's your occupation?
         </Text>
 
@@ -127,7 +127,7 @@ const OptionsScreen = () => {
           }}
         />
       </View>
-      <View style={{marginTop: vh * 2}}>
+      <View style={{ marginTop: vh * 2 }}>
         <RadioButtonGroup
           question="What's your zodiac sign?"
           options={[
@@ -148,7 +148,7 @@ const OptionsScreen = () => {
           onSelect={setsign}
         />
       </View>
-      <View style={{marginTop: vh * 2}}>
+      <View style={{ marginTop: vh * 2 }}>
         <RadioButtonGroup
           question="Do you have children?"
           options={[
@@ -165,7 +165,7 @@ const OptionsScreen = () => {
           columnLayout={true}
         />
       </View>
-      <View style={{marginTop: vh * 2}}>
+      <View style={{ marginTop: vh * 2 }}>
         <RadioButtonGroup
           question="What are your political views?"
           options={[
@@ -182,7 +182,7 @@ const OptionsScreen = () => {
           columnLayout={true}
         />
       </View>
-      <View style={{marginTop: vh * 2}}>
+      <View style={{ marginTop: vh * 2 }}>
         <RadioButtonGroup
           question="What's your religion?"
           options={[
@@ -208,7 +208,7 @@ const OptionsScreen = () => {
           selectedOption={religion}
           onSelect={setreligion}
         />
-        <View style={{marginTop: vh * 2}}>
+        <View style={{ marginTop: vh * 2 }}>
           <RadioButtonGroup
             question="What's your ethnicity?"
             options={[
@@ -232,14 +232,14 @@ const OptionsScreen = () => {
           />
         </View>
       </View>
-      <View style={{marginTop: vh * 2}}>
+      <View style={{ marginTop: vh * 2 }}>
         <HabitsSelection
           data={LANGUAGE_OPTIONS}
           title="What languages do you speak?"
           onChange={setLanguagesSpoken}
         />
       </View>
-      <View style={{marginTop: vh * 2}}>
+      <View style={{ marginTop: vh * 2 }}>
         <RadioButtonGroup
           question="What's your relationship status?"
           options={[
@@ -257,7 +257,7 @@ const OptionsScreen = () => {
         />
       </View>
 
-      <View style={{marginTop: vh * 2}}>
+      <View style={{ marginTop: vh * 2 }}>
         <RadioButtonGroup
           question="What's your body type?"
           options={[
@@ -274,7 +274,7 @@ const OptionsScreen = () => {
           columnLayout
         />
       </View>
-      <HeightSlider/>
+      <HeightSlider />
       <Button
         text="Next"
         onPress={() => {

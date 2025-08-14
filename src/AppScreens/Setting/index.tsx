@@ -166,12 +166,13 @@ const Setting = () => {
       <DialogBox
         visible={visibleModal === 'affiliateSuccess'}
         status="correct"
-        subheading="Your request has been sent to the admin. After the admin's approval you
+
+        subheading="Your request has been sent to the Admin. After the Admin's approval you
  will get the affiliate link to use."
         onClose={() => setVisibleModal(null)}
         button={[
           {
-            text: 'Done',
+            text: 'Ok',
             onPress: () => {
               setVisibleModal(null);
               navigate('AppNavigation', { screen: 'AffiliateLink' });
@@ -225,11 +226,11 @@ const Setting = () => {
         visible={visibleModal === 'Deletesuccess'}
         status="correct"
         heading="Successful"
-        subheading="Account deleted Successfully!"
+        subheading="Account deleted successfully!"
         onClose={() => setVisibleModal(null)}
         button={[
           {
-            text: 'Done',
+            text: 'Ok',
             onPress: () => setVisibleModal(null),
           },
         ]}

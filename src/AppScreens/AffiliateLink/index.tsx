@@ -21,7 +21,7 @@ const AffiliateLink = () => {
           Earn $5/month for every person you refer, as long as they maintain an active   subscription. Refer 20 people and earn $100/month consistently
         </Text>
         <Text style={styles.text3} size={16}>
-          Affiliate Code: <Text style={styles.italicText} size={16}>abcf5678</Text>  
+          Affiliate Code: <Text style={styles.italicText} size={16}>abcf5678</Text>
         </Text>
         <Text size={22} style={{ marginTop: heightPixel(10) }}>
           Commission
@@ -51,7 +51,7 @@ const AffiliateLink = () => {
           family="PlusJakartaSans"
           weight="semibold"
           style={{ marginTop: heightPixel(10) }}>
-          This month generated Commission:
+          This Month's Generated Commission:
         </Text>
         <Text
           family="PlusJakartaSans"
@@ -63,7 +63,7 @@ const AffiliateLink = () => {
           family="PlusJakartaSans"
           weight="semibold"
           style={{ marginTop: heightPixel(10) }}>
-          Total Commission till now:
+          Total Commission Earned till now:
         </Text>
         <Text
           family="PlusJakartaSans"

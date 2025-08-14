@@ -68,7 +68,7 @@ export const DeleteModal: FC<IDeleteModal> = ({
                   size={26}
                   weight="regular"
                   family="JosefinSans"
-                  style={[styles.title, {textAlign: 'left', flex: 1}]}>
+                  style={[styles.title, { textAlign: 'left', flex: 1 }]}>
                   {heading}
                 </Text>
               )}
@@ -120,15 +120,15 @@ export const DeleteModal: FC<IDeleteModal> = ({
               borderColor: 'transparent',
               backgroundColor: 'transparent',
             }}
-            optionListStyle={{flexDirection: 'column', flexWrap: 'nowrap'}}
-            optionItemStyle={{width: '100%'}}
+            optionListStyle={{ flexDirection: 'column', flexWrap: 'nowrap' }}
+            optionItemStyle={{ width: '100%' }}
           />
           {isOtherSelected && (
             <InputField
               placeholder="Please specify..."
               value={otherReason}
               onChangeText={setOtherReason}
-              style={{marginTop: widthPixel(10), marginBottom: widthPixel(10)}}
+              style={{ marginTop: widthPixel(10), marginBottom: widthPixel(10) }}
               returnKeyType="done"
             />
           )}
@@ -136,7 +136,8 @@ export const DeleteModal: FC<IDeleteModal> = ({
             text="Continue"
             onPress={handleSubmit}
             disabled={!isSubmitEnabled}
-            style={{marginTop: widthPixel(10)}}
+            style={{ marginTop: widthPixel(10) }}
+            rightIcon
           />
         </View>
       </View>

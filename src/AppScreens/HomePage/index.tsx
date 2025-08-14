@@ -1,21 +1,17 @@
-import {BlurView} from '@react-native-community/blur';
-import React, {useState} from 'react';
-import {Image, ImageBackground, TouchableOpacity, View} from 'react-native';
-import {images} from '../../Assets/Images';
-import ColorButtons from '../../Components/ColorButtons';
-import {DialogBox} from '../../Components/Popups/DialogBox';
+import React from 'react';
+import { Image, TouchableOpacity } from 'react-native';
+import { images } from '../../Assets/Images';
+import HomeCard from '../../Components/HomeCard';
 import Row from '../../Components/Row';
 import Text from '../../Components/Text';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
-import {heightPixel, widthPixel} from '../../Utils/helpers';
-import {goBack, navigate} from '../../Utils/navigation';
-import {styles} from './styles';
-import HomeCard from '../../Components/HomeCard';
+import { goBack } from '../../Utils/navigation';
+import { styles } from './styles';
 
 const Homepage = () => {
   return (
-    <AppWrapper scroll contentContainerStyle={{paddingTop: '2%'}}>
-      <Row style={styles.secondaryHeader}>
+    <AppWrapper scroll>
+      <Row align='center' style={styles.secondaryHeader}>
         <TouchableOpacity
           style={styles.backstyle}
           onPress={() => {
@@ -23,7 +19,6 @@ const Homepage = () => {
           }}>
           <Image source={images.icons.backbutton} style={styles.backbutton} />
         </TouchableOpacity>
-
         <Text
           family="JosefinSans"
           size={20}
