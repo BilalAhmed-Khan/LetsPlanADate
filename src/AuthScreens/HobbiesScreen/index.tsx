@@ -208,7 +208,10 @@ const HobbiesScreen = () => {
           height: heightPixel(202),
           width: widthPixel(343),
           borderRadius: widthPixel(10),
+        
         }}
+        containerStyle={{marginTop: 0}}
+
       />
 
       <OptionSelection
@@ -236,6 +239,7 @@ const HobbiesScreen = () => {
           width: widthPixel(343),
           borderRadius: widthPixel(10),
         }}
+        containerStyle={{marginTop: 0}}
       />
 
       <OptionSelection
@@ -264,6 +268,7 @@ const HobbiesScreen = () => {
           width: widthPixel(343),
           borderRadius: widthPixel(10),
         }}
+        containerStyle={{marginTop: 0}}
       />
 
       <OptionSelection
@@ -291,6 +296,7 @@ const HobbiesScreen = () => {
           width: widthPixel(343),
           borderRadius: widthPixel(10),
         }}
+        containerStyle={{marginTop: 0}}
       />
 
       <OptionSelection
@@ -318,6 +324,7 @@ const HobbiesScreen = () => {
           width: widthPixel(343),
           borderRadius: widthPixel(10),
         }}
+        containerStyle={{marginTop: 0}}
       />
       <OptionSelection
         data={ADVENTURE_OPTIONS}
@@ -344,6 +351,7 @@ const HobbiesScreen = () => {
           width: widthPixel(343),
           borderRadius: widthPixel(10),
         }}
+        containerStyle={{marginTop: 0}}
       />
 
       <OptionSelection
@@ -371,6 +379,7 @@ const HobbiesScreen = () => {
           width: widthPixel(343),
           borderRadius: widthPixel(10),
         }}
+        containerStyle={{marginTop: 0}}
       />
 
       <OptionSelection
@@ -398,6 +407,7 @@ const HobbiesScreen = () => {
           width: widthPixel(343),
           borderRadius: widthPixel(10),
         }}
+        containerStyle={{marginTop: 0}}
       />
       <Button
         text="Next"

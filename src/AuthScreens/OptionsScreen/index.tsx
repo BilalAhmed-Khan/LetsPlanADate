@@ -52,13 +52,13 @@ const OptionsScreen = () => {
 
   return (
     <AppWrapper contentContainerStyle={{ paddingTop: '2%' }} scroll>
-      <View>
+      {/* <View> */}
         <Header
           heading="What Makes You, You?"
           subheading=""
           headingSize={28}
         />
-      </View>
+      {/* </View> */}
 
       <View style={{ marginTop: vh * 3 }}>
         <RadioButtonGroup
