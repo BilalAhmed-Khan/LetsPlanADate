@@ -68,6 +68,10 @@ export const FilterValueSelectionPopup: FC<IFilterValueSelectionPopup> = ({
                                 paddingHorizontal: 0,
                             }}
                             length={options?.length}
+                            onChange={(selected) => {
+                                console.log("Selected options: ", selected);
+                                // You can also store it in state here if needed
+                            }}
                         />
 
 
@@ -75,10 +79,10 @@ export const FilterValueSelectionPopup: FC<IFilterValueSelectionPopup> = ({
 
                             <Switch
                                 value={notifications}
-                                onValueChange={()=> setNotifications(prev => !prev)}
-                                trackColor={{ false: '#E5E5EA', true: '#34C759' }} 
+                                onValueChange={() => setNotifications(prev => !prev)}
+                                trackColor={{ false: '#E5E5EA', true: '#34C759' }}
                                 thumbColor={notifications ? '#ffffff' : '#ffffff'}
-                                ios_backgroundColor="#E5E5EA" 
+                                ios_backgroundColor="#E5E5EA"
                                 style={styles.switch}
                             />
                             <Text

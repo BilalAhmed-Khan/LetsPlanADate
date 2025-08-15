@@ -32,7 +32,7 @@ const LifeStyleScreen = () => {
     'Cat',
     'Fish',
     'Turtle',
-    'Want A Pet',
+    'Want a pet',
     'No',
     'Don\'t have, but love them',
     'Allergic to pets',

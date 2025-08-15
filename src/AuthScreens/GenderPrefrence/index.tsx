@@ -1,45 +1,60 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import GenderCard from '../../Components/GenderCard';
-import {View} from 'react-native';
+import { View } from 'react-native';
 import PreciseRangeSlider from '../../Components/AgeSlider';
-import {vh} from '../../Utils/helpers';
+import { vh } from '../../Utils/helpers';
 import Button from '../../Components/Button';
-import {navigate} from '../../Utils/navigation';
+import { navigate } from '../../Utils/navigation';
+import { GenderPreferencePopup } from '../../Components/Popups/GenderPreferencePopup';
 
 const GenderPreference = () => {
   const [selectedGender, setSelectedGender] = useState<
     'man' | 'woman' | 'nonbinary' | null
   >(null);
 
-  return (
-    <AppWrapper scroll contentContainerStyle={{paddingTop: '2%'}}>
-      <Header
-        heading="What’s Your Gender Preference"
-        headingSize={28}
-        subheading="You can choose more than one option and can change anytime"
-      />
+  const [selectedFilter, setSelectedFilter] = useState(false)
+  const [selectedFilterValue, setSelectedFilterValue] = useState('')
 
-      <View style={{marginTop: 20}}>
-        <GenderCard
-          selectedGender={selectedGender}
-          onSelect={setSelectedGender}
-          showCheckboxWhenSelected={true}
-          useCheckboxOnly={true}
+  return (
+    <>
+      <AppWrapper scroll contentContainerStyle={{ paddingTop: '2%' }}>
+        <Header
+          heading="What’s Your Gender Preference"
+          headingSize={28}
+          subheading="You can choose more than one option and can change anytime"
         />
-      </View>
-      <View style={{marginRight: vh * 13, marginBottom: vh}}>
-        <Header heading="Age preference" headingSize={28} showRequired />
-      </View>
-      <PreciseRangeSlider />
-      <Button
-        text="Next"
-        onPress={() => {
-          navigate('PrimaryLocation');
-        }}
+
+        <View style={{ marginTop: 20 }}>
+          <GenderCard
+            selectedGender={selectedGender}
+            onSelect={setSelectedGender}
+            showCheckboxWhenSelected={true}
+            useCheckboxOnly={true}
+          />
+        </View>
+        <View style={{ marginRight: vh * 13, marginBottom: vh }}>
+          <Header heading="Age preference" headingSize={28} showRequired />
+        </View>
+        <PreciseRangeSlider />
+        <Button
+          text="Next"
+          onPress={() => {
+            // setSelectedFilter(true)
+            navigate('PrimaryLocation');
+          }}
+        />
+      </AppWrapper>
+      <GenderPreferencePopup
+        visible={selectedFilter}
+        status="correct"
+        heading={'Add More about gender preference'}
+        subheading="James Harper has been unmatched successfully!"
+        onClose={() => setSelectedFilter(false)}
+        // options={optionsss}
       />
-    </AppWrapper>
+    </>
   );
 };
 

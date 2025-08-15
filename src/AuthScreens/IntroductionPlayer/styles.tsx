@@ -1,6 +1,6 @@
-import {StyleSheet} from 'react-native';
-import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
-import {colors} from '../../Utils/color';
+import { StyleSheet } from 'react-native';
+import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
+import { colors } from '../../Utils/color';
 
 const styles = StyleSheet.create({
   container: {
@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
     shadowColor: '#000',
     shadowOpacity: 0.2,
     shadowRadius: 3,
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
   },
   icon: {
     width: vh * 2.5,
@@ -53,9 +53,9 @@ const styles = StyleSheet.create({
     color: '#333',
   },
   buttoncontainer: {
-    width: widthPixel(140),
-    height: heightPixel(140),
-    borderRadius: widthPixel(70),
+    width: vh * 18,
+    height: vh * 18,
+    borderRadius: vh * 9,
     borderColor: colors.borderCircle,
     backgroundColor: colors.secondary,
     borderWidth: 2,
@@ -80,27 +80,30 @@ const styles = StyleSheet.create({
     marginTop: vh,
   },
   circle: {
-    width: widthPixel(38),
-    height: heightPixel(38),
-    borderRadius: widthPixel(38/2),
+    width: vh * 5,
+    height: vh * 5,
+    borderRadius: vh * 2.5,
+    // width: widthPixel(38),
+    // height: heightPixel(38),
+    // borderRadius: widthPixel(38 / 2),
     backgroundColor: '#5494DA',
-    marginRight:widthPixel(10),
-    marginTop:heightPixel(12),
+    marginRight: widthPixel(10),
+    marginTop: heightPixel(12),
   },
   play: {
     width: widthPixel(15),
     height: heightPixel(15),
     resizeMode: 'contain',
     alignSelf: 'center',
-       marginTop:heightPixel(12),
+    marginTop: heightPixel(12),
   },
   sound: {
     width: widthPixel(245),
     height: heightPixel(54.98),
     resizeMode: 'contain',
     // backgroundColor:'red',
-    marginTop:heightPixel(10),
-    marginRight:widthPixel(30),
+    marginTop: heightPixel(10),
+    marginRight: widthPixel(30),
   },
   audioWrapper: {
     flexDirection: 'row',

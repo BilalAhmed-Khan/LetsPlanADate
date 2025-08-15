@@ -1,6 +1,6 @@
-import {StyleSheet} from 'react-native';
-import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
-import {colors} from '../../Utils/color';
+import { StyleSheet } from 'react-native';
+import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
+import { colors } from '../../Utils/color';
 
 const styles = StyleSheet.create({
   container: {
@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
     shadowColor: '#000',
     shadowOpacity: 0.2,
     shadowRadius: 3,
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
   },
   icon: {
     width: vh * 2.5,
@@ -53,9 +53,9 @@ const styles = StyleSheet.create({
     color: '#333',
   },
   buttoncontainer: {
-    width: widthPixel(140),
-    height: heightPixel(140),
-    borderRadius: widthPixel(70),
+    width: vh * 18,
+    height: vh * 18,
+    borderRadius: vh * 9,
     borderColor: colors.borderCircle,
     backgroundColor: colors.secondary,
     borderWidth: 2,

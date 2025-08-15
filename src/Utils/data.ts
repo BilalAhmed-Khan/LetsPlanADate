@@ -223,6 +223,15 @@ export const occupationOptions = [
 ]
 
 
+export const genderPreferenceOptions = [
+    "Gender fluid",
+    "Non binary men",
+    "Non binary women",
+    "Pansexual",
+
+]
+
+
 
 
 
