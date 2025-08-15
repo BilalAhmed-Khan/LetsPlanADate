@@ -99,6 +99,9 @@ export const images = {
     bclock: require('./Icons/bclock.png'),
     bcalander: require('./Icons/bcalander.png'),
     backbutton: require('./Icons/backbutton.png'),
+    femaleicon: require('./Icons/femaleicon.png'),
+    nonbinaryicon: require('./Icons/nonbinary.png'),
+    maleicon: require('./Icons/maleicon.png'),
   },
   main: {
     background: require('./Main/background.png'),

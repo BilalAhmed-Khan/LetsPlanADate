@@ -20,4 +20,5 @@ export const colors = {
   bluecard: '#22689E',
   borderCircle: '#1B9EF6',
   lightestGray: '#A5A5A5',
+  darkPink:'#EF4765'
 };

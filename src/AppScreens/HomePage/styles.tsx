@@ -274,4 +274,27 @@ export const styles = StyleSheet.create({
     width: '100%',
     // paddingBottom: heightPixel(10),
   },
+
+  icon: {
+    width: heightPixel(24),
+    height: heightPixel(24),
+    resizeMode: 'contain',
+
+    // tintColor: colors.black,
+  },
+
+  right_icon_wrapper: {
+    height: heightPixel(44),
+    width: heightPixel(44),
+    borderRadius: heightPixel(44 / 2),
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginHorizontal: widthPixel(12),
+    borderColor: colors.black,
+    borderWidth: 1,
+  },
+  right_box: {
+    backgroundColor: colors.secondary,
+    marginHorizontal: widthPixel(8),
+  },
 });
