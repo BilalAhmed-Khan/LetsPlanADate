@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
   Modal,
   TouchableOpacity,
@@ -8,7 +8,7 @@ import {
   ViewStyle,
 } from 'react-native';
 import styles from './styles';
-import {images} from '../../Assets/Images';
+import { images } from '../../Assets/Images';
 import Text from '../Text';
 
 type DropdownItem = {
@@ -46,14 +46,14 @@ const Dropdown: React.FC<DropdownProps> = ({
   };
 
   return (
-    <View style={{marginTop: 10}}>
+    <View style={{ marginTop: 10 }}>
       {label && (
-        <View style={{flexDirection: 'row', marginBottom: 5}}>
+        <View style={{ flexDirection: 'row', marginBottom: 5 }}>
           <Text
             size={13}
             family="JosefinSans"
             weight="bold"
-            style={[styles.label,labelStyle]}>
+            style={[styles.label, labelStyle]}>
             {label}
           </Text>
           {required && <Text style={styles.required}> *</Text>}
@@ -83,6 +83,7 @@ const Dropdown: React.FC<DropdownProps> = ({
       <Modal
         transparent
         visible={modalVisible}
+        statusBarTranslucent
         animationType="fade"
         onRequestClose={() => setModalVisible(false)}>
         <TouchableOpacity
@@ -93,9 +94,9 @@ const Dropdown: React.FC<DropdownProps> = ({
             <FlatList
               data={items}
               keyExtractor={item => item.id.toString()}
-              renderItem={({item}) => (
+              renderItem={({ item, index }) => (
                 <TouchableOpacity
-                  style={styles.itemContainer}
+                  style={[styles.itemContainer, { borderBottomWidth: index >= items?.length - 1 ? 0 : 1 }]}
                   onPress={() => handleSelect(item)}>
                   <Text style={styles.itemText}>{item.title}</Text>
                 </TouchableOpacity>

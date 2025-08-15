@@ -1,5 +1,5 @@
-import {StackScreenProps} from '@react-navigation/stack';
-import {ChangeEvent, ReactNode} from 'react';
+import { StackScreenProps } from '@react-navigation/stack';
+import { ChangeEvent, ReactNode } from 'react';
 import {
   FlexAlignType,
   ImageSourcePropType,
@@ -12,7 +12,7 @@ import {
   TextStyle,
   ViewStyle,
 } from 'react-native';
-import {number} from 'yup';
+import { number } from 'yup';
 
 export interface IPhoneNumberInputs {
   required?: boolean;
@@ -40,7 +40,7 @@ export interface IRadioGroup {
 }
 
 export interface IDropDown {
-  items: {label: string; value: string}[];
+  items: { label: string; value: string }[];
   placeholder: string;
   onChangeValue: (f: string) => void;
   value: string;
@@ -99,7 +99,7 @@ export interface IFilterValueSelectionPopup {
 
 export interface IDialoxgBox {
   visible: boolean;
-  button?: {text: string; onPress?: () => void; isLoading?: boolean}[];
+  button?: { text: string; onPress?: () => void; isLoading?: boolean }[];
   onClose: () => void;
   heading?: string;
   subheading: string;
@@ -109,7 +109,7 @@ export interface IDialoxgBox {
 
 export interface IFiltersPopup {
   visible: boolean;
-  button?: {text: string; onPress?: () => void; isLoading?: boolean}[];
+  button?: { text: string; onPress?: () => void; isLoading?: boolean }[];
   onClose: () => void;
   heading?: string;
   subheading: string;
@@ -118,7 +118,7 @@ export interface IFiltersPopup {
 
 export interface IReasonBox {
   visible: boolean;
-  button?: {text: string; onPress?: () => void; isLoading?: boolean}[];
+  button?: { text: string; onPress?: () => void; isLoading?: boolean }[];
   onClose: () => void;
   heading?: string;
   subheading: string;
@@ -127,7 +127,7 @@ export interface IReasonBox {
 }
 export interface IReminderModal {
   visible: boolean;
-  button?: {text: string; onPress?: () => void; isLoading?: boolean}[];
+  button?: { text: string; onPress?: () => void; isLoading?: boolean }[];
   onClose: () => void;
   heading?: string;
   subheading: string;
@@ -136,7 +136,7 @@ export interface IReminderModal {
 }
 export interface IDeleteModal {
   visible: boolean;
-  button?: {text: string; onPress?: () => void; isLoading?: boolean}[];
+  button?: { text: string; onPress?: () => void; isLoading?: boolean }[];
   onClose: () => void;
   heading?: string;
   subheading: string;
@@ -175,12 +175,12 @@ export interface IRow {
   style?: StyleProp<ViewStyle>;
   children: ReactNode;
   justify?:
-    | 'flex-start'
-    | 'flex-end'
-    | 'center'
-    | 'space-between'
-    | 'space-around'
-    | 'space-evenly';
+  | 'flex-start'
+  | 'flex-end'
+  | 'center'
+  | 'space-between'
+  | 'space-around'
+  | 'space-evenly';
   align?: FlexAlignType;
 }
 
@@ -228,23 +228,23 @@ export interface IInputField extends TextInputProps {
 export type GeneralParamList = {
   MainNavigator: {
     screen:
-      | 'Notitfications'
-      | 'AppNavigation'
-      | 'EditProfile'
-      | 'VerficationCode';
+    | 'Notitfications'
+    | 'AppNavigation'
+    | 'EditProfile'
+    | 'VerficationCode';
   };
   Notitfications: undefined;
   AuthNavigator: {
     screen:
-      | 'Login'
-      | 'ForgotPassword'
-      | 'VerificationCode'
-      | 'RecoverPassword'
-      | 'Signup'
-      | 'MothersProfile'
-      | 'ForgotOptions';
+    | 'Login'
+    | 'ForgotPassword'
+    | 'VerificationCode'
+    | 'RecoverPassword'
+    | 'Signup'
+    | 'MothersProfile'
+    | 'ForgotOptions';
   };
-  AppNavigation: {screen: 'BottomNavigation' | 'DrawerNavigation'};
+  AppNavigation: { screen: 'BottomNavigation' | 'DrawerNavigation' };
   Signup: undefined;
   Login: undefined;
   GenderScreen: undefined;
@@ -267,27 +267,27 @@ export type GeneralParamList = {
   AddVideos: undefined;
   DateofBirth: undefined;
   DistancePrefernce: undefined;
-  VerificationCode: {email: string};
-  RecoverPassword: {email: string; token: string};
+  VerificationCode: { email: string };
+  RecoverPassword: { email: string; token: string };
   DrawerNavigation: {
-    screen: 'BottomNavigation' | 'NotificationStack' | 'AboutUsStack'|'SubscriptionStack'|'CoinStore'|'ReferAFriend'|'BlockStack'|'CoinStoreStack'|'ReferAFriendStack'|'SettingsStack';
+    screen: 'BottomNavigation' | 'NotificationStack' | 'SubscriptonFeatureStack' | 'AboutUsStack' | 'SubscriptionStack' | 'CoinStore' | 'ReferAFriend' | 'BlockStack' | 'CoinStoreStack' | 'ReferAFriendStack' | 'SettingsStack';
   };
   BottomNavigation: {
     screen: 'HomeStack' | 'ChatStack' | 'ProfileStack' | 'SettingsStack';
   };
-  AgreementNavigation: {screen: 'Terms & Conditions' | 'Privacy Policy'};
+  AgreementNavigation: { screen: 'Terms & Conditions' | 'Privacy Policy' };
   'Terms & Conditions': undefined;
   'Privacy Policy': undefined;
-  HomeStack: {screen: 'Home'};
+  HomeStack: { screen: 'Home' };
   Home: undefined;
-  ProfileStack: {screen: 'MyProfile'};
+  ProfileStack: { screen: 'MyProfile' };
   MyProfile: undefined;
   EditProfile: undefined;
-  ContactUsStack: {screen: 'ContactUs'};
+  ContactUsStack: { screen: 'ContactUs' };
   ContactUs: undefined;
-  AboutUsStack: {screen: 'AboutUs'};
+  AboutUsStack: { screen: 'AboutUs' };
   AboutUs: undefined;
-  NotificationStack: {screen: 'NotificationSettings'};
+  NotificationStack: { screen: 'NotificationSettings' };
   NotificationSettings: undefined;
   forgotEmailValidation: undefined;
   SubscrptionPlan: undefined;
@@ -354,7 +354,7 @@ export interface IMedicalRport {
   smoker: boolean;
   alcoholConsumption: string;
   recreationalDrugs: boolean;
-  emergencyContacts: {name: string; relation: string; phone: string}[];
+  emergencyContacts: { name: string; relation: string; phone: string }[];
 }
 
 // export interface IBabyReport {}

@@ -42,8 +42,8 @@ const StickerCard: React.FC<StickerCardProps> = ({
 
   return (
     <TouchableOpacity
-      onPress={onPress}
-      activeOpacity={0.8}
+      // onPress={onPress}
+      activeOpacity={1}
       style={styles.container}>
       <View style={{ flex: 0.35 }}>
         <Image source={imageSource} style={styles.stickerImage} />
@@ -78,7 +78,7 @@ const StickerCard: React.FC<StickerCardProps> = ({
             </View>
           )}
           {showBuyButton && (
-            <TouchableOpacity onPress={handleBuy} style={styles.buyButton}>
+            <TouchableOpacity onPress={onPress} style={styles.buyButton}>
               <Image source={images.icons.surprise} style={styles.buyIcon} />
               <Text size={10} family='PlusJakartaSans' weight='medium' >Buy</Text>
             </TouchableOpacity>

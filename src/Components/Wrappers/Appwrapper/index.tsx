@@ -2,6 +2,7 @@ import React, {FC, ElementType} from 'react';
 import {ImageBackground, View, StyleSheet} from 'react-native';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import {images} from '../../../Assets/Images';
+import { heightPixel } from '../../../Utils/helpers';
 
 interface IWrapper {
   children: React.ReactNode;
@@ -45,8 +46,8 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    padding: '5%',
-    paddingBottom: 100,
+    paddingHorizontal: '5%',
+    paddingBottom: heightPixel(120),
     alignItems: 'center',
     // backgroundColor: 'green',
   },

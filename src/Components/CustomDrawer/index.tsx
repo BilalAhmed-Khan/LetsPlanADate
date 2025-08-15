@@ -23,13 +23,12 @@ function CustomDrawer(props: any) {
 
     return (
         <AppWrapper>
-
             <Animated.View style={styles.mainStyle}>
                 <DialogBox onClose={() => setVisible(false)} visible={visible} heading='Are You Sure You Want To Logout?' button={[{ text: "Yes", onPress: handlePress }, { text: "No", onPress: () => setVisible(false) }]} subheading={''} />
                 <View style={styles.headerContainer}>
                     <Image source={images.icons.dante} style={styles.imageStyle} />
                 </View>
-                <DrawerContentScrollView {...props} style={styles.scrollView}>
+                <DrawerContentScrollView  {...props} style={styles.scrollView}>
                     <DrawerItemList {...props} />
                 </DrawerContentScrollView>
             </Animated.View>
@@ -54,7 +53,7 @@ const styles = StyleSheet.create({
         resizeMode: 'contain',
     },
     scrollView: {
-        flex: 1,
+        // flex: 1,
         // paddingHorizontal: widthPixel(20),
     },
 })

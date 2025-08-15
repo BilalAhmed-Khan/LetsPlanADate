@@ -46,7 +46,7 @@ export const styles = StyleSheet.create({
   },
   sub_text: {
     marginBottom: vh,
-    lineHeight: 22,
+    lineHeight: heightPixel(25),
     width: '70%',
   },
 });

@@ -3,27 +3,60 @@ import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import Dropdown from '../../Components/DropDown';
 import { heightPixel, widthPixel } from '../../Utils/helpers';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import TabButtons from '../../Components/FeatureButton';
 import { images } from '../../Assets/Images';
 import styles from './styles';
 import StickerCard from '../../Components/StickerCard';
 import { DialogBox } from '../../Components/Popups/DialogBox';
 import { navigate } from '../../Utils/navigation';
+const Items: DropdownItem[] = [
+  { id: 1, title: 'Stickers', style: {} },
+  { id: 2, title: 'Greeting Card', style: {} },
+  { id: 3, title: 'Perfumes', style: {} },
+];
 
-const MyPurchase = () => {
-  const [selectedthing, setselectedthing] = useState<DropdownItem | null>(null);
+const MyPurchase = ({ route }) => {
+  const [selectedthing, setselectedthing] = useState<DropdownItem | null>(Items[0]);
   const [activeTab, setActiveTab] = useState<string>('featured');
   type DialogType = 'confirm' | 'success' | 'cancel-warning' | null;
   const [dialogState, setDialogState] = useState<DialogType>(null);
 
-  const Items: DropdownItem[] = [
-    { id: 1, title: 'Stickers', style: {} },
-    { id: 2, title: 'Greeting Card', style: {} },
-    { id: 3, title: 'Perfumes', style: {} },
+
+  useEffect(() => {
+    if (route?.params && route?.params?.type) {
+      setselectedthing(Items.find(item => item?.title?.toLowerCase() === route?.params?.type?.toLowerCase()))
+    }
+  }, [route])
+
+
+  const buy_data = [
+    {
+      id: 1,
+      imageSource: images.icons.coffee,
+      title: 'Cup Of Coffee',
+      description:
+        'Lorem ipsum dolor sit amet, consectetur adipiscing elit',
+      price: 200,
+      quantity: 22,
+      showBuyButton: true,
+      showQuantityBox: false,
+      showQuantityControls: true,
+    },
+    {
+      id: 2,
+      imageSource: images.icons.coffee,
+      title: 'Sticker 1',
+      description: 'Cool decorative sticker for your collection.',
+      price: 150,
+      quantity: 1,
+      showBuyButton: true,
+      showQuantityBox: false,
+      showQuantityControls: true,
+    },
   ];
 
-  const data = [
+  const my_data = [
     {
       id: 1,
       imageSource: images.icons.coffee,
@@ -42,9 +75,9 @@ const MyPurchase = () => {
       description: 'Cool decorative sticker for your collection.',
       price: 150,
       quantity: 1,
-      showBuyButton: true,
-      showQuantityBox: false,
-      showQuantityControls: true,
+      showBuyButton: false,
+      showQuantityBox: true,
+      showQuantityControls: false,
     },
   ];
 
@@ -56,7 +89,7 @@ const MyPurchase = () => {
             items={Items}
             selectedItem={selectedthing}
             onItemSelect={item => setselectedthing(item)}
-            placeholder="Select Stickers"
+            placeholder="Select Gift"
             style={{
               width: widthPixel(340),
               height: heightPixel(44),
@@ -72,15 +105,15 @@ const MyPurchase = () => {
                 key: 'featured',
                 title:
                   selectedthing?.title === 'Greeting Card'
-                    ? 'Buy Greeting Card'
-                    : 'Buy sticker',
+                    ? 'Buy Greeting Card' : selectedthing?.title === 'Perfumes' ? 'Buy Perfumes'
+                      : 'Buy sticker',
               },
               {
                 key: 'all',
                 title:
                   selectedthing?.title === 'Greeting Card'
-                    ? 'My Greeting Card'
-                    : 'My sticker',
+                    ? 'My Greeting Card' : selectedthing?.title === 'Perfumes' ? 'My Perfumes'
+                      : 'My sticker',
               },
             ]}
             activeTab={activeTab}
@@ -105,7 +138,7 @@ const MyPurchase = () => {
       </View>
 
       <FlatList
-        data={data}
+        data={activeTab === 'featured' ? buy_data : my_data}
         keyExtractor={item => item.id.toString()}
         style={{ width: "100%" }}
         contentContainerStyle={{ paddingBottom: heightPixel(100) }}

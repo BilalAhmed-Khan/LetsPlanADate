@@ -30,16 +30,16 @@ const DrawerWrapper: FC<IDrawerWrapper> = ({ children }) => {
                 { scale: interpolate(progress.value, [0, 1], [1, 0.9]) },
             ],
             left: interpolate(progress.value, [0, 1], [0, 18]),
-            borderWidth,
-            borderColor,
-            borderRadius,
+            // borderWidth,
+            // borderColor,
+            // borderRadius,
         }
     })
 
     return (
         <View style={{ flex: 1, backgroundColor: 'rgba(195, 232, 255, 1)' }}>
             <Animated.View style={[animateStyle, {
-                flex: 1, overflow: 'hidden', borderWidth: 1, borderColor: colors.primary,
+                flex: 1, overflow: 'hidden',
                 // borderRadius: 10
             }]}>{children}</Animated.View>
         </View>

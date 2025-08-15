@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         width: "100%",
         paddingVertical: heightPixel(12),
-        paddingHorizontal: widthPixel(10),
+        paddingHorizontal: widthPixel(5),
         marginBottom: heightPixel(8),
         borderRadius: heightPixel(8),
     },

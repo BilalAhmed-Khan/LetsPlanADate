@@ -114,7 +114,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
       navigate('AppNavigation', { screen: 'ReminderScreen' })
     }
     else if (option === 'Greeting cards') {
-      navigate('AppNavigation', { screen: 'MyPurchase' })
+      navigate('AppNavigation', { screen: 'MyPurchase', params: { type: 'Greeting Card' } })
     }
     else if (option === 'Report user') {
       setReportDialogVisible(true);
@@ -210,7 +210,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
                 }}
               />
             </TouchableOpacity>
-            <TouchableOpacity>
+            <TouchableOpacity onPress={() => navigate('AppNavigation', { screen: 'MyPurchase' })}>
               <Image
                 source={images.icons.gift}
                 style={{

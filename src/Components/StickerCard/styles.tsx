@@ -89,6 +89,7 @@ const styles = StyleSheet.create({
   },
   circleButtonText: {
     color: colors.secondary,
+    lineHeight: heightPixel(15)
   },
 });
 export default styles;

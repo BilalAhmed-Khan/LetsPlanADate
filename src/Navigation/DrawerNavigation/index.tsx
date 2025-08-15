@@ -10,6 +10,8 @@ import ReferAFriendStack from '../StackNavigation/ReferAFriendSatck';
 import BlockStack from '../StackNavigation/BlockStack';
 import SettingsStack from '../StackNavigation/SettingsStack';
 import Notifications from '../../AppScreens/Notifications';
+import SubscriptionFeature from '../../AppScreens/SubscriptionFeature';
+import SubscriptonFeatureStack from '../StackNavigation/SubscriptonFeatureStack';
 
 const Drawer = createDrawerNavigator<GeneralParamList>();
 
@@ -42,6 +44,16 @@ const DrawerNavigator: FC = () => {
         {props => (
           <DrawerWrapper>
             <SubscriptionStack {...props} />
+          </DrawerWrapper>
+        )}
+      </Drawer.Screen>
+      <Drawer.Screen
+        name="SubscriptonFeatureStack"
+        options={{ title: 'Subscription Features' }}
+      >
+        {props => (
+          <DrawerWrapper>
+            <SubscriptonFeatureStack {...props} />
           </DrawerWrapper>
         )}
       </Drawer.Screen>

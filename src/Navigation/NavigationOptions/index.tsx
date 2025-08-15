@@ -79,6 +79,12 @@ const routes = [
     drawer: true,
   },
   {
+    route_name: 'SubscriptionFeature',
+    title: '',
+    // notification: true,
+    drawer: true,
+  },
+  {
     route_name: 'MyPurchase',
     title: 'Gift Shop',
     back: true,
