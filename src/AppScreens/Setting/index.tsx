@@ -8,15 +8,15 @@ import { widthPixel } from '../../Utils/helpers';
 import { navigate } from '../../Utils/navigation';
 
 const cardData = [
-  {id: '1', txt: 'Boost Your Profile'},
-  {id: '2', txt: 'Become An Affiliate'},
-  {id: '3', txt: 'Who Can View My Profile'},
-  {id: '4', txt: 'Message Control'},
-  {id: '5', txt: 'Verify Your Profile'},
-  {id: '6', txt: 'Help Center'},
-  {id: '7', txt: 'Deactivate My Account'},
-  {id: '8', txt: 'Delete My Account', isDanger: true},
-  {id: '10', txt: 'Logout', isDanger: true},
+  { id: '1', txt: 'Boost Your Profile' },
+  { id: '2', txt: 'Become An Affiliate' },
+  { id: '3', txt: 'Who Can View My Profile' },
+  { id: '4', txt: 'Message Control' },
+  { id: '5', txt: 'Verify Your Profile' },
+  { id: '6', txt: 'Help Center' },
+  { id: '7', txt: 'Deactivate My Account' },
+  { id: '8', txt: 'Delete My Account', isDanger: true },
+  { id: '10', txt: 'Logout', isDanger: true },
 ];
 
 const Setting = () => {
@@ -66,7 +66,7 @@ const Setting = () => {
   const renderItem = ({
     item,
   }: {
-    item: {id: string; txt: string; isDanger?: boolean};
+    item: { id: string; txt: string; isDanger?: boolean };
   }) => (
     <PaymentCard
       txt={item.txt}
@@ -85,14 +85,14 @@ const Setting = () => {
 
   return (
     <AppWrapper
-      contentContainerStyle={{paddingTop: '2%', paddingBottom: widthPixel(90)}}
+      contentContainerStyle={{ paddingTop: '2%', paddingBottom: widthPixel(90) }}
       scroll={false}>
       <FlatList
         data={cardData}
         renderItem={renderItem}
         keyExtractor={item => item.id}
-        style={{width: '100%'}}
-        contentContainerStyle={{paddingBottom: 90}}
+        style={{ width: '100%' }}
+        contentContainerStyle={{ paddingBottom: 90 }}
         showsVerticalScrollIndicator={false}
       />
 
@@ -146,7 +146,7 @@ const Setting = () => {
       <DialogBox
         visible={visibleModal === 'affiliateWarning'}
         status="warning"
-        heading="Become an Affiliate"
+        heading="Become An Affiliate"
         subheading="Are you sure you want to become an affiliate? "
         onClose={() => setVisibleModal(null)}
         button={[
@@ -166,15 +166,16 @@ const Setting = () => {
       <DialogBox
         visible={visibleModal === 'affiliateSuccess'}
         status="correct"
-        subheading="Your request has been sent to the admin. After the admin's approval you
+
+        subheading="Your request has been sent to the Admin. After the Admin's approval you
  will get the affiliate link to use."
         onClose={() => setVisibleModal(null)}
         button={[
           {
-            text: 'Done',
+            text: 'Ok',
             onPress: () => {
               setVisibleModal(null);
-              navigate('AppNavigation', {screen: 'AffiliateLink'});
+              navigate('AppNavigation', { screen: 'AffiliateLink' });
             },
           },
         ]}
@@ -199,7 +200,7 @@ const Setting = () => {
       <DialogBox
         visible={visibleModal === 'BoostSuccess'}
         status="correct"
-        heading="Successful"
+        heading="Boost Successful"
         subheading="Your profile is now on Boost!"
         onClose={() => setVisibleModal(null)}
       />
@@ -225,11 +226,11 @@ const Setting = () => {
         visible={visibleModal === 'Deletesuccess'}
         status="correct"
         heading="Successful"
-        subheading="Account deleted Successfully!"
+        subheading="Account deleted successfully!"
         onClose={() => setVisibleModal(null)}
         button={[
           {
-            text: 'Done',
+            text: 'Ok',
             onPress: () => setVisibleModal(null),
           },
         ]}
@@ -245,7 +246,7 @@ const Setting = () => {
             text: 'Yes',
             onPress: () => {
               setVisibleModal(null);
-              navigate('AuthNavigator', {screen: 'Login'});
+              navigate('AuthNavigator', { screen: 'Login' });
             },
           },
           {

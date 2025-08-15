@@ -1,15 +1,15 @@
-import {View} from 'react-native';
+import { View } from 'react-native';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
-import {vh} from '../../Utils/helpers';
+import { vh } from '../../Utils/helpers';
 import DistanceSlider from '../../Components/DistanceSlider';
 import Button from '../../Components/Button';
-import {navigate} from '../../Utils/navigation';
+import { navigate } from '../../Utils/navigation';
 
 const DistancePrefernce = () => {
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '2%'}}>
-      <View style={{width: '100%'}}>
+    <AppWrapper contentContainerStyle={{ paddingTop: '2%' }}>
+      <View style={{ width: '100%' }}>
         <Header
           heading="Your Distance Preference "
           showRequired

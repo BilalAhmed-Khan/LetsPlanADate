@@ -1,6 +1,6 @@
-import {StyleSheet} from 'react-native';
-import {heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
-import {colors} from '../../Utils/color';
+import { StyleSheet } from 'react-native';
+import { heightPixel, vh, vw, widthPixel } from '../../Utils/helpers';
+import { colors } from '../../Utils/color';
 
 export const styles = StyleSheet.create({
   container: {
@@ -25,17 +25,12 @@ export const styles = StyleSheet.create({
     paddingVertical: 0,
   },
   buyButton: {
-    backgroundColor: '#F05209',
+    backgroundColor: colors.orange,
     borderRadius: widthPixel(20),
     width: widthPixel(100),
-    height: heightPixel(30),
+    height: heightPixel(35),
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: 'auto',
-  },
-  buyButtonText: {
-    color: 'white',
-    fontWeight: 'bold',
-    fontSize: 13,
   },
 });

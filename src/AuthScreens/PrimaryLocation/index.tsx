@@ -1,20 +1,20 @@
-import {Image, TouchableOpacity, View} from 'react-native';
+import { Image, TouchableOpacity, View } from 'react-native';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
-import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
+import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 import Text from '../../Components/Text';
-import {styles} from './styles';
-import {images} from '../../Assets/Images';
+import { styles } from './styles';
+import { images } from '../../Assets/Images';
 import InputField from '../../Components/InputField';
-import {colors} from '../../Utils/color';
-import {useState} from 'react';
+import { colors } from '../../Utils/color';
+import { useState } from 'react';
 import Dropdown from '../../Components/DropDown';
 
-import {ViewStyle} from 'react-native';
+import { ViewStyle } from 'react-native';
 import Row from '../../Components/Row';
-import {ToggleButton} from '../../Components/ToggleButton';
+import { ToggleButton } from '../../Components/ToggleButton';
 import Button from '../../Components/Button';
-import {navigate} from '../../Utils/navigation';
+import { navigate } from '../../Utils/navigation';
 
 const PrimaryLocation = () => {
   type DropdownItem = {
@@ -27,14 +27,14 @@ const PrimaryLocation = () => {
   const [check, setCheck] = useState(false);
 
   const Country: DropdownItem[] = [
-    {id: 1, title: 'USA', style: {}},
-    {id: 2, title: 'Canada', style: {}},
-    {id: 3, title: 'Mexico', style: {}},
-    {id: 4, title: 'UK', style: {}},
+    { id: 1, title: 'USA', style: {} },
+    { id: 2, title: 'Canada', style: {} },
+    { id: 3, title: 'Mexico', style: {} },
+    { id: 4, title: 'UK', style: {} },
   ];
   return (
-    <AppWrapper scroll contentContainerStyle={{paddingTop: '2%'}}>
-      <View style={{marginRight: vh * 2, marginBottom: vh}}>
+    <AppWrapper scroll contentContainerStyle={{ paddingTop: '2%' }}>
+      <View style={{ marginRight: vh * 2, marginBottom: vh }}>
         <Header heading="Primary Location" headingSize={28} weight="bold" />
         <Text
           family="JosefinSans"
@@ -44,7 +44,7 @@ const PrimaryLocation = () => {
           City and state you are located in
         </Text>
         <Text family="PlusJakartaSans" weight="medium" size={15}>
-        Set your location so you can find matches in your area
+          Set your location so you can find matches in your area
         </Text>
       </View>
       <View style={styles.imageConatiner}>
@@ -56,7 +56,7 @@ const PrimaryLocation = () => {
           returnKeyType="done"
           name="City"
           label="City"
-          placeholder="Enter City"
+          placeholder="Enter city"
           placeholderTextColor={colors.darkBlue}
           textInputContainerStyle={{
             width: widthPixel(293),
@@ -69,7 +69,7 @@ const PrimaryLocation = () => {
           returnKeyType="done"
           name="State"
           label="State"
-          placeholder="Enter State"
+          placeholder="Enter state"
           placeholderTextColor={colors.darkBlue}
           textInputContainerStyle={{
             width: widthPixel(293),
@@ -80,12 +80,12 @@ const PrimaryLocation = () => {
           }}
         />
         <Dropdown
-        required={false}
+          required={false}
           label="Country"
           items={Country}
           selectedItem={selectedcountry}
           onItemSelect={item => setCountry(item)}
-          placeholder="Select Country"
+          placeholder="Select country"
           style={{
             width: widthPixel(293),
             height: heightPixel(48),
@@ -95,7 +95,7 @@ const PrimaryLocation = () => {
           }}
         />
       </View>
-      <Row justify="flex-start" style={{width: '90%'}}>
+      <Row justify="flex-start" style={{ width: '90%' }}>
         <View style={styles.assetStyle}>
           <View
             style={{

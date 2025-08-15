@@ -1,13 +1,13 @@
-import {FlatList, Image, TouchableOpacity, View} from 'react-native';
-import {images} from '../../Assets/Images';
+import { FlatList, Image, TouchableOpacity, View } from 'react-native';
+import { images } from '../../Assets/Images';
 import Header from '../../Components/Header';
 import ImageGallery from '../../Components/ImageGallery';
 import Row from '../../Components/Row';
 import Text from '../../Components/Text';
 import VideoGallery from '../../Components/VideoGallery';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
-import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
-import {styles} from './styles';
+import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
+import { styles } from './styles';
 import ColorButton from '../../Components/ColorButtons';
 
 const ViewProfile = () => {
@@ -36,7 +36,7 @@ const ViewProfile = () => {
     },
     {
       id: '4',
-      title: 'Do you have any exercise?',
+      title: 'Do you exercise?',
 
       answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
     },
@@ -143,7 +143,7 @@ const ViewProfile = () => {
       answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
     },
   ];
-  const renderQuestionItem = ({item}) => (
+  const renderQuestionItem = ({ item }) => (
     <View
       style={{
         marginBottom: vh,
@@ -153,7 +153,7 @@ const ViewProfile = () => {
       <Text
         family="PlusJakartaSans"
         weight="semibold"
-        style={[styles.sectionHeader, {textAlign: 'left'}]}>
+        style={[styles.sectionHeader, { textAlign: 'left' }]}>
         {item.title}
       </Text>
       {item.answer ? (
@@ -167,7 +167,7 @@ const ViewProfile = () => {
     <AppWrapper scroll>
       <View style={styles.container}>
         <Image source={images.icons.dummy} style={styles.dummy} />
-        <Row align="center" justify="flex-start" style={{width: '100%'}}>
+        <Row align="center" justify="flex-start" style={{ width: '100%' }}>
           <Text size={24} family="PlusJakartaSans" style={styles.name}>
             Jenny Wilson, 22
           </Text>
@@ -176,7 +176,7 @@ const ViewProfile = () => {
         <Row
           align="center"
           justify="flex-start"
-          style={{width: '100%', marginBottom: vh * 2}}>
+          style={{ width: '100%', marginBottom: vh * 2 }}>
           <Image source={images.icons.pin} style={styles.pin} />
           <Text family="PlusJakartaSans" size={14}>
             California USA
@@ -193,12 +193,12 @@ const ViewProfile = () => {
           camas kau dek bek bek
         </Text>
         <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-          Explore Your Hobbies and Interests
+          Explore your hobbies and interests
         </Text>
         <Text family="PlusJakartaSans" style={styles.question}>
           Lorem ipsum dolor sit abet, convector adipescent alit.
         </Text>
-        <View style={{alignSelf: 'flex-start'}}>
+        <View style={{ alignSelf: 'flex-start' }}>
           <Header
             heading="Lets talk about lifestyle habits"
             family="JosefinSans"
@@ -251,7 +251,7 @@ const ViewProfile = () => {
           //   backgroundColor: 'green',
         }}>
         <ColorButton
-          icon={{width: widthPixel(20), height: heightPixel(28)}}
+          icon={{ width: widthPixel(20), height: heightPixel(28) }}
           source={images.icons.red}
           container={{
             backgroundColor: 'white',
@@ -281,7 +281,7 @@ const ViewProfile = () => {
             marginLeft: vh * 5,
             marginBottom: vh * 4,
           }}
-          icon={{width: widthPixel(25), height: heightPixel(28)}}
+          icon={{ width: widthPixel(25), height: heightPixel(28) }}
         />
       </Row>
     </AppWrapper>

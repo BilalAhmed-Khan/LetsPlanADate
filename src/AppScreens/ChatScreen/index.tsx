@@ -1,19 +1,19 @@
-import {TouchableOpacity, View} from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import Header from '../../Components/Header';
 import Text from '../../Components/Text';
-import {styles} from './styles';
+import { styles } from './styles';
 import Row from '../../Components/Row';
-import {heightPixel} from '../../Utils/helpers';
-import {images} from '../../Assets/Images';
+import { heightPixel } from '../../Utils/helpers';
+import { images } from '../../Assets/Images';
 import ChatListComponent from '../../Components/ChatList';
-import {navigate} from '../../Utils/navigation';
+import { navigate } from '../../Utils/navigation';
 const mockChatData = [
   {
     id: '1',
     name: 'Maestro Wedding',
     message: 'Good luck and take care',
-    time: '1 day Ago',
+    time: '1 Days Ago',
     unreadCount: 3,
     avatar: images.icons.woman,
   },
@@ -21,7 +21,7 @@ const mockChatData = [
     id: '2',
     name: 'Rosegold Craft',
     message: 'Ok, Got it!',
-    time: '2 day Ago',
+    time: '2 Days Ago',
     unreadCount: 1,
     avatar: images.icons.woman,
   },
@@ -29,7 +29,7 @@ const mockChatData = [
     id: '3',
     name: 'Rosegold Craft',
     message: 'Ok, Got it!',
-    time: '32 day Ago',
+    time: '32 Days Ago',
     // unreadCount: 1,
     avatar: images.icons.woman,
   },
@@ -37,27 +37,25 @@ const mockChatData = [
 const ChatScreen = () => {
   const handleChatPress = () => {
     navigate('ChatDetails', {
-      chatId: '12345', 
+      chatId: '12345',
       name: 'John Doe'
     });
   };
   return (
-    <AppWrapper scroll contentContainerStyle={{paddingTop: '10%'}}>
-      <View>
-      </View>
-      <Row
-        style={{width: '100%', marginTop: heightPixel(20)}}
-        justify="space-between">
-        <Text size={16} weight="semibold">
-          23-03-2025
-        </Text>
-        <TouchableOpacity onPress={() => navigate('AppNavigation', { screen: 'AutoReply' })}>
-          <Text size={14} weight="semibold" style={styles.auto}>
-            Auto Reply
+    <AppWrapper scroll >
+      <View style={{ width: '100%' }}>
+        <Row
+          style={{ width: '100%', marginVertical: 0 }}
+          justify="space-between">
+          <Text size={16} weight="semibold">
+            23-03-2025
           </Text>
-        </TouchableOpacity>
-      </Row>
-      <View style={{width: '100%'}}>
+          <TouchableOpacity onPress={() => navigate('AppNavigation', { screen: 'AutoReply' })}>
+            <Text size={14} weight="semibold" style={styles.auto}>
+              Auto Reply
+            </Text>
+          </TouchableOpacity>
+        </Row>
         <ChatListComponent
           data={mockChatData}
           onPressChat={() => {

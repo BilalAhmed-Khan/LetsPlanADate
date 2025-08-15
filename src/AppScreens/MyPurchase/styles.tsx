@@ -1,6 +1,7 @@
-import {StyleSheet} from 'react-native';
-import {heightPixel, widthPixel} from '../../Utils/helpers';
-import {colors} from '../../Utils/color';
+import { StyleSheet } from 'react-native';
+import { heightPixel, widthPixel } from '../../Utils/helpers';
+import { colors } from '../../Utils/color';
+import { fonts } from '../../Assets/Fonts';
 
 const styles = StyleSheet.create({
   container: {
@@ -10,16 +11,13 @@ const styles = StyleSheet.create({
     borderRadius: widthPixel(50),
     paddingHorizontal: widthPixel(15),
     height: heightPixel(45),
-    width: widthPixel(340),
-    marginTop: heightPixel(20),
-    marginLeft: widthPixel(20),
     borderWidth: 1,
     borderColor: colors.gray,
   },
   input: {
     flex: 1,
-    fontSize: 14,
     color: '#000',
+    fontFamily: fonts.PlusJakartaSans.semibold
   },
   iconWrapper: {
     backgroundColor: colors.orange,

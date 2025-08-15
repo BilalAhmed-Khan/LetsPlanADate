@@ -1,6 +1,6 @@
-import {StyleSheet, Platform} from 'react-native';
-import {heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
-import {colors} from '../../Utils/color';
+import { StyleSheet, Platform } from 'react-native';
+import { heightPixel, vh, vw, widthPixel } from '../../Utils/helpers';
+import { colors } from '../../Utils/color';
 
 export const styles = StyleSheet.create({
   container: {
@@ -258,7 +258,8 @@ export const styles = StyleSheet.create({
     borderRadius: widthPixel(30 / 2),
     borderColor: colors.darkBlack,
     borderWidth: 1.5,
-    justifyContent: 'flex-start',
+    justifyContent: 'center',
+    alignItems: "center",
     // backgroundColor: 'green',
   },
   backbutton: {
@@ -267,11 +268,33 @@ export const styles = StyleSheet.create({
     resizeMode: 'contain',
     alignSelf: 'center',
     // backgroundColor: 'red',
-    marginTop: heightPixel(6),
     // paddingTop: heightPixel(4),
   },
   secondaryHeader: {
     width: '100%',
     // paddingBottom: heightPixel(10),
+  },
+
+  icon: {
+    width: heightPixel(24),
+    height: heightPixel(24),
+    resizeMode: 'contain',
+
+    // tintColor: colors.black,
+  },
+
+  right_icon_wrapper: {
+    height: heightPixel(44),
+    width: heightPixel(44),
+    borderRadius: heightPixel(44 / 2),
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginHorizontal: widthPixel(12),
+    borderColor: colors.black,
+    borderWidth: 1,
+  },
+  right_box: {
+    backgroundColor: colors.secondary,
+    marginHorizontal: widthPixel(8),
   },
 });

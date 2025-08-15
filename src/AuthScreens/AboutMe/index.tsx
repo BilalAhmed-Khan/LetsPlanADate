@@ -20,7 +20,7 @@ const AboutMe = () => {
         returnKeyType="next"
         name="About"
         label="About"
-        placeholder="About Me"
+        placeholder="About me"
         placeholderTextColor={colors.darkBlue}
         required
         multiline

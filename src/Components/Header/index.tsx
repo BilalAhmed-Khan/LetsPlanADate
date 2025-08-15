@@ -1,7 +1,7 @@
-import {Image, View} from 'react-native';
+import { Image, View } from 'react-native';
 import Row from '../Row';
 import Text from '../Text';
-import {styles} from './styles';
+import { styles } from './styles';
 import React from 'react';
 import { heightPixel, widthPixel } from '../../Utils/helpers';
 import { images } from '../../Assets/Images';
@@ -29,7 +29,7 @@ const Header = ({
 }: HeaderProps) => {
   return (
     <>
-      <View style={{width: '100%'}}>
+      <View style={{ width: '100%' }}>
         <Row align="flex-start">
           <Text
             size={headingSize}

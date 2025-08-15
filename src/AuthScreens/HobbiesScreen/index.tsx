@@ -1,12 +1,12 @@
-import {useState} from 'react';
+import { useState } from 'react';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
-import {OptionSelection} from '../../Components/LanguageSelection';
+import { OptionSelection } from '../../Components/LanguageSelection';
 import InputField from '../../Components/InputField';
-import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
-import {colors} from '../../Utils/color';
+import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
+import { colors } from '../../Utils/color';
 import Button from '../../Components/Button';
-import {navigate} from '../../Utils/navigation';
+import { navigate } from '../../Utils/navigation';
 
 const HobbiesScreen = () => {
   const [sports, setSports] = useState<Record<string, boolean>>({});
@@ -73,7 +73,7 @@ const HobbiesScreen = () => {
     'Film making',
     'Knitting',
     'Dancing',
-    'Music',
+    'Woodworking',
     'Sewing',
     'Crafting',
     'Origami',
@@ -98,7 +98,7 @@ const HobbiesScreen = () => {
     'Watching documentaries',
     'Other',
   ];
-  
+
 
   const LIFESTYLE_OPTIONS = [
     'Cooking',
@@ -135,18 +135,18 @@ const HobbiesScreen = () => {
     'Other',
   ];
   const ADVENTURE_OPTIONS = [
-  'Camping',
-  'Traveling',
-  'Backpacking',
-  'Road tripping',
-  'Hiking',
-  'Geocaching',
-  'Drone flying',
-  'Photography (Travel and Nature)',
-  'Birdwatching',
-  'Urban exploration',
-  'Wildlife observation',
-  'Other',
+    'Camping',
+    'Traveling',
+    'Backpacking',
+    'Road tripping',
+    'Hiking',
+    'Geocaching',
+    'Drone flying',
+    'Photography (Travel and Nature)',
+    'Birdwatching',
+    'Urban exploration',
+    'Wildlife observation',
+    'Other',
   ];
 
   const TECH_GAMING_OPTIONS = [
@@ -169,7 +169,7 @@ const HobbiesScreen = () => {
     'Charity work',
     'Networking',
     'Organizing events',
-    'Blogging / vlogging',
+    'Blogging / Vlogging',
     'Public speaking',
     'Event planning',
     'Book clubs',
@@ -181,7 +181,7 @@ const HobbiesScreen = () => {
   ];
 
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '2%'}}>
+    <AppWrapper contentContainerStyle={{ paddingTop: '2%' }}>
       <Header heading="Your Hobbies and Interests" headingSize={28} />
 
       <OptionSelection
@@ -192,8 +192,9 @@ const HobbiesScreen = () => {
         containerStyle={{
           backgroundColor: 'transparent',
           borderColor: 'transparent',
-          paddingHorizontal:0,
+          paddingHorizontal: 0,
         }}
+        length={SPORT_OPTIONS?.length}
       />
       <InputField
         returnKeyType="next"
@@ -207,7 +208,10 @@ const HobbiesScreen = () => {
           height: heightPixel(202),
           width: widthPixel(343),
           borderRadius: widthPixel(10),
+        
         }}
+        containerStyle={{marginTop: 0}}
+
       />
 
       <OptionSelection
@@ -218,34 +222,9 @@ const HobbiesScreen = () => {
         containerStyle={{
           backgroundColor: 'transparent',
           borderColor: 'transparent',
-          paddingHorizontal:0,
+          paddingHorizontal: 0,
         }}
-      />
-        <InputField
-        returnKeyType="next"
-        name="intellectOther"
-        label="Others"
-        placeholder="Write here"
-        placeholderTextColor={colors.darkBlue}
-        required
-        multiline
-        textInputContainerStyle={{
-          height: heightPixel(202),
-          width: widthPixel(343),
-          borderRadius: widthPixel(10),
-        }}
-      />
-
-      <OptionSelection
-        data={INTELLECT_OPTIONS}
-        title="Intellectual and Educational Hobbies:"
-        onChange={setIntellect}
-        id={INTELLECT_OPTIONS}
-        containerStyle={{
-          backgroundColor: 'transparent',
-          borderColor: 'transparent',
-          paddingHorizontal:0,
-        }}
+        length={ART_HOBBY_OPTIONS?.length}
       />
       <InputField
         returnKeyType="next"
@@ -260,6 +239,36 @@ const HobbiesScreen = () => {
           width: widthPixel(343),
           borderRadius: widthPixel(10),
         }}
+        containerStyle={{marginTop: 0}}
+      />
+
+      <OptionSelection
+        data={INTELLECT_OPTIONS}
+        title="Intellectual and Educational Hobbies:"
+        onChange={setIntellect}
+        id={INTELLECT_OPTIONS}
+        containerStyle={{
+          backgroundColor: 'transparent',
+          borderColor: 'transparent',
+          paddingHorizontal: 0,
+        }}
+        length={INTELLECT_OPTIONS?.length}
+      />
+
+      <InputField
+        returnKeyType="next"
+        name="intellectOther"
+        label="Others"
+        placeholder="Write here"
+        placeholderTextColor={colors.darkBlue}
+        required
+        multiline
+        textInputContainerStyle={{
+          height: heightPixel(202),
+          width: widthPixel(343),
+          borderRadius: widthPixel(10),
+        }}
+        containerStyle={{marginTop: 0}}
       />
 
       <OptionSelection
@@ -270,8 +279,9 @@ const HobbiesScreen = () => {
         containerStyle={{
           backgroundColor: 'transparent',
           borderColor: 'transparent',
-          paddingHorizontal:0,
+          paddingHorizontal: 0,
         }}
+        length={LIFESTYLE_OPTIONS?.length}
       />
       <InputField
         returnKeyType="next"
@@ -286,6 +296,7 @@ const HobbiesScreen = () => {
           width: widthPixel(343),
           borderRadius: widthPixel(10),
         }}
+        containerStyle={{marginTop: 0}}
       />
 
       <OptionSelection
@@ -296,8 +307,9 @@ const HobbiesScreen = () => {
         containerStyle={{
           backgroundColor: 'transparent',
           borderColor: 'transparent',
-          paddingHorizontal:0,
+          paddingHorizontal: 0,
         }}
+        length={FITNESS_OPTIONS?.length}
       />
       <InputField
         returnKeyType="next"
@@ -312,6 +324,7 @@ const HobbiesScreen = () => {
           width: widthPixel(343),
           borderRadius: widthPixel(10),
         }}
+        containerStyle={{marginTop: 0}}
       />
       <OptionSelection
         data={ADVENTURE_OPTIONS}
@@ -321,8 +334,9 @@ const HobbiesScreen = () => {
         containerStyle={{
           backgroundColor: 'transparent',
           borderColor: 'transparent',
-          paddingHorizontal:0,
+          paddingHorizontal: 0,
         }}
+        length={ADVENTURE_OPTIONS?.length}
       />
       <InputField
         returnKeyType="next"
@@ -337,6 +351,7 @@ const HobbiesScreen = () => {
           width: widthPixel(343),
           borderRadius: widthPixel(10),
         }}
+        containerStyle={{marginTop: 0}}
       />
 
       <OptionSelection
@@ -347,8 +362,9 @@ const HobbiesScreen = () => {
         containerStyle={{
           backgroundColor: 'transparent',
           borderColor: 'transparent',
-          paddingHorizontal:0,
+          paddingHorizontal: 0,
         }}
+        length={TECH_GAMING_OPTIONS?.length}
       />
       <InputField
         returnKeyType="next"
@@ -363,6 +379,7 @@ const HobbiesScreen = () => {
           width: widthPixel(343),
           borderRadius: widthPixel(10),
         }}
+        containerStyle={{marginTop: 0}}
       />
 
       <OptionSelection
@@ -373,8 +390,9 @@ const HobbiesScreen = () => {
         containerStyle={{
           backgroundColor: 'transparent',
           borderColor: 'transparent',
-          paddingHorizontal:0,
+          paddingHorizontal: 0,
         }}
+        length={COMMUNITY_OPTIONS?.length}
       />
       <InputField
         returnKeyType="next"
@@ -389,6 +407,7 @@ const HobbiesScreen = () => {
           width: widthPixel(343),
           borderRadius: widthPixel(10),
         }}
+        containerStyle={{marginTop: 0}}
       />
       <Button
         text="Next"

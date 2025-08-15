@@ -40,7 +40,7 @@ const SetPassword = () => {
               returnKeyType="done"
               name="Newpassword"
               label="New Password"
-              placeholder="Enter New Password"
+              placeholder="Enter new password"
               placeholderTextColor={colors.darkBlue}
               required
               secureTextEntry
@@ -50,7 +50,7 @@ const SetPassword = () => {
               returnKeyType="done"
               name="confirmpassword"
               label="Confirm Password"
-              placeholder="Confirm Password"
+              placeholder="Confirm password"
               placeholderTextColor={colors.darkBlue}
               required
               secureTextEntry
@@ -87,7 +87,7 @@ const SetPassword = () => {
           setDialogVisible(false);
           navigate('Login');
         }}
-        heading="Success"
+        heading="Successful"
         subheading="Password updated successfully!"
         status="correct"
       />

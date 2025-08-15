@@ -10,9 +10,9 @@ const styles = StyleSheet.create({
   },
   card: {
     width: widthPixel(160),
-    height: heightPixel(200),
+    // height: heightPixel(200),
     borderRadius: heightPixel(20),
-    paddingTop: vh * 2,
+    paddingVertical: vh * 2,
     alignItems: 'center',
     backgroundColor: '#fff',
     borderWidth: 1,

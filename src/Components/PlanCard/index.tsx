@@ -1,9 +1,9 @@
-import {View, TouchableOpacity, StyleSheet, Image} from 'react-native';
+import { View, TouchableOpacity, StyleSheet, Image } from 'react-native';
 import Text from '../../Components/Text';
 import Row from '../../Components/Row';
-import {widthPixel, heightPixel} from '../../Utils/helpers';
-import {useState} from 'react';
-import {images} from '../../Assets/Images';
+import { widthPixel, heightPixel } from '../../Utils/helpers';
+import { useState } from 'react';
+import { images } from '../../Assets/Images';
 
 const PlanCard = ({
   title,
@@ -21,9 +21,8 @@ const PlanCard = ({
         selected ? styles.selectedCard : styles.unselectedCard,
       ]}
       onPress={onPress}>
-      <Row
-        style={{justifyContent: 'space-between', marginBottom: heightPixel(6)}}>
-        <Row style={{alignItems: 'center'}}>
+      <Row style={{ width: "100%", marginVertical: 0 }}>
+        <View style={{ width: "10%", alignItems: "center", height: "100%" }}>
           <View style={[styles.circle, selected && styles.checkedCircle]}>
             {selected && (
               <Image
@@ -33,30 +32,33 @@ const PlanCard = ({
               />
             )}
           </View>
-          <Text family="JosefinSans" style={styles.title}>
+        </View>
+        <View style={{ width: "90%", paddingLeft: widthPixel(5) }}>
+          <Text size={20} weight='bold' style={styles.title}>
             {title}
           </Text>
-        </Row>
+
+          <Text family="PlusJakartaSans" style={styles.description}>
+            {desc}
+          </Text>
+          <Row style={{ alignItems: 'center', marginVertical: heightPixel(0) }}>
+            <Text size={16} weight='bold' style={styles.price}>{price}</Text>
+            {!!originalPrice && (
+              <Text style={styles.originalPrice}>{originalPrice}</Text>
+            )}
+            <Text style={styles.free}> Free</Text>
+          </Row>
+
+          <Text style={styles.bonus} weight='bold'>Get $20 on 10 coins 🪙</Text>
+
+        </View>
       </Row>
-
-      <Text family="PlusJakartaSans" style={styles.description}>
-        {desc}
-      </Text>
-
-      <Row style={{alignItems: 'center', marginTop: heightPixel(4)}}>
-        <Text style={styles.price}>{price}</Text>
-        {!!originalPrice && (
-          <Text style={styles.originalPrice}>{originalPrice}</Text>
-        )}
-        <Text style={styles.free}> Free</Text>
-      </Row>
-
-      <Text style={styles.bonus}>Get $20 on 10 coins 🪙</Text>
-    </TouchableOpacity>
+    </TouchableOpacity >
   );
 };
 
 const SubscriptionOptions = () => {
+
   const [selected, setSelected] = useState<'yearly' | 'monthly' | null>(null);
 
   function handleSelect(option: 'yearly' | 'monthly') {
@@ -68,7 +70,7 @@ const SubscriptionOptions = () => {
       <PlanCard
         title="Yearly"
         price="$0.00/year"
-        desc="Lorem ipsum dolor sit amet, consectetur adipiscing elit."
+        desc="Lorem ipsum dolor sit amet,"
         selected={selected === 'yearly'}
         onPress={() => handleSelect('yearly')}
       />
@@ -90,13 +92,14 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     gap: heightPixel(16),
+    width: "100%"
   },
   card: {
     borderWidth: 1.5,
     borderColor: '#1B9EF6',
     borderRadius: widthPixel(12),
-    width: widthPixel(340),
-    padding: widthPixel(16),
+    width: "100%",
+    padding: widthPixel(8),
   },
   selectedCard: {
     backgroundColor: '#F0FAFF',
@@ -110,9 +113,9 @@ const styles = StyleSheet.create({
     borderRadius: widthPixel(9),
     borderWidth: 1.5,
     borderColor: '#5494DA',
-    marginRight: widthPixel(10),
     justifyContent: 'center',
     alignItems: 'center',
+    marginTop: heightPixel(8)
   },
   checkedCircle: {
     backgroundColor: '#5494DA',
@@ -123,17 +126,14 @@ const styles = StyleSheet.create({
     tintColor: 'white',
   },
   title: {
-    fontWeight: 'bold',
-    fontSize: 20,
     color: '#000',
   },
   description: {
-    color: '#444',
-    fontSize: 14,
+    // color: '#444',
+    // fontSize: 14,
     marginTop: heightPixel(2),
   },
   price: {
-    fontWeight: 'bold',
     fontSize: 14,
     color: '#000',
   },
@@ -150,7 +150,8 @@ const styles = StyleSheet.create({
   },
   bonus: {
     color: '#5494DA',
-    marginTop: heightPixel(8),
+    // marginTop: heightPixel(8),
     fontSize: 12,
+    marginTop: heightPixel(4)
   },
 });

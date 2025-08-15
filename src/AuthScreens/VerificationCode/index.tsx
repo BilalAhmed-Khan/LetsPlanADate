@@ -20,7 +20,7 @@ const VerificationCode = () => {
         <Header
           heading="Enter Verification Code"
           headingSize={30}
-          subheading="Enter the verification code you received via email."
+          subheading="Enter verification code sent to your email address"
         />
       </View>
       <Formik

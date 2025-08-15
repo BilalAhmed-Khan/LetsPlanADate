@@ -15,9 +15,9 @@ const DrawerItem = ({ label, onPress, isFocused }: any) => {
             style={[styles.drawerItem, isFocused && styles.activeItem]}
         >
             <View style={[styles.dot, isFocused && styles.activeDot]}></View>
-            <Text 
-                size={14} 
-                weight={isFocused ? "semibold" : "regular"}
+            <Text
+                size={14}
+                weight={isFocused ? "semibold" : "semibold"}
                 family="PlusJakartaSans"
                 style={[styles.itemText, isFocused && styles.activeText]}
             >
@@ -71,17 +71,17 @@ const DrawerItemList = ({ opacity, state, descriptors, navigation }: any) => {
                 style={[styles.drawerItem, styles.logoutItem]}
             >
                 <View style={[styles.dot, styles.logoutDot]}></View>
-                <Text 
-                    size={14} 
-                    weight="regular"
+                <Text
+                    size={14}
+                    weight="semibold"
                     family="PlusJakartaSans"
                     style={styles.logoutText}
                     numberOfLines={1}
                 >
-                    Log Out
+                    Logout
                 </Text>
             </TouchableOpacity>
-            <DialogBox onClose={() => setVisible(false)} visible={visible} heading="Logout"  subheading="Are you sure you want to logout?" status="warning" button={[{ text: "Yes", onPress: handlePress }, { text: "No", onPress: () => setVisible(false) }]} />
+            <DialogBox onClose={() => setVisible(false)} visible={visible} heading="Logout" subheading="Are you sure you want to logout?" status="warning" button={[{ text: "Yes", onPress: handlePress }, { text: "No", onPress: () => setVisible(false) }]} />
         </View>
     )
 }
@@ -118,11 +118,11 @@ const styles = StyleSheet.create({
         backgroundColor: colors.orange,
     },
     itemText: {
-        color: colors.black,
+        color: colors.darkBlack,
         flex: 1,
     },
     activeText: {
-        color: colors.black,
+        color: colors.darkBlack,
     },
     logoutItem: {
         // marginTop: heightPixel(20),

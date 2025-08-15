@@ -1,6 +1,6 @@
-import {StyleSheet} from 'react-native';
-import {heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
-import {colors} from '../../Utils/color';
+import { StyleSheet } from 'react-native';
+import { heightPixel, vh, vw, widthPixel } from '../../Utils/helpers';
+import { colors } from '../../Utils/color';
 
 export const styles = StyleSheet.create({
   container: {
@@ -215,6 +215,7 @@ export const styles = StyleSheet.create({
   },
   Res: {
     marginBottom: heightPixel(40),
+    marginTop: heightPixel(10),
     // backgroundColor: 'red',
   },
 });

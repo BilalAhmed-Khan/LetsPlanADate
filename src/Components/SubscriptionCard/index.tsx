@@ -1,9 +1,9 @@
-import {View, Image} from 'react-native';
-import {styles} from './styles';
+import { View, Image } from 'react-native';
+import { styles } from './styles';
 import Text from '../Text';
 import Row from '../Row';
-import {images} from '../../Assets/Images';
-import {heightPixel} from '../../Utils/helpers';
+import { images } from '../../Assets/Images';
+import { heightPixel, widthPixel } from '../../Utils/helpers';
 
 type SubscriptionCardProps = {
   title?: string;
@@ -27,29 +27,30 @@ const SubscriptionCard = ({
       <Text size={18} weight="semibold" style={styles.mainText}>
         {title}
       </Text>
-      <Row justify="space-between">
-        <View>
-          <Text style={styles.label}>Subscription Type:</Text>
+      <Row justify="space-between" align='center' style={{ flexWrap: "wrap" }}>
+        <View style={{ width: "45%", marginBottom: heightPixel(10) }}>
+          <Text style={styles.label} family='PlusJakartaSans' weight='semibold'>Subscription Type:</Text>
           <Text style={styles.value}>{subscriptionType}</Text>
-          {expiresOn && (
-            <View style={{marginTop: 10}}>
-              <Text style={styles.label}>Expires On:</Text>
-              <Text style={styles.value}>{expiresOn}</Text>
-            </View>
-          )}
-          <View style={{marginTop: 10}}>
-            <Text style={styles.label}>Price Paid:</Text>
-            <Text style={styles.value}>{pricePaid}</Text>
-          </View>
         </View>
-
-        <View style={{marginTop: heightPixel(10)}}>
-          <Text style={styles.label}>Subscribed On:</Text>
+        {expiresOn && (
+          <View style={{ width: "45%", marginBottom: heightPixel(10) }}>
+            <Text style={styles.label} family='PlusJakartaSans' weight='semibold'>Expires On:</Text>
+            <Text style={styles.value}>{expiresOn}</Text>
+          </View>
+        )}
+        <View style={{ width: "45%", marginBottom: heightPixel(10) }}>
+          <Text style={styles.label} family='PlusJakartaSans' weight='semibold'>Price Paid:</Text>
+          <Text style={styles.value}>{pricePaid}</Text>
+        </View>
+        <View style={{ width: "45%", marginBottom: heightPixel(10) }}>
+          <Text style={styles.label} family='PlusJakartaSans' weight='semibold'>Subscribed On:</Text>
           <Text style={styles.value}>{subscribedOn}</Text>
-          <Text style={[styles.label, {marginTop: heightPixel(10)}]}>
+        </View>
+        <View style={{ width: "45%", marginBottom: heightPixel(10) }}>
+          <Text style={styles.label} family='PlusJakartaSans' weight='semibold'>
             Discount:
           </Text>
-          <Row>
+          <Row align='center' style={{ marginVertical: 0, gap: widthPixel(5) }}>
             <Text style={styles.value}>{discount}</Text>
             <Image source={images.icons.coins} style={styles.coinIcon} />
           </Row>

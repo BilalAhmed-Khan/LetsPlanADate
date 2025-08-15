@@ -1,14 +1,14 @@
-import {FlatList, Image, TextInput, TouchableOpacity, View} from 'react-native';
+import { FlatList, Image, TextInput, TouchableOpacity, View } from 'react-native';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import Dropdown from '../../Components/DropDown';
-import {heightPixel, widthPixel} from '../../Utils/helpers';
-import {useState} from 'react';
+import { heightPixel, widthPixel } from '../../Utils/helpers';
+import { useState } from 'react';
 import TabButtons from '../../Components/FeatureButton';
-import {images} from '../../Assets/Images';
+import { images } from '../../Assets/Images';
 import styles from './styles';
 import StickerCard from '../../Components/StickerCard';
-import {DialogBox} from '../../Components/Popups/DialogBox';
+import { DialogBox } from '../../Components/Popups/DialogBox';
 import { navigate } from '../../Utils/navigation';
 
 const MyPurchase = () => {
@@ -18,9 +18,9 @@ const MyPurchase = () => {
   const [dialogState, setDialogState] = useState<DialogType>(null);
 
   const Items: DropdownItem[] = [
-    {id: 1, title: 'Stickers', style: {}},
-    {id: 2, title: 'Greeting Card', style: {}},
-    {id: 3, title: 'Perfumes', style: {}},
+    { id: 1, title: 'Stickers', style: {} },
+    { id: 2, title: 'Greeting Card', style: {} },
+    { id: 3, title: 'Perfumes', style: {} },
   ];
 
   const data = [
@@ -29,7 +29,7 @@ const MyPurchase = () => {
       imageSource: images.icons.coffee,
       title: 'Cup Of Coffee',
       description:
-        'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean euismod.',
+        'Lorem ipsum dolor sit amet, consectetur adipiscing elit',
       price: 200,
       quantity: 22,
       showBuyButton: false,
@@ -49,65 +49,67 @@ const MyPurchase = () => {
   ];
 
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '2%'}}>
-  
-      <View style={{marginTop: heightPixel(20), alignSelf: 'center'}}>
-        <Dropdown
-          items={Items}
-          selectedItem={selectedthing}
-          onItemSelect={item => setselectedthing(item)}
-          placeholder="Select Stickers"
-          style={{
-            width: widthPixel(340),
-            height: heightPixel(44),
-            marginRight: widthPixel(23),
-          }}
-        />
-      </View>
-
-      <View style={{alignSelf: 'center', marginTop: heightPixel(20)}}>
-        <TabButtons
-          tabs={[
-            {
-              key: 'featured',
-              title:
-                selectedthing?.title === 'Greeting Card'
-                  ? 'Buy Greeting Card'
-                  : 'Buy sticker',
-            },
-            {
-              key: 'all',
-              title:
-                selectedthing?.title === 'Greeting Card'
-                  ? 'My Greeting Card'
-                  : 'My sticker',
-            },
-          ]}
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-        />
-      </View>
-
-      <View style={styles.container}>
-        <TextInput
-          style={styles.input}
-          placeholder="Search Gift"
-          placeholderTextColor="#999"
-        />
-        <TouchableOpacity style={styles.iconWrapper}>
-          <Image
-            source={images.icons.search}
-            style={styles.icon}
-            resizeMode="contain"
+    <AppWrapper contentContainerStyle={{ paddingTop: '2%' }}>
+      <View style={{ width: "100%", gap: heightPixel(20), marginBottom: heightPixel(20) }}>
+        <View style={{ alignSelf: 'center' }}>
+          <Dropdown
+            items={Items}
+            selectedItem={selectedthing}
+            onItemSelect={item => setselectedthing(item)}
+            placeholder="Select Stickers"
+            style={{
+              width: widthPixel(340),
+              height: heightPixel(44),
+              marginRight: widthPixel(23),
+            }}
           />
-        </TouchableOpacity>
+        </View>
+
+        <View style={{ alignSelf: 'center' }}>
+          <TabButtons
+            tabs={[
+              {
+                key: 'featured',
+                title:
+                  selectedthing?.title === 'Greeting Card'
+                    ? 'Buy Greeting Card'
+                    : 'Buy sticker',
+              },
+              {
+                key: 'all',
+                title:
+                  selectedthing?.title === 'Greeting Card'
+                    ? 'My Greeting Card'
+                    : 'My sticker',
+              },
+            ]}
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+          />
+        </View>
+
+        <View style={styles.container}>
+          <TextInput
+            style={styles.input}
+            placeholder="Search Gift"
+            placeholderTextColor="#999"
+          />
+          <TouchableOpacity style={styles.iconWrapper}>
+            <Image
+              source={images.icons.search}
+              style={styles.icon}
+              resizeMode="contain"
+            />
+          </TouchableOpacity>
+        </View>
       </View>
 
       <FlatList
         data={data}
         keyExtractor={item => item.id.toString()}
-        contentContainerStyle={{paddingBottom: heightPixel(100)}}
-        renderItem={({item}) => (
+        style={{ width: "100%" }}
+        contentContainerStyle={{ paddingBottom: heightPixel(100) }}
+        renderItem={({ item }) => (
           <StickerCard
             imageSource={item.imageSource}
             title={item.title}
@@ -182,9 +184,8 @@ const MyPurchase = () => {
           visible={true}
           onClose={() => setDialogState(null)}
           heading={`Buy ${selectedthing?.title ?? 'Item'}`}
-          subheading={`Are you sure you want to buy this ${
-            selectedthing?.title?.toLowerCase() ?? 'item'
-          }?`}
+          subheading={`Are you sure you want to buy this ${selectedthing?.title?.toLowerCase() ?? 'item'
+            }?`}
           status="warning"
           button={[
             {
@@ -206,9 +207,8 @@ const MyPurchase = () => {
           visible={true}
           onClose={() => setDialogState(null)}
           heading="Successful"
-          subheading={`The ${
-            selectedthing?.title?.toLowerCase() ?? 'gift'
-          } has been added to your list!`}
+          subheading={`The ${selectedthing?.title?.toLowerCase() ?? 'gift'
+            } has been added to your list!`}
           status="correct"
           button={[
             {
@@ -225,9 +225,8 @@ const MyPurchase = () => {
           visible={true}
           onClose={() => setDialogState(null)}
           heading="Insufficient Coins"
-          subheading={`You don't have enough coins to buy this ${
-            selectedthing?.title?.toLowerCase() ?? 'item'
-          }.`}
+          subheading={`You don't have enough coins to buy this ${selectedthing?.title?.toLowerCase() ?? 'item'
+            }.`}
           status="warning"
           button={[
             {

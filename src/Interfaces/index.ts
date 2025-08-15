@@ -87,6 +87,16 @@ export interface ITouchableInput {
   textInputStyle?: StyleProp<TextStyle>;
 }
 
+export interface IFilterValueSelectionPopup {
+  visible: boolean;
+  // button?: {text: string; onPress?: () => void; isLoading?: boolean}[];
+  onClose: () => void;
+  options?: Array<Object>;
+  heading?: string;
+  subheading: string;
+  status?: 'correct' | 'upload' | 'warning';
+}
+
 export interface IDialoxgBox {
   visible: boolean;
   button?: {text: string; onPress?: () => void; isLoading?: boolean}[];
@@ -95,6 +105,17 @@ export interface IDialoxgBox {
   subheading: string;
   status?: 'correct' | 'upload' | 'warning';
 }
+
+
+export interface IFiltersPopup {
+  visible: boolean;
+  button?: {text: string; onPress?: () => void; isLoading?: boolean}[];
+  onClose: () => void;
+  heading?: string;
+  subheading: string;
+  status?: 'correct' | 'upload' | 'warning';
+}
+
 export interface IReasonBox {
   visible: boolean;
   button?: {text: string; onPress?: () => void; isLoading?: boolean}[];

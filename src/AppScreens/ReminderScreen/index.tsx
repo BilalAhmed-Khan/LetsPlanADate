@@ -1,15 +1,15 @@
-import {Image, View} from 'react-native';
+import { Image, View } from 'react-native';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import Header from '../../Components/Header';
-import {images} from '../../Assets/Images';
-import {styles} from './styles';
+import { images } from '../../Assets/Images';
+import { styles } from './styles';
 import Row from '../../Components/Row';
 import Text from '../../Components/Text';
 import Button from '../../Components/Button';
-import {heightPixel, widthPixel} from '../../Utils/helpers';
+import { heightPixel, widthPixel } from '../../Utils/helpers';
 import ReminderCard from '../../Components/ReminderCard';
-import {FlatList} from 'react-native-gesture-handler';
-import React, {useState} from 'react';
+import { FlatList } from 'react-native-gesture-handler';
+import React, { useState } from 'react';
 import ReminderModal from '../../Components/Popups/ReminderModal';
 
 const ReminderScreen = () => {
@@ -49,7 +49,7 @@ const ReminderScreen = () => {
   ]);
   const [modalVisible, setModalVisible] = useState(false);
 
-  const handleAddReminder = (data: {title: string; description: string; date: string; time: string}) => {
+  const handleAddReminder = (data: { title: string; description: string; date: string; time: string }) => {
     setReminders(prev => [
       ...prev,
       {
@@ -65,32 +65,34 @@ const ReminderScreen = () => {
   };
 
   return (
-    <AppWrapper scroll contentContainerStyle={{paddingTop: '2%'}}>
-      <View>
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            width: '88%',
-          }}>
-          <Text size={21} style={{width: '60%', marginLeft: widthPixel(13)}}>
-            Upcoming Reminders
-          </Text>
+    <AppWrapper scroll contentContainerStyle={{ paddingTop: '2%' }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          width: "100%",
+          justifyContent: "space-between",
+        }}>
+        <Text size={21} style={{ width: '40%', marginLeft: widthPixel(13) }}>
+          Upcoming Reminders
+        </Text>
+        <View style={{ width: "60%", justifyContent: "flex-end"}}>
           <Button
             text="Create New Reminder"
-            rightIcon
+            rightIcon={null}
             style={{
-              width: widthPixel(160),
+              width: "80%",
               height: heightPixel(44),
             }}
             onPress={() => setModalVisible(true)}
+            size={10}
           />
         </View>
       </View>
 
       <FlatList
         data={reminders}
-        renderItem={({item}) => (
+        renderItem={({ item }) => (
           <ReminderCard
             title={item.title}
             subtext={item.subtext}
@@ -106,7 +108,7 @@ const ReminderScreen = () => {
         onClose={() => setModalVisible(false)}
         onSave={handleAddReminder}
       />
-    </AppWrapper>
+    </AppWrapper >
   );
 };
 export default ReminderScreen;

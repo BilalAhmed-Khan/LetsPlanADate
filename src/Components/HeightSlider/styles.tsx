@@ -1,13 +1,14 @@
 import { StyleSheet } from 'react-native';
-import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
+import { heightPixel, vh, vw, widthPixel } from '../../Utils/helpers';
 import { colors } from '../../Utils/color';
 export const styles = StyleSheet.create({
   container: {
     paddingHorizontal: widthPixel(10),
     backgroundColor: colors.secondary,
-    borderRadius: heightPixel(15),
+    // borderRadius: heightPixel(15),
+    borderRadius: vh * 4,
     width: '100%',
-    height: heightPixel(177),
+    // height: heightPixel(177),
     alignSelf: 'center',
     borderWidth: 3,
     borderColor: colors.primary,
@@ -17,6 +18,7 @@ export const styles = StyleSheet.create({
   label: {
     marginBottom: heightPixel(10),
     color: colors.darkBlack,
+    marginTop: vh * 1
   },
   sliderWrapper: {
     position: 'relative',
@@ -36,7 +38,7 @@ export const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   slider: {
-    width: '100%',
+    width: vw * 90,
   },
   scale: {
     flexDirection: 'row',
@@ -44,6 +46,7 @@ export const styles = StyleSheet.create({
     width: '100%',
     paddingHorizontal: 4,
     marginTop: 5,
+    marginBottom: vh * 6,
   },
   scaleText: {
     fontSize: 12,

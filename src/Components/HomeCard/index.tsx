@@ -1,22 +1,24 @@
 import {
   Image,
   ImageBackground,
+  StyleSheet,
   Touchable,
   TouchableOpacity,
   View,
 } from 'react-native';
-import {heightPixel, widthPixel} from '../../Utils/helpers';
-import {colors} from '../../Utils/color';
+import { heightPixel, widthPixel } from '../../Utils/helpers';
+import { colors } from '../../Utils/color';
 import ColorButton from '../ColorButtons';
-import {images} from '../../Assets/Images';
+import { images } from '../../Assets/Images';
 import Row from '../Row';
 import Text from '../Text';
-import {DialogBox} from '../Popups/DialogBox';
-import {navigate} from '../../Utils/navigation';
-import {useState} from 'react';
+import { DialogBox } from '../Popups/DialogBox';
+import { navigate } from '../../Utils/navigation';
+import { useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
+import { BlurView } from '@react-native-community/blur';
 
-const HomeCard = ({source}) => {
+const HomeCard = ({ source }) => {
   const [isDialogVisible, setDialogVisible] = useState(false);
   const handleDialog = () => {
     setDialogVisible(true);
@@ -31,7 +33,7 @@ const HomeCard = ({source}) => {
         paddingHorizontal: widthPixel(8),
         paddingVertical: heightPixel(10),
       }}>
-      <View style={{height: '82.5%'}}>
+      <View style={{ height: '82.5%' }}>
         <ImageBackground
           source={source}
           style={{
@@ -58,10 +60,13 @@ const HomeCard = ({source}) => {
               <View
                 style={{
                   borderColor: 'white',
-                  borderWidth: 2,
+                  borderWidth: 1,
                   borderRadius: widthPixel(30),
                   padding: heightPixel(10),
+                  position: "relative",
+                  overflow: "hidden"
                 }}>
+                {/* <BlurView style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} blurType='light' /> */}
                 <Text
                   family="PlusJakartaSans"
                   weight="regular"
@@ -83,7 +88,9 @@ const HomeCard = ({source}) => {
                   borderColor: 'white',
                   borderWidth: 1,
                   padding: heightPixel(5),
+                  overflow: "hidden"
                 }}>
+                {/* <BlurView style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} blurType='light' /> */}
                 <Image
                   source={images.icons.person}
                   style={{
@@ -105,7 +112,7 @@ const HomeCard = ({source}) => {
                 family="PlusJakartaSans"
                 size={22}
                 weight="semibold"
-                style={{color: colors.secondary, paddingRight: widthPixel(5)}}>
+                style={{ color: colors.secondary, paddingRight: widthPixel(5) }}>
                 Alfonso Gouse, 23
               </Text>
               <Image
@@ -155,7 +162,7 @@ const HomeCard = ({source}) => {
       <DialogBox
         visible={isDialogVisible}
         onClose={() => setDialogVisible(false)}
-        heading="Buy subscription"
+        heading="Buy Subscription"
         subheading="To use this feature you need to upgrade your membership to one of our paid plans."
         status="warning"
         button={[
@@ -163,7 +170,7 @@ const HomeCard = ({source}) => {
             text: 'Upgrade',
             onPress: () => {
               setDialogVisible(false);
-              navigate('DrawerNavigation', {screen: 'SubscriptionStack'});
+              navigate('DrawerNavigation', { screen: 'SubscriptionStack' });
             },
           },
           {

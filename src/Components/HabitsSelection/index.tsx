@@ -1,7 +1,7 @@
-import React, {useState} from 'react';
-import {View, StyleSheet} from 'react-native';
-import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
-import {OptionButton} from '../OptionButton';
+import React, { useState } from 'react';
+import { View, StyleSheet } from 'react-native';
+import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
+import { OptionButton } from '../OptionButton';
 import Text from '../Text';
 import Row from '../Row';
 
@@ -56,7 +56,7 @@ export const HabitsSelection: React.FC<HabitsSelectionProps> = ({
               setCheck={() => handleToggle(option)}
             />
             <Row>
-              <View style={{flex: 1, flexDirection: 'row', flexWrap: 'wrap'}}>
+              <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap' }}>
                 {id && (
                   <Text
                     size={14}
@@ -68,7 +68,7 @@ export const HabitsSelection: React.FC<HabitsSelectionProps> = ({
                 <Text
                   size={14}
                   family="PlusJakartaSans"
-                  style={[styles.optionText, {flexShrink: 1}]}>
+                  style={[styles.optionText, { flexShrink: 1 }]}>
                   {option}
                 </Text>
               </View>

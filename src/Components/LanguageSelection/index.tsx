@@ -1,7 +1,7 @@
-import React, {useState} from 'react';
-import {View, StyleSheet} from 'react-native';
-import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
-import {OptionButton} from '../OptionButton';
+import React, { useState } from 'react';
+import { View, StyleSheet } from 'react-native';
+import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
+import { OptionButton } from '../OptionButton';
 import Text from '../Text';
 import Row from '../Row';
 
@@ -11,6 +11,7 @@ interface OptionSelectionProps {
   onChange: (selected: Record<string, boolean>) => void;
   containerStyle?: object;
   id?: string;
+  length?: number;
 }
 
 export const OptionSelection: React.FC<OptionSelectionProps> = ({
@@ -19,6 +20,7 @@ export const OptionSelection: React.FC<OptionSelectionProps> = ({
   onChange,
   containerStyle,
   id,
+  length
 }) => {
   const [selectedOptions, setSelectedOptions] = useState<
     Record<string, boolean>
@@ -32,6 +34,10 @@ export const OptionSelection: React.FC<OptionSelectionProps> = ({
     setSelectedOptions(updated);
     onChange(updated);
   };
+
+
+  console.log("THIS IS LENGTH", length, typeof (length));
+
 
   return (
     <View style={[styles.container, containerStyle]}>
@@ -50,13 +56,21 @@ export const OptionSelection: React.FC<OptionSelectionProps> = ({
               setCheck={() => handleToggle(option)}
             />
             <Row>
-              <View style={{flex: 1, flexDirection: 'row', flexWrap: 'wrap'}}>
+              <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap' }}>
+                {/* {
+                    console.log("THIS IS ID", id , typeof(id))
+                } */}
                 {id && (
                   <Text
                     size={14}
                     family="PlusJakartaSans"
                     style={styles.optionText}>
-                    {index + 1}.{option}.
+                    {
+                      (index == length - 1) ?
+                        option :
+                        `${ index + 1}. ${option}`
+                      }
+
                   </Text>
                 )}
                 {/* <Text

@@ -22,7 +22,7 @@ const ForgotPassword = () => {
       <View>
         <Header
           heading="Enter Email Address"
-          subheading="Enter your email address and you will receive a verification code shortly."
+          subheading="Enter your email address. You will receive a verification code shortly."
           subheadingSize={15}
         />
       </View>

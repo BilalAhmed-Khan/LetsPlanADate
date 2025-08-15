@@ -1,9 +1,9 @@
-import React, {FC, memo} from 'react';
-import {Text as RNText, StyleSheet} from 'react-native';
-import {font} from '../../Utils/helpers';
-import {colors} from '../../Utils/color';
-import {fonts} from '../../Assets/Fonts';
-import {IText} from '../../Interfaces';
+import React, { FC, memo } from 'react';
+import { Text as RNText, StyleSheet } from 'react-native';
+import { font } from '../../Utils/helpers';
+import { colors } from '../../Utils/color';
+import { fonts } from '../../Assets/Fonts';
+import { IText } from '../../Interfaces';
 
 const Text: FC<IText> = ({
   style,
@@ -21,7 +21,7 @@ const Text: FC<IText> = ({
       style={[
         styles.text_style,
         styles[`${family}${weight}` as keyof typeof styles],
-        {fontSize: font(size)},
+        { fontSize: font(size) },
         style,
       ]}>
       {children}
@@ -38,6 +38,7 @@ const styles = StyleSheet.create({
   },
   JosefinSanssemibold: {
     fontFamily: fonts.JosefinSans.semibold,
+
   },
   JosefinSansregular: {
     fontFamily: fonts.JosefinSans.regular,
@@ -47,6 +48,9 @@ const styles = StyleSheet.create({
   },
   JosefinSansbold: {
     fontFamily: fonts.JosefinSans.bold,
+  },
+  PlusJakartaSansregular: {
+    fontFamily: fonts.PlusJakartaSans.medium,
   },
   PlusJakartaSansmedium: {
     fontFamily: fonts.PlusJakartaSans.medium,

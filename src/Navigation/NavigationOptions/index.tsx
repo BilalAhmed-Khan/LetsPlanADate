@@ -1,10 +1,10 @@
-import {Image, TouchableOpacity, View} from 'react-native';
-import {styles} from './styles';
-import {StackNavigationOptions} from '@react-navigation/stack';
-import {images} from '../../Assets/Images';
-import {goBack, navigate, toggleDrawer} from '../../Utils/navigation';
+import { Image, TouchableOpacity, View } from 'react-native';
+import { styles } from './styles';
+import { StackNavigationOptions } from '@react-navigation/stack';
+import { images } from '../../Assets/Images';
+import { goBack, navigate, toggleDrawer } from '../../Utils/navigation';
 import Text from '../../Components/Text';
-import {colors} from '../../Utils/color';
+import { colors } from '../../Utils/color';
 
 const routes = [
   {
@@ -139,7 +139,7 @@ const routes = [
   },
   {
     route_name: 'ChatScreen',
-    title: 'Chat',
+    title: 'Chats',
     back: true,
   },
   {
@@ -240,13 +240,13 @@ const routes = [
   {
     route_name: 'VoiceRecorder',
     back: true,
-    skip: true,
+    discard: true,
     skipTo: 'IntroductionPlayer',
   },
   {
     route_name: 'IntroductionPlayer',
     back: true,
-    skip: true,
+    recordagain: true,
     skipTo: 'PrimaryLocation',
   },
   {
@@ -276,11 +276,11 @@ const renderLeft = (props: any) => {
       <TouchableOpacity
         style={styles.icon_box_back}
         onPress={() => goBack()}>
-          <Image
-            style={styles.icon}
-            tintColor={colors.black}
-            source={images.icons.back2}
-          />
+        <Image
+          style={styles.icon}
+          tintColor={colors.black}
+          source={images.icons.back2}
+        />
       </TouchableOpacity>
     );
   } else if (route?.drawer) {
@@ -318,12 +318,51 @@ const renderRight = (props: any) => {
         </Text>
       </TouchableOpacity>
     );
-  } else if (route?.notification && route?.filter) {
+  }
+  else if (route?.discard) {
+    return (
+      <TouchableOpacity
+        style={styles.skip_button}
+        onPress={() => {
+          if (route?.discard) {
+            navigate(route.skipTo);
+          }
+        }}>
+        <Text
+          size={16}
+          weight="medium"
+          family="JosefinSans"
+          style={styles.skip_text}>
+          Discard
+        </Text>
+      </TouchableOpacity>
+    );
+  }
+  else if (route?.recordagain) {
+    return (
+      <TouchableOpacity
+        style={styles.skip_button}
+        onPress={() => {
+          if (route?.recordagain) {
+            navigate(route.skipTo);
+          }
+        }}>
+        <Text
+          size={16}
+          weight="medium"
+          family="JosefinSans"
+          style={styles.skip_text}>
+          Record Again
+        </Text>
+      </TouchableOpacity>
+    );
+  }
+  else if (route?.notification && route?.filter) {
     return (
       <View style={{ flexDirection: 'row' }}>
         <TouchableOpacity
           style={[styles.right_icon_wrapper, styles.right_box]}
-          onPress={() => navigate( 'Notifications')}>
+          onPress={() => navigate('Notifications')}>
           <Image
             source={images.icons.bell}
             style={styles.icon}
@@ -354,7 +393,8 @@ const renderRight = (props: any) => {
     return (
       <TouchableOpacity
         style={[styles.right_icon_wrapper, styles.right_box]}
-        onPress={() => navigate('Filter')}>
+      // onPress={() => navigate('Filter')}
+      >
         <Image
           source={images.icons.filter}
           style={styles.icon}
@@ -399,4 +439,4 @@ const StackOptions = (props: any): StackNavigationOptions => {
   };
 };
 
-export {StackOptions};
+export { StackOptions };

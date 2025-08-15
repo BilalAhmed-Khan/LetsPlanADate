@@ -17,10 +17,10 @@ const DrawerNavigator: FC = () => {
   return (
     <Drawer.Navigator
       screenOptions={{
-        headerShown: false, 
+        headerShown: false,
         drawerType: 'back',
         overlayColor: 'transparent',
-        drawerStyle: {      
+        drawerStyle: {
           width: '55%',
           backgroundColor: '#FFFFFF',
         },
@@ -45,7 +45,7 @@ const DrawerNavigator: FC = () => {
           </DrawerWrapper>
         )}
       </Drawer.Screen>
-        <Drawer.Screen
+      <Drawer.Screen
         name="CoinStoreStack"
         options={{ title: 'Coin Store' }}
       >
@@ -75,7 +75,7 @@ const DrawerNavigator: FC = () => {
           </DrawerWrapper>
         )}
       </Drawer.Screen> */}
-    
+
       <Drawer.Screen
         name="ReferAFriendStack"
         options={{ title: 'Refer a Friend' }}

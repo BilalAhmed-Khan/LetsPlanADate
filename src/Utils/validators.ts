@@ -11,7 +11,7 @@ export const forgotEmailValidation = Yup.object().shape({
   email: Yup.string().email('Invalid email').required('Email is required'),
 });
 export const forgotPhoneValidation = Yup.object().shape({
-  phone: Yup.string().required('Phone Number is required'),
+  phone: Yup.string().required('Phone # is required'),
 });
 
 export const verificationSchema = Yup.object().shape({
@@ -38,9 +38,9 @@ export const signupValidator = Yup.object().shape({
   // dialing_code: Yup.string(),
   // country_code: Yup.string(),
   phone: Yup.string()
-    .matches(/^\d+$/, 'Phone Number must contain only digits')
-    .required('Phone number is required')
-    .max(15, 'Phone Number can be of maximum 15 digits'),
+    .matches(/^\d+$/, 'Phone # must contain only digits')
+    .required('Phone # is required')
+    .max(15, 'Phone # can be of maximum 15 digits'),
   dob: Yup.string().required('Date Of Birth is required'),
   country: Yup.string().required('Country is required'),
   city: Yup.string().required('City is required'),

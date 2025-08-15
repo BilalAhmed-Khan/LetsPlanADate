@@ -1,6 +1,6 @@
-import React, {useState, useEffect, FC} from 'react';
-import {GiftedChat, Avatar, IMessage} from 'react-native-gifted-chat';
-import {Image, StatusBar, TouchableOpacity, View} from 'react-native';
+import React, { useState, useEffect, FC } from 'react';
+import { GiftedChat, Avatar, IMessage } from 'react-native-gifted-chat';
+import { Image, StatusBar, TouchableOpacity, View } from 'react-native';
 import {
   renderBubble,
   renderComposer,
@@ -8,9 +8,9 @@ import {
   // renderSend,
   renderMessageText,
 } from './tools';
-import {images} from '../../Assets/Images';
-import {goBack, navigate} from '../../Utils/navigation';
-import {heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
+import { images } from '../../Assets/Images';
+import { goBack, navigate } from '../../Utils/navigation';
+import { heightPixel, vh, vw, widthPixel } from '../../Utils/helpers';
 import Row from '../../Components/Row';
 import Text from '../../Components/Text';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
@@ -18,7 +18,7 @@ import OptionsMenu from '../../Components/MenuPopup';
 import { DialogBox } from '../../Components/Popups/DialogBox';
 import { ReasonBox } from '../../Components/Popups/ReasonBox';
 
-const ChatDetails: FC<{navigation: any; route: any}> = ({
+const ChatDetails: FC<{ navigation: any; route: any }> = ({
   navigation,
   route,
 }) => {
@@ -32,14 +32,15 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
   const [watchSuccessDialogVisible, setWatchSuccessDialogVisible] = useState(false);
   const [unmatchDialogVisible, setUnmatchDialogVisible] = useState(false);
   const [unmatchSuccessDialogVisible, setUnmatchSuccessDialogVisible] = useState(false);
+  const [reportSuccessVisible, setReportSuccessVisible] = useState(false);
   const [privateContentDialogVisible, setPrivateContentDialogVisible] = useState(false);
   const [removeAccessDialogVisible, setRemoveAccessDialogVisible] = useState(false);
   const [removeAccessSuccessDialogVisible, setRemoveAccessSuccessDialogVisible] = useState(false);
   const [reasonBoxVisible, setReasonBoxVisible] = useState(false);
   const [permissionDialogVisible, setPermissionDialogVisible] = useState(false);
-      const dotsRef = React.useRef<View>(null);
+  const dotsRef = React.useRef<View>(null);
 
-  const {chatId, name} = route.params;
+  const { chatId, name } = route.params;
 
   useEffect(() => {
     setMessages([
@@ -103,21 +104,21 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
     setMenuVisible(false);
     if (option === 'Block') {
       setBlockDialogVisible(true);
-      
-    } else if (option === 'Watch Together') {
+
+    } else if (option === 'Watch together') {
       setWatchTogetherDialogVisible(true);
-    } else if (option === 'Un Match') {
+    } else if (option === 'Un match') {
       setUnmatchDialogVisible(true);
     }
     else if (option === 'Reminders') {
-      navigate('AppNavigation', {screen: 'ReminderScreen'})
+      navigate('AppNavigation', { screen: 'ReminderScreen' })
     }
-    else if (option === 'Greeting Card') {
-      navigate('AppNavigation', {screen: 'MyPurchase'})
+    else if (option === 'Greeting cards') {
+      navigate('AppNavigation', { screen: 'MyPurchase' })
     }
-    else if (option === 'Report User') {
+    else if (option === 'Report user') {
       setReportDialogVisible(true);
-      }
+    }
     else if (option === 'Send request for the private content') {
       setPrivateContentDialogVisible(true);
       setMenuVisible(false);
@@ -125,8 +126,8 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
     else if (option === 'Add/Remove private content access') {
       setRemoveAccessDialogVisible(true);
       setMenuVisible(false);
-      } 
- 
+    }
+
     // etc.
   };
 
@@ -136,7 +137,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
 
   return (
     <>
-      <AppWrapper contentContainerStyle={{paddingBottom: heightPixel(30)}}>
+      <AppWrapper contentContainerStyle={{ paddingBottom: heightPixel(30) }}>
         <StatusBar
           translucent
           backgroundColor={'transparent'}
@@ -160,7 +161,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
             />
           </TouchableOpacity>
 
-          <Row style={{flex: 1, marginLeft: widthPixel(10)}}>
+          <Row style={{ flex: 1, marginLeft: widthPixel(10) }}>
             <Image
               source={images.icons.woman}
               style={{
@@ -175,20 +176,20 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
                 size={15}
                 family="PlusJakartaSans"
                 weight="semibold"
-                style={{fontWeight: '700'}}>
+                style={{ fontWeight: '700' }}>
                 Aria
               </Text>
               <Text
                 size={10}
                 family="PlusJakartaSans"
                 weight="medium"
-                style={{color: '#838383'}}>
+                style={{ color: '#838383' }}>
                 Online 24 mins ago
               </Text>
             </View>
           </Row>
 
-          <Row style={{gap: widthPixel(12)}}>
+          <Row style={{ gap: widthPixel(12) }}>
             <TouchableOpacity>
               <Image
                 source={images.icons.cell}
@@ -244,7 +245,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
           renderInputToolbar={props =>
             renderInputToolbar(props, text, setText, onSend)
           }
-          renderSend={() => <View style={{display: 'none'}}></View>}
+          renderSend={() => <View style={{ display: 'none' }}></View>}
           renderBubble={renderBubble}
           // renderAvatar={renderAvatar}
           renderComposer={renderComposer}
@@ -260,7 +261,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
         onClose={() => setMenuVisible(false)}
         onSelect={handleMenuSelect}
       />
-          <DialogBox
+      <DialogBox
         visible={reportDialogVisible}
         heading='Report User'
         status="warning"
@@ -269,7 +270,12 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
         button={[
           {
             text: 'Yes',
-            onPress: () => setReportDialogVisible(false),
+            onPress: () => {
+              setReportDialogVisible(false)
+              setTimeout(() => {
+                setReasonBoxVisible(true);
+              }, 500)
+            },
           },
           {
             text: 'No',
@@ -277,7 +283,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
           },
         ]}
       />
-           <DialogBox
+      <DialogBox
         visible={blockDialogVisible}
         heading='Block User'
         status="warning"
@@ -286,7 +292,12 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
         button={[
           {
             text: 'Yes',
-            onPress: () => setBlockSuccessDialogVisible(true),
+            onPress: () => {
+              setBlockDialogVisible(false)
+              setTimeout(() => {
+                setBlockSuccessDialogVisible(true)
+              }, 500)
+            }
           },
           {
             text: 'No',
@@ -294,12 +305,12 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
           },
         ]}
       />
-        <DialogBox
+      <DialogBox
         visible={blockSuccessDialogVisible}
         status="correct"
-          heading="Blocked User"
+        heading="Successful"
         subheading="James Harper has been blocked successfully!"
-        onClose={() => setBlockSuccessDialogVisible(false)}    
+        onClose={() => setBlockSuccessDialogVisible(false)}
         button={[
           {
             text: 'Done',
@@ -311,9 +322,9 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
           },
         ]}
       />
-               <DialogBox
-          visible={watchTogetherDialogVisible}
-        heading='Accept request'
+      <DialogBox
+        visible={watchTogetherDialogVisible}
+        heading='Accept Request'
         status="warning"
         subheading="There is a request to watch together from James Harper. Do you want to accept?"
         onClose={() => setWatchTogetherDialogVisible(false)}
@@ -322,34 +333,34 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
             text: 'Yes',
             onPress: () => {
               setWatchTogetherDialogVisible(false);
-                setWatchSuccessDialogVisible(true);
-            }   
+              setWatchSuccessDialogVisible(true);
+            }
           },
-          { 
+          {
             text: 'No',
             onPress: () => setWatchTogetherDialogVisible(false),
           },
         ]}
       />
-        <DialogBox
+      <DialogBox
         visible={watchSuccessDialogVisible}
         status="correct"
-          heading="Watch Together"
+        heading="Watch Together"
         subheading="You are now watching together with James Harper!"
-        onClose={() => setWatchSuccessDialogVisible(false)}    
+        onClose={() => setWatchSuccessDialogVisible(false)}
         button={[
           {
-            text: 'Done',           
+            text: 'Ok',
             onPress: () => {
-              setWatchSuccessDialogVisible(false);      
+              setWatchSuccessDialogVisible(false);
               setWatchTogetherDialogVisible(false);
-              navigate("AppNavigation", {screen: "YouTubeWebView"})
+              navigate("AppNavigation", { screen: "YouTubeWebView" })
             }
           },
         ]}
       />
-             <DialogBox
-          visible={unmatchDialogVisible}
+      <DialogBox
+        visible={unmatchDialogVisible}
         heading='Unmatch User'
         status="warning"
         subheading="Are you sure you want to unmatch James Harper?"
@@ -360,25 +371,25 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
             onPress: () => {
               setUnmatchDialogVisible(false);
               setUnmatchSuccessDialogVisible(true);
-              }   
+            }
           },
-          { 
+          {
             text: 'No',
             onPress: () => setUnmatchDialogVisible(false),
           },
         ]}
       />
-        <DialogBox
+      <DialogBox
         visible={unmatchSuccessDialogVisible}
         status="correct"
-          heading="Unmatched User"
+        heading="Successful"
         subheading="James Harper has been unmatched successfully!"
-        onClose={() => setUnmatchSuccessDialogVisible(false)}    
+        onClose={() => setUnmatchSuccessDialogVisible(false)}
         button={[
           {
-            text: 'Done',           
+            text: 'Ok',
             onPress: () => {
-              setUnmatchSuccessDialogVisible(false);      
+              setUnmatchSuccessDialogVisible(false);
               setUnmatchDialogVisible(false);
             }
           },
@@ -388,29 +399,30 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
         visible={privateContentDialogVisible}
         heading='Permission Request'
         status="warning"
-        subheading="James Harper  requests to see your private content. Do you want to give them permission?"
+        subheading="Do you want to give James Harper access to your private content?"
         onClose={() => {
           setPrivateContentDialogVisible(false);
-         
         }}
         button={[
           {
             text: 'Yes',
             onPress: () => {
-              setReasonBoxVisible(true);
               setPrivateContentDialogVisible(false);
-              }   
+              setTimeout(() => {
+                setPermissionDialogVisible(true)
+              }, 500)
+            }
           },
-          { 
+          {
             text: 'No',
             onPress: () => setPrivateContentDialogVisible(false),
           },
         ]}
-        
+
       />
-            <DialogBox
+      <DialogBox
         visible={removeAccessDialogVisible}
-        heading='Remove Acess'
+        heading='Remove Access'
         status="warning"
         subheading="You want to remove the access of James Harper from your private content?"
         onClose={() => setRemoveAccessDialogVisible(false)}
@@ -430,64 +442,84 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
             },
           },
         ]}
-        />
-        <ReasonBox  
-  visible={reasonBoxVisible}
-  onClose={() => setReasonBoxVisible(false)}
-  heading="Reason"
-  subheading=""
-  onPress={() => {
-    setReasonBoxVisible(false);   
-    setPrivateContentDialogVisible(false);
-    setPermissionDialogVisible(true);
-  }}
-  button={[
-    {
-      text: 'Submit',
-      onPress: () => {
-        setReasonBoxVisible(false);   
-        if (privateContentDialogVisible) {
-          setPrivateContentDialogVisible(false);    
-          setPermissionDialogVisible(true); 
-        } else if (!privateContentDialogVisible) {
-          setRemoveAccessSuccessDialogVisible(true);
-        }
-      },
-    },
-  ]}    
-/>
-<DialogBox  
-  visible={permissionDialogVisible}
-  heading='Successful'
-  status="correct"
-  subheading="James Harper permission granted successfully!"
-  onClose={() => setPermissionDialogVisible(false)}
-  button={[
-    {
-      text: 'Done',
-      onPress: () => {
-        setPermissionDialogVisible(false);
-        setPrivateContentDialogVisible(false);
-      }
-    },
-  ]}
-/>  
-<DialogBox  
-  visible={removeAccessSuccessDialogVisible}
-  heading='Successful'
-  status="correct"
-  subheading="James Harper  access removed successfully!"
-  onClose={() => setRemoveAccessSuccessDialogVisible(false)}
-  button={[
-    {
-      text: 'Done',
-      onPress: () => {
-        setRemoveAccessSuccessDialogVisible(false);
-        setReasonBoxVisible(false);
-      }
-    },
-  ]}
-/>  
+      />
+      <ReasonBox
+        visible={reasonBoxVisible}
+        onClose={() => setReasonBoxVisible(false)}
+        heading="Reason"
+        subheading=""
+        onPress={() => {
+          setReasonBoxVisible(false);
+          setPrivateContentDialogVisible(false);
+          setTimeout(() => {
+            setReportSuccessVisible(true)
+          }, 500)
+        }}
+        button={[
+          {
+            text: 'Submit',
+            onPress: () => {
+              setReasonBoxVisible(false);
+              if (privateContentDialogVisible) {
+                setPrivateContentDialogVisible(false);
+                setPermissionDialogVisible(true);
+              } else if (!privateContentDialogVisible) {
+                setRemoveAccessSuccessDialogVisible(true);
+              }
+            },
+          },
+        ]}
+      />
+      <DialogBox
+        visible={permissionDialogVisible}
+        heading='Successful'
+        status="correct"
+        subheading="James Harper permission was granted successfully!"
+        onClose={() => setPermissionDialogVisible(false)}
+        button={[
+          {
+            text: 'Ok',
+            onPress: () => {
+              setPermissionDialogVisible(false);
+              setPrivateContentDialogVisible(false);
+            }
+          },
+        ]}
+      />
+      <DialogBox
+        visible={removeAccessSuccessDialogVisible}
+        heading='Successful'
+        status="correct"
+        subheading="James Harper  access removed successfully!"
+        onClose={() => setRemoveAccessSuccessDialogVisible(false)}
+        button={[
+          {
+            text: 'Done',
+            onPress: () => {
+              setRemoveAccessSuccessDialogVisible(false);
+              setReasonBoxVisible(false);
+            }
+          },
+        ]}
+      />
+      <DialogBox
+        visible={reportSuccessVisible}
+        status="correct"
+        heading="Successful"
+        subheading="James Harper has been reported. Your report against this user has been submitted to the admin."
+        onClose={() => setReportSuccessVisible(false)}
+        button={[
+          {
+            text: 'Ok',
+            onPress: () => {
+              setReportSuccessVisible(false)
+              // setBlockSuccessDialogVisible(false);
+              // setBlockDialogVisible(false);
+              // navigate("DrawerNavigation", { screen: "BlockStack" })
+            }
+          },
+        ]}
+      />
     </>
   );
 };

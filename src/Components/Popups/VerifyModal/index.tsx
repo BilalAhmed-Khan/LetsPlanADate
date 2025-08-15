@@ -1,4 +1,4 @@
-import React, {FC, useState} from 'react';
+import React, { FC, useState } from 'react';
 import {
   Image,
   Modal,
@@ -6,17 +6,17 @@ import {
   View,
   TouchableWithoutFeedback,
 } from 'react-native';
-import {BlurView} from '@react-native-community/blur';
-import {IVerifyModal} from '../../../Interfaces';
-import {images} from '../../../Assets/Images';
-import {heightPixel, vh, vw, widthPixel} from '../../../Utils/helpers';
-import {colors} from '../../../Utils/color';
+import { BlurView } from '@react-native-community/blur';
+import { IVerifyModal } from '../../../Interfaces';
+import { images } from '../../../Assets/Images';
+import { heightPixel, vh, vw, widthPixel } from '../../../Utils/helpers';
+import { colors } from '../../../Utils/color';
 import Text from '../../Text';
 import InputField from '../../InputField';
 import Button from '../../Button';
 import Row from '../../Row';
-import {styles} from './styles';
-import {AddMore} from '../../AddMore';
+import { styles } from './styles';
+import { AddMore } from '../../AddMore';
 
 export const VerifyModal: FC<IVerifyModal> = ({
   visible,
@@ -28,8 +28,8 @@ export const VerifyModal: FC<IVerifyModal> = ({
   const [file, setFile] = useState<any>(null);
   const [selfie, setSelfie] = useState<any>(null);
 
-  const handleFilePick = () => {};
-  const handleSelfiePick = () => {};
+  const handleFilePick = () => { };
+  const handleSelfiePick = () => { };
   const handleSubmit = () => {
     onPress();
   };
@@ -85,7 +85,7 @@ export const VerifyModal: FC<IVerifyModal> = ({
           </Text>
 
           <TouchableOpacity onPress={handleFilePick} style={styles.uploadBtn}>
-            <Row style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Row style={{ alignItems: 'center', justifyContent: 'center' }}>
               <Image source={images.icons.upload} style={styles.uploadIcon} />
               <Text style={styles.uploadBtnText} size={16} family="JosefinSans">
                 Upload Your File
@@ -99,7 +99,7 @@ export const VerifyModal: FC<IVerifyModal> = ({
           </Text>
 
           <TouchableOpacity onPress={handleSelfiePick} style={styles.uploadBtn}>
-            <Row style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Row style={{ alignItems: 'center', justifyContent: 'center' }}>
               <View style={styles.addmore}>
                 <Image source={images.icons.black} style={styles.addicon} />
               </View>
@@ -115,6 +115,7 @@ export const VerifyModal: FC<IVerifyModal> = ({
             size={18}
             weight="bold"
             style={styles.submitBtn}
+            rightIcon
           />
         </View>
       </View>

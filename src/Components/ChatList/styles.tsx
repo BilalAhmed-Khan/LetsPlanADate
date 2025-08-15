@@ -1,22 +1,23 @@
-import {StyleSheet} from 'react-native';
-import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
-import {colors} from '../../Utils/color';
+import { StyleSheet } from 'react-native';
+import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
+import { colors } from '../../Utils/color';
 
 export default StyleSheet.create({
   chatItem: {
     flexDirection: 'row',
-    width: widthPixel(345),
+    width: "100%",
     height: heightPixel(85),
     padding: 12,
     borderRadius: widthPixel(15),
     backgroundColor: '#fff',
     marginTop: vh * 2,
+    alignItems: "center"
   },
   avatar: {
     width: widthPixel(56),
     height: heightPixel(56),
     borderRadius: widthPixel(26),
-    marginRight: vh * 2,
+    marginRight: widthPixel(10)
   },
   chatInfo: {
     flex: 1,
@@ -26,10 +27,7 @@ export default StyleSheet.create({
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginRight: vh,
-  },
-  name: {
-    color: '#333',
+    alignItems: "center"
   },
   time: {
     color: '#8A8A8F',
@@ -40,23 +38,17 @@ export default StyleSheet.create({
     marginTop: 4,
   },
   message: {
-    color: '#8A8A8F',
-    flex: 1,
-    fontSize: 13,
+    color: colors.lightestGray,
   },
   unreadBadge: {
     backgroundColor: colors.orange,
     borderRadius: widthPixel(18 / 2),
     height: heightPixel(18),
     width: widthPixel(18),
-    marginRight: vh,
-    alignSelf: 'center',
+    justifyContent: "center",
+    alignItems: "center"
   },
   unreadText: {
     color: '#fff',
-    fontSize: 10,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    marginTop: heightPixel(3),
   },
 });

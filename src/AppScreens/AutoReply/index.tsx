@@ -77,7 +77,7 @@ const AutoReply = () => {
       <DialogBox
         visible={isDialogVisible}
         onClose={() => setDialogVisible(false)}
-        heading="Success"
+        heading="Successful"
         subheading="Auto reply saved successfully!!"
         status="correct"
       />

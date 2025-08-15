@@ -1,12 +1,14 @@
-import {useState} from 'react';
-import {View} from 'react-native';
+import { useState } from 'react';
+import { View } from 'react-native';
 import Header from '../../Components/Header';
-import {OptionSelection} from '../../Components/LanguageSelection';
+import { OptionSelection } from '../../Components/LanguageSelection';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
-import {vh} from '../../Utils/helpers';
+import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 import Button from '../../Components/Button';
-import {navigate} from '../../Utils/navigation';
+import { navigate } from '../../Utils/navigation';
 import { HabitsSelection } from '../../Components/HabitsSelection';
+import InputField from '../../Components/InputField';
+import { colors } from '../../Utils/color';
 
 const LifeStyleScreen = () => {
   const [selectedDrink, setSelectedDrink] = useState<Record<string, boolean>>(
@@ -38,10 +40,10 @@ const LifeStyleScreen = () => {
   ];
 
   return (
-    <AppWrapper scroll contentContainerStyle={{paddingTop: '2%'}}>
+    <AppWrapper scroll contentContainerStyle={{ paddingTop: '2%' }}>
       <Header heading="Let's Talk About Lifestyle Habits" headingSize={28} />
 
-      <View style={{marginBottom: vh}}>
+      <View style={{ marginBottom: vh }}>
         <HabitsSelection
           data={drinkOptions}
           title="Do you drink?"
@@ -49,7 +51,7 @@ const LifeStyleScreen = () => {
         />
       </View>
 
-      <View style={{marginBottom: vh}}>
+      <View style={{ marginBottom: vh }}>
         <HabitsSelection
           data={cigaretteOptions}
           title="Do you smoke cigarettes?"
@@ -57,7 +59,7 @@ const LifeStyleScreen = () => {
         />
       </View>
 
-      <View style={{marginBottom: vh}}>
+      <View style={{ marginBottom: vh }}>
         <HabitsSelection
           data={weedOptions}
           title="Do you smoke weed?"
@@ -65,7 +67,7 @@ const LifeStyleScreen = () => {
         />
       </View>
 
-      <View style={{marginBottom: vh}}>
+      <View style={{ marginBottom: vh }}>
         <HabitsSelection
           data={exerciseOptions}
           title="Do you exercise?"
@@ -73,13 +75,28 @@ const LifeStyleScreen = () => {
         />
       </View>
 
-      <View style={{marginBottom: vh}}>
-          <HabitsSelection
+      <View style={{ marginBottom: vh }}>
+        <HabitsSelection
           data={petOptions}
           title="Do you have any pets?"
           onChange={setSelectedPets}
         />
       </View>
+
+      <InputField
+        returnKeyType="next"
+        name="others"
+        label="Others"
+        placeholder="Write here"
+        placeholderTextColor={colors.darkBlue}
+        required
+        multiline
+        textInputContainerStyle={{
+          height: heightPixel(202),
+          width: widthPixel(343),
+          borderRadius: widthPixel(10),
+        }}
+      />
       <Button
         text="Next"
         onPress={() => {

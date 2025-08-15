@@ -37,7 +37,7 @@ const DrawerWrapper: FC<IDrawerWrapper> = ({ children }) => {
     })
 
     return (
-        <View style={{ flex: 1, backgroundColor:'rgba(195, 232, 255, 1)' }}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(195, 232, 255, 1)' }}>
             <Animated.View style={[animateStyle, {
                 flex: 1, overflow: 'hidden', borderWidth: 1, borderColor: colors.primary,
                 // borderRadius: 10
