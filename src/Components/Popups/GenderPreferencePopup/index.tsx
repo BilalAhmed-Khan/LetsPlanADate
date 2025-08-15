@@ -4,7 +4,7 @@ import { Image, Modal, Switch, TouchableOpacity, View } from 'react-native';
 import { images } from '../../../Assets/Images';
 import { IDialoxgBox, IFilterValueSelectionPopup } from '../../../Interfaces';
 import { colors } from '../../../Utils/color';
-import { heightPixel, vh, widthPixel } from '../../../Utils/helpers';
+import { heightPixel, vh, vw, widthPixel } from '../../../Utils/helpers';
 import Buttonmodal from '../../Buttonmodal';
 import Row from '../../Row';
 import Text from '../../Text';
@@ -14,6 +14,8 @@ import { OptionSelection } from '../../LanguageSelection';
 import { childrenOptions } from '../../../Utils/data';
 import { OptionsSelectionFilter } from '../../OptionsSelectionFilter';
 import AppleToggle from '../../AppleToggle';
+import Button from '../../Button';
+import { navigate } from '../../../Utils/navigation';
 
 export const GenderPreferencePopup: FC<IFilterValueSelectionPopup> = ({
     visible,
@@ -68,10 +70,19 @@ export const GenderPreferencePopup: FC<IFilterValueSelectionPopup> = ({
                                 paddingHorizontal: 0,
                             }}
                             length={options?.length}
+                            onChange={()=> console.log("fsddfs")}
+                        />
+
+                        <Button
+                            text="Next"
+                            onPress={() => {
+                                 navigate('DistancePrefernce');
+                            }}
+                            style={{width: vw * 30}}
                         />
 
 
-                        <View style={styles.lastContainer}>
+                        {/* <View style={styles.lastContainer}>
 
                             <Switch
                                 value={notifications}
@@ -89,7 +100,7 @@ export const GenderPreferencePopup: FC<IFilterValueSelectionPopup> = ({
                                 Show Other People If I Run Out
                             </Text>
 
-                        </View>
+                        </View> */}
                     </View>
 
 

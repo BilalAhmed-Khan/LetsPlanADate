@@ -8,6 +8,7 @@ import { vh } from '../../Utils/helpers';
 import Button from '../../Components/Button';
 import { navigate } from '../../Utils/navigation';
 import { GenderPreferencePopup } from '../../Components/Popups/GenderPreferencePopup';
+import { genderPreferenceOptions } from '../../Utils/data';
 
 const GenderPreference = () => {
   const [selectedGender, setSelectedGender] = useState<
@@ -52,7 +53,7 @@ const GenderPreference = () => {
         heading={'Add More about gender preference'}
         subheading="James Harper has been unmatched successfully!"
         onClose={() => setSelectedFilter(false)}
-        // options={optionsss}
+        options={genderPreferenceOptions}
       />
     </>
   );
