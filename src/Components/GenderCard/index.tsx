@@ -5,7 +5,7 @@ import Text from '../Text';
 import {images} from '../../Assets/Images';
 import {ToggleButton} from '../ToggleButton';
 
-type Gender = 'man' | 'woman' | 'nonbinary';
+type Gender = 'men' | 'women' | 'nonbinary';
 
 interface GenderOption {
   label: string;
@@ -19,8 +19,8 @@ interface GenderOption {
 
 const genderOptions: GenderOption[] = [
   {
-    label: 'Man',
-    value: 'man',
+    label: 'Men',
+    value: 'men',
     image: images.icons.man,
     icon: images.icons.manarrow,
     color: '#D1E9FF',
@@ -28,8 +28,8 @@ const genderOptions: GenderOption[] = [
     iconBackgroundColor: '#22689E',
   },
   {
-    label: 'Woman',
-    value: 'woman',
+    label: 'Women',
+    value: 'women',
     image: images.icons.woman,
     icon: images.icons.womanarrow,
     color: '#FFE2E5',

@@ -11,13 +11,13 @@ import Text from '../../Text';
 import { styles } from './styles';
 import LinearGradient from 'react-native-linear-gradient';
 import Button from '../../Button';
-import { assets } from '../../../../react-native.config';
 import { childrenOptions, cigarettesSmokingOptions, communicationStyleOptions, drinkingOptions, educationOptions, exerciseOptions, filtersOptionss, hobbiesOptions, loveLanguageOptions, occupationOptions, petsOptions, politicalViewsOptions, religionOptions, weedSmokingOptions, whatMakesThemOptions, zodiacSignOptions } from '../../../Utils/data';
 import FiltersOption from '../../FiltersOption';
 import { FilterValueSelectionPopup } from '../FilterValueSelectionPopup';
-import Slider from '../../DistanceSliderr';
 import DistanceSliderr from '../../DistanceSliderr';
-import AgeRangeSliderCommunity from '../../AgeBetweenSlider';
+
+import PreciseRangeSlider from '../../../Components/AgeSlider';
+import AgeBetweenSlider from '../../AgeBetweenSlider';
 
 export const FiltersPopup: FC<IFiltersPopup> = ({
     visible,
@@ -55,6 +55,7 @@ export const FiltersPopup: FC<IFiltersPopup> = ({
                     blurType="light"
                     blurAmount={10}
                     reducedTransparencyFallbackColor="white"
+                     pointerEvents="none" 
                 />
                 <View style={styles.modalContainer}>
                     <LinearGradient colors={['#FFF', '#C3E8FF']} style={styles.dialogContainer}>
@@ -122,6 +123,53 @@ export const FiltersPopup: FC<IFiltersPopup> = ({
                         {
                             basic &&
                             <>
+                                <View style={styles.secondContainer}>
+                                    <Text weight='medium' size={18}
+                                        style={styles.genderlabel}
+                                    >Gender</Text>
+                                    <View style={styles.buttonsParentContainer}>
+
+                                        <TouchableOpacity style={[styles.buttonContainer, { borderColor: male ? colors.darkPink : colors.gray }]}
+                                            onPress={() => {
+                                                setMale(true)
+                                                setFemale(false)
+                                                setNonBinary(false)
+                                            }}>
+                                            <Image source={images.icons.maleicon} style={styles.maleicon} tintColor={male ? colors.darkPink : colors.gray} />
+                                            <Text weight='regular' size={12} style={[styles.heading, { color: male ? colors.darkPink : colors.gray }]}>
+                                                Male
+                                            </Text>
+
+                                        </TouchableOpacity>
+
+                                        <TouchableOpacity style={[styles.buttonContainer, { borderColor: female ? colors.darkPink : colors.gray }]}
+                                            onPress={() => {
+                                                setMale(false)
+                                                setFemale(true)
+                                                setNonBinary(false)
+                                            }}>
+                                            <Image source={images.icons.femaleicon} style={styles.femaleicon} tintColor={female ? colors.darkPink : colors.gray} />
+                                            <Text weight='regular' size={12} style={[styles.heading, { color: female ? colors.darkPink : colors.gray }]}>
+                                                Female
+                                            </Text>
+
+                                        </TouchableOpacity>
+
+                                    </View>
+
+                                    <TouchableOpacity style={[styles.buttonContainer, { borderColor: nonBinary ? colors.darkPink : colors.gray, alignSelf: 'center', marginVertical: vh * 2 }]}
+                                        onPress={() => {
+                                            setMale(false)
+                                            setFemale(false)
+                                            setNonBinary(true)
+                                        }}>
+                                        <Image source={images.icons.nonbinaryicon} style={styles.nonbinaryicon} tintColor={nonBinary ? colors.darkPink : colors.gray} />
+                                        <Text weight='regular' size={12} style={[styles.heading, { color: nonBinary ? colors.darkPink : colors.gray }]}>
+                                            Non Binary
+                                        </Text>
+
+                                    </TouchableOpacity>
+                                </View>
                                 <View style={{ paddingHorizontal: 16, marginTop: 12 }}>
                                     <DistanceSliderr
                                         value={distance}
@@ -133,53 +181,12 @@ export const FiltersPopup: FC<IFiltersPopup> = ({
                                     />
                                 </View>
 
+                                {/* <PreciseRangeSlider
+                                 /> */}
+
                                 <View style={{ paddingHorizontal: 16, marginTop: 12 }}>
-
-                                    <AgeRangeSliderCommunity onChange={()=> console.log("dsgg")} />
+                                    <AgeBetweenSlider/>
                                 </View>
-
-                                <View style={styles.buttonsParentContainer}>
-
-                                    <TouchableOpacity style={[styles.buttonContainer, { borderColor: male ? colors.darkPink : colors.gray }]}
-                                        onPress={() => {
-                                            setMale(true)
-                                            setFemale(false)
-                                            setNonBinary(false)
-                                        }}>
-                                        <Image source={images.icons.maleicon} style={styles.maleicon} tintColor={male ? colors.darkPink : colors.gray} />
-                                        <Text weight='regular' size={12} style={[styles.heading, { color: male ? colors.darkPink : colors.gray }]}>
-                                            Male
-                                        </Text>
-
-                                    </TouchableOpacity>
-
-                                    <TouchableOpacity style={[styles.buttonContainer, { borderColor: female ? colors.darkPink : colors.gray }]}
-                                        onPress={() => {
-                                            setMale(false)
-                                            setFemale(true)
-                                            setNonBinary(false)
-                                        }}>
-                                        <Image source={images.icons.femaleicon} style={styles.femaleicon} tintColor={female ? colors.darkPink : colors.gray} />
-                                        <Text weight='regular' size={12} style={[styles.heading, { color: female ? colors.darkPink : colors.gray }]}>
-                                            Female
-                                        </Text>
-
-                                    </TouchableOpacity>
-
-                                </View>
-
-                                <TouchableOpacity style={[styles.buttonContainer, { borderColor: nonBinary ? colors.darkPink : colors.gray, alignSelf: 'center', marginVertical: vh * 2 }]}
-                                    onPress={() => {
-                                        setMale(false)
-                                        setFemale(false)
-                                        setNonBinary(true)
-                                    }}>
-                                    <Image source={images.icons.nonbinaryicon} style={styles.nonbinaryicon} tintColor={nonBinary ? colors.darkPink : colors.gray} />
-                                    <Text weight='regular' size={12} style={[styles.heading, { color: nonBinary ? colors.darkPink : colors.gray }]}>
-                                        Non Binary
-                                    </Text>
-
-                                </TouchableOpacity>
                             </>
                         }
 
@@ -188,14 +195,14 @@ export const FiltersPopup: FC<IFiltersPopup> = ({
                         <Button
                             text="Apply"
                             style={{ width: '100%', marginTop: heightPixel(20), backgroundColor: colors.orange }}
-                            onPress={() => console.log("ggg")}
+                            onPress={onClose}
                             rightIcon={false}
                         />
 
                         <Button
                             text="Clear"
                             style={{ marginTop: heightPixel(5) }}
-                            onPress={() => console.log("ggg")}
+                            onPress={onClose}
                             rightIcon={false}
                             secondary
                         />

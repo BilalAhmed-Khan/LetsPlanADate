@@ -98,7 +98,7 @@ const DrawerNavigator: FC = () => {
           </DrawerWrapper>
         )}
       </Drawer.Screen>
-      <Drawer.Screen
+      {/* <Drawer.Screen
         name="Notifications"
         options={{ title: 'Notifications' }}
       >
@@ -107,7 +107,7 @@ const DrawerNavigator: FC = () => {
             <Notifications {...props} />
           </DrawerWrapper>
         )}
-      </Drawer.Screen>
+      </Drawer.Screen> */}
     </Drawer.Navigator>
   );
 };

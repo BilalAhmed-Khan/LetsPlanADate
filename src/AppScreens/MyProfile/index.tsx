@@ -92,7 +92,7 @@ const MyProfile = () => {
             </Row>
             <Text size={15} family="PlusJakartaSans" weight="semibold" style={styles.label}>Language:</Text>
             <Text style={styles.value}>English</Text>
-            <TouchableOpacity style={styles.buyButton}>
+            <TouchableOpacity style={styles.buyButton} onPress={()=> navigate("CoinStoreStack")}>
               <Text style={styles.buyButtonText}>Buy Coins</Text>
             </TouchableOpacity>
           </View>

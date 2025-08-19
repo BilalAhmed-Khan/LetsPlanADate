@@ -24,7 +24,7 @@ const AutoReply = () => {
       <InputField
         returnKeyType="next"
         name="reply"
-        label="Create your own reply :"
+        label="Create Your Own Reply :"
         placeholder="Write here"
         placeholderTextColor={colors.darkBlue}
         multiline
@@ -39,9 +39,9 @@ const AutoReply = () => {
           Choose Auto reply:
         </Text>
 
-        <Row>
+        <Row style={{}}>
           <CircleToggle />
-          <View style={styles.whitecontainer}>
+          <View style={[styles.whitecontainer]}>
             <Text size={11} style={styles.border} weight="semibold">
             Hi! Thanks for accepting my request..
             </Text>

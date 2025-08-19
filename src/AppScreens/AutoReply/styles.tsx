@@ -1,6 +1,6 @@
-import {StyleSheet} from 'react-native';
-import {heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
-import {colors} from '../../Utils/color';
+import { StyleSheet } from 'react-native';
+import { heightPixel, vh, vw, widthPixel } from '../../Utils/helpers';
+import { colors } from '../../Utils/color';
 
 export const styles = StyleSheet.create({
   container: {
@@ -188,13 +188,20 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.secondary,
     borderRadius: widthPixel(13.21),
     borderTopLeftRadius: widthPixel(1),
+    justifyContent: 'center',
+    // alignSelf:'flex-end',
+    paddingHorizontal: vw * 4,
+    // textAlign:'left'
+    // paddingVertical: vh * 1
+
   },
   border: {
-    marginTop: heightPixel(5),
+    // marginTop: heightPixel(5),
     // marginLeft: widthPixel(5),
     // width: '60%',
-    textAlign: 'center',
+    // textAlign: 'center',
+    textAlign: 'left',
     alignSelf: 'center',
-    gap: heightPixel(15),
+    // gap: heightPixel(15),
   },
 });

@@ -78,11 +78,13 @@ const ReferAFriend = () => {
               borderRadius: widthPixel(25),
               justifyContent: 'center',
               alignItems: 'center',
-              marginLeft: widthPixel(10),
-              padding: 0,
+              // marginLeft: widthPixel(10),
+              // padding: 0,
             }}
             textStyle={{
-              marginRight: 0,
+              height: '100%',
+              width: '100%'
+              // marginRight: 0,
             }}
             onPress={() => { }}
           />

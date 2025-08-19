@@ -127,7 +127,17 @@ export const styles = StyleSheet.create({
 
     },
     buttonsParentContainer:{
-        flexDirection: 'row', justifyContent: 'space-around' , marginTop: vh * 4
+        flexDirection: 'row', 
+        justifyContent: 'space-around' , 
+        marginTop: vh * 2
+    },
+    secondContainer:{
+        marginTop: vh * 1,
+        paddingHorizontal: 16
+
+    },
+    genderlabel:{
+
     }
 
 

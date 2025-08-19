@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.JosefinSans.semibold,
     fontWeight: '600',
     alignSelf: 'center',
-    paddingTop: heightPixel(3),
+    // paddingTop: heightPixel(3),
   },
   required: {
     color: colors.orange,

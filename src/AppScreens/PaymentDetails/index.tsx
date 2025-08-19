@@ -17,6 +17,10 @@ import AppNavigator from '../../Navigation/AppNavigator';
 const PaymentDetails = ({ route }: { route: any }) => {
   const [isDialogVisible, setDialogVisible] = useState(false);
 
+  const [boostSuccessful, setBoostSuccessful] = useState(false);
+
+   const { boost } = route?.params ?? {};
+
   const handlepayment = () => {
     setDialogVisible(true);
   };
@@ -32,7 +36,7 @@ const PaymentDetails = ({ route }: { route: any }) => {
         <AppWrapper scroll contentContainerStyle={{ paddingTop: '2%' }}>
 
           <Text size={15} family="PlusJakartaSans" weight='medium' style={styles.sub}>
-            Enter your credit card details to proceed with payment
+            Enter your credit/debit card details to proceed with payment
           </Text>
           <Text family="JosefinSans" weight="bold" size={20}>
             Billing Price: 0.00
@@ -66,7 +70,14 @@ const PaymentDetails = ({ route }: { route: any }) => {
           <Button
             text="Pay Now"
             onPress={() => {
-              handlepayment();
+              if (boost) {
+                setBoostSuccessful(true)
+
+              }
+              else {
+                handlepayment();
+              }
+              // handlepayment();
             }}
           />
           <TouchableOpacity
@@ -87,6 +98,30 @@ const PaymentDetails = ({ route }: { route: any }) => {
             heading="Successful"
             subheading="Payment successfully made!"
             status="correct"
+          />
+
+
+          <DialogBox
+            visible={boostSuccessful}
+            status="correct"
+            heading="Boost Successful"
+            subheading="Your profile is now on Boost!"
+            onClose={() => setBoostSuccessful(false)}
+            button={[
+              {
+                text: 'Ok',
+                onPress: () => {
+                  setBoostSuccessful(false);
+                  // navigate('Setting');
+                  navigate('DrawerNavigation', {
+                    screen: 'BottomNavigation',
+                    params: {
+                      screen: 'SettingsStack',
+                    },
+                  });
+                },
+              },
+            ]}
           />
         </AppWrapper>
       )}

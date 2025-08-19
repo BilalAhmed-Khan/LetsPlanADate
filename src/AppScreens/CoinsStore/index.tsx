@@ -28,7 +28,9 @@ const CoinsStore = () => {
           <CoinsCard
             text={item.text}
             buttontext={item.buttonText}
-            onPress={() => navigate('PaymentDetails', { coins: item.text })}
+            // onPress={() => navigate('PaymentDetails', { coins: item.text })}
+            onPress={() => navigate('PaymentDetails')}
+
           />
         )}
         contentContainerStyle={{ paddingBottom: 20 }}

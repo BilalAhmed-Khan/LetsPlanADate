@@ -39,6 +39,7 @@ const GenderScreen = () => {
         subheading="James Harper has been unmatched successfully!"
         onClose={() => setSelectedFilter(false)}
         options={genderPreferenceOptions}
+        onNext={()=> navigate('DistancePrefernce')}
       />
     </>
   );

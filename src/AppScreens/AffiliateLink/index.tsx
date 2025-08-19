@@ -23,10 +23,10 @@ const AffiliateLink = () => {
         <Text style={styles.text3} size={16}>
           Affiliate Code: <Text style={styles.italicText} size={16}>abcf5678</Text>
         </Text>
-        <Text size={22} style={{ marginTop: heightPixel(10) }}>
+        <Text size={22} style={{ marginTop: heightPixel(25) }}>
           Commission
         </Text>
-        <Text size={16} style={styles.text3}>
+        <Text size={16} style={styles.textprice}>
           $5 per subscription
         </Text>
       </View>

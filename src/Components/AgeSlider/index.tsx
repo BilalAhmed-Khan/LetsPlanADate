@@ -1,7 +1,7 @@
-import React, {useState, useCallback} from 'react';
-import {View, Text, StyleSheet} from 'react-native';
+import React, { useState, useCallback } from 'react';
+import { View, Text, StyleSheet } from 'react-native';
 import RangeSlider from 'rn-range-slider';
-import { heightPixel, widthPixel } from '../../Utils/helpers';
+import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 
 const AgeSlider = () => {
   const [minAge, setMinAge] = useState(25);
@@ -17,15 +17,15 @@ const AgeSlider = () => {
   const renderRailSelected = () => <View style={styles.railSelected} />;
   const renderNotch = () => <View style={styles.notch} />;
 
-  const scaleValues = Array.from({length: 9}, (_, i) => 18 + i * 10); // 18, 28, ..., 98
+  const scaleValues = Array.from({ length: 9 }, (_, i) => 18 + i * 10); // 18, 28, ..., 98
 
   return (
     <View style={styles.wrapper}>
-      <View style={styles.labelContainer}>
+      {/* <View style={styles.labelContainer}>
         <Text style={styles.labelText}>
           {minAge} - {maxAge} years old
         </Text>
-      </View>
+      </View> */}
 
       <View style={styles.sliderContainer}>
         <RangeSlider
@@ -35,11 +35,29 @@ const AgeSlider = () => {
           step={1}
           low={minAge}
           high={maxAge}
-          floatingLabel={false}
+          // floatingLabel={false}
+          floatingLabel={true}
           renderThumb={renderThumb}
           renderRail={() => <View style={{ height: heightPixel(6), borderRadius: 3, backgroundColor: '#98cff7', flex: 1 }} />}
           renderRailSelected={() => <View style={{ height: heightPixel(6), borderRadius: 3, backgroundColor: '#307ECC', flex: 1 }} />}
-          renderNotch={renderNotch}
+          // renderNotch={renderNotch}
+          renderNotch={() => null}
+          // renderLabel={(value: number) => (
+          //   <View
+          //     style={{
+          //       alignItems: 'center',
+          //       justifyContent: 'center',
+          //       padding: 2,
+          //       backgroundColor: 'white',
+          //       borderRadius: 6,
+          //       elevation: 2, // shadow for Android
+          //     }}
+          //   >
+          //     <Text style={{ color: '#000', fontSize: 12, fontWeight: '600' }}>
+          //       {value}
+          //     </Text>
+          //   </View>
+          // )}
           onValueChanged={handleValueChange}
         />
 
@@ -49,7 +67,7 @@ const AgeSlider = () => {
               key={val}
               style={[
                 styles.tickItem,
-                {left: `${((val - 18) / (99 - 18)) * 100}%`},
+                { left: `${((val - 18) / (99 - 18)) * 100}%` },
               ]}>
               <View style={styles.tick} />
               <Text style={styles.tickLabel}>{val}</Text>
@@ -92,7 +110,7 @@ const styles = StyleSheet.create({
   rail: {
     height: 6,
     backgroundColor: '#98cff7',
-    borderRadius: 2,  
+    borderRadius: 2,
   },
   railSelected: {
     height: 4,
@@ -102,7 +120,7 @@ const styles = StyleSheet.create({
   thumb: {
     width: widthPixel(20),
     height: heightPixel(20),
-    borderRadius: widthPixel(20/2),
+    borderRadius: widthPixel(20 / 2),
     backgroundColor: '#fff',
   },
   notch: {
@@ -122,7 +140,7 @@ const styles = StyleSheet.create({
   tickItem: {
     position: 'absolute',
     alignItems: 'center',
-    transform: [{translateX: -6}],
+    transform: [{ translateX: -6 }],
   },
   tick: {
     width: 2,

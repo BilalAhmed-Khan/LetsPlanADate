@@ -31,7 +31,7 @@ export const styles = StyleSheet.create({
   textStyle: {
     fontSize: vh * 1.8,
     color: 'white',
-    marginRight: vw * 3,
+    // marginRight: vw * 3,
     borderColor: colors.orange,
   },
   secondary_style: {

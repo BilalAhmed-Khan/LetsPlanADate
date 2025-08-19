@@ -92,7 +92,7 @@ const OptionsScreen = () => {
       </View>
       <View style={{ marginTop: vh * 2 }}>
         <RadioButtonGroup
-          question="What's your highest education level"
+          question="What's your highest education level?"
           options={[
             'High school',
             'Some college',

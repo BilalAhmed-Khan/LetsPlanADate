@@ -165,7 +165,7 @@ const HobbiesScreen = () => {
   ];
 
   const COMMUNITY_OPTIONS = [
-    'Meetup Groups',
+    'Meetup groups',
     'Charity work',
     'Networking',
     'Organizing events',

@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 import Text from '../Text';
 import Row from '../Row';
 import { colors } from '../../Utils/color';
+import { DialogBox } from '../Popups/DialogBox';
 
 const blockedUsers = [
   { id: 1, name: 'Eva Thomson', status: "Block" },
@@ -14,45 +15,95 @@ const blockedUsers = [
 ];
 
 const BlockedUserTable = () => {
+
+  const [unblock, setUnblock] = useState(false)
+  const [unblockSuccessful, setUnblockSuccessful] = useState(false)
+  const [selectedUserName, setSelectedUserName] = useState('')
+
   const handleUnblock = (id: number) => {
     console.log(`Unblock user with ID: ${id}`);
   };
 
   return (
-    <View style={styles.table}>
-      <Row style={{ backgroundColor: colors.secondary, marginVertical: 0, paddingVertical: heightPixel(12), borderBottomWidth: 1, borderColor: '#999999' }}>
-        <View style={{ flex: 0.15, alignItems: "center" }}>
-          <Text weight='semibold' family='PlusJakartaSans'>#</Text>
-        </View>
-        <View style={{ flex: 0.35 }}>
-          <Text weight='semibold' family='PlusJakartaSans'>Username</Text>
-        </View>
-        <View style={{ flex: 0.25 }}>
-          <Text weight='semibold' family='PlusJakartaSans'>Status</Text>
-        </View>
-        <View style={{ flex: 0.25 }}>
-          <Text weight='semibold' family='PlusJakartaSans'>Wants to</Text>
-        </View>
-      </Row>
-      {
-        blockedUsers?.map((item, index) => (
-          <Row style={{ marginVertical: 0, paddingVertical: heightPixel(12), borderBottomWidth: index < blockedUsers.length - 1 ? 1 : 0, borderColor: '#999999' }}>
-            <View style={{ flex: 0.15, alignItems: "center" }}>
-              <Text weight='semibold' size={16}>{index + 1}</Text>
-            </View>
-            <View style={{ flex: 0.35 }}>
-              <Text lines={1} >{item.name}</Text>
-            </View>
-            <View style={{ flex: 0.25 }}>
-              <Text style={{ color: colors.purple }} family='PlusJakartaSans' weight='semibold' size={12}>{item.status}</Text>
-            </View>
-            <View style={{ flex: 0.25 }}>
-              <Text style={{ color: colors.purple, textDecorationLine: "underline" }} family='PlusJakartaSans' weight='semibold' size={12}>Unblock</Text>
-            </View>
-          </Row >
-        ))
-      }
-    </View >
+    <>
+      <View style={styles.table}>
+        <Row style={{ backgroundColor: colors.secondary, marginVertical: 0, paddingVertical: heightPixel(12), borderBottomWidth: 1, borderColor: '#999999' }}>
+          <View style={{ flex: 0.15, alignItems: "center" }}>
+            <Text weight='semibold' family='PlusJakartaSans'>#</Text>
+          </View>
+          <View style={{ flex: 0.35 }}>
+            <Text weight='semibold' family='PlusJakartaSans'>Username</Text>
+          </View>
+          <View style={{ flex: 0.25 }}>
+            <Text weight='semibold' family='PlusJakartaSans'>Status</Text>
+          </View>
+          <View style={{ flex: 0.25 }}>
+            <Text weight='semibold' family='PlusJakartaSans'>Wants to</Text>
+          </View>
+        </Row>
+        {
+          blockedUsers?.map((item, index) => (
+            <Row style={{ marginVertical: 0, paddingVertical: heightPixel(12), borderBottomWidth: index < blockedUsers.length - 1 ? 1 : 0, borderColor: '#999999' }}>
+              <View style={{ flex: 0.15, alignItems: "center" }}>
+                <Text weight='semibold' size={16}>{index + 1}</Text>
+              </View>
+              <View style={{ flex: 0.35 }}>
+                <Text lines={1} >{item.name}</Text>
+              </View>
+              <View style={{ flex: 0.25 }}>
+                <Text style={{ color: colors.purple }} family='PlusJakartaSans' weight='semibold' size={12}>{item.status}</Text>
+              </View>
+              <View style={{ flex: 0.25 }}>
+                <TouchableOpacity onPress={() => {
+                  setUnblock(true)
+                  setSelectedUserName(item.name)
+                }}>
+                  <Text style={{ color: colors.purple, textDecorationLine: "underline" }} family='PlusJakartaSans' weight='semibold' size={12}>Unblock</Text>
+                </TouchableOpacity>
+              </View>
+            </Row >
+          ))
+        }
+      </View >
+
+      <DialogBox
+        visible={unblock}
+        heading='Unblock'
+        status="warning"
+        subheading="Are you sure you want to unblock this user?"
+        onClose={() => setUnblock(false)}
+        button={[
+          {
+            text: 'Yes',
+            onPress: () => {
+              setUnblock(false);
+              setUnblockSuccessful(true);
+            }
+          },
+          {
+            text: 'No',
+            onPress: () => setUnblock(false),
+          },
+        ]}
+      />
+
+      <DialogBox
+        visible={unblockSuccessful}
+        heading='Unblock Successful'
+        status="correct"
+        subheading={`${selectedUserName} unblocked successfully`}
+        onClose={() => setUnblockSuccessful(false)}
+        button={[
+          {
+            text: 'Ok',
+            onPress: () => {
+              setUnblockSuccessful(false);
+              // setWatchSuccessDialogVisible(true);
+            }
+          }
+        ]}
+      />
+    </>
   )
 
   return (

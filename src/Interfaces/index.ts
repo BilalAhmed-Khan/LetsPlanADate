@@ -95,6 +95,7 @@ export interface IFilterValueSelectionPopup {
   heading?: string;
   subheading: string;
   status?: 'correct' | 'upload' | 'warning';
+  onNext?:()=> void;
 }
 
 export interface IDialoxgBox {

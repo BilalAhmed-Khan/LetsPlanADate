@@ -5,8 +5,9 @@ import {
   TouchableOpacity,
   GestureResponderEvent,
 } from 'react-native';
-import {styles} from './styles';
+import { styles } from './styles';
 import Text from '../Text';
+import { colors } from '../../Utils/color';
 
 interface RelationshipCardProps {
   source: any;
@@ -16,6 +17,7 @@ interface RelationshipCardProps {
   pictureBorder?: string;
   imageBackColor?: string;
   onPress?: (event: GestureResponderEvent) => void;
+  selected?: boolean;
 }
 
 const RelationshipCard: React.FC<RelationshipCardProps> = ({
@@ -26,6 +28,7 @@ const RelationshipCard: React.FC<RelationshipCardProps> = ({
   imageBackColor,
   pictureBorder,
   onPress,
+  selected,
 }) => {
   return (
     <TouchableOpacity
@@ -34,8 +37,11 @@ const RelationshipCard: React.FC<RelationshipCardProps> = ({
       style={[
         styles.container,
         {
+          // backgroundColor: containerBgColor,
+          // borderColor: conatainerBorder,
           backgroundColor: containerBgColor,
-          borderColor: conatainerBorder,
+          borderColor: selected ? colors.purple : conatainerBorder, // bold border when selected
+          borderWidth: selected ? 2 : 1,
         },
       ]}>
       <Image

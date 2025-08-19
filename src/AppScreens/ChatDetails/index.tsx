@@ -430,7 +430,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
           {
             text: 'Yes',
             onPress: () => {
-              setReasonBoxVisible(true);
+              setRemoveAccessSuccessDialogVisible(true)
               setRemoveAccessDialogVisible(false);
             }
           },
@@ -438,7 +438,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
             text: 'No',
             onPress: () => {
               setRemoveAccessDialogVisible(false);
-              setReasonBoxVisible(false);
+              // setReasonBoxVisible(false);
             },
           },
         ]}

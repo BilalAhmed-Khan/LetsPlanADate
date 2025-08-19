@@ -25,6 +25,7 @@ export const GenderPreferencePopup: FC<IFilterValueSelectionPopup> = ({
     subheading,
     status = 'correct',
     options,
+    onNext
 }) => {
 
     const [notifications, setNotifications] = useState(false)
@@ -75,9 +76,7 @@ export const GenderPreferencePopup: FC<IFilterValueSelectionPopup> = ({
 
                         <Button
                             text="Next"
-                            onPress={() => {
-                                 navigate('DistancePrefernce');
-                            }}
+                            onPress={onNext}
                             style={{width: vw * 30}}
                         />
 

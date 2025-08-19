@@ -188,7 +188,13 @@ const Setting = () => {
         button={[
           {
             text: 'Yes',
-            onPress: () => setVisibleModal('BoostSuccess'),
+            onPress: () => {
+              // setVisibleModal('BoostSuccess')
+              navigate("PaymentDetails", {boost: true})
+
+            }
+              // setVisibleModal('BoostSuccess'),
+            
           },
           {
             text: 'No',

@@ -69,7 +69,8 @@ export const styles = StyleSheet.create({
     lineHeight: 22,
   },
   text3: {
-    paddingTop: heightPixel(20),
+    // paddingTop: heightPixel(20),
+    paddingTop: heightPixel(23),
   },
   infoRow: {
     width: '100%',
@@ -208,4 +209,7 @@ export const styles = StyleSheet.create({
   
 
   },
+  textprice:{
+    marginTop: heightPixel(7)
+  }
 });

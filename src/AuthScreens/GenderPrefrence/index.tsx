@@ -42,8 +42,8 @@ const GenderPreference = () => {
         <Button
           text="Next"
           onPress={() => {
-            // setSelectedFilter(true)
-            navigate('PrimaryLocation');
+            setSelectedFilter(true)
+            // navigate('PrimaryLocation');
           }}
         />
       </AppWrapper>
@@ -54,6 +54,7 @@ const GenderPreference = () => {
         subheading="James Harper has been unmatched successfully!"
         onClose={() => setSelectedFilter(false)}
         options={genderPreferenceOptions}
+        onNext={()=> navigate('PrimaryLocation')}
       />
     </>
   );
