@@ -28,7 +28,7 @@ const SubscriptionFeature = () => {
 
   return (
     <AppWrapper scroll >
-      <Row style={{ gap: widthPixel(8), marginBottom: heightPixel(16) }}>
+      <Row style={{ gap: widthPixel(8), marginTop: 0, marginBottom: heightPixel(16) }}>
         <Button
           text="Likes Me"
           onPress={() => { }}

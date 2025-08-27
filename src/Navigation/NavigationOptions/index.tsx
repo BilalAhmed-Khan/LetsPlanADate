@@ -59,7 +59,7 @@ const routes = [
   {
     route_name: 'ReferAFriend',
     title: 'Refer a Friend',
-    back: true,
+    drawer: true,
   },
   {
     route_name: 'AffiliateLink',
@@ -75,7 +75,7 @@ const routes = [
   {
     route_name: 'SubscrptionPlan',
     title: 'Subscription Plans',
-    notification: true,
+    // notification: true,
     drawer: true,
   },
   {
@@ -100,7 +100,6 @@ const routes = [
   {
     route_name: 'BlockedUser',
     title: 'Blocked Users',
-    notification: true,
     drawer: true,
   },
   {
@@ -146,7 +145,8 @@ const routes = [
   {
     route_name: 'ChatScreen',
     title: 'Chats',
-    back: true,
+    drawer: true,
+    notification: true,
   },
   {
     route_name: 'UsernameScreen',
@@ -171,7 +171,8 @@ const routes = [
   {
     route_name: 'ChatIntroduction',
     title: 'Chat',
-    back: true,
+    drawer: true,
+    notification: true,
   },
   {
     route_name: 'ReminderScreen',
@@ -206,8 +207,6 @@ const routes = [
   {
     route_name: 'OptionsScreen',
     back: true,
-    skip: true,
-    skipTo: 'HobbiesScreen',
   },
   {
     route_name: 'RelationshipScreen',
@@ -216,32 +215,22 @@ const routes = [
   {
     route_name: 'HobbiesScreen',
     back: true,
-    skip: true,
-    skipTo: 'LifeStyleScreen',
   },
   {
     route_name: 'LifeStyleScreen',
     back: true,
-    skip: true,
-    skipTo: 'RecentPictures',
   },
   {
     route_name: 'RecentPictures',
     back: true,
-    skip: true,
-    skipTo: 'AddVideos',
   },
   {
     route_name: 'AddVideos',
     back: true,
-    skip: true,
-    skipTo: 'VoiceIntroduction',
   },
   {
     route_name: 'VoiceIntroduction',
     back: true,
-    skip: true,
-    skipTo: 'VoiceRecorder',
   },
   {
     route_name: 'VoiceRecorder',
@@ -253,7 +242,7 @@ const routes = [
     route_name: 'IntroductionPlayer',
     back: true,
     recordagain: true,
-    skipTo: 'PrimaryLocation',
+    skipTo: 'VoiceIntroduction',
   },
   {
     route_name: 'PrimaryLocation',

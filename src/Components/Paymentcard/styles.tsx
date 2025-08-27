@@ -1,12 +1,11 @@
-import {StyleSheet} from 'react-native';
-import {colors} from '../../Utils/color';
-import {font, heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
-import {fonts} from '../../Assets/Fonts';
+import { StyleSheet } from 'react-native';
+import { colors } from '../../Utils/color';
+import { font, heightPixel, vh, vw, widthPixel } from '../../Utils/helpers';
+import { fonts } from '../../Assets/Fonts';
 
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    height: heightPixel(62),
     backgroundColor: colors.secondary,
     borderColor: colors.primary,
     borderWidth: heightPixel(2),
@@ -20,7 +19,10 @@ const styles = StyleSheet.create({
     marginLeft: 'auto',
   },
   image: {
+    height: heightPixel(40),
+    width: heightPixel(40),
     marginRight: widthPixel(10),
+    resizeMode: 'contain'
   },
 });
 

@@ -1,20 +1,20 @@
-import {Image, TouchableOpacity, View} from 'react-native';
+import { Image, TouchableOpacity, View } from 'react-native';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
-import {images} from '../../Assets/Images';
-import {styles} from './styles';
+import { images } from '../../Assets/Images';
+import { styles } from './styles';
 import InputField from '../../Components/InputField';
-import {colors} from '../../Utils/color';
+import { colors } from '../../Utils/color';
 import PhoneNumberTextInput from '../../Components/Phone';
-import {useState} from 'react';
+import { useState } from 'react';
 import Dropdown from '../../Components/DropDown';
 import Row from '../../Components/Row';
-import {ToggleButton} from '../../Components/ToggleButton';
+import { ToggleButton } from '../../Components/ToggleButton';
 import Text from '../../Components/Text';
 import Button from '../../Components/Button';
-import {DialogBox} from '../../Components/Popups/DialogBox';
-import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
-import {navigate} from '../../Utils/navigation';
+import { DialogBox } from '../../Components/Popups/DialogBox';
+import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
+import { navigate } from '../../Utils/navigation';
 
 const Signup = () => {
   const [isDialogVisible, setDialogVisible] = useState(false);
@@ -28,10 +28,10 @@ const Signup = () => {
   const [selectedLanguage, setLanguage] = useState<DropdownItem | null>(null);
 
   const Language: DropdownItem[] = [
-    {id: 1, title: 'English', style: {}},
-    {id: 2, title: 'French', style: {}},
-    {id: 3, title: 'Arabic', style: {}},
-    {id: 4, title: 'Turkish', style: {}},
+    { id: 1, title: 'English', style: {} },
+    { id: 2, title: 'French', style: {} },
+    { id: 3, title: 'Arabic', style: {} },
+    { id: 4, title: 'Turkish', style: {} },
   ];
 
   const handleSignUp = () => {
@@ -39,12 +39,12 @@ const Signup = () => {
   };
 
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '20%'}} scroll>
+    <AppWrapper contentContainerStyle={{ paddingTop: '20%' }} scroll>
       <Header
         heading="Sign Up"
         subheading="Enter your details to register your account"
       />
-      <View style={{alignItems: 'center', justifyContent: 'center'}}>
+      <View style={{ alignItems: 'center', justifyContent: 'center' }}>
         <TouchableOpacity>
           <Image source={images.icons.blur} style={styles.image} />
         </TouchableOpacity>
@@ -61,7 +61,12 @@ const Signup = () => {
         placeholderTextColor={colors.darkBlue}
         required
       />
-      <PhoneNumberTextInput />
+      <PhoneNumberTextInput
+        label='Phone Number'
+        onChangeText={text => { }}
+        onChangeCountry={country => { }}
+        onBlur={() => { }}
+      />
       <InputField
         returnKeyType="next"
         name="password"
@@ -82,20 +87,20 @@ const Signup = () => {
       />
       {/* <Text size={14} family="JosefinSans" weight="bold" style={styles.label}>Language</Text> */}
       <Dropdown
-      labelStyle={{marginLeft:widthPixel(35)}}
-      label="Select Language"
+        labelStyle={{ marginLeft: widthPixel(35) }}
+        label="Select Language"
         required
         items={Language}
         selectedItem={selectedLanguage}
         onItemSelect={item => setLanguage(item)}
         placeholder="Select language"
-        style={{marginRight: vh * 3,width: widthPixel(340), height:heightPixel(60)}}
+        style={{ marginRight: vh * 3, width: widthPixel(340), height: heightPixel(60) }}
       />
       <InputField
         returnKeyType="next"
         name="referalcode"
         label="Referral Code"
-        placeholder="Enter referral code (Optional)"    
+        placeholder="Enter referral code (Optional)"
         placeholderTextColor={colors.darkBlue}
       />
       <InputField
@@ -108,7 +113,7 @@ const Signup = () => {
 
       <Row justify="space-evenly">
         <View style={styles.assetStyle}>
-          <View style={{flexDirection: 'row', alignItems: 'center'}}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <ToggleButton check={check} setCheck={setCheck} />
             <TouchableOpacity>
               <Text size={13} style={styles.rememberText} family="JosefinSans">

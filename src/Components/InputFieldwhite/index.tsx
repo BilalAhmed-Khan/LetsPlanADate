@@ -1,12 +1,12 @@
-import React, {FC, useState} from 'react';
-import {Image, TextInput, TouchableOpacity, View} from 'react-native';
+import React, { FC, useState } from 'react';
+import { Image, TextInput, TouchableOpacity, View } from 'react-native';
 import styles from './styles';
-import {FormikContextType, useFormikContext} from 'formik';
-import {IInputField} from '../../Interfaces';
-import {colors} from '../../Utils/color';
-import {vh, vw} from '../../Utils/helpers';
+import { FormikContextType, useFormikContext } from 'formik';
+import { IInputField } from '../../Interfaces';
+import { colors } from '../../Utils/color';
+import { vh, vw } from '../../Utils/helpers';
 import Text from '../Text';
-import {images} from '../../Assets/Images';
+import { images } from '../../Assets/Images';
 
 type Ref = TextInput;
 
@@ -62,19 +62,19 @@ const InputFieldwhite = React.forwardRef<Ref, IInputField>(
       placeholder: placeholder
         ? placeholder + (required ? '' : ' ')
         : required
-        ? ''
-        : 'Optional',
+          ? ''
+          : 'Optional',
       multiline: multiline ? true : false,
       style: [
         styles.textInput,
-        (leftIcon || rightIcon || secureTextEntry) && {width: '90%'},
-        !leftIcon && {paddingLeft: vw * 3},
-        leftIcon && secureTextEntry && {width: '80%'},
+        (leftIcon || rightIcon || secureTextEntry) && { width: '90%' },
+        !leftIcon && { paddingLeft: vw * 3 },
+        leftIcon && secureTextEntry && { width: '80%' },
         style,
       ],
       onFocus: () => setFocused(true), // ✅ fixed
       onBlur: () => setFocused(false), // ✅ fixed
-      ...(multiline ? {textAlignVertical: 'top'} : {}),
+      ...(multiline ? { textAlignVertical: 'top' } : {}),
     };
 
     const errorName =
@@ -90,11 +90,11 @@ const InputFieldwhite = React.forwardRef<Ref, IInputField>(
               family="JosefinSans"
               size={14}
               weight="bold"
-              style={[styles.label, focused && {color: 'black'}, labelStyle]}>
+              style={[styles.label, focused && { color: 'black' }, labelStyle]}>
               {label}
             </Text>
             {required && (
-              <Text style={[styles.required, requiredStyle]}>*</Text>
+              <Text weight='bold' style={[styles.required, requiredStyle]}>*</Text>
             )}
           </View>
         )}
@@ -106,7 +106,7 @@ const InputFieldwhite = React.forwardRef<Ref, IInputField>(
               borderColor: '#C2CEEE',
               borderWidth: 5,
             },
-            multiline && {height: vh * 15, borderRadius: vh},
+            multiline && { height: vh * 15, borderRadius: vh },
             textInputContainerStyle,
             // {zIndex: -99},
           ]}>
@@ -115,7 +115,7 @@ const InputFieldwhite = React.forwardRef<Ref, IInputField>(
               <Image
                 style={[
                   styles.inheritContainer,
-                  focused && {tintColor: '#242E49'},
+                  focused && { tintColor: '#242E49' },
                   leftIconStyle,
                 ]}
                 source={leftIcon}

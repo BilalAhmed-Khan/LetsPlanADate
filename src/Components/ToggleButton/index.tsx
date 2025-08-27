@@ -1,7 +1,7 @@
 import React from 'react';
-import {Image, TouchableOpacity, ViewStyle} from 'react-native';
-import {styles} from './styles';
-import {images} from '../../Assets/Images';
+import { Image, TouchableOpacity, View, ViewStyle } from 'react-native';
+import { styles } from './styles';
+import { images } from '../../Assets/Images';
 
 interface ToggleButtonProps {
   check: boolean;
@@ -22,9 +22,9 @@ export const ToggleButton: React.FC<ToggleButtonProps> = ({
       style={[
         styles.mainStyle,
         containerStyle,
-        {borderColor: borderColor, borderWidth: 2},
+        { borderColor: borderColor, borderWidth: 2 },
       ]}>
-      {check && <Image source={images.icons.tick} style={styles.tickStyle} />}
+      {check && <View style={styles.tickStyle} />}
     </TouchableOpacity>
   );
 };

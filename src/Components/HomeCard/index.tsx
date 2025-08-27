@@ -31,9 +31,9 @@ const HomeCard = ({ source }) => {
         backgroundColor: colors.secondary,
         borderRadius: heightPixel(20),
         paddingHorizontal: widthPixel(8),
-        paddingVertical: heightPixel(10),
+        paddingTop: heightPixel(10),
       }}>
-      <View style={{ height: '82.5%' }}>
+      <View style={{ height: heightPixel(381) }}>
         <ImageBackground
           source={source}
           style={{
@@ -130,7 +130,8 @@ const HomeCard = ({ source }) => {
       <View
         style={{
           flexDirection: 'row',
-          height: '17.5%',
+          // height: '1%',
+          flex: 1,
           width: '100%',
           justifyContent: 'space-evenly',
           alignItems: 'center',

@@ -1,7 +1,8 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import RangeSlider from 'rn-range-slider';
 import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
+import Text from '../Text';
 
 const AgeSlider = () => {
   const [minAge, setMinAge] = useState(25);
@@ -15,7 +16,7 @@ const AgeSlider = () => {
   const renderThumb = () => <View style={styles.thumb} />;
   const renderRail = () => <View style={styles.rail} />;
   const renderRailSelected = () => <View style={styles.railSelected} />;
-  const renderNotch = () => <View style={styles.notch} />;
+  const renderNotch = (item: any) => <View style={styles.notch}><Text size={13} style={{ color: 'white' }}>{item}</Text></View>;
 
   const scaleValues = Array.from({ length: 9 }, (_, i) => 18 + i * 10); // 18, 28, ..., 98
 
@@ -40,8 +41,8 @@ const AgeSlider = () => {
           renderThumb={renderThumb}
           renderRail={() => <View style={{ height: heightPixel(6), borderRadius: 3, backgroundColor: '#98cff7', flex: 1 }} />}
           renderRailSelected={() => <View style={{ height: heightPixel(6), borderRadius: 3, backgroundColor: '#307ECC', flex: 1 }} />}
-          // renderNotch={renderNotch}
-          renderNotch={() => null}
+          renderNotch={renderNotch}
+          // renderNotch={() => null}
           // renderLabel={(value: number) => (
           //   <View
           //     style={{
@@ -124,9 +125,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   notch: {
-    width: 6,
-    height: 6,
+    width: widthPixel(65),
+    height: heightPixel(31),
     backgroundColor: '#4a90e2',
+    alignItems: 'center',
+    justifyContent: 'center',
     borderRadius: 3,
     top: -5,
   },

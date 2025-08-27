@@ -97,13 +97,13 @@ const EditProfile = () => {
   return (
     <AppWrapper
       scroll
-      contentContainerStyle={{ paddingTop: '2%', paddingHorizontal: '5%' }}>
+      contentContainerStyle={{ paddingTop: '2%', paddingHorizontal: 0 }}>
 
       <Image source={images.icons.man} style={styles.image} />
 
       <View style={styles.container}>
 
-        <Row justify='space-between'>
+        <Row justify='space-between' style={{ paddingHorizontal: '5%' }}>
           <View style={{ marginLeft: widthPixel(10) }}>
             <View>
               <Text size={14} family="PlusJakartaSans" weight="semibold" style={styles.label}>Username:</Text>
@@ -115,88 +115,92 @@ const EditProfile = () => {
             <Text size={14} family="PlusJakartaSans" weight="semibold" style={styles.value}>elbert@gmail.com</Text>
           </View>
         </Row>
-        <InputField
-          returnKeyType="next"
-          name="fullname"
-          label="Full Name"
-          placeholder="Elbert Crista"
-          placeholderTextColor={colors.darkBlue}
-          required
-        />
-        <PhoneNumberTextInput
-          onChangeText={(text) => console.log('Phone text:', text)}
-          onChangeCountry={(country) => console.log('Country:', country)}
-          onBlur={() => console.log('Phone blur')}
-          placeholder='1234343434'
-        />
-        <Dropdown
-          label="Select Language"
-          required
-          items={Language}
-          selectedItem={selectedLanguage}
-          onItemSelect={(item: DropdownItem) => setLanguage(item)}
-          placeholder="English"
-          style={{ marginRight: vh * 3, width: widthPixel(340), height: heightPixel(60) }}
-        />
+        <View style={{ paddingHorizontal: '5%' }}>
 
-        <View style={styles.divder}></View>
-        <Row>
-          <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-            About
+          <InputField
+            returnKeyType="next"
+            name="fullname"
+            label="Full Name"
+            placeholder="Elbert Crista"
+            placeholderTextColor={colors.darkBlue}
+            required
+          />
+          <PhoneNumberTextInput
+            onChangeText={(text) => console.log('Phone text:', text)}
+            onChangeCountry={(country) => console.log('Country:', country)}
+            onBlur={() => console.log('Phone blur')}
+            placeholder='1234343434'
+          />
+          <Dropdown
+            label="Select Language"
+            required
+            items={Language}
+            selectedItem={selectedLanguage}
+            onItemSelect={(item: DropdownItem) => setLanguage(item)}
+            placeholder="English"
+            style={{ marginRight: vh * 3, width: widthPixel(340), height: heightPixel(60) }}
+          />
+
+          <View style={styles.divder}></View>
+
+          <Row>
+            <Text family="PlusJakartaSans" style={styles.sectionHeader}>
+              About
+            </Text>
+            <TouchableOpacity>
+              <Image source={images.icons.pen} style={styles.flagIcon} />
+            </TouchableOpacity>
+          </Row>
+          <Text family="PlusJakartaSans" style={styles.question}>
+            Just moved back to Jakarta after living at Hongkong. For 13+ years,
+            camas kau dek bek bek
           </Text>
-          <TouchableOpacity>
-            <Image source={images.icons.pen} style={styles.flagIcon} />
-          </TouchableOpacity>
-        </Row>
-        <Text family="PlusJakartaSans" style={styles.question}>
-          Just moved back to Jakarta after living at Hongkong. For 13+ years,
-          camas kau dek bek bek
-        </Text>
-        <Row>
-          <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-            Location
+          <Row>
+            <Text family="PlusJakartaSans" style={styles.sectionHeader}>
+              Location
+            </Text>
+            <TouchableOpacity>
+              <Image source={images.icons.pen} style={styles.flagIcon} />
+            </TouchableOpacity>
+          </Row>
+          <Text family="PlusJakartaSans" style={styles.question}>
+            Lorem ipsum dolor sit abet, convector adipescent alit.
           </Text>
-          <TouchableOpacity>
-            <Image source={images.icons.pen} style={styles.flagIcon} />
-          </TouchableOpacity>
-        </Row>
-        <Text family="PlusJakartaSans" style={styles.question}>
-          Lorem ipsum dolor sit abet, convector adipescent alit.
-        </Text>
-        <Row>
-          <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-            Explore your hobbies and interests
+          <Row>
+            <Text family="PlusJakartaSans" style={styles.sectionHeader}>
+              Explore your hobbies and interests
+            </Text>
+            <TouchableOpacity>
+              <Image source={images.icons.pen} style={styles.flagIcon} />
+            </TouchableOpacity>
+          </Row>
+          <Text family="PlusJakartaSans" style={styles.question}>
+            Lorem ipsum dolor sit abet, convector adipescent alit.
           </Text>
-          <TouchableOpacity>
-            <Image source={images.icons.pen} style={styles.flagIcon} />
-          </TouchableOpacity>
-        </Row>
-        <Text family="PlusJakartaSans" style={styles.question}>
-          Lorem ipsum dolor sit abet, convector adipescent alit.
-        </Text>
 
-        <Row>
-          <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-            What are you looking for?
+          <Row>
+            <Text family="PlusJakartaSans" style={styles.sectionHeader}>
+              What are you looking for?
+            </Text>
+            <TouchableOpacity>
+              <Image source={images.icons.pen} style={styles.flagIcon} />
+            </TouchableOpacity>
+          </Row>
+          <Text family="PlusJakartaSans" style={styles.question}>
+            Lorem ipsum dolor sit abet, convector adipescent alit.
           </Text>
-          <TouchableOpacity>
-            <Image source={images.icons.pen} style={styles.flagIcon} />
-          </TouchableOpacity>
-        </Row>
-        <Text family="PlusJakartaSans" style={styles.question}>
-          Lorem ipsum dolor sit abet, convector adipescent alit.
-        </Text>
 
-        <Header heading="Lets talk about lifestyle habits" headingSize={22} />
+          <Header heading="Lets talk about lifestyle habits" headingSize={22} />
 
-        <FlatList
-          data={profileQuestions}
-          keyExtractor={item => item.id}
-          scrollEnabled={false}
-          renderItem={renderQuestionItem}
-        />
+          <FlatList
+            data={profileQuestions}
+            keyExtractor={item => item.id}
+            scrollEnabled={false}
+            renderItem={renderQuestionItem}
+          />
 
-        <View style={styles.divder}></View>
+          <View style={styles.divder}></View>
+        </View>
         <ImageGallery
           title="Images"
           source={image}
@@ -212,7 +216,7 @@ const EditProfile = () => {
           onPlayPress={index => console.log('Play video at index:', index)}
           showDelete
         />
-        <Row>
+        <Row style={{ paddingHorizontal: '5%' }}>
           <Text family="PlusJakartaSans" size={14} style={styles.title1}>
             Audio
           </Text>
@@ -220,7 +224,7 @@ const EditProfile = () => {
             <Image source={images.icons.pen} style={styles.flagIcon} />
           </TouchableOpacity>
         </Row>
-        <Row>
+        <Row style={{ paddingHorizontal: '5%' }}>
           <View style={styles.buttoncontainer2}>
             <View style={styles.audioWrapper}>
               <TouchableOpacity>
@@ -244,9 +248,8 @@ const EditProfile = () => {
         <Button
           text="Update"
           style={{
-            width: widthPixel(343),
+            width: '95%',
             height: heightPixel(56),
-            marginRight: 12,
           }}
           onPress={() => {
             handleprofile();

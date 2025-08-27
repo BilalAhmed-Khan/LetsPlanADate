@@ -55,7 +55,7 @@ export const FiltersPopup: FC<IFiltersPopup> = ({
                     blurType="light"
                     blurAmount={10}
                     reducedTransparencyFallbackColor="white"
-                     pointerEvents="none" 
+                    pointerEvents="none"
                 />
                 <View style={styles.modalContainer}>
                     <LinearGradient colors={['#FFF', '#C3E8FF']} style={styles.dialogContainer}>
@@ -111,7 +111,7 @@ export const FiltersPopup: FC<IFiltersPopup> = ({
                             advance &&
                             <FlatList
                                 data={filtersOptionss}
-                                renderItem={({ item, index }) => <FiltersOption value={item?.label} onPress={() => {
+                                renderItem={({ item, index }) => <FiltersOption value={item?.value} onPress={() => {
                                     setSelectedFilterValue(item?.label)
                                     setSelectedFilter(true)
                                 }
@@ -185,7 +185,7 @@ export const FiltersPopup: FC<IFiltersPopup> = ({
                                  /> */}
 
                                 <View style={{ paddingHorizontal: 16, marginTop: 12 }}>
-                                    <AgeBetweenSlider/>
+                                    <AgeBetweenSlider />
                                 </View>
                             </>
                         }

@@ -1,5 +1,5 @@
-import {StyleSheet} from 'react-native';
-import {heightPixel, widthPixel} from '../../Utils/helpers';
+import { StyleSheet } from 'react-native';
+import { heightPixel, widthPixel } from '../../Utils/helpers';
 
 export const styles = StyleSheet.create({
   container: {
@@ -9,15 +9,15 @@ export const styles = StyleSheet.create({
     borderColor: '#1B9EF6',
     borderWidth: 0.3,
     borderRadius: widthPixel(20),
-    paddingHorizontal: widthPixel(12),
+    paddingHorizontal: widthPixel(15),
     paddingVertical: heightPixel(10),
-    justifyContent: 'flex-start',
+    justifyContent: 'center',
     marginBottom: heightPixel(10),
   },
   description: {
     lineHeight: heightPixel(16),
     color: '#000',
-    marginBottom: heightPixel(6),
+    marginBottom: heightPixel(10),
   },
   footerRow: {
     flexDirection: 'row',

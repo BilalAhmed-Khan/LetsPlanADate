@@ -1,11 +1,11 @@
-import {StyleSheet} from 'react-native';
-import {heightPixel, widthPixel} from '../../Utils/helpers';
+import { StyleSheet } from 'react-native';
+import { heightPixel, widthPixel } from '../../Utils/helpers';
 
 const styles = StyleSheet.create({
   container: {
-    width: widthPixel(56),
+    width: heightPixel(56),
     height: heightPixel(56),
-    borderRadius: widthPixel(28),
+    borderRadius: heightPixel(28),
     alignItems: 'center',
     justifyContent: 'center',
     padding: heightPixel(15),

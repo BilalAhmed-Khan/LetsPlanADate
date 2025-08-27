@@ -1,11 +1,11 @@
 import React from 'react';
-import {View, Image, TouchableOpacity, ViewStyle} from 'react-native';
+import { View, Image, TouchableOpacity, ViewStyle } from 'react-native';
 import styles from './styles';
 import Text from '../Text';
-import {images} from '../../Assets/Images';
-import {ToggleButton} from '../ToggleButton';
+import { images } from '../../Assets/Images';
+import { ToggleButton } from '../ToggleButton';
 
-type Gender = 'men' | 'women' | 'nonbinary';
+type Gender = 'man' | 'women' | 'nonbinary';
 
 interface GenderOption {
   label: string;
@@ -19,8 +19,8 @@ interface GenderOption {
 
 const genderOptions: GenderOption[] = [
   {
-    label: 'Men',
-    value: 'men',
+    label: 'Man',
+    value: 'man',
     image: images.icons.man,
     icon: images.icons.manarrow,
     color: '#D1E9FF',
@@ -28,7 +28,7 @@ const genderOptions: GenderOption[] = [
     iconBackgroundColor: '#22689E',
   },
   {
-    label: 'Women',
+    label: 'Woman',
     value: 'women',
     image: images.icons.woman,
     icon: images.icons.womanarrow,
@@ -65,7 +65,7 @@ const GenderCard = ({
   return (
     <View>
       {/* Top row: Man and Woman */}
-      <View style={{ flexDirection: 'row', justifyContent: 'center', marginBottom: 24 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'center', marginVertical: 24 }}>
         {genderOptions.slice(0, 2).map((option, idx) => {
           const isSelected = selectedGender === option.value;
           return (
@@ -106,7 +106,7 @@ const GenderCard = ({
                       check={isSelected}
                       setCheck={() => onSelect(option.value)}
                       borderColor={option.borderColor}
-                      containerStyle={{marginRight: 8}}
+                      containerStyle={{ marginRight: 8 }}
                     />
                     <Text
                       style={[
@@ -139,7 +139,7 @@ const GenderCard = ({
                       check={isSelected}
                       setCheck={() => onSelect(option.value)}
                       borderColor={option.borderColor}
-                      containerStyle={{marginRight: 8}}
+                      containerStyle={{ marginRight: 8 }}
                     />
                   )}
                   <Text
@@ -158,7 +158,7 @@ const GenderCard = ({
         })}
       </View>
       {/* Bottom row: Non Binary centered */}
-      <View style={{ alignItems: 'center' }}>
+      <View style={{ alignItems: 'center', marginBottom: 24 }}>
         {(() => {
           const option = genderOptions[2];
           const isSelected = selectedGender === option.value;
@@ -200,7 +200,7 @@ const GenderCard = ({
                       check={isSelected}
                       setCheck={() => onSelect(option.value)}
                       borderColor={option.borderColor}
-                      containerStyle={{marginRight: 8}}
+                      containerStyle={{ marginRight: 8 }}
                     />
                     <Text
                       style={[
@@ -233,7 +233,7 @@ const GenderCard = ({
                       check={isSelected}
                       setCheck={() => onSelect(option.value)}
                       borderColor={option.borderColor}
-                      containerStyle={{marginRight: 8}}
+                      containerStyle={{ marginRight: 8 }}
                     />
                   )}
                   <Text

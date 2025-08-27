@@ -8,9 +8,9 @@ import {
   TouchableOpacity,
   ImageSourcePropType,
 } from 'react-native';
-import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
+import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 import Row from '../Row';
-import {images} from '../../Assets/Images';
+import { images } from '../../Assets/Images';
 
 interface ImageGalleryProps {
   title: string;
@@ -44,7 +44,7 @@ const ImageGallery = ({
         keyExtractor={(item, index) => index.toString()}
         contentContainerStyle={styles.imageList}
         showsHorizontalScrollIndicator={false}
-        renderItem={({item, index}) => (
+        renderItem={({ item, index }) => (
           <View style={styles.imageWrapper}>
             <TouchableOpacity>
               <Image source={item} style={styles.image} />
@@ -67,18 +67,18 @@ const styles = StyleSheet.create({
   container: {
     height: heightPixel(150),
     marginVertical: heightPixel(5),
-    marginRight:widthPixel(10),
+    marginRight: widthPixel(10),
   },
   title: {
     fontSize: 14,
     fontWeight: '600',
     marginRight: widthPixel(10),
     marginBottom: heightPixel(5),
+    paddingHorizontal: '5%'
   },
   imageList: {
-    // paddingHorizontal: heightPixel(0),
+    paddingHorizontal: '5%',
     alignItems: 'center',
-    // backgroundColor: 'red',
   },
   imageWrapper: {
     position: 'relative',

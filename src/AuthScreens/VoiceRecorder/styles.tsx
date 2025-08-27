@@ -69,6 +69,8 @@ const styles = StyleSheet.create({
   },
   text: {
     color: colors.red,
+    marginTop: heightPixel(10),
+    marginBottom: heightPixel(15)
   },
 });
 

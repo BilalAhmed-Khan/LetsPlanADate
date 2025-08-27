@@ -154,8 +154,8 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
             <Image
               source={images.icons.back}
               style={{
-                width: widthPixel(24),
-                height: heightPixel(24),
+                width: heightPixel(44),
+                height: heightPixel(44),
                 resizeMode: 'contain',
               }}
             />
@@ -221,14 +221,18 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
               />
             </TouchableOpacity>
             <TouchableOpacity onPress={handleDotsPress} ref={dotsRef}>
-              <Image
-                source={images.icons.vertical}
+              <Row
                 style={{
                   width: widthPixel(20),
                   height: heightPixel(20),
-                  resizeMode: 'contain',
                 }}
-              />
+                align='center'
+                justify='space-evenly'
+              >
+                <View style={{ height: heightPixel(4), width: heightPixel(4), borderRadius: heightPixel(2), backgroundColor: 'black' }} />
+                <View style={{ height: heightPixel(4), width: heightPixel(4), borderRadius: heightPixel(2), backgroundColor: 'black' }} />
+                <View style={{ height: heightPixel(4), width: heightPixel(4), borderRadius: heightPixel(2), backgroundColor: 'black' }} />
+              </Row>
             </TouchableOpacity>
           </Row>
         </View>
@@ -313,7 +317,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         onClose={() => setBlockSuccessDialogVisible(false)}
         button={[
           {
-            text: 'Done',
+            text: 'Ok',
             onPress: () => {
               setBlockSuccessDialogVisible(false);
               setBlockDialogVisible(false);
@@ -490,11 +494,11 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         visible={removeAccessSuccessDialogVisible}
         heading='Successful'
         status="correct"
-        subheading="James Harper  access removed successfully!"
+        subheading="James Harper access removed successfully!"
         onClose={() => setRemoveAccessSuccessDialogVisible(false)}
         button={[
           {
-            text: 'Done',
+            text: 'Ok',
             onPress: () => {
               setRemoveAccessSuccessDialogVisible(false);
               setReasonBoxVisible(false);

@@ -1,8 +1,8 @@
 import React from 'react';
-import {View, Image, TouchableOpacity} from 'react-native';
+import { View, Image, TouchableOpacity } from 'react-native';
 import Text from '../Text';
-import {styles} from './styles';
-import {images} from '../../Assets/Images';
+import { styles } from './styles';
+import { images } from '../../Assets/Images';
 
 type NotificationCardProps = {
   desc: string;
@@ -20,7 +20,7 @@ const NotificationCard: React.FC<NotificationCardProps> = ({
   onToggleRead,
 }) => {
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, !isRead && { backgroundColor: '#C3E8FF', borderColor: '#1B9EF6', borderWidth: 1 }]}>
       <Text family="PlusJakartaSans" size={12} style={styles.description}>
         {desc}
       </Text>
@@ -33,7 +33,7 @@ const NotificationCard: React.FC<NotificationCardProps> = ({
           </Text>
           <Image
             source={images.icons.clock}
-            style={[styles.icon, {marginLeft: 10}]}
+            style={[styles.icon, { marginLeft: 10 }]}
           />
           <Text size={10} style={styles.footerText}>
             {time}

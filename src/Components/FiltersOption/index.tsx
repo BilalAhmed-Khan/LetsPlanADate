@@ -7,12 +7,12 @@ import { colors } from '../../Utils/color';
 import { vh, vw } from '../../Utils/helpers';
 
 interface FiltersOptionProps {
-    value: boolean;
+    value: string;
     onPress?: () => void;
 }
 
-const FiltersOption: React.FC<FiltersOptionProps> = ({ value , onPress}) => (
-    <View style={{marginTop: vh * 1 }}>
+const FiltersOption: React.FC<FiltersOptionProps> = ({ value, onPress }) => (
+    <View style={{ marginTop: vh * 1 }}>
 
         <Text size={18} weight="regular">
             {value}

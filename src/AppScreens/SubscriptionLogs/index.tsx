@@ -1,5 +1,4 @@
 import { View } from 'react-native';
-import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import SubscriptionCard from '../../Components/SubscriptionCard';
 import Text from '../../Components/Text';
@@ -8,8 +7,8 @@ import { heightPixel } from '../../Utils/helpers';
 
 const SubscriptionLogs = () => {
   return (
-    <AppWrapper scroll contentContainerStyle={{ paddingTop: '2%' }}>
-      <Text size={22} style={styles.headers}>
+    <AppWrapper scroll contentContainerStyle={{ paddingTop: 0 }}>
+      <Text size={22} style={[styles.headers, { marginTop: 0 }]}>
         Current Subscription
       </Text>
       <SubscriptionCard

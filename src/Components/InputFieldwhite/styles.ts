@@ -18,12 +18,13 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.darkBlack,
     marginTop: vh * 0.3,
-    marginHorizontal: vh,
+    marginLeft: vh,
     marginVertical: vh * 0.4,
   },
   required: {
-    fontSize: vh * 1.6,
+    fontSize: vh * 1.8,
     color: '#FF6700',
+    top: heightPixel(2),
   },
   textInputContainer: {
     paddingHorizontal: vw * 1.5,

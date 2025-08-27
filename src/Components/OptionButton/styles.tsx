@@ -15,6 +15,6 @@ export const styles = StyleSheet.create({
   tickStyle: {
     width: '70%',
     height: '70%',
-    resizeMode: 'contain',
+    backgroundColor: '#F05209'
   },
 });

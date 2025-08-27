@@ -1,5 +1,5 @@
-import {StyleSheet} from 'react-native';
-import {vh, vw, widthPixel, heightPixel} from '../../Utils/helpers';
+import { StyleSheet } from 'react-native';
+import { vh, vw, widthPixel, heightPixel } from '../../Utils/helpers';
 
 const styles = StyleSheet.create({
   container: {
@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
   },
   iconContainer: {
     position: 'absolute',
-    top: vh * 1,
+    top: vh * 1.5,
     left: vh * 2,
     width: widthPixel(51),
     height: heightPixel(51),
@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
     borderRadius: vh * 5,
     marginTop: vh * 3,
     marginBottom: vh,
-    resizeMode: 'cover',
+    resizeMode: 'contain',
   },
   label: {
     fontWeight: '600',

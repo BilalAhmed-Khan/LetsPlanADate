@@ -1,12 +1,12 @@
-import React, {useState} from 'react';
-import {FlatList, TouchableOpacity, View} from 'react-native';
+import React, { useState } from 'react';
+import { FlatList, TouchableOpacity, View } from 'react-native';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import Text from '../../Components/Text';
 import Row from '../../Components/Row';
 import Dropdown from '../../Components/DropDown';
-import {heightPixel, widthPixel} from '../../Utils/helpers';
-import {styles} from './styles';
+import { heightPixel, widthPixel } from '../../Utils/helpers';
+import { styles } from './styles';
 import NotificationCard from '../../Components/NotificationCard';
 
 type DropdownItem = {
@@ -16,9 +16,9 @@ type DropdownItem = {
 };
 
 const dropdownItems: DropdownItem[] = [
-  {id: 1, title: 'All', style: {}},
-  {id: 2, title: 'Read', style: {}},
-  {id: 3, title: 'Unread', style: {}},
+  { id: 1, title: 'All', style: {} },
+  { id: 2, title: 'Read', style: {} },
+  { id: 3, title: 'Unread', style: {} },
 ];
 
 const Notifications = () => {
@@ -45,12 +45,12 @@ const Notifications = () => {
   const toggleReadStatus = (id: string) => {
     setNotifications(prev =>
       prev.map(item =>
-        item.id === id ? {...item, isRead: !item.isRead} : item,
+        item.id === id ? { ...item, isRead: !item.isRead } : item,
       ),
     );
   };
 
-  const renderNotification = ({item}: {item: any}) => (
+  const renderNotification = ({ item }: { item: any }) => (
     <NotificationCard
       desc={item.desc}
       date={item.date}
@@ -61,15 +61,15 @@ const Notifications = () => {
   );
 
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '5%'}} scroll>
-    
+    <AppWrapper contentContainerStyle={{ paddingTop: 0 }} scroll>
+
 
       <Row
         style={{
-          marginVertical: 20,
+          marginBottom: 20,
         }}>
-        <View style={{flex: 1}}>
-          <Text size={14} weight="medium" style={{marginBottom: 8}}>
+        <View style={{ flex: 1 }}>
+          <Text size={14} weight="medium" style={{ marginBottom: 0 }}>
             Showing
           </Text>
           <Dropdown
@@ -81,12 +81,12 @@ const Notifications = () => {
               width: widthPixel(126),
               height: heightPixel(40),
               justifyContent: 'center',
-              paddingHorizontal: 10,
+              paddingHorizontal: widthPixel(15),
               right: 70,
             }}
           />
         </View>
-        <TouchableOpacity>
+        <TouchableOpacity style={{ alignSelf: 'flex-end', bottom: heightPixel(10) }}>
           <Text style={styles.mark}>Mark All as Read</Text>
         </TouchableOpacity>
       </Row>
@@ -97,7 +97,7 @@ const Notifications = () => {
           keyExtractor={item => item.id}
           renderItem={renderNotification}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{paddingBottom: 20}}
+          contentContainerStyle={{ paddingBottom: 20 }}
         />
       </View>
     </AppWrapper>

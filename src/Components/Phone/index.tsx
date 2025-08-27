@@ -1,11 +1,10 @@
-import React, {useState} from 'react';
-import {View} from 'react-native';
+import React, { useState } from 'react';
+import { View } from 'react-native';
 import PhoneInput from 'react-native-phone-number-input';
 import styles from './styles';
-import {PhoneNumberTextInputProps} from '../../Interfaces';
+import { PhoneNumberTextInputProps } from '../../Interfaces';
 import Text from '../Text';
-import {colors} from '../../Utils/color';
-import {font} from '../../Utils/helpers';
+import { colors } from '../../Utils/color';
 
 const PhoneNumberTextInput: React.FC<PhoneNumberTextInputProps> = props => {
   const {
@@ -17,6 +16,8 @@ const PhoneNumberTextInput: React.FC<PhoneNumberTextInputProps> = props => {
     onChangeCountry,
     defaultCode,
     onBlur,
+    label = 'Phone #',
+    placeholder
   } = props;
 
   const [isFocused, setIsFocused] = useState(false);
@@ -36,18 +37,18 @@ const PhoneNumberTextInput: React.FC<PhoneNumberTextInputProps> = props => {
           size={13}
           family="JosefinSans"
           weight="bold"
-          style={[styles.label, isFocused && {color: 'black'}]}>
-          Phone #
+          style={[styles.label, isFocused && { color: 'black' }]}>
+          {label}
         </Text>
-        <Text style={styles.required}> *</Text>
+        <Text weight='bold' style={styles.required}>*</Text>
       </View>
 
       <PhoneInputComponent
         containerStyle={[
           styles.textinput,
-          isFocused && {borderColor: '#C2CEEE'},
+          isFocused && { borderColor: '#C2CEEE' },
         ]}
-        placeholder="Enter phone #"
+        placeholder={placeholder ?? "Enter phone #"}
         textContainerStyle={styles.textContainerStyle}
         textInputStyle={styles.textInputStyle}
         codeTextStyle={styles.codeTextStyle}

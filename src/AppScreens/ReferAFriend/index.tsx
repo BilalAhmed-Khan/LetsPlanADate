@@ -4,7 +4,7 @@ import Text from '../../Components/Text';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import { styles } from './styles';
 import { images } from '../../Assets/Images';
-import { heightPixel, widthPixel } from '../../Utils/helpers';
+import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 import { useState } from 'react';
 import Row from '../../Components/Row';
 import Button from '../../Components/Button';
@@ -15,7 +15,7 @@ const ReferAFriend = () => {
   const [text, setText] = useState('');
 
   return (
-    <AppWrapper scroll contentContainerStyle={{ marginTop: '2%' }}>
+    <AppWrapper scroll contentContainerStyle={{ marginTop: 0 }}>
 
       <Text
         size={16}
@@ -41,7 +41,7 @@ const ReferAFriend = () => {
           weight="bold"
           size={14}
           style={styles.heading}>
-          Referral Code <Text style={{ color: colors.red }}>*</Text>
+          Referral Code<Text weight='bold' style={{ color: colors.red, fontSize: vh * 1.8 }}>*</Text>
         </Text>
         <View
           style={{

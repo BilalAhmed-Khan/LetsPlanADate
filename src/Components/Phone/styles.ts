@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.darkBlack,
     marginTop: vh * 0.3,
-    marginHorizontal: vh,
+    marginLeft: vh,
     marginVertical: vh * 0.4,
   },
   textinput: {
@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
     borderRadius: widthPixel(500),
     borderWidth: 1.5,
     borderColor: 'white',
-    color:colors.black,
+    color: colors.black,
     paddingLeft: vw * 5,
     flexDirection: 'row',
     shadowColor: '#000',
@@ -36,14 +36,13 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   textContainerStyle: {
-    backgroundColor: 'white',
     alignItems: 'center',
     borderTopRightRadius: heightPixel(25),
     borderBottomRightRadius: heightPixel(25),
     height: '100%',
     paddingHorizontal: vw * 2,
     justifyContent: 'center',
-    color:colors.black,
+    color: colors.black,
     flex: 1,
   },
   textInputStyle: {
@@ -67,8 +66,9 @@ const styles = StyleSheet.create({
     // paddingTop: heightPixel(3),
   },
   required: {
+    fontSize: vh * 1.8,
     color: colors.orange,
-    right:widthPixel(8)
+    top: heightPixel(2),
   },
   labelcontainer: {
     flexDirection: 'row',

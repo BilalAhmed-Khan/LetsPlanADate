@@ -1,12 +1,10 @@
 import { View } from 'react-native';
 import Button from '../../Components/Button';
-import Header from '../../Components/Header';
 import SubscriptionOptions from '../../Components/PlanCard';
 import Text from '../../Components/Text';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 import { navigate } from '../../Utils/navigation';
-import AppNavigator from '../../Navigation/AppNavigator';
 import { colors } from '../../Utils/color';
 import Row from '../../Components/Row';
 

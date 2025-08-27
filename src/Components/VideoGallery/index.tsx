@@ -8,9 +8,9 @@ import {
   TouchableOpacity,
   ImageSourcePropType,
 } from 'react-native';
-import {heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
+import { heightPixel, vh, vw, widthPixel } from '../../Utils/helpers';
 import Row from '../Row';
-import {images} from '../../Assets/Images';
+import { images } from '../../Assets/Images';
 
 interface VideoGalleryProps {
   title: string;
@@ -46,7 +46,7 @@ const VideoGallery = ({
         keyExtractor={(_, index) => index.toString()}
         contentContainerStyle={styles.imageList}
         showsHorizontalScrollIndicator={false}
-        renderItem={({item, index}) => (
+        renderItem={({ item, index }) => (
           <View style={styles.videoItem}>
             <TouchableOpacity
               activeOpacity={0.8}
@@ -83,10 +83,10 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginRight: widthPixel(10),
     marginBottom: heightPixel(5),
+    paddingHorizontal: '5%'
   },
   imageList: {
-    // paddingHorizontal: heightPixel(8),
-
+    paddingHorizontal: '5%',
     alignItems: 'center',
   },
   videoItem: {

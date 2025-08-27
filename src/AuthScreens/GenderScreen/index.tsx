@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
 import GenderCard from '../../Components/GenderCard';
 import Header from '../../Components/Header';
-import Text from '../../Components/Text';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
-import { colors } from '../../Utils/color';
 import Button from '../../Components/Button';
 import { navigate } from '../../Utils/navigation';
 import { GenderPreferencePopup } from '../../Components/Popups/GenderPreferencePopup';
@@ -27,8 +25,10 @@ const GenderScreen = () => {
         <Button
           text="Next"
           onPress={() => {
-            setSelectedFilter(true)
-            // navigate('DistancePrefernce');
+            if (selectedGender) {
+              if (selectedGender == 'nonbinary') setSelectedFilter(true)
+              else navigate('DistancePrefernce');
+            }
           }}
         />
       </AppWrapper>
@@ -39,7 +39,10 @@ const GenderScreen = () => {
         subheading="James Harper has been unmatched successfully!"
         onClose={() => setSelectedFilter(false)}
         options={genderPreferenceOptions}
-        onNext={()=> navigate('DistancePrefernce')}
+        onNext={() => {
+          setSelectedFilter(false)
+          navigate('DistancePrefernce')
+        }}
       />
     </>
   );

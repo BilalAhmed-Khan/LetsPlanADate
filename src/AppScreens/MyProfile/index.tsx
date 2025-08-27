@@ -66,11 +66,8 @@ const MyProfile = () => {
   return (
     <AppWrapper
       scroll
-      contentContainerStyle={{ paddingTop: '2%', paddingHorizontal: '5%' }}>
-
-
+      contentContainerStyle={{ paddingTop: '2%', paddingHorizontal: 0 }}>
       <Image source={images.icons.man} style={styles.image} />
-
       <Text
         size={14}
         family="JosefinSans"
@@ -78,8 +75,9 @@ const MyProfile = () => {
         style={styles.text}>
         Profile is on Boost
       </Text>
+
       <View style={styles.container}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: '5%' }}>
           <View>
             <Text size={15} family="PlusJakartaSans" weight="semibold" style={styles.label}>
               Username:
@@ -92,7 +90,7 @@ const MyProfile = () => {
             </Row>
             <Text size={15} family="PlusJakartaSans" weight="semibold" style={styles.label}>Language:</Text>
             <Text style={styles.value}>English</Text>
-            <TouchableOpacity style={styles.buyButton} onPress={()=> navigate("CoinStoreStack")}>
+            <TouchableOpacity style={styles.buyButton} onPress={() => navigate("CoinStoreStack")}>
               <Text style={styles.buyButtonText}>Buy Coins</Text>
             </TouchableOpacity>
           </View>
@@ -109,46 +107,48 @@ const MyProfile = () => {
           </View>
         </View>
         <View style={styles.divder}></View>
-        <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-          About
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.question}>
-          Just moved back to Jakarta after living at Hongkong. For 13+ years,
-          camas kau dek bek bek
-        </Text>
+        <View style={{ paddingHorizontal: '5%' }}>
+          <Text family="PlusJakartaSans" style={styles.sectionHeader}>
+            About
+          </Text>
+          <Text family="PlusJakartaSans" style={styles.question}>
+            Just moved back to Jakarta after living at Hongkong. For 13+ years,
+            camas kau dek bek bek
+          </Text>
 
-        <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-          Location
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.question}>
-          Lorem ipsum dolor sit abet, convector adipescent alit.
-        </Text>
+          <Text family="PlusJakartaSans" style={styles.sectionHeader}>
+            Location
+          </Text>
+          <Text family="PlusJakartaSans" style={styles.question}>
+            Lorem ipsum dolor sit abet, convector adipescent alit.
+          </Text>
 
-        <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-          Explore your hobbies and interests
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.question}>
-          Lorem ipsum dolor sit abet, convector adipescent alit.
-        </Text>
+          <Text family="PlusJakartaSans" style={styles.sectionHeader}>
+            Explore your hobbies and interests
+          </Text>
+          <Text family="PlusJakartaSans" style={styles.question}>
+            Lorem ipsum dolor sit abet, convector adipescent alit.
+          </Text>
 
-        <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-          What are you looking for?
-        </Text>
-        <Text family="PlusJakartaSans" style={styles.question}>
-          Lorem ipsum dolor sit abet, convector adipescent alit.
-        </Text>
+          <Text family="PlusJakartaSans" style={styles.sectionHeader}>
+            What are you looking for?
+          </Text>
+          <Text family="PlusJakartaSans" style={styles.question}>
+            Lorem ipsum dolor sit abet, convector adipescent alit.
+          </Text>
 
-        <Header heading="Lets talk about lifestyle habits" headingSize={22} />
+          <Header heading="Lets talk about lifestyle habits" headingSize={22} />
 
-        <FlatList
-          data={profileQuestions}
-          keyExtractor={item => item.id}
-          scrollEnabled={false}
-          renderItem={renderQuestionItem}
-        />
+          <FlatList
+            data={profileQuestions}
+            keyExtractor={item => item.id}
+            scrollEnabled={false}
+            renderItem={renderQuestionItem}
+          />
 
 
-        <View style={styles.divder}></View>
+          <View style={styles.divder} />
+        </View>
         <ImageGallery title="Images" source={image} showDeleteIcon={false} />
         <View style={styles.divder}></View>
 
@@ -157,52 +157,54 @@ const MyProfile = () => {
           source={videoThumbnails}
           onPlayPress={index => console.log('Play video at index:', index)}
         />
-        <Text size={14} family="PlusJakartaSans" style={styles.label2}>
-          Audio
-        </Text>
-        <Row>
-          <View style={styles.buttoncontainer2}>
-            <View style={styles.audioWrapper}>
-              <TouchableOpacity>
-                <View style={styles.circle}>
-                  <Image source={images.icons.play} style={styles.play} />
-                </View>
-              </TouchableOpacity>
-              <Image source={images.icons.sound} style={styles.sound} />
+        <View style={{ paddingHorizontal: '5%' }}>
+          <Text size={14} family="PlusJakartaSans" style={styles.label2}>
+            Audio
+          </Text>
+          <Row>
+            <View style={styles.buttoncontainer2}>
+              <View style={styles.audioWrapper}>
+                <TouchableOpacity>
+                  <View style={styles.circle}>
+                    <Image source={images.icons.play} style={styles.play} />
+                  </View>
+                </TouchableOpacity>
+                <Image source={images.icons.sound} style={styles.sound} />
+              </View>
+              <View style={styles.timestampRow}>
+                <Text size={12} family="JosefinSans" weight="semibold">
+                  00:09
+                </Text>
+                <Text size={12} family="JosefinSans" weight="semibold">
+                  00:30
+                </Text>
+              </View>
             </View>
-            <View style={styles.timestampRow}>
-              <Text size={12} family="JosefinSans" weight="semibold">
-                00:09
-              </Text>
-              <Text size={12} family="JosefinSans" weight="semibold">
-                00:30
-              </Text>
-            </View>
-          </View>
-        </Row>
-        <Row style={{ width: "100%" }} justify='space-between'>
-          <Button
-            text="Edit Profile"
-            style={{
-              width: widthPixel(150),
-              height: heightPixel(49),
-              // marginRight: widthPixel(10),
-            }}
-            rightIcon={false}
-            onPress={() => {
-              navigate('AuthNavigator', { screen: 'EditProfile' });
-            }}
-          />
-          <Button
-            text="Change Password"
-            style={{ width: widthPixel(150), height: heightPixel(49) }}
-            rightIcon={false}
-            onPress={() => {
-              navigate('AuthNavigator', { screen: 'ChangePassword' });
-            }}
-            secondary
-          />
-        </Row>
+          </Row>
+
+          <Row style={{ width: "100%" }} justify='space-between'>
+            <Button
+              text="Edit Profile"
+              style={{
+                width: '48%',
+                height: heightPixel(49),
+              }}
+              rightIcon={false}
+              onPress={() => {
+                navigate('AuthNavigator', { screen: 'EditProfile' });
+              }}
+            />
+            <Button
+              text="Change Password"
+              style={{ width: '48%', height: heightPixel(49) }}
+              rightIcon={false}
+              onPress={() => {
+                navigate('AuthNavigator', { screen: 'ChangePassword' });
+              }}
+              secondary
+            />
+          </Row>
+        </View>
       </View>
     </AppWrapper>
   );

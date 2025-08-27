@@ -56,7 +56,7 @@ const Dropdown: React.FC<DropdownProps> = ({
             style={[styles.label, labelStyle]}>
             {label}
           </Text>
-          {required && <Text style={styles.required}> *</Text>}
+          {required && <Text weight='bold' style={styles.required}>*</Text>}
         </View>
       )}
 
@@ -68,6 +68,7 @@ const Dropdown: React.FC<DropdownProps> = ({
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
+            flex: 1
           }}>
           <Text style={styles.triggerText}>
             {selectedItem ? selectedItem.title : placeholder}

@@ -1,17 +1,14 @@
 import React from 'react';
 import {
-  InputToolbar,
-  Send,
   MessageText,
   Composer,
   Bubble,
 } from 'react-native-gifted-chat';
-import type {IMessage} from 'react-native-gifted-chat';
-import {Image, KeyboardAvoidingView, Platform, TouchableOpacity, View} from 'react-native';
-import {heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
-import {colors} from '../../Utils/color';
-import {images} from '../../Assets/Images';
-import Row from '../../Components/Row';
+import type { IMessage } from 'react-native-gifted-chat';
+import { Image, Platform, TouchableOpacity, View } from 'react-native';
+import { heightPixel, vh, vw, widthPixel } from '../../Utils/helpers';
+import { colors } from '../../Utils/color';
+import { images } from '../../Assets/Images';
 import Text from '../../Components/Text';
 export const renderInputToolbar = (
   props: any,
@@ -48,9 +45,10 @@ export const renderInputToolbar = (
         <Image
           source={images.icons.plus}
           style={{
-            width: widthPixel(17),
-            height: heightPixel(17),
+            width: widthPixel(14),
+            height: heightPixel(14),
             resizeMode: 'contain',
+            tintColor: 'black'
           }}
         />
       </TouchableOpacity>
@@ -84,7 +82,7 @@ export const renderInputToolbar = (
                 _id: Date.now(),
                 text,
                 createdAt: new Date(),
-                user: {_id: 2, name: 'User'},
+                user: { _id: 2, name: 'User' },
               },
             ]);
             setText('');
@@ -133,8 +131,8 @@ export const renderMessageText = (props: any) => (
   <MessageText
     {...props}
     textStyle={{
-      left: {color: 'black'},
-      right: {color: colors.secondary},
+      left: { color: 'black' },
+      right: { color: colors.secondary },
     }}
   />
 );
@@ -142,7 +140,7 @@ export const renderBubble = (props: any) => {
   const isUser = props.currentMessage.user._id === 1;
 
   return (
-    <View style={{marginBottom: vh, flexDirection: 'row'}}>
+    <View style={{ marginBottom: vh, flexDirection: 'row' }}>
       <Bubble
         {...props}
         renderTime={renderTime}
@@ -197,7 +195,7 @@ const renderTime = (props: any) => {
 };
 
 const renderMessage = (props: any) => (
-  <Text style={{fontSize: 14, color: colors.darkBlack, lineHeight: vh * 2.2}}>
+  <Text style={{ fontSize: 14, color: colors.darkBlack, lineHeight: vh * 2.2 }}>
     {props.currentMessage.text}
   </Text>
 );

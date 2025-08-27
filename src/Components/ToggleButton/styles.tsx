@@ -1,6 +1,6 @@
-import {StyleSheet} from 'react-native';
-import {colors} from '../../Utils/color';
-import {vh} from '../../Utils/helpers';
+import { StyleSheet } from 'react-native';
+import { colors } from '../../Utils/color';
+import { vh } from '../../Utils/helpers';
 
 export const styles = StyleSheet.create({
   mainStyle: {
@@ -15,6 +15,7 @@ export const styles = StyleSheet.create({
   tickStyle: {
     width: '70%',
     height: '70%',
+    backgroundColor: '#F05209',
     resizeMode: 'contain',
   },
 });

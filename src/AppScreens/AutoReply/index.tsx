@@ -1,17 +1,15 @@
-import {View} from 'react-native';
-import Header from '../../Components/Header';
+import { View } from 'react-native';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import InputField from '../../Components/InputField';
-import {colors} from '../../Utils/color';
-import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
+import { colors } from '../../Utils/color';
+import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 import Text from '../../Components/Text';
-import {ToggleButton} from '../../Components/ToggleButton';
 import CircleToggle from '../../Components/CircleToggle';
 import Row from '../../Components/Row';
-import {styles} from './styles';
+import { styles } from './styles';
 import Button from '../../Components/Button';
-import {DialogBox} from '../../Components/Popups/DialogBox';
-import React, {useState} from 'react';
+import { DialogBox } from '../../Components/Popups/DialogBox';
+import React, { useState } from 'react';
 
 const AutoReply = () => {
   const [isDialogVisible, setDialogVisible] = useState(false);
@@ -19,8 +17,8 @@ const AutoReply = () => {
     setDialogVisible(true);
   };
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '2%'}} scroll>
-  
+    <AppWrapper contentContainerStyle={{ paddingTop: heightPixel(10) }} scroll>
+
       <InputField
         returnKeyType="next"
         name="reply"
@@ -28,14 +26,15 @@ const AutoReply = () => {
         placeholder="Write here"
         placeholderTextColor={colors.darkBlue}
         multiline
+        containerStyle={{ marginTop: 0 }}
         textInputContainerStyle={{
           height: heightPixel(105),
           width: widthPixel(273),
           borderRadius: vh * 3,
         }}
       />
-      <View style={{alignSelf: 'flex-start', marginRight: widthPixel(2)}}>
-        <Text size={22} style={{textAlign: 'left', marginTop: heightPixel(30)}}>
+      <View style={{ alignSelf: 'flex-start', marginRight: widthPixel(2) }}>
+        <Text size={22} style={{ textAlign: 'left', marginTop: heightPixel(30) }}>
           Choose Auto reply:
         </Text>
 
@@ -43,7 +42,7 @@ const AutoReply = () => {
           <CircleToggle />
           <View style={[styles.whitecontainer]}>
             <Text size={11} style={styles.border} weight="semibold">
-            Hi! Thanks for accepting my request..
+              Hi! Thanks for accepting my request..
             </Text>
           </View>
         </Row>
@@ -52,7 +51,7 @@ const AutoReply = () => {
           <CircleToggle />
           <View style={styles.whitecontainer}>
             <Text size={11} style={styles.border} weight="semibold">
-            Hello ! i am offline talk to you later
+              Hello ! i am offline talk to you later
             </Text>
           </View>
         </Row>
@@ -61,13 +60,13 @@ const AutoReply = () => {
           <CircleToggle />
           <View style={styles.whitecontainer}>
             <Text size={11} style={styles.border} weight="semibold">
-            Hello ! lets talk laater i am busy right now
+              Hello ! lets talk laater i am busy right now
             </Text>
           </View>
         </Row>
         <Button
           text="Save"
-          style={{width: widthPixel(343), height: heightPixel(56)}}
+          style={{ width: widthPixel(343), height: heightPixel(56) }}
           onPress={() => {
             handleApply();
           }}

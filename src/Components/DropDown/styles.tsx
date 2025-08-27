@@ -1,11 +1,10 @@
-import {StyleSheet} from 'react-native';
-import {colors} from '../../Utils/color';
-import {font, heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
-import {fonts} from '../../Assets/Fonts';
+import { StyleSheet } from 'react-native';
+import { colors } from '../../Utils/color';
+import { font, heightPixel, vh, vw, widthPixel } from '../../Utils/helpers';
+import { fonts } from '../../Assets/Fonts';
 
 const styles = StyleSheet.create({
   triggerButton: {
-    paddingVertical: vh * 2,
     paddingHorizontal: vh * 3,
     borderWidth: 1,
     borderColor: '#ccc',
@@ -22,14 +21,15 @@ const styles = StyleSheet.create({
     fontSize: 16,
     flexShrink: 1,
     height: '100%',
+    textAlignVertical: 'center',
     fontFamily: fonts.JosefinSans.semibold,
   },
   dropdownIcon: {
     width: widthPixel(11),
-    height: heightPixel(7),
+    height: '100%',
     tintColor: '#000',
     marginLeft: widthPixel(10),
-    marginTop: heightPixel(10),
+    marginTop: heightPixel(2),
   },
   overlay: {
     flex: 1,
@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
     borderRadius: vh,
     padding: vh * 2,
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 4,
     elevation: 5,
@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.darkBlack,
     // marginTop: vh * 0.3,
-    marginHorizontal: vh,
+    marginLeft: vh,
     // marginVertical: vh * 0.2,
     fontFamily: fonts.JosefinSans.bold,
     // marginLeft: vh * 4,
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
     paddingLeft: vw * 5,
     flexDirection: 'row',
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 1},
+    shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
     shadowRadius: 3,
   },
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
   },
   required: {
     color: colors.orange,
-    right: 9,
+    fontSize: vh * 1.8
   },
   labelcontainer: {
     flexDirection: 'row',

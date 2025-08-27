@@ -52,48 +52,54 @@ const PrimaryLocation = () => {
         <Image source={images.icons.marker} style={styles.locationMarker} />
       </View>
       <View style={styles.whiteConatiner}>
-        <InputField
-          returnKeyType="done"
-          name="City"
-          label="City"
-          placeholder="Enter city"
-          placeholderTextColor={colors.darkBlue}
-          textInputContainerStyle={{
-            width: widthPixel(293),
-            height: heightPixel(48),
-            borderColor: '#C2CEEE',
-            borderWidth: 3,
-          }}
-        />
-        <InputField
-          returnKeyType="done"
-          name="State"
-          label="State"
-          placeholder="Enter state"
-          placeholderTextColor={colors.darkBlue}
-          textInputContainerStyle={{
-            width: widthPixel(293),
-            height: heightPixel(48),
-            borderColor: '#C2CEEE',
-            borderWidth: 3,
-            marginBottom: vh,
-          }}
-        />
-        <Dropdown
-          required={false}
-          label="Country"
-          items={Country}
-          selectedItem={selectedcountry}
-          onItemSelect={item => setCountry(item)}
-          placeholder="Select country"
-          style={{
-            width: widthPixel(293),
-            height: heightPixel(48),
-            marginRight: vh * 5,
-            borderColor: '#C2CEEE',
-            borderWidth: 3,
-          }}
-        />
+        <View style={{ width: widthPixel(293), }}>
+          <InputField
+            returnKeyType="done"
+            name="City"
+            label="City"
+            placeholder="Enter city"
+            placeholderTextColor={colors.darkBlue}
+            textInputContainerStyle={{
+              width: widthPixel(293),
+              height: heightPixel(48),
+              borderColor: '#C2CEEE',
+              borderWidth: 3,
+            }}
+          />
+        </View>
+        <View style={{ width: widthPixel(293) }}>
+          <InputField
+            returnKeyType="done"
+            name="State"
+            label="State"
+            placeholder="Enter state"
+            placeholderTextColor={colors.darkBlue}
+            textInputContainerStyle={{
+              width: widthPixel(293),
+              height: heightPixel(48),
+              borderColor: '#C2CEEE',
+              borderWidth: 3,
+              marginBottom: vh,
+            }}
+          />
+        </View>
+        <View style={{ width: widthPixel(293) }}>
+          <Dropdown
+            required={false}
+            label="Country"
+            items={Country}
+            selectedItem={selectedcountry}
+            onItemSelect={item => setCountry(item)}
+            placeholder="Select country"
+            style={{
+              width: widthPixel(293),
+              height: heightPixel(48),
+              marginRight: vh * 3,
+              borderColor: '#C2CEEE',
+              borderWidth: 3,
+            }}
+          />
+        </View>
       </View>
       <Row justify="flex-start" style={{ width: '90%' }}>
         <View style={styles.assetStyle}>
@@ -121,7 +127,7 @@ const PrimaryLocation = () => {
           navigate('Login');
         }}
       />
-    </AppWrapper>
+    </AppWrapper >
   );
 };
 export default PrimaryLocation;

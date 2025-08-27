@@ -19,7 +19,7 @@ const PaymentDetails = ({ route }: { route: any }) => {
 
   const [boostSuccessful, setBoostSuccessful] = useState(false);
 
-   const { boost } = route?.params ?? {};
+  const { boost } = route?.params ?? {};
 
   const handlepayment = () => {
     setDialogVisible(true);
@@ -95,7 +95,7 @@ const PaymentDetails = ({ route }: { route: any }) => {
           <DialogBox
             visible={isDialogVisible}
             onClose={() => setDialogVisible(false)}
-            heading="Successful"
+            heading="Success"
             subheading="Payment successfully made!"
             status="correct"
           />

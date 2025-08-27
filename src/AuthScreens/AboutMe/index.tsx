@@ -1,17 +1,17 @@
-import {View} from 'react-native';
+import { View } from 'react-native';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import InputField from '../../Components/InputField';
-import {colors} from '../../Utils/color';
-import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
+import { colors } from '../../Utils/color';
+import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 import Text from '../../Components/Text';
-import {styles} from './styles';
+import { styles } from './styles';
 import Button from '../../Components/Button';
-import {navigate} from '../../Utils/navigation';
+import { navigate } from '../../Utils/navigation';
 
 const AboutMe = () => {
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '2%'}}>
+    <AppWrapper contentContainerStyle={{ paddingTop: '2%' }}>
       <Header
         heading="About Me"
         subheading="Share a brief introduction about yourself"
@@ -40,7 +40,7 @@ const AboutMe = () => {
       <InputField
         returnKeyType="next"
         name="About"
-        label="About My Match "
+        label="About My Match"
         placeholder=" Tell us about your ideal match"
         placeholderTextColor={colors.darkBlue}
         required

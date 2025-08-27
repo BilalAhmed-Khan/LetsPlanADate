@@ -27,7 +27,7 @@ const GenderPreference = () => {
           subheading="You can choose more than one option and can change anytime"
         />
 
-        <View style={{ marginTop: 20 }}>
+        <View>
           <GenderCard
             selectedGender={selectedGender}
             onSelect={setSelectedGender}
@@ -42,8 +42,10 @@ const GenderPreference = () => {
         <Button
           text="Next"
           onPress={() => {
-            setSelectedFilter(true)
-            // navigate('PrimaryLocation');
+            if (selectedGender) {
+              if (selectedGender === 'nonbinary') setSelectedFilter(true)
+              else navigate('PrimaryLocation');
+            }
           }}
         />
       </AppWrapper>
@@ -54,7 +56,10 @@ const GenderPreference = () => {
         subheading="James Harper has been unmatched successfully!"
         onClose={() => setSelectedFilter(false)}
         options={genderPreferenceOptions}
-        onNext={()=> navigate('PrimaryLocation')}
+        onNext={() => {
+          setSelectedFilter(false)
+          navigate('PrimaryLocation')
+        }}
       />
     </>
   );

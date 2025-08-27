@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, TouchableOpacity, ViewStyle } from 'react-native';
+import { Image, TouchableOpacity, View, ViewStyle } from 'react-native';
 import { styles } from './styles';
 import { images } from '../../Assets/Images';
 import { colors } from '../../Utils/color';
@@ -25,7 +25,7 @@ export const OptionButton: React.FC<OptionButtonProps> = ({
         containerStyle,
         { borderColor: '#5494DA', borderWidth: 2 },
       ]}>
-      {check && <Image source={images.icons.tick} style={styles.tickStyle} />}
+      {check && <View style={styles.tickStyle} />}
     </TouchableOpacity>
   );
 };

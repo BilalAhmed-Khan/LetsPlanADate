@@ -49,7 +49,10 @@ const PlanCard = ({
             <Text style={styles.free}> Free</Text>
           </Row>
 
-          <Text style={styles.bonus} weight='bold'>Get $20 on 10 coins 🪙</Text>
+          <Row>
+            <Text style={styles.bonus} weight='bold'>Get $20 on 10 coins</Text>
+            <Image source={images.icons.coins} style={styles.coins} />
+          </Row>
 
         </View>
       </Row>
@@ -106,6 +109,12 @@ const styles = StyleSheet.create({
   },
   unselectedCard: {
     backgroundColor: 'transparent',
+  },
+  coins: {
+    width: widthPixel(17),
+    height: widthPixel(17),
+    resizeMode: 'contain',
+    alignSelf: 'flex-end'
   },
   circle: {
     width: widthPixel(18),

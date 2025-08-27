@@ -175,7 +175,7 @@ const HobbiesScreen = () => {
     'Book clubs',
     'Debate teams',
     'Hosting dinner parties',
-    'Social media (Content Creation, Influencing)',
+    'Social media (Content creation, Influencing)',
     'Mentoring',
     'Other',
   ];
@@ -208,9 +208,9 @@ const HobbiesScreen = () => {
           height: heightPixel(202),
           width: widthPixel(343),
           borderRadius: widthPixel(10),
-        
+
         }}
-        containerStyle={{marginTop: 0}}
+        containerStyle={{ marginTop: 0 }}
 
       />
 
@@ -239,7 +239,7 @@ const HobbiesScreen = () => {
           width: widthPixel(343),
           borderRadius: widthPixel(10),
         }}
-        containerStyle={{marginTop: 0}}
+        containerStyle={{ marginTop: 0 }}
       />
 
       <OptionSelection
@@ -268,7 +268,7 @@ const HobbiesScreen = () => {
           width: widthPixel(343),
           borderRadius: widthPixel(10),
         }}
-        containerStyle={{marginTop: 0}}
+        containerStyle={{ marginTop: 0 }}
       />
 
       <OptionSelection
@@ -296,7 +296,7 @@ const HobbiesScreen = () => {
           width: widthPixel(343),
           borderRadius: widthPixel(10),
         }}
-        containerStyle={{marginTop: 0}}
+        containerStyle={{ marginTop: 0 }}
       />
 
       <OptionSelection
@@ -324,7 +324,7 @@ const HobbiesScreen = () => {
           width: widthPixel(343),
           borderRadius: widthPixel(10),
         }}
-        containerStyle={{marginTop: 0}}
+        containerStyle={{ marginTop: 0 }}
       />
       <OptionSelection
         data={ADVENTURE_OPTIONS}
@@ -351,7 +351,7 @@ const HobbiesScreen = () => {
           width: widthPixel(343),
           borderRadius: widthPixel(10),
         }}
-        containerStyle={{marginTop: 0}}
+        containerStyle={{ marginTop: 0 }}
       />
 
       <OptionSelection
@@ -379,7 +379,7 @@ const HobbiesScreen = () => {
           width: widthPixel(343),
           borderRadius: widthPixel(10),
         }}
-        containerStyle={{marginTop: 0}}
+        containerStyle={{ marginTop: 0 }}
       />
 
       <OptionSelection
@@ -407,7 +407,7 @@ const HobbiesScreen = () => {
           width: widthPixel(343),
           borderRadius: widthPixel(10),
         }}
-        containerStyle={{marginTop: 0}}
+        containerStyle={{ marginTop: 0 }}
       />
       <Button
         text="Next"

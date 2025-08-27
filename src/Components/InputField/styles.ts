@@ -1,14 +1,12 @@
-import {Platform, StyleSheet} from 'react-native';
-import {font, heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
+import {StyleSheet} from 'react-native';
+import {heightPixel, vh, vw} from '../../Utils/helpers';
 import {colors} from '../../Utils/color';
 import {fonts} from '../../Assets/Fonts';
 
 const styles = StyleSheet.create({
   container: {
     marginTop: vh * 3,
-    // marginBottom: vh,
     width: '100%',
-    // zIndex: -99,
   },
   row: {
     alignItems: 'flex-start',
@@ -18,15 +16,13 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.darkBlack,
     marginTop: vh * 0.3,
-    marginHorizontal: vh,
+    marginLeft: vh,
     marginVertical: vh * 0.4,
   },
   required: {
-    fontSize: vh * 1.6,
+    fontSize: vh * 1.8,
     color: '#FF6700',
-    // backgroundColor: 'red',
-    right: heightPixel(4),
-    top: heightPixel(1),
+    top: heightPixel(2),
   },
   textInputContainer: {
     paddingHorizontal: vw * 1.5,
@@ -46,7 +42,6 @@ const styles = StyleSheet.create({
   },
   textInput: {
     paddingTop: vh * 1.5,
-    // height: heightPixel(56),
     height: '100%',
     fontSize: 16,
     alignSelf: 'center',
@@ -61,7 +56,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: '100%',
     paddingRight: vw * 1,
-    marginTop:heightPixel(1.2),
+    marginTop: heightPixel(1.2),
   },
   eyeImage: {
     tintColor: colors.darkBlue,

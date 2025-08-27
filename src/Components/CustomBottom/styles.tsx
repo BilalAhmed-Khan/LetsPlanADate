@@ -1,4 +1,4 @@
-import {StyleSheet} from 'react-native';
+import { StyleSheet } from 'react-native';
 import { heightPixel, vh, vw } from '../../Utils/helpers';
 
 export const styles = StyleSheet.create({
@@ -38,7 +38,7 @@ export const styles = StyleSheet.create({
     backgroundColor: 'white',
     bottom: heightPixel(20),
     alignSelf: 'center',
-    width: '90%',
+    width: '100%',
     justifyContent: 'space-evenly',
     boxShadow: '0px 4px 10px rgba(0, 0, 0, 0.25)',
     shadowColor: "black",

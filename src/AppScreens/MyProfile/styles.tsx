@@ -1,6 +1,6 @@
-import {StyleSheet} from 'react-native';
-import {heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
-import {colors} from '../../Utils/color';
+import { StyleSheet } from 'react-native';
+import { heightPixel, vh, vw, widthPixel } from '../../Utils/helpers';
+import { colors } from '../../Utils/color';
 
 export const styles = StyleSheet.create({
   container: {
@@ -119,7 +119,8 @@ export const styles = StyleSheet.create({
     height: 1,
     backgroundColor: 'rgba(51, 51, 51, 0.3)',
     marginVertical: 20,
-    width: '100%',
+    width: '95%',
+    alignSelf: 'center'
   },
   sectionHeader: {
     fontSize: 14,
@@ -142,7 +143,7 @@ export const styles = StyleSheet.create({
   //     color: colors.borderCircle,
   //   },
   buttoncontainer2: {
-    width: widthPixel(341.94),
+    width: '100%',
     height: heightPixel(81.68),
     borderRadius: widthPixel(10),
     borderColor: colors.borderCircle,
@@ -150,21 +151,21 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     marginTop: vh,
   },
- 
+
   play: {
     width: widthPixel(15),
     height: heightPixel(15),
     resizeMode: 'contain',
     alignSelf: 'center',
-       marginTop:heightPixel(12),
+    marginTop: heightPixel(12),
   },
   sound: {
     width: widthPixel(245),
     height: heightPixel(54.98),
     resizeMode: 'contain',
     // backgroundColor:'red',
-    marginTop:heightPixel(10),
-    marginRight:widthPixel(30),
+    marginTop: heightPixel(10),
+    marginRight: widthPixel(30),
   },
   audioWrapper: {
     flexDirection: 'row',
@@ -191,23 +192,23 @@ export const styles = StyleSheet.create({
     height: heightPixel(15),
     resizeMode: 'contain',
     // backgroundColor:'red',
-    marginTop:heightPixel(10),
-    marginRight:widthPixel(30),
+    marginTop: heightPixel(10),
+    marginRight: widthPixel(30),
   },
   circle: {
     width: widthPixel(38),
     height: heightPixel(38),
-    borderRadius: widthPixel(38/2),
+    borderRadius: widthPixel(38 / 2),
     backgroundColor: '#5494DA',
-    marginRight:widthPixel(10),
-    marginTop:heightPixel(12),
+    marginRight: widthPixel(10),
+    marginTop: heightPixel(12),
   },
   label2: {
     fontSize: 15,
     // width: '60%',
     color: '#242E49',
     fontWeight: '600',
-    marginRight:widthPixel(10),
-    marginTop:heightPixel(10),  
+    marginRight: widthPixel(10),
+    marginTop: heightPixel(10),
   },
 });
