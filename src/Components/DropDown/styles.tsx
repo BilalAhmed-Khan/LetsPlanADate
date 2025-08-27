@@ -1,7 +1,7 @@
-import { StyleSheet } from 'react-native';
-import { colors } from '../../Utils/color';
-import { font, heightPixel, vh, vw, widthPixel } from '../../Utils/helpers';
-import { fonts } from '../../Assets/Fonts';
+import {StyleSheet} from 'react-native';
+import {colors} from '../../Utils/color';
+import {font, heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
+import {fonts} from '../../Assets/Fonts';
 
 const styles = StyleSheet.create({
   triggerButton: {
@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
     color: colors.black,
     fontSize: 16,
     flexShrink: 1,
-    height: '100%',
+    // height: '100%',
     textAlignVertical: 'center',
     fontFamily: fonts.JosefinSans.semibold,
   },
@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
     borderRadius: vh,
     padding: vh * 2,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.25,
     shadowRadius: 4,
     elevation: 5,
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
     paddingLeft: vw * 5,
     flexDirection: 'row',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
+    shadowOffset: {width: 0, height: 1},
     shadowOpacity: 0.1,
     shadowRadius: 3,
   },
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
   },
   required: {
     color: colors.orange,
-    fontSize: vh * 1.8
+    fontSize: vh * 1.8,
   },
   labelcontainer: {
     flexDirection: 'row',

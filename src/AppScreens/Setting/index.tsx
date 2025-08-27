@@ -1,22 +1,22 @@
-import React, { useState } from 'react';
-import { FlatList } from 'react-native';
+import React, {useState} from 'react';
+import {FlatList} from 'react-native';
 import PaymentCard from '../../Components/Paymentcard';
-import { DeleteModal } from '../../Components/Popups/DeleteModal';
-import { DialogBox } from '../../Components/Popups/DialogBox';
+import {DeleteModal} from '../../Components/Popups/DeleteModal';
+import {DialogBox} from '../../Components/Popups/DialogBox';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
-import { widthPixel } from '../../Utils/helpers';
-import { navigate } from '../../Utils/navigation';
+import {widthPixel} from '../../Utils/helpers';
+import {navigate} from '../../Utils/navigation';
 
 const cardData = [
-  { id: '1', txt: 'Boost Your Profile' },
-  { id: '2', txt: 'Become An Affiliate' },
-  { id: '3', txt: 'Who Can View My Profile' },
-  { id: '4', txt: 'Message Control' },
-  { id: '5', txt: 'Verify Your Profile' },
-  { id: '6', txt: 'Help Center' },
-  { id: '7', txt: 'Deactivate My Account' },
-  { id: '8', txt: 'Delete My Account', isDanger: true },
-  { id: '10', txt: 'Logout', isDanger: true },
+  {id: '1', txt: 'Boost Your Profile'},
+  {id: '2', txt: 'Become An Affiliate'},
+  {id: '3', txt: 'Who Can View My Profile'},
+  {id: '4', txt: 'Message Control'},
+  {id: '5', txt: 'Verify Your Profile'},
+  {id: '6', txt: 'Help Center'},
+  {id: '7', txt: 'Deactivate My Account'},
+  {id: '8', txt: 'Delete My Account', isDanger: true},
+  {id: '10', txt: 'Logout', isDanger: true},
 ];
 
 const Setting = () => {
@@ -32,6 +32,7 @@ const Setting = () => {
     | 'Deletesuccess'
     | 'logoutWarning'
     | 'DeleteModal'
+    | 'DeactivateModal'
     | null
   >(null);
 
@@ -41,13 +42,13 @@ const Setting = () => {
     isDanger?: boolean;
   }) => {
     if (item.txt === 'Deactivate My Account') {
-      setVisibleModal('DeleteModal'); // Show DeleteModal first
+      setVisibleModal('DeactivateModal'); // Show DeleteModal first
     } else if (item.txt === 'Become An Affiliate') {
       setVisibleModal('affiliateWarning');
     } else if (item.txt === 'Boost Your Profile') {
       setVisibleModal('affiliatecancel');
     } else if (item.txt === 'Delete My Account') {
-      setVisibleModal('Deletecancel');
+      setVisibleModal('DeleteModal');
     } else if (item.txt === 'Logout') {
       setVisibleModal('logoutWarning');
     } else if (item.txt === 'Verify Your Profile') {
@@ -66,7 +67,7 @@ const Setting = () => {
   const renderItem = ({
     item,
   }: {
-    item: { id: string; txt: string; isDanger?: boolean };
+    item: {id: string; txt: string; isDanger?: boolean};
   }) => (
     <PaymentCard
       txt={item.txt}
@@ -85,14 +86,14 @@ const Setting = () => {
 
   return (
     <AppWrapper
-      contentContainerStyle={{ paddingTop: '2%', paddingBottom: widthPixel(90) }}
+      contentContainerStyle={{paddingTop: '2%', paddingBottom: widthPixel(90)}}
       scroll={false}>
       <FlatList
         data={cardData}
         renderItem={renderItem}
         keyExtractor={item => item.id}
-        style={{ width: '100%' }}
-        contentContainerStyle={{ paddingBottom: 90 }}
+        style={{width: '100%'}}
+        contentContainerStyle={{paddingBottom: 90}}
         showsVerticalScrollIndicator={false}
       />
 
@@ -166,7 +167,6 @@ const Setting = () => {
       <DialogBox
         visible={visibleModal === 'affiliateSuccess'}
         status="correct"
-
         subheading="Your request has been sent to the Admin. After the Admin's approval you
  will get the affiliate link to use."
         onClose={() => setVisibleModal(null)}
@@ -175,7 +175,7 @@ const Setting = () => {
             text: 'Ok',
             onPress: () => {
               setVisibleModal(null);
-              navigate('AppNavigation', { screen: 'AffiliateLink' });
+              navigate('AppNavigation', {screen: 'AffiliateLink'});
             },
           },
         ]}
@@ -190,11 +190,9 @@ const Setting = () => {
             text: 'Yes',
             onPress: () => {
               // setVisibleModal('BoostSuccess')
-              navigate("PaymentDetails", {boost: true})
-
-            }
-              // setVisibleModal('BoostSuccess'),
-            
+              navigate('PaymentDetails', {boost: true});
+            },
+            // setVisibleModal('BoostSuccess'),
           },
           {
             text: 'No',
@@ -252,7 +250,7 @@ const Setting = () => {
             text: 'Yes',
             onPress: () => {
               setVisibleModal(null);
-              navigate('AuthNavigator', { screen: 'Login' });
+              navigate('AuthNavigator', {screen: 'Login'});
             },
           },
           {
@@ -266,7 +264,16 @@ const Setting = () => {
       <DeleteModal
         visible={visibleModal === 'DeleteModal'}
         onClose={() => setVisibleModal(null)}
-        heading="Tell Us Why You're Deleting Or Deactivating Your Account"
+        heading="Tell Us Why You're Deleting Your Account"
+        subheading=""
+        onPress={() => {
+          setVisibleModal('Deletecancel'); // After DeleteModal, show confirm DialogBox
+        }}
+      />
+      <DeleteModal
+        visible={visibleModal === 'DeactivateModal'}
+        onClose={() => setVisibleModal(null)}
+        heading="Tell Us Why You're Deactivating Your Account"
         subheading=""
         onPress={() => {
           setVisibleModal('confirm'); // After DeleteModal, show confirm DialogBox

@@ -11,7 +11,7 @@ import {navigate} from '../../Utils/navigation';
 const DateofBirth = () => {
   return (
     <AppWrapper contentContainerStyle={{paddingTop: '2%'}}>
-      <View style={{marginLeft: vh,width:'100%'}}>
+      <View style={{marginLeft: vh, width: '100%'}}>
         <Header
           heading="Your Birth Date"
           subheading="Your profile will show your age not your date of birth"
@@ -39,7 +39,8 @@ const DateofBirth = () => {
           placeholderTextColor={colors.darkBlue}
           required
           textInputContainerStyle={{width: '100%'}}
-          containerStyle={{width: '30%', marginRight: 10}}
+          containerStyle={{width: '30%', marginRight: 10, marginTop: vh * 1}}
+          // containerStyle={{width: '30%', marginRight: 10}}
           keyboardType="name-phone-pad"
         />
         <InputField
@@ -49,7 +50,8 @@ const DateofBirth = () => {
           placeholderTextColor={colors.darkBlue}
           required
           textInputContainerStyle={{width: '100%'}}
-          containerStyle={{width: '30%'}}
+          containerStyle={{width: '30%', marginRight: 10, marginTop: vh * 1}}
+          // containerStyle={{width: '30%'}}
           keyboardType="name-phone-pad"
         />
       </Row>
