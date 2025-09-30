@@ -1,13 +1,13 @@
 import React from 'react';
-import { Image, TouchableOpacity, View, ViewStyle } from 'react-native';
+import { TouchableOpacity, View, ViewStyle } from 'react-native';
 import { styles } from './styles';
-import { images } from '../../Assets/Images';
 
 interface ToggleButtonProps {
   check: boolean;
   setCheck: (value: boolean) => void;
   containerStyle?: ViewStyle;
   borderColor?: string;
+  disabled?: boolean;
 }
 
 export const ToggleButton: React.FC<ToggleButtonProps> = ({
@@ -15,9 +15,11 @@ export const ToggleButton: React.FC<ToggleButtonProps> = ({
   setCheck,
   containerStyle,
   borderColor = '#000',
+  disabled = false,
 }) => {
   return (
     <TouchableOpacity
+      disabled={disabled}
       onPress={() => setCheck(!check)}
       style={[
         styles.mainStyle,

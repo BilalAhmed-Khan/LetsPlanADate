@@ -36,7 +36,7 @@ const AboutMe = () => {
         size={16}
         style={styles.text}>
         Tell us about your ideal match
-      </Text> */}
+        </Text> */}
       <InputField
         returnKeyType="next"
         name="About"

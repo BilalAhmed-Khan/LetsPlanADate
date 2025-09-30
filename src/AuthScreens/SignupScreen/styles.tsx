@@ -1,6 +1,6 @@
-import {StyleSheet} from 'react-native';
-import {heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
-import {colors} from '../../Utils/color';
+import { StyleSheet } from 'react-native';
+import { heightPixel, vh, vw, widthPixel } from '../../Utils/helpers';
+import { colors } from '../../Utils/color';
 
 export const styles = StyleSheet.create({
   title: {
@@ -25,7 +25,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignSelf: 'center',
     width: '100%',
-    marginVertical: vh * 2,
+    marginTop: vh * 2,
     alignItems: 'center',
     justifyContent: 'space-between',
   },
@@ -45,7 +45,7 @@ export const styles = StyleSheet.create({
     width: widthPixel(30),
     height: heightPixel(29),
     resizeMode: 'contain',
-    marginTop:heightPixel(13),
+    marginTop: heightPixel(13),
   },
 
   image: {
@@ -60,15 +60,15 @@ export const styles = StyleSheet.create({
     color: colors.orange,
     marginLeft: vh * 0.4,
   },
-  label:{
+  label: {
     fontSize: 14,
     color: colors.darkBlack,
     marginTop: vh * 0.3,
     // marginHorizobacntal: vh,
     // marginVertical: vh * 0.4,
-    marginLeft:widthPixel(10),
-    textAlign:'left',
+    marginLeft: widthPixel(10),
+    textAlign: 'left',
     // backgroundColor:'green',
-    width:'100%',
+    width: '100%',
   }
 });

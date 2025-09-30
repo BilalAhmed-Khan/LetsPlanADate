@@ -8,9 +8,7 @@ import { colors } from '../../Utils/color';
 
 const PhoneNumberTextInput: React.FC<PhoneNumberTextInputProps> = props => {
   const {
-    errors,
-    submitted,
-    defaultValue,
+    error,
     onChangeText,
     value,
     onChangeCountry,
@@ -24,7 +22,7 @@ const PhoneNumberTextInput: React.FC<PhoneNumberTextInputProps> = props => {
 
   const handleChangeCountry = (country: any) => {
     if (onChangeCountry) {
-      onChangeCountry(country.cca2);
+      onChangeCountry(country.cca2, country.callingCode?.[0]);
     }
   };
 
@@ -59,14 +57,15 @@ const PhoneNumberTextInput: React.FC<PhoneNumberTextInputProps> = props => {
             setIsFocused(false);
             onBlur?.(e);
           },
+          maxLength: 11
         }}
-        onChangeFormattedText={onChangeText}
+        onChangeText={onChangeText}
         onChangeCountry={handleChangeCountry}
         defaultCode={defaultCode as any || 'US'}
         value={value || ''}
       />
 
-      {errors && <Text style={styles.error}>{errors}</Text>}
+      {error && <Text style={styles.error}>{error}</Text>}
     </View>
   );
 };

@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
   error: {
     color: colors.red,
     marginTop: vh * 1,
-    marginLeft: vw * 9,
+    marginLeft: vw * 2.5,
   },
 });
 

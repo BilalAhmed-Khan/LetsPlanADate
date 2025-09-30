@@ -15,7 +15,9 @@ export const forgotPhoneValidation = Yup.object().shape({
 });
 
 export const verificationSchema = Yup.object().shape({
-  otp: Yup.string().length(4).required('Invalid code please try again'),
+  verification: Yup.string()
+    .length(4)
+    .required('Invalid code please try again'),
 });
 
 export const recoverSchema = Yup.object().shape({

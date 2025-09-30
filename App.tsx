@@ -1,9 +1,13 @@
-import {DefaultTheme, NavigationContainer} from '@react-navigation/native';
-import {useEffect} from 'react';
-import {StatusBar, View} from 'react-native';
+import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
+import { useEffect } from 'react';
+import { StatusBar, View } from 'react-native';
 import BootSplash from 'react-native-bootsplash';
 import MainNavigator from './src/Navigation/MainNavigation';
-import {navigationRef} from './src/Utils/navigation';
+import { navigationRef } from './src/Utils/navigation';
+import { persistor, store } from './src/Redux/Store';
+import Toast from 'react-native-toast-message';
+import { Provider } from 'react-redux';
+import { PersistGate } from 'redux-persist/integration/react';
 
 const theme = {
   ...DefaultTheme,
@@ -11,19 +15,24 @@ const theme = {
 };
 function App() {
   useEffect(() => {
-    BootSplash.hide({fade: true});
+    BootSplash.hide({ fade: true });
   }, []);
   return (
-    <View style={{flex: 1}}>
-      <StatusBar
-        translucent
-        backgroundColor={'trasnparent'}
-        barStyle={'dark-content'}
-      />
-      <NavigationContainer ref={navigationRef} theme={theme}>
-        <MainNavigator />
-      </NavigationContainer>
-    </View>
+    <Provider store={store}>
+      <PersistGate loading={true} persistor={persistor}>
+        <View style={{ flex: 1 }}>
+          <StatusBar
+            translucent
+            backgroundColor={'trasnparent'}
+            barStyle={'dark-content'}
+          />
+          <NavigationContainer ref={navigationRef} theme={theme}>
+            <MainNavigator />
+            <Toast />
+          </NavigationContainer>
+        </View>
+      </PersistGate>
+    </Provider>
   );
 }
 

@@ -10,6 +10,8 @@ import {
 import styles from './styles';
 import { images } from '../../Assets/Images';
 import Text from '../Text';
+import { useFormikContext } from 'formik';
+import { vh } from '../../Utils/helpers';
 
 type DropdownItem = {
   id: string | number;
@@ -26,6 +28,8 @@ type DropdownProps = {
   required?: boolean;
   style?: ViewStyle;
   labelStyle?: ViewStyle;
+  error?: string;
+  name?: string;
 };
 
 const Dropdown: React.FC<DropdownProps> = ({
@@ -37,7 +41,11 @@ const Dropdown: React.FC<DropdownProps> = ({
   required,
   style,
   labelStyle,
+  name,
+  error
 }) => {
+  const formik = name ? useFormikContext() : null;
+
   const [modalVisible, setModalVisible] = useState(false);
 
   const handleSelect = (item: DropdownItem) => {
@@ -45,8 +53,15 @@ const Dropdown: React.FC<DropdownProps> = ({
     setModalVisible(false);
   };
 
+  const errorName =
+    name &&
+      formik?.touched[name as keyof typeof formik.touched] &&
+      formik?.errors[name as keyof typeof formik.errors]
+      ? formik.errors[name as keyof typeof formik.errors]
+      : null;
+
   return (
-    <View style={{ marginTop: 10 }}>
+    <View style={{ marginTop: vh * 3 }}>
       {label && (
         <View style={{ flexDirection: 'row', marginBottom: 5 }}>
           <Text
@@ -106,6 +121,9 @@ const Dropdown: React.FC<DropdownProps> = ({
           </View>
         </TouchableOpacity>
       </Modal>
+      {errorName || error ? (
+        <Text style={styles.errorText}>{errorName || error}</Text>
+      ) : null}
     </View>
   );
 };

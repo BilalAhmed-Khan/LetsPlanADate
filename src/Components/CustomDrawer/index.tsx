@@ -11,14 +11,18 @@ import { heightPixel, widthPixel } from '../../Utils/helpers';
 import { colors } from '../../Utils/color';
 import { navigate } from '../../Utils/navigation';
 import AppWrapper from '../Wrappers/Appwrapper';
+import useAppDispatch from '../../Hooks/useAppDispatch';
+import { logOut } from '../../Redux/Slice/AuthSlice';
 
 function CustomDrawer(props: any) {
+
+    const dispatch = useAppDispatch()
 
     const [visible, setVisible] = useState(false)
 
     const handlePress = () => {
         setVisible(false)
-        navigate("AuthNavigation", { screen: "Login" })
+        dispatch(logOut())
     }
 
     return (

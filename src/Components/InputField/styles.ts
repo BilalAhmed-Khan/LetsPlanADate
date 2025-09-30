@@ -1,5 +1,5 @@
 import {StyleSheet} from 'react-native';
-import {heightPixel, vh, vw} from '../../Utils/helpers';
+import {font, heightPixel, vh, vw} from '../../Utils/helpers';
 import {colors} from '../../Utils/color';
 import {fonts} from '../../Assets/Fonts';
 
@@ -41,14 +41,12 @@ const styles = StyleSheet.create({
     paddingLeft: vw * 1,
   },
   textInput: {
-    paddingTop: vh * 1.5,
-    height: '100%',
-    fontSize: 16,
+    fontSize: font(16),
+    lineHeight: font(22),
     alignSelf: 'center',
     color: colors.darkBlue,
     width: '100%',
     fontFamily: fonts.JosefinSans.semibold,
-    paddingVertical: vh * 1.5,
   },
   eyeView: {
     width: '10%',

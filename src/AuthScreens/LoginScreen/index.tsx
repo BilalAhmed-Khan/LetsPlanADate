@@ -1,37 +1,83 @@
-import {TouchableOpacity, View} from 'react-native';
-import {images} from '../../Assets/Images';
+import { TouchableOpacity, View } from 'react-native';
+import { images } from '../../Assets/Images';
 import InputField from '../../Components/InputField';
 import Text from '../../Components/Text';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
-import {colors} from '../../Utils/color';
-import {styles} from './styles';
-import {ToggleButton} from '../../Components/ToggleButton';
-import {useState} from 'react';
-import {Formik} from 'formik';
+import { colors } from '../../Utils/color';
+import { styles } from './styles';
+import { ToggleButton } from '../../Components/ToggleButton';
+import { useState } from 'react';
+import { Formik } from 'formik';
 import Row from '../../Components/Row';
 import Button from '../../Components/Button';
 import Header from '../../Components/Header';
-import {navigate} from '../../Utils/navigation';
-import {heightPixel} from '../../Utils/helpers';
+import { navigate } from '../../Utils/navigation';
+import { heightPixel } from '../../Utils/helpers';
 import React from 'react';
+import { loginValidation } from '../../Utils/validators';
+import { useLoginMutation } from '../../Redux/Apis/Auth';
+import useAppDispatch from '../../Hooks/useAppDispatch';
+import {
+  getRememberedCredetials,
+  rememberCredentials,
+} from '../../Redux/Slice/AuthSlice';
+import useAppSelector from '../../Hooks/useAppSelector';
 
 const LoginScreen = () => {
-  const [check, setCheck] = useState(false);
+  const dispatch = useAppDispatch();
+  const rememberedCredentials = useAppSelector(getRememberedCredetials);
+
+  const [check, setCheck] = useState(
+    rememberedCredentials?.isRemembered || false,
+  );
+  const [login, { isLoading }] = useLoginMutation();
+
+  const onLogin = async (values: { email: string; password: string }) => {
+    console.log(values);
+    if (check)
+      dispatch(
+        rememberCredentials({
+          isRemembered: true,
+          email: values?.email,
+          password: values?.password,
+        }),
+      );
+    else
+      dispatch(
+        rememberCredentials({ isRemembered: false, email: '', password: '' }),
+      );
+
+    const response = await login(values);
+    console.log('login response: ', response);
+    // if ('data' in response) {
+    //   console.log('Login successful', response.data);
+    // } else if ('error' in response) {
+    //   console.log('Login failed', response.error);
+    // }
+  };
 
   return (
-    <AppWrapper contentContainerStyle={{paddingTop: '27%'}}>
+    <AppWrapper contentContainerStyle={{ paddingTop: '27%' }}>
       <Header
         heading="Login"
         subheading="Enter your details to log into your account"
       />
 
       <Formik
-        initialValues={{email: '', password: ''}}
-        onSubmit={values => {
-          console.log('Login:', values);
-          // navigate('AppNavigation', { screen: 'DrawerNavigation' });
-        }}>
-        {() => (
+        initialValues={{
+          email: rememberedCredentials?.email || '',
+          password: rememberedCredentials?.password || '',
+        }}
+        validationSchema={loginValidation}
+        onSubmit={onLogin}>
+        {({
+          values,
+          handleChange,
+          handleBlur,
+          handleSubmit,
+          errors,
+          touched,
+        }) => (
           <>
             <InputField
               returnKeyType="next"
@@ -40,7 +86,13 @@ const LoginScreen = () => {
               placeholder="Enter email address"
               placeholderTextColor={colors.darkBlue}
               required
+              editable={!isLoading}
               leftIcon={images.icons.mail}
+              keyboardType="email-address"
+              value={values.email}
+              onBlur={handleBlur('email')}
+              onChangeText={handleChange('email')}
+              error={touched.email ? errors.email : errors.email}
             />
             <InputField
               returnKeyType="done"
@@ -49,13 +101,22 @@ const LoginScreen = () => {
               placeholder="Enter password"
               placeholderTextColor={colors.darkBlue}
               required
+              editable={!isLoading}
               secureTextEntry
               leftIcon={images.icons.lock}
+              value={values.password}
+              onBlur={handleBlur('password')}
+              onChangeText={handleChange('password')}
+              error={touched.password ? errors.password : errors.password}
             />
-            <Row justify="space-between" style={{width: '100%'}}>
+            <Row justify="space-between" style={{ width: '100%' }}>
               {/* <View style={styles.assetStyle}> */}
               <Row>
-                <ToggleButton check={check} setCheck={setCheck} />
+                <ToggleButton
+                  disabled={isLoading}
+                  check={check}
+                  setCheck={setCheck}
+                />
 
                 <Text style={styles.rememberText} family="JosefinSans">
                   Remember Me
@@ -63,6 +124,7 @@ const LoginScreen = () => {
                 {/* </View> */}
               </Row>
               <TouchableOpacity
+                disabled={isLoading}
                 onPress={() => {
                   navigate('ForgotPassword');
                 }}>
@@ -77,14 +139,14 @@ const LoginScreen = () => {
             <Button
               weight="bold"
               size={16}
+              isLoading={isLoading}
               text="Sign In"
-              onPress={() => {
-                navigate('AppNavigation', {screen: 'DrawerNavigation'});
-              }}
+              onPress={handleSubmit}
             />
-            <Row style={{marginTop: heightPixel(210)}}>
+            <Row style={{ marginTop: heightPixel(210) }}>
               <Text>Dont' have an account? </Text>
               <TouchableOpacity
+                disabled={isLoading}
                 onPress={() => {
                   navigate('Signup');
                 }}>

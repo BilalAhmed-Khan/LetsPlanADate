@@ -1,6 +1,6 @@
-import {StyleSheet} from 'react-native';
-import {heightPixel, vh, vw, widthPixel} from '../../../Utils/helpers';
-import {colors} from '../../../Utils/color';
+import { StyleSheet } from 'react-native';
+import { heightPixel, vh, vw, widthPixel } from '../../../Utils/helpers';
+import { colors } from '../../../Utils/color';
 
 export const styles = StyleSheet.create({
   absoluteStyle: {
@@ -15,11 +15,11 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    
+
   },
   dialogContainer: {
-    width:widthPixel(339),
-    height  :heightPixel(551),
+    width: widthPixel(339),
+    height: heightPixel(551),
     // height: vh * 47,
     backgroundColor: '#C3E8FF',
     borderRadius: heightPixel(20),
@@ -30,7 +30,7 @@ export const styles = StyleSheet.create({
   crossContainer: {
     height: heightPixel(25),
     width: widthPixel(25),
-    borderRadius: heightPixel(25/2),
+    borderRadius: heightPixel(25 / 2),
     backgroundColor: colors.red,
     alignSelf: 'flex-end',
     margin: vh * 1,
@@ -122,7 +122,6 @@ export const styles = StyleSheet.create({
     position: 'relative',
   },
   inputText: {
-    fontSize: 16,
     color: colors.darkBlue,
     fontFamily: 'JosefinSans-Regular',
     paddingVertical: 8,

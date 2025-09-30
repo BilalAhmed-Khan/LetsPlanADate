@@ -339,10 +339,13 @@ export type GeneralScreenProps<T extends keyof GeneralParamList> =
   StackScreenProps<GeneralParamList, T>;
 
 export interface PhoneNumberTextInputProps extends TextInputProps {
-  errors?: string;
+  error?: string;
   submitted?: boolean;
   onChangeText: (e: string | ChangeEvent<any>) => void;
-  onChangeCountry: (e: string | ChangeEvent<any>) => void;
+  onChangeCountry: (
+    e1: string | ChangeEvent<any>,
+    e2: string | ChangeEvent<any>,
+  ) => void;
   value?: string;
   label?: string;
   defaultCode?: string;

@@ -4,7 +4,8 @@ import { heightPixel, widthPixel } from "../../Utils/helpers";
 import Text from "../Text";
 import { useState } from "react";
 import { DialogBox } from "../Popups/DialogBox";
-import { navigate } from "../../Utils/navigation";
+import useAppDispatch from "../../Hooks/useAppDispatch";
+import { logOut } from "../../Redux/Slice/AuthSlice";
 
 const DrawerItem = ({ label, onPress, isFocused }: any) => {
 
@@ -29,11 +30,13 @@ const DrawerItem = ({ label, onPress, isFocused }: any) => {
 
 const DrawerItemList = ({ opacity, state, descriptors, navigation }: any) => {
 
+    const dispatch = useAppDispatch()
+
     const [visible, setVisible] = useState(false)
 
     const handlePress = () => {
         setVisible(false)
-        navigate("AuthNavigator", { screen: "Login" })
+        dispatch(logOut())
     }
 
     return (

@@ -1,7 +1,7 @@
-import React, {useState, useCallback} from 'react';
-import {View, Text, StyleSheet} from 'react-native';
+import React, { useState, useCallback } from 'react';
+import { View, Text, StyleSheet } from 'react-native';
 import RangeSlider from 'rn-range-slider';
-import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
+import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 
 const DistanceSlider = () => {
   const [distance, setDistance] = useState(10);
@@ -13,15 +13,20 @@ const DistanceSlider = () => {
   const renderThumb = () => <View style={styles.thumb} />;
   const renderRail = () => <View style={styles.rail} />;
   const renderRailSelected = () => <View style={styles.railSelected} />;
-  const renderNotch = () => <View style={styles.notch} />;
+  // const renderNotch = () => <View style={styles.notch} ></View>;
+  const renderNotch = (distance: number) => <View style={styles.labelContainer}>
+    <Text style={styles.labelText}>Up to {distance} miles</Text>
+    <View style={styles.vShape} />
+  </View>;
 
-  const scaleValues = Array.from({length: 11}, (_, i) => i * 25);
+  const scaleValues = Array.from({ length: 11 }, (_, i) => i * 25);
 
   return (
     <View style={styles.container}>
-      <View style={styles.labelContainer}>
+      {/* <View style={styles.labelContainer}>
         <Text style={styles.labelText}>Up to {distance} miles</Text>
-      </View>
+        <View style={styles.vShape} />
+      </View> */}
 
       <View style={styles.sliderWrapper}>
         <RangeSlider
@@ -45,7 +50,7 @@ const DistanceSlider = () => {
             return (
               <View
                 key={value}
-                style={[styles.scaleItem, {left: `${(value / 250) * 100}%`}]}>
+                style={[styles.scaleItem, { left: `${(value / 250) * 100}%` }]}>
                 <View style={[styles.tick, !isMajorTick && styles.minorTick]} />
                 {isMajorTick && <Text style={styles.scaleLabel}>{value}</Text>}
               </View>
@@ -67,10 +72,10 @@ const styles = StyleSheet.create({
     width: widthPixel(101),
     height: heightPixel(37.51),
     backgroundColor: '#307ECC',
-    borderRadius: vh * 2,
+    borderRadius: heightPixel(16),
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: vh * 1,
+    marginBottom: vh * 3,
   },
   labelText: {
     color: 'white',
@@ -124,7 +129,7 @@ const styles = StyleSheet.create({
   scaleItem: {
     position: 'absolute',
     alignItems: 'center',
-    transform: [{translateX: 11}],
+    transform: [{ translateX: 11 }],
   },
   tick: {
     width: 1.5,
@@ -140,6 +145,21 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: 'gray',
     marginTop: 2,
+  },
+  vShape: {
+    position: 'absolute',
+    top: heightPixel(37),
+    width: widthPixel(30),
+    height: 0,
+    backgroundColor: 'transparent',
+    borderStyle: 'solid',
+    borderLeftWidth: heightPixel(15),
+    borderRightWidth: heightPixel(15),
+    borderTopWidth: heightPixel(10),
+    borderLeftColor: 'transparent',
+    borderRightColor: 'transparent',
+    borderTopColor: '#307ECC',
+    transform: [{ scaleX: 1.2 }], // Makes it a V shape instead of triangle
   },
 });
 

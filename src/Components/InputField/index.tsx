@@ -80,7 +80,7 @@ const InputField = React.forwardRef<Ref, IInputField>(
       ],
       onFocus: () => setFocused(true),
       onBlur: () => setFocused(false),
-      ...(multiline ? { textAlignVertical: 'top' as const } : {}),
+      ...(multiline ? { height: '100%', textAlignVertical: 'top' as const } : {}),
     };
 
     const errorName =
