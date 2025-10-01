@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
-import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
+import { widthPixel } from '../../Utils/helpers';
 import { OptionButton } from '../OptionButton';
 import Text from '../Text';
 import Row from '../Row';
@@ -8,11 +8,12 @@ import Row from '../Row';
 interface HabitsSelectionProps {
   title?: string;
   data: string[];
-  onChange: (selected: Record<string, boolean>) => void;
+  onChange: (selected: string | null | Record<string, boolean>) => void;
   containerStyle?: object;
   id?: string;
   optionListStyle?: object;
   optionItemStyle?: object;
+  multi?: boolean; // ✅ add this
 }
 
 export const HabitsSelection: React.FC<HabitsSelectionProps> = ({
@@ -23,18 +24,26 @@ export const HabitsSelection: React.FC<HabitsSelectionProps> = ({
   id,
   optionListStyle,
   optionItemStyle,
+  multi = false, // default is single
 }) => {
-  const [selectedOptions, setSelectedOptions] = useState<
-    Record<string, boolean>
-  >({});
+  const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [selectedOptions, setSelectedOptions] = useState<Record<string, boolean>>({});
 
-  const handleToggle = (option: string): void => {
-    const updated = {
-      ...selectedOptions,
-      [option]: !selectedOptions[option],
-    };
-    setSelectedOptions(updated);
-    onChange(updated);
+  const handleSelect = (option: string): void => {
+    if (multi) {
+      // ✅ multi-select toggle
+      const updated = {
+        ...selectedOptions,
+        [option]: !selectedOptions[option],
+      };
+      setSelectedOptions(updated);
+      onChange(updated);
+    } else {
+      // ✅ single-select (toggle off if clicked again)
+      const newValue = option === selectedOption ? null : option;
+      setSelectedOption(newValue);
+      onChange(newValue);
+    }
   };
 
   return (
@@ -49,32 +58,38 @@ export const HabitsSelection: React.FC<HabitsSelectionProps> = ({
         </Text>
       )}
       <View style={[styles.optionList, optionListStyle]}>
-        {data.map((option: string, index: number) => (
-          <View key={option} style={[styles.optionItem, optionItemStyle]}>
-            <OptionButton
-              check={selectedOptions[option] || false}
-              setCheck={() => handleToggle(option)}
-            />
-            <Row>
-              <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap' }}>
-                {id && (
+        {data.map((option: string, index: number) => {
+          const isChecked = multi
+            ? selectedOptions[option] || false
+            : selectedOption === option;
+
+          return (
+            <View key={option} style={[styles.optionItem, optionItemStyle]}>
+              <OptionButton
+                check={isChecked}
+                setCheck={() => handleSelect(option)}
+              />
+              <Row>
+                <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap' }}>
+                  {id && (
+                    <Text
+                      size={14}
+                      family="PlusJakartaSans"
+                      style={styles.optionText}>
+                      {index + 1}.{option}.
+                    </Text>
+                  )}
                   <Text
                     size={14}
                     family="PlusJakartaSans"
-                    style={styles.optionText}>
-                    {index + 1}.{option}.
+                    style={[styles.optionText, { flexShrink: 1 }]}>
+                    {option}
                   </Text>
-                )}
-                <Text
-                  size={14}
-                  family="PlusJakartaSans"
-                  style={[styles.optionText, { flexShrink: 1 }]}>
-                  {option}
-                </Text>
-              </View>
-            </Row>
-          </View>
-        ))}
+                </View>
+              </Row>
+            </View>
+          );
+        })}
       </View>
     </View>
   );
@@ -94,7 +109,6 @@ const styles = StyleSheet.create({
     marginBottom: widthPixel(3),
   },
   optionList: {
-    // width: '100%',
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
@@ -106,7 +120,6 @@ const styles = StyleSheet.create({
     marginBottom: widthPixel(5),
   },
   optionText: {
-    // paddingRight: widthPixel(5),
     marginLeft: widthPixel(5),
   },
 });

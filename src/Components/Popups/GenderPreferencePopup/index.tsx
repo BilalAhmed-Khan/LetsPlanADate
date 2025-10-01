@@ -1,34 +1,24 @@
 import { BlurView } from '@react-native-community/blur';
 import React, { FC, useState } from 'react';
-import { Image, Modal, Switch, TouchableOpacity, View } from 'react-native';
+import { Image, Modal, TouchableOpacity, View } from 'react-native';
 import { images } from '../../../Assets/Images';
-import { IDialoxgBox, IFilterValueSelectionPopup } from '../../../Interfaces';
-import { colors } from '../../../Utils/color';
-import { heightPixel, vh, vw, widthPixel } from '../../../Utils/helpers';
-import Buttonmodal from '../../Buttonmodal';
-import Row from '../../Row';
+import { IFilterValueSelectionPopup } from '../../../Interfaces';
+import { heightPixel, vw, widthPixel } from '../../../Utils/helpers';
 import Text from '../../Text';
 import { styles } from './styles';
 import LinearGradient from 'react-native-linear-gradient';
-import { OptionSelection } from '../../LanguageSelection';
-import { childrenOptions } from '../../../Utils/data';
 import { OptionsSelectionFilter } from '../../OptionsSelectionFilter';
-import AppleToggle from '../../AppleToggle';
 import Button from '../../Button';
-import { navigate } from '../../../Utils/navigation';
 
 export const GenderPreferencePopup: FC<IFilterValueSelectionPopup> = ({
     visible,
-    // button = [{ text: 'Ok', isLoading: false }],
     onClose,
     heading,
-    subheading,
-    status = 'correct',
     options,
     onNext
 }) => {
 
-    const [notifications, setNotifications] = useState(false)
+    const [selectedOption, setSelectedOption] = useState(null)
 
 
     return (
@@ -71,13 +61,13 @@ export const GenderPreferencePopup: FC<IFilterValueSelectionPopup> = ({
                                 paddingHorizontal: 0,
                             }}
                             length={options?.length}
-                            onChange={()=> console.log("fsddfs")}
+                            onChange={(option) => setSelectedOption(option)}
                         />
 
                         <Button
                             text="Next"
-                            onPress={onNext}
-                            style={{width: vw * 30}}
+                            onPress={() => selectedOption ? onNext(selectedOption) : {}}
+                            style={{ width: vw * 30 }}
                         />
 
 

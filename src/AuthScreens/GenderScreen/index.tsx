@@ -6,6 +6,8 @@ import Button from '../../Components/Button';
 import { navigate } from '../../Utils/navigation';
 import { GenderPreferencePopup } from '../../Components/Popups/GenderPreferencePopup';
 import { genderPreferenceOptions } from '../../Utils/data';
+import { useUpdateProfileMutation } from '../../Redux/Apis/User';
+import Toast from 'react-native-toast-message';
 
 const GenderScreen = () => {
   const [selectedGender, setGender] = useState<
@@ -13,6 +15,17 @@ const GenderScreen = () => {
   >(null);
 
   const [selectedFilter, setSelectedFilter] = useState(false)
+
+  const [updateProfile, { isLoading }] = useUpdateProfileMutation()
+
+  const saveGender = async (gender: string) => {
+    const response = await updateProfile({ gender: gender })
+    console.log('DateofBirth response: ', response);
+
+    if (response?.data?.status) {
+      navigate('DistancePrefernce')
+    }
+  }
 
   return (
     <>
@@ -23,11 +36,18 @@ const GenderScreen = () => {
           onSelect={gender => setGender(gender)}
         />
         <Button
+          isLoading={isLoading}
           text="Next"
           onPress={() => {
             if (selectedGender) {
               if (selectedGender == 'nonbinary') setSelectedFilter(true)
-              else navigate('DistancePrefernce');
+              else saveGender(selectedGender)
+            } else {
+              Toast.show({
+                text2: 'Please select a gender to proceed!',
+                type: 'info'
+
+              })
             }
           }}
         />
@@ -39,9 +59,9 @@ const GenderScreen = () => {
         subheading="James Harper has been unmatched successfully!"
         onClose={() => setSelectedFilter(false)}
         options={genderPreferenceOptions}
-        onNext={() => {
+        onNext={(option) => {
           setSelectedFilter(false)
-          navigate('DistancePrefernce')
+          saveGender(option)
         }}
       />
     </>

@@ -44,12 +44,11 @@ export const userApi = createApi({
             }),
         }),
 
-        updateProfile: builder.mutation<any, FormData>({
-            query: formData => ({
+        updateProfile: builder.mutation<any, any>({
+            query: body => ({
                 url: `user/profile/update`,
                 method: 'POST',
-                body: formData,
-                formData: true,
+                body: body,
             }),
         }),
 

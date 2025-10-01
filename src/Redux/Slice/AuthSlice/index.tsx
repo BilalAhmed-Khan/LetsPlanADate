@@ -28,9 +28,19 @@ const AuthSlice = createSlice({
       authApi.endpoints.login.matchFulfilled,
       (state, action: { payload: any }) => {
         console.log('Login Payload : ', action?.payload);
+
         state.user = action?.payload?.data?.user;
         state.token = action?.payload?.data?.token;
         state.isLoggedIn = true;
+      },
+    );
+    builder.addMatcher(
+      authApi.endpoints.signup.matchFulfilled,
+      (state, action: { payload: any }) => {
+        console.log('Signup Payload : ', action?.payload);
+
+        state.user = action?.payload?.data?.user;
+        state.token = action?.payload?.data?.token;
       },
     );
   },

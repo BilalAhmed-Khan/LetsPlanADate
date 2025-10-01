@@ -7,10 +7,12 @@ import Button from '../../Components/Button';
 import { navigate } from '../../Utils/navigation';
 import { heightPixel, widthPixel } from '../../Utils/helpers';
 import { useState } from 'react';
+import { useUpdateProfileMutation } from '../../Redux/Apis/User';
+import Toast from 'react-native-toast-message';
 
 const RelationshipScreen = () => {
 
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedItem, setSelectedItem] = useState<any>(null);
   const relationshipOptions = [
     {
       id: '1',
@@ -94,6 +96,17 @@ const RelationshipScreen = () => {
     },
   ];
 
+  const [updateProfile, { isLoading }] = useUpdateProfileMutation()
+
+  const saveRelationship = async (relation) => {
+    const response = await updateProfile({ 'type_of_relationship': relation })
+    console.log('saveRelationship response: ', response);
+
+    if (response?.data?.status) {
+      navigate('HobbiesScreen');
+    }
+  }
+
   return (
     <AppWrapper contentContainerStyle={{ paddingTop: '2%' }}>
       <View style={{ alignSelf: 'flex-start', marginBottom: widthPixel(10) }}>
@@ -116,8 +129,8 @@ const RelationshipScreen = () => {
             pictureBorder={item.pictureBorder}
             text={item.text}
             // onPress={() => {}}
-            selected={selectedId === item.id}
-            onPress={() => setSelectedId(item.id)}
+            selected={selectedItem?.id === item.id}
+            onPress={() => setSelectedItem(item)}
           />
         )}
         columnWrapperStyle={{
@@ -135,8 +148,16 @@ const RelationshipScreen = () => {
       />
       <Button
         text="Next"
+        isLoading={isLoading}
         onPress={() => {
-          navigate('HobbiesScreen');
+          if (selectedItem?.id) {
+            saveRelationship(selectedItem?.text)
+          } else {
+            Toast.show({
+              text2: 'Please select a type!',
+              type: 'info'
+            })
+          }
         }}
       />
     </AppWrapper>

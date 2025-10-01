@@ -3,11 +3,11 @@ import { View, Text, StyleSheet } from 'react-native';
 import RangeSlider from 'rn-range-slider';
 import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 
-const DistanceSlider = () => {
+const DistanceSlider = ({ distance: pDistance, setDistance: pSetDistance }) => {
   const [distance, setDistance] = useState(10);
 
   const handleValueChange = useCallback((low: number, high: number) => {
-    setDistance(low);
+    pSetDistance ? pSetDistance(low) : setDistance(low);
   }, []);
 
   const renderThumb = () => <View style={styles.thumb} />;
@@ -34,7 +34,7 @@ const DistanceSlider = () => {
           min={0}
           max={250}
           step={1}
-          low={distance}
+          low={pDistance || distance}
           disableRange={true}
           floatingLabel={false}
           renderThumb={renderThumb}
