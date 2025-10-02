@@ -77,11 +77,28 @@ export const styles = StyleSheet.create({
     padding: 5,
   },
   placeholderImage: {
-    tintColor: '#999', // Optional: make plus icon gray
+    // tintColor: '#999', // Optional: make plus icon gray
     opacity: 0.6,
     width: widthPixel(40),
     height: heightPixel(40),
     alignSelf: 'center'
+  },
+  removeButton: {
+    position: 'absolute',
+    top: 5,
+    right: 5,
+    width: widthPixel(20),
+    height: heightPixel(20),
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 10,
+  },
+  removeIcon: {
+    width: widthPixel(8),
+    height: heightPixel(8),
+    tintColor: 'white',
   },
 });
 

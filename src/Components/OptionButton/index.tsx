@@ -1,24 +1,21 @@
 import React from 'react';
-import { Image, TouchableOpacity, View, ViewStyle } from 'react-native';
+import { TouchableOpacity, View, ViewStyle } from 'react-native';
 import { styles } from './styles';
-import { images } from '../../Assets/Images';
-import { colors } from '../../Utils/color';
 
 interface OptionButtonProps {
   check: boolean;
   setCheck: (value: boolean) => void;
   containerStyle?: ViewStyle;
-  borderColor?: string;
 }
 
 export const OptionButton: React.FC<OptionButtonProps> = ({
   check,
   setCheck,
   containerStyle,
-  borderColor = '#000',
 }) => {
   return (
     <TouchableOpacity
+      activeOpacity={0.8}
       onPress={() => setCheck(!check)}
       style={[
         styles.mainStyle,

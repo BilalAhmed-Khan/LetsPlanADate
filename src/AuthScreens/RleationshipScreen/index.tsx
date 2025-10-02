@@ -108,7 +108,7 @@ const RelationshipScreen = () => {
   }
 
   return (
-    <AppWrapper contentContainerStyle={{ paddingTop: '2%' }}>
+    <AppWrapper scroll={false} contentContainerStyle={{ paddingTop: '2%' }}>
       <View style={{ alignSelf: 'flex-start', marginBottom: widthPixel(10) }}>
         <Header
           heading="The Type Of Relationship I'm Looking For."

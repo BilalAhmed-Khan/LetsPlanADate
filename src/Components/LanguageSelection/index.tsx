@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
-import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
+import { widthPixel } from '../../Utils/helpers';
 import { OptionButton } from '../OptionButton';
 import Text from '../Text';
 import Row from '../Row';
@@ -35,10 +35,6 @@ export const OptionSelection: React.FC<OptionSelectionProps> = ({
     onChange(updated);
   };
 
-
-  console.log("THIS IS LENGTH", length, typeof (length));
-
-
   return (
     <View style={[styles.container, containerStyle]}>
       <Text
@@ -57,28 +53,18 @@ export const OptionSelection: React.FC<OptionSelectionProps> = ({
             />
             <Row>
               <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap' }}>
-                {/* {
-                    console.log("THIS IS ID", id , typeof(id))
-                } */}
                 {id && (
                   <Text
                     size={14}
                     family="PlusJakartaSans"
                     style={styles.optionText}>
                     {
-                      (index == length - 1) ?
+                      (index == (length || 0) - 1) ?
                         option :
-                        `${ index + 1}. ${option}`
-                      }
-
+                        `${index + 1}. ${option}`
+                    }
                   </Text>
                 )}
-                {/* <Text
-                  size={14}
-                  family="PlusJakartaSans"
-                  style={[styles.optionText, {flexShrink: 1}]}>
-                  {option}
-                </Text> */}
               </View>
             </Row>
           </View>

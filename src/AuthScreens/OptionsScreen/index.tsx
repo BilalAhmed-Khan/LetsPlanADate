@@ -226,6 +226,7 @@ const OptionsScreen = () => {
                 const selectedLanguages = Object.keys(val).filter(lang => val[lang]);
                 setFieldValue('languages_spoken', selectedLanguages)
               }}
+              multi
             />
             {errors.languages_spoken && touched.languages_spoken && (
               <Text style={{ color: 'red', marginTop: 5 }}>{errors.languages_spoken}</Text>
