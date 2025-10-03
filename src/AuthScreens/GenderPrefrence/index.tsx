@@ -9,14 +9,45 @@ import Button from '../../Components/Button';
 import { navigate } from '../../Utils/navigation';
 import { GenderPreferencePopup } from '../../Components/Popups/GenderPreferencePopup';
 import { genderPreferenceOptions } from '../../Utils/data';
+import { useUpdateProfileMutation } from '../../Redux/Apis/User';
+
+type Gender = 'man' | 'woman' | 'non-binary' | 'gender-fluid' | 'non-binary-men' | 'non-binary-woman' | 'pansexual';
 
 const GenderPreference = () => {
   const [selectedGender, setSelectedGender] = useState<
-    'man' | 'woman' | 'nonbinary' | null
+    Gender | null
   >(null);
 
   const [selectedFilter, setSelectedFilter] = useState(false)
-  const [selectedFilterValue, setSelectedFilterValue] = useState('')
+  const [minAge, setMinAge] = useState(25);
+  const [maxAge, setMaxAge] = useState(45);
+
+  const [updateProfile, { isLoading }] = useUpdateProfileMutation()
+
+  const saveGenderPreference = async (gender: string) => {
+    const payload = {
+      "preferences": {
+        "gender": gender,
+        "age_range_min": minAge,
+        "age_range_max": maxAge,
+      },
+    }
+    console.log('saveGenderPreference payload: ', payload);
+
+    const response = await updateProfile(payload)
+    console.log('saveGenderPreference response: ', response);
+
+    if (response?.data?.status) {
+      navigate('PrimaryLocation')
+    }
+  }
+
+  const genderPreferences = {
+    'Gender fluid': 'gender-fluid',
+    'Non binary men': 'non-binary-men',
+    'Non binary women': 'non-binary-woman',
+    'Pansexual': 'pansexual',
+  };
 
   return (
     <>
@@ -30,7 +61,7 @@ const GenderPreference = () => {
         <View>
           <GenderCard
             selectedGender={selectedGender}
-            onSelect={setSelectedGender}
+            onSelect={gender => gender === 'nonbinary' ? setSelectedFilter(true) : setSelectedGender(gender)}
             showCheckboxWhenSelected={true}
             useCheckboxOnly={true}
           />
@@ -38,13 +69,13 @@ const GenderPreference = () => {
         <View style={{ marginRight: vh * 13, marginBottom: vh }}>
           <Header heading="Age preference" headingSize={28} showRequired />
         </View>
-        <PreciseRangeSlider />
+        <PreciseRangeSlider minAge={minAge} maxAge={maxAge} setMinAge={setMinAge} setMaxAge={setMaxAge} />
         <Button
           text="Next"
+          isLoading={isLoading}
           onPress={() => {
             if (selectedGender) {
-              if (selectedGender === 'nonbinary') setSelectedFilter(true)
-              else navigate('PrimaryLocation');
+              saveGenderPreference(selectedGender)
             }
           }}
         />
@@ -56,9 +87,9 @@ const GenderPreference = () => {
         subheading="James Harper has been unmatched successfully!"
         onClose={() => setSelectedFilter(false)}
         options={genderPreferenceOptions}
-        onNext={() => {
+        onNext={(gender: Gender) => {
+          setSelectedGender(genderPreferences[gender])
           setSelectedFilter(false)
-          navigate('PrimaryLocation')
         }}
       />
     </>

@@ -4,13 +4,13 @@ import RangeSlider from 'rn-range-slider';
 import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 import Text from '../Text';
 
-const AgeSlider = () => {
+const AgeSlider = ({ minAge: minAgeP, maxAge: maxAgeP, setMinAge: setMinAgeP, setMaxAge: setMaxAgeP }) => {
   const [minAge, setMinAge] = useState(25);
   const [maxAge, setMaxAge] = useState(45);
 
   const handleValueChange = useCallback((low: number, high: number) => {
-    setMinAge(low);
-    setMaxAge(high);
+    setMinAgeP ? setMinAgeP(low) : setMinAge(low);
+    setMaxAgeP ? setMaxAgeP(high) : setMaxAge(high);
   }, []);
 
   const renderThumb = () => <View style={styles.thumb} />;
@@ -34,8 +34,8 @@ const AgeSlider = () => {
           min={18}
           max={99}
           step={1}
-          low={minAge}
-          high={maxAge}
+          low={minAgeP || minAge}
+          high={maxAgeP || maxAge}
           // floatingLabel={false}
           floatingLabel={true}
           renderThumb={renderThumb}
