@@ -229,20 +229,15 @@ const routes = [
     back: true,
   },
   {
-    route_name: 'VoiceIntroduction',
-    back: true,
-  },
-  {
     route_name: 'VoiceRecorder',
     back: true,
-    discard: true,
     skipTo: 'IntroductionPlayer',
   },
   {
     route_name: 'IntroductionPlayer',
     back: true,
     recordagain: true,
-    skipTo: 'VoiceIntroduction',
+    skipTo: 'VoiceRecorder',
   },
   {
     route_name: 'PrimaryLocation',

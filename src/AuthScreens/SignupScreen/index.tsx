@@ -175,6 +175,7 @@ const Signup = () => {
               returnKeyType="next"
               name="email"
               label="Email"
+              keyboardType='email-address'
               placeholder="Enter email"
               placeholderTextColor={colors.darkBlue}
               required

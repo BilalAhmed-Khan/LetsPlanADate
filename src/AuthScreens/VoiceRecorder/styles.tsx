@@ -72,6 +72,20 @@ const styles = StyleSheet.create({
     marginTop: heightPixel(10),
     marginBottom: heightPixel(15)
   },
+  recordText: {
+    color: colors.borderCircle,
+  },
+  skip_button: {
+    paddingHorizontal: widthPixel(16),
+    paddingVertical: heightPixel(8),
+    marginRight: widthPixel(16),
+    borderRadius: heightPixel(20),
+  },
+  skip_text: {
+    color: '#413EC1',
+    textAlign: 'center',
+    textDecorationLine: 'underline',
+  },
 });
 
 export default styles;

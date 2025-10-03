@@ -77,8 +77,6 @@ export const styles = StyleSheet.create({
     padding: 5,
   },
   placeholderImage: {
-    // tintColor: '#999', // Optional: make plus icon gray
-    opacity: 0.6,
     width: widthPixel(40),
     height: heightPixel(40),
     alignSelf: 'center'

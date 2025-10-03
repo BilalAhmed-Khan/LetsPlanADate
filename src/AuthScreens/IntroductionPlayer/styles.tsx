@@ -118,6 +118,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: vh * 2,
     marginBottom: vh * 1,
   },
+  skip_button: {
+    paddingHorizontal: widthPixel(16),
+    paddingVertical: heightPixel(8),
+    marginRight: widthPixel(16),
+    borderRadius: heightPixel(20),
+  },
+  skip_text: {
+    color: '#413EC1',
+    textAlign: 'center',
+    textDecorationLine: 'underline',
+  },
 });
 
 export default styles;

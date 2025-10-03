@@ -9,9 +9,11 @@ import { genderPreferenceOptions } from '../../Utils/data';
 import { useUpdateProfileMutation } from '../../Redux/Apis/User';
 import Toast from 'react-native-toast-message';
 
+type Gender = 'man' | 'woman' | 'non-binary' | 'gender-fluid' | 'non-binary-men' | 'non-binary-woman' | 'pansexual';
+
 const GenderScreen = () => {
   const [selectedGender, setGender] = useState<
-    'man' | 'woman' | 'nonbinary' | null
+    Gender | null
   >(null);
 
   const [selectedFilter, setSelectedFilter] = useState(false)
@@ -27,21 +29,27 @@ const GenderScreen = () => {
     }
   }
 
+  const genderPreferences = {
+    'Gender fluid': 'gender-fluid',
+    'Non binary men': 'non-binary-men',
+    'Non binary women': 'non-binary-woman',
+    'Pansexual': 'pansexual',
+  };
+
   return (
     <>
       <AppWrapper contentContainerStyle={{ paddingTop: '2%' }}>
         <Header heading="What's Your Gender?" showRequired headingSize={28} />
         <GenderCard
           selectedGender={selectedGender}
-          onSelect={gender => setGender(gender)}
+          onSelect={gender => gender === 'nonbinary' ? setSelectedFilter(true) : setGender(gender)}
         />
         <Button
           isLoading={isLoading}
           text="Next"
           onPress={() => {
             if (selectedGender) {
-              if (selectedGender == 'nonbinary') setSelectedFilter(true)
-              else saveGender(selectedGender)
+              saveGender(selectedGender)
             } else {
               Toast.show({
                 text2: 'Please select a gender to proceed!',
@@ -59,9 +67,9 @@ const GenderScreen = () => {
         subheading="James Harper has been unmatched successfully!"
         onClose={() => setSelectedFilter(false)}
         options={genderPreferenceOptions}
-        onNext={(option) => {
+        onSelect={(gender: Gender) => {
+          setGender(genderPreferences[gender])
           setSelectedFilter(false)
-          saveGender(option)
         }}
       />
     </>

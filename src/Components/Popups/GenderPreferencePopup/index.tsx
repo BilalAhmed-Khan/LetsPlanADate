@@ -15,7 +15,8 @@ export const GenderPreferencePopup: FC<IFilterValueSelectionPopup> = ({
     onClose,
     heading,
     options,
-    onNext
+    onNext,
+    onSelect,
 }) => {
 
     const [selectedOption, setSelectedOption] = useState(null)
@@ -61,14 +62,14 @@ export const GenderPreferencePopup: FC<IFilterValueSelectionPopup> = ({
                                 paddingHorizontal: 0,
                             }}
                             length={options?.length}
-                            onChange={(option) => setSelectedOption(option)}
+                            onChange={(option) => onSelect ? onSelect(option) : setSelectedOption(option)}
                         />
 
-                        <Button
+                        {onNext && <Button
                             text="Next"
                             onPress={() => selectedOption ? onNext(selectedOption) : {}}
                             style={{ width: vw * 30 }}
-                        />
+                        />}
 
 
                         {/* <View style={styles.lastContainer}>

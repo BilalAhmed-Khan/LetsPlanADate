@@ -5,7 +5,7 @@ import Text from '../Text';
 import { images } from '../../Assets/Images';
 import { ToggleButton } from '../ToggleButton';
 
-type Gender = 'man' | 'women' | 'nonbinary';
+type Gender = 'man' | 'woman' | 'nonbinary';
 
 interface GenderOption {
   label: string;
@@ -29,7 +29,7 @@ const genderOptions: GenderOption[] = [
   },
   {
     label: 'Woman',
-    value: 'women',
+    value: 'woman',
     image: images.icons.woman,
     icon: images.icons.womanarrow,
     color: '#FFE2E5',
@@ -67,7 +67,14 @@ const GenderCard = ({
       {/* Top row: Man and Woman */}
       <View style={{ flexDirection: 'row', justifyContent: 'center', marginVertical: 24 }}>
         {genderOptions.slice(0, 2).map((option, idx) => {
-          const isSelected = selectedGender === option.value;
+          console.log(option.value === "nonbinary");
+
+          const isSelected = option.value === "nonbinary" && [
+            'gender-fluid',
+            'non-binary-men',
+            'non-binary-woman',
+            'pansexual'
+          ].includes(selectedGender || '') ? true : selectedGender === option.value;
           return (
             <TouchableOpacity
               key={option.value}
@@ -161,7 +168,12 @@ const GenderCard = ({
       <View style={{ alignItems: 'center', marginBottom: 24 }}>
         {(() => {
           const option = genderOptions[2];
-          const isSelected = selectedGender === option.value;
+          const isSelected = option.value === "nonbinary" && [
+            'gender-fluid',
+            'non-binary-men',
+            'non-binary-woman',
+            'pansexual'
+          ].includes(selectedGender || '') ? true : selectedGender === option.value;
           return (
             <TouchableOpacity
               key={option.value}

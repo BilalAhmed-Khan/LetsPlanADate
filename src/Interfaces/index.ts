@@ -96,6 +96,7 @@ export interface IFilterValueSelectionPopup {
   subheading: string;
   status?: 'correct' | 'upload' | 'warning';
   onNext?: () => void;
+  onSelect?: () => void;
 }
 
 export interface IDialoxgBox {
@@ -252,7 +253,6 @@ export type GeneralParamList = {
   ForgotOptions: undefined;
   ForgotPassword: undefined;
   AboutMe: undefined;
-  VoiceIntroduction: undefined;
   VoiceRecorder: undefined;
   UsernameScreen: undefined;
   SetPassword: undefined;

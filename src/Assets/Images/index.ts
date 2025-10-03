@@ -102,6 +102,7 @@ export const images = {
     femaleicon: require('./Icons/femaleicon.png'),
     nonbinaryicon: require('./Icons/nonbinary.png'),
     maleicon: require('./Icons/maleicon.png'),
+    pause: require('./Icons/pause.png'),
   },
   main: {
     background: require('./Main/background.png'),

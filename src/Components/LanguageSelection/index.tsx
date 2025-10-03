@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { View, StyleSheet } from 'react-native';
-import { widthPixel } from '../../Utils/helpers';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { heightPixel, widthPixel } from '../../Utils/helpers';
 import { OptionButton } from '../OptionButton';
 import Text from '../Text';
 import Row from '../Row';
@@ -46,28 +46,27 @@ export const OptionSelection: React.FC<OptionSelectionProps> = ({
       </Text>
       <View style={styles.optionList}>
         {data.map((option: string, index: number) => (
-          <View key={option} style={styles.optionItem}>
+          <TouchableOpacity activeOpacity={0.7} onPress={() => handleToggle(option)} key={option} style={styles.optionItem}>
             <OptionButton
               check={selectedOptions[option] || false}
               setCheck={() => handleToggle(option)}
+              containerStyle={{ marginTop: heightPixel(5) }}
             />
-            <Row>
-              <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap' }}>
-                {id && (
-                  <Text
-                    size={14}
-                    family="PlusJakartaSans"
-                    style={styles.optionText}>
-                    {
-                      (index == (length || 0) - 1) ?
-                        option :
-                        `${index + 1}. ${option}`
-                    }
-                  </Text>
-                )}
-              </View>
-            </Row>
-          </View>
+            <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap' }}>
+              {id && (
+                <Text
+                  size={14}
+                  family="PlusJakartaSans"
+                  style={styles.optionText}>
+                  {
+                    (index == (length || 0) - 1) ?
+                      option :
+                      `${index + 1}. ${option}`
+                  }
+                </Text>
+              )}
+            </View>
+          </TouchableOpacity>
         ))}
       </View>
     </View>
@@ -88,7 +87,6 @@ const styles = StyleSheet.create({
     marginBottom: widthPixel(3),
   },
   optionList: {
-    // width: '100%',
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
@@ -96,7 +94,6 @@ const styles = StyleSheet.create({
   optionItem: {
     width: '44.5%',
     flexDirection: 'row',
-    alignItems: 'center',
     marginBottom: widthPixel(5),
   },
   optionText: {

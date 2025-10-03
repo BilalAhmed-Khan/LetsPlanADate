@@ -1,12 +1,11 @@
-import {createStackNavigator} from '@react-navigation/stack';
-import React, {FC} from 'react';
-import {GeneralParamList, GeneralScreenProps} from '../../Interfaces';
+import { createStackNavigator } from '@react-navigation/stack';
+import React, { FC } from 'react';
+import { GeneralParamList, GeneralScreenProps } from '../../Interfaces';
 import LoginScreen from '../../AuthScreens/LoginScreen';
 import ForgotPassword from '../../AuthScreens/ForgotPassword';
 import Signup from '../../AuthScreens/SignupScreen';
 import AboutMe from '../../AuthScreens/AboutMe';
 import VoiceRecorder from '../../AuthScreens/VoiceRecorder';
-import VoiceIntroduction from '../../AuthScreens/VoiceIntroduction';
 import VerificationCode from '../../AuthScreens/VerificationCode';
 import UsernameScreen from '../../AuthScreens/UsernameScreen';
 import SetPassword from '../../AuthScreens/SetPassword';
@@ -29,15 +28,14 @@ import LifeStyleScreen from '../../AuthScreens/LifeStyleScreen';
 
 const Stack = createStackNavigator<GeneralParamList>();
 
-const AuthNavigator: FC<GeneralScreenProps<'AuthNavigator'>> = ({}) => {
+const AuthNavigator: FC<GeneralScreenProps<'AuthNavigator'>> = ({ }) => {
   return (
     <Stack.Navigator>
       <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
       <Stack.Screen name="ForgotPassword" component={ForgotPassword} options={{ headerShown: false }} />
-      <Stack.Screen name="AboutMe" component={AboutMe} options={StackOptions}/>
+      <Stack.Screen name="AboutMe" component={AboutMe} options={StackOptions} />
       <Stack.Screen name="Signup" component={Signup} options={{ headerShown: false }} />
       <Stack.Screen name="VoiceRecorder" component={VoiceRecorder} options={StackOptions} />
-      <Stack.Screen name="VoiceIntroduction" component={VoiceIntroduction} options={StackOptions} />
       <Stack.Screen name="VerificationCode" component={VerificationCode} options={{ headerShown: false }} />
       <Stack.Screen name="UsernameScreen" component={UsernameScreen} options={StackOptions} />
       <Stack.Screen name="SetPassword" component={SetPassword} options={{ headerShown: false }} />
@@ -48,13 +46,13 @@ const AuthNavigator: FC<GeneralScreenProps<'AuthNavigator'>> = ({}) => {
       <Stack.Screen name="LifeStyleScreen" component={LifeStyleScreen} options={StackOptions} />
       <Stack.Screen name="IntroductionPlayer" component={IntroductionPlayer} options={StackOptions} />
       <Stack.Screen name="HobbiesScreen" component={HobbiesScreen} options={StackOptions} />
-      <Stack.Screen name="GenderScreen" component={GenderScreen} options={StackOptions}/>
+      <Stack.Screen name="GenderScreen" component={GenderScreen} options={StackOptions} />
       <Stack.Screen name="GenderPrefrence" component={GenderPreference} options={StackOptions} />
-      <Stack.Screen name="DistancePrefernce" component={DistancePrefernce} options={StackOptions}/>
-      <Stack.Screen name="DateofBirth" component={DateofBirth} options={StackOptions}/>
+      <Stack.Screen name="DistancePrefernce" component={DistancePrefernce} options={StackOptions} />
+      <Stack.Screen name="DateofBirth" component={DateofBirth} options={StackOptions} />
       <Stack.Screen name="AddVideos" component={AddVideos} options={StackOptions} />
-      <Stack.Screen name="MyProfile" component={MyProfile} options={StackOptions}/>
-      <Stack.Screen name="EditProfile" component={EditProfile} options={StackOptions  } />
+      <Stack.Screen name="MyProfile" component={MyProfile} options={StackOptions} />
+      <Stack.Screen name="EditProfile" component={EditProfile} options={StackOptions} />
       <Stack.Screen name="ChangePassword" component={ChangePassword} options={StackOptions} />
     </Stack.Navigator>
   );

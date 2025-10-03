@@ -89,7 +89,7 @@ const AddVideos = () => {
     console.log('Update Profile Media Response:', response);
 
     if (response?.data?.status) {
-      navigate('VoiceIntroduction');
+      navigate('VoiceRecorder');
     }
   };
 
