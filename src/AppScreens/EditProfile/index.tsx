@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Image,
   TouchableOpacity,
@@ -23,9 +23,19 @@ import PhoneNumberTextInput from '../../Components/Phone';
 import Dropdown from '../../Components/DropDown';
 import { DialogBox } from '../../Components/Popups/DialogBox';
 import { goBack, navigate } from '../../Utils/navigation';
+import { useRoute } from '@react-navigation/native';
 
 const EditProfile = () => {
+  const route = useRoute<any>();
+  const user = route?.params?.user;
+  const profile = user?.profile ?? {};
+  const preferences = user?.preferences ?? {};
+  const display = (v: any) => (v === null || v === undefined || v === '' ? 'N/A' : Array.isArray(v) ? (v.length ? v.join(', ') : 'N/A') : String(v));
   const [isDialogVisible, setDialogVisible] = useState(false);
+  const initialFullName = (user?.full_name && String(user.full_name).trim() !== '')
+    ? String(user.full_name)
+    : (user?.username || '');
+  const [fullName, setFullName] = useState<string>(initialFullName);
   const image = [images.icons.man2, images.icons.man2, images.icons.man2];
   const videoThumbnails = [
     images.icons.man2,
@@ -39,7 +49,7 @@ const EditProfile = () => {
     style: ViewStyle;
   };
 
-  const [selectedLanguage, setLanguage] = useState<DropdownItem | null>(null);
+  const [selectedLanguage, setLanguage] = useState<DropdownItem | null>(user?.language ? { id: user.language, title: user.language, style: {} } : null);
 
   const Language: DropdownItem[] = [
     { id: 1, title: 'English', style: {} },
@@ -53,27 +63,27 @@ const EditProfile = () => {
   };
 
   const profileQuestions = [
-    { id: '1', title: 'Do you drink?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '2', title: 'Do you smoke cigarettes?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '3', title: 'Do you smoke weed?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '4', title: 'Do you exercise?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '5', title: 'Do you have any pets?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '6', title: 'What makes you, you?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '7', title: 'What\'s your communication style?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '8', title: 'What\'s your highest education level?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '9', title: 'What languages do you speak?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '10', title: 'Who do you want to plan a date with?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '11', title: "What's your zodiac sign?", answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '12', title: 'Do you have children?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '13', title: "What's your religion?", answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '14', title: 'What are your political views?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '15', title: "What's your occupation?", answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '16', title: 'Who I am looking to plan a date with?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '17', title: "What's your ethnicity?", answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '18', title: 'What languages do you prefer?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '19', title: "What's your relationship status?", answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '20', title: "What's your body type?", answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '21', title: "What's your height?", answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '1', title: 'Do you drink?', answer: display(profile?.do_you_drink) },
+    { id: '2', title: 'Do you smoke cigarettes?', answer: display(profile?.do_you_smoke_cigarettes) },
+    { id: '3', title: 'Do you smoke weed?', answer: display(profile?.do_you_smoke_week) },
+    { id: '4', title: 'Do you exercise?', answer: display(profile?.do_you_excercise) },
+    { id: '5', title: 'Do you have any pets?', answer: display(profile?.do_you_have_any_pets) },
+    { id: '6', title: 'What makes you, you?', answer: display(user?.about) },
+    { id: '7', title: 'What\'s your communication style?', answer: display(profile?.communication_style) },
+    { id: '8', title: 'What\'s your highest education level?', answer: display(profile?.education_level) },
+    { id: '9', title: 'What languages do you speak?', answer: display(profile?.languages_spoken) },
+    { id: '10', title: 'Who do you want to plan a date with?', answer: display(profile?.type_of_relationship) },
+    { id: '11', title: "What's your zodiac sign?", answer: display(profile?.zodiac_sign) },
+    { id: '12', title: 'Do you have children?', answer: display(profile?.has_children) },
+    { id: '13', title: "What's your religion?", answer: display(profile?.religion) },
+    { id: '14', title: 'What are your political views?', answer: display(profile?.political_views) },
+    { id: '15', title: "What's your occupation?", answer: display(profile?.occupation) },
+    { id: '16', title: 'Who I am looking to plan a date with?', answer: display(preferences?.gender) },
+    { id: '17', title: "What's your ethnicity?", answer: display(profile?.ethnicity) },
+    { id: '18', title: 'What languages do you prefer?', answer: display(user?.language) },
+    { id: '19', title: "What's your relationship status?", answer: display(profile?.relationship_status) },
+    { id: '20', title: "What's your body type?", answer: display(profile?.body_type) },
+    { id: '21', title: "What's your height?", answer: display(profile?.height) },
   ];
 
   const renderQuestionItem = ({ item }: { item: any }) => (
@@ -107,21 +117,21 @@ const EditProfile = () => {
           <View style={{ marginLeft: widthPixel(10) }}>
             <View>
               <Text size={14} family="PlusJakartaSans" weight="semibold" style={styles.label}>Username:</Text>
-              <Text size={14} family="PlusJakartaSans" weight="semibold" style={styles.value}>Elbert</Text>
+              <Text size={14} family="PlusJakartaSans" weight="semibold" style={styles.value}>{display(user?.username)}</Text>
             </View>
           </View>
           <View>
             <Text size={14} family="PlusJakartaSans" weight="semibold" style={styles.label}>Email Address:</Text>
-            <Text size={14} family="PlusJakartaSans" weight="semibold" style={styles.value}>elbert@gmail.com</Text>
+            <Text size={14} family="PlusJakartaSans" weight="semibold" style={styles.value}>{display(user?.email)}</Text>
           </View>
         </Row>
         <View style={{ paddingHorizontal: '5%' }}>
 
           <InputField
             returnKeyType="next"
-            name="fullname"
             label="Full Name"
-            placeholder="Elbert Crista"
+            value={fullName}
+            onChangeText={setFullName}
             placeholderTextColor={colors.darkBlue}
             required
           />
@@ -129,7 +139,7 @@ const EditProfile = () => {
             onChangeText={(text) => console.log('Phone text:', text)}
             onChangeCountry={(country) => console.log('Country:', country)}
             onBlur={() => console.log('Phone blur')}
-            placeholder='1234343434'
+            placeholder={display(user?.phone)}
           />
           <Dropdown
             label="Select Language"
@@ -137,7 +147,7 @@ const EditProfile = () => {
             items={Language}
             selectedItem={selectedLanguage}
             onItemSelect={(item: DropdownItem) => setLanguage(item)}
-            placeholder="English"
+            placeholder={display(user?.language)}
             style={{ marginRight: vh * 3, width: widthPixel(340), height: heightPixel(60) }}
           />
 
@@ -152,8 +162,7 @@ const EditProfile = () => {
             </TouchableOpacity>
           </Row>
           <Text family="PlusJakartaSans" style={styles.question}>
-            Just moved back to Jakarta after living at Hongkong. For 13+ years,
-            camas kau dek bek bek
+            {display(user?.about)}
           </Text>
           <Row>
             <Text family="PlusJakartaSans" style={styles.sectionHeader}>
@@ -164,7 +173,9 @@ const EditProfile = () => {
             </TouchableOpacity>
           </Row>
           <Text family="PlusJakartaSans" style={styles.question}>
-            Lorem ipsum dolor sit abet, convector adipescent alit.
+            {Array.isArray(user?.locations) && user.locations.length
+              ? user.locations.map((l: any) => l?.city || l).join(', ')
+              : 'N/A'}
           </Text>
           <Row>
             <Text family="PlusJakartaSans" style={styles.sectionHeader}>
@@ -175,7 +186,16 @@ const EditProfile = () => {
             </TouchableOpacity>
           </Row>
           <Text family="PlusJakartaSans" style={styles.question}>
-            Lorem ipsum dolor sit abet, convector adipescent alit.
+            {[
+              ...(profile?.outdoor_and_sports_hobbies || []),
+              ...(profile?.artistic_and_creative_hobbies || []),
+              ...(profile?.intellectual_and_educational_hobbies || []),
+              ...(profile?.culinary_and_lifestyle_hobbies || []),
+              ...(profile?.fitness_and_wellness_hobbies || []),
+              ...(profile?.adventure_and_exploration_hobbies || []),
+              ...(profile?.technology_and_gaming_hobbies || []),
+              ...(profile?.social_and_community_hobbies || []),
+            ].join(', ') || 'N/A'}
           </Text>
 
           <Row>
@@ -187,7 +207,7 @@ const EditProfile = () => {
             </TouchableOpacity>
           </Row>
           <Text family="PlusJakartaSans" style={styles.question}>
-            Lorem ipsum dolor sit abet, convector adipescent alit.
+            {display(user?.about_match)}
           </Text>
 
           <Header heading="Lets talk about lifestyle habits" headingSize={22} />

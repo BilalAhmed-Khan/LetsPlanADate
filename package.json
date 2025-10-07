@@ -39,6 +39,8 @@
     "react-native-keyboard-aware-scroll-view": "^0.9.5",
     "react-native-linear-gradient": "^2.8.3",
     "react-native-maps": "1.20.1",
+    "react-native-netlog-fab": "^0.2.0",
+    "react-native-network-logger": "^2.0.1",
     "react-native-pager-view": "^6.8.1",
     "react-native-phone-number-input": "^2.1.0",
     "react-native-reanimated": "^3.18.0",

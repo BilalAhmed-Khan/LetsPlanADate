@@ -6662,6 +6662,15 @@ react-native-fs@^2.20.0:
     base-64 "^0.1.0"
     utf8 "^3.0.0"
 
+react-native-gesture-handler@^2.14.0:
+  version "2.28.0"
+  resolved "https://registry.yarnpkg.com/react-native-gesture-handler/-/react-native-gesture-handler-2.28.0.tgz#07fb4f5eae72f810aac3019b060d26c1835bfd0c"
+  integrity sha512-0msfJ1vRxXKVgTgvL+1ZOoYw3/0z1R+Ked0+udoJhyplC2jbVKIJ8Z1bzWdpQRCV3QcQ87Op0zJVE5DhKK2A0A==
+  dependencies:
+    "@egjs/hammerjs" "^2.0.17"
+    hoist-non-react-statics "^3.3.0"
+    invariant "^2.2.4"
+
 react-native-gesture-handler@^2.25.0:
   version "2.25.0"
   resolved "https://registry.yarnpkg.com/react-native-gesture-handler/-/react-native-gesture-handler-2.25.0.tgz#3a5a8912ea4f5e68ab211a9fa5a191c08ad50883"
@@ -6733,6 +6742,27 @@ react-native-maps@1.20.1:
   integrity sha512-NZI3B5Z6kxAb8gzb2Wxzu/+P2SlFIg1waHGIpQmazDSCRkNoHNY4g96g+xS0QPSaG/9xRBbDNnd2f2/OW6t6LQ==
   dependencies:
     "@types/geojson" "^7946.0.13"
+
+react-native-netlog-fab@^0.1.5, react-native-netlog-fab@^0.1.7:
+  version "0.1.7"
+  resolved "https://registry.yarnpkg.com/react-native-netlog-fab/-/react-native-netlog-fab-0.1.7.tgz#170dbae88f042252a9fbd78a3d162c5d167f3730"
+  integrity sha512-lH8KllP9WnW7NBTBpZd953tfSbYiVrWhmVVKJwmzxQjNrw9E6a7/5Mc3NNdJT2gJ1KMlkZKvMspcOx+0jt9miA==
+  dependencies:
+    react-native-gesture-handler "^2.14.0"
+    react-native-netlog-fab "^0.1.5"
+
+react-native-netlog-fab@^0.2.0:
+  version "0.2.0"
+  resolved "https://registry.yarnpkg.com/react-native-netlog-fab/-/react-native-netlog-fab-0.2.0.tgz#8f9c9a2461207d2d9c4a1da1208b076cb160119b"
+  integrity sha512-bOiWJNAZOZ9Dg+9AITgxrI4EyRLhssgi+VBmEyfAmGBX/iOVtqLGwsWNR1cniGM6yu9pID70+bV239ViCJxMeA==
+  dependencies:
+    react-native-gesture-handler "^2.25.0"
+    react-native-netlog-fab "^0.1.7"
+
+react-native-network-logger@^2.0.1:
+  version "2.0.1"
+  resolved "https://registry.yarnpkg.com/react-native-network-logger/-/react-native-network-logger-2.0.1.tgz#d365d9af0b68fe5ebbb5f80580d4c757558ca23b"
+  integrity sha512-qR03Uvk2ihmII0hX128UOu+ykl7QH2XOqbj3YEcV4pMxj2JA7CvfuasAoLl8FZe0C8JQFHCHX0zo00/RcJdk0g==
 
 react-native-pager-view@^6.8.1:
   version "6.8.1"

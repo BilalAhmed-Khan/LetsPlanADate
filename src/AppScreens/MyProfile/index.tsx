@@ -11,37 +11,50 @@ import VideoGallery from '../../Components/VideoGallery';
 import Button from '../../Components/Button';
 import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 import { navigate } from '../../Utils/navigation';
+import { useGetUserProfileQuery } from '../../Redux/Apis/User';
 
 const MyProfile = () => {
-  const image = [images.icons.man2, images.icons.man2, images.icons.man2];
-  const videoThumbnails = [
-    images.icons.man2,
-    images.icons.man2,
-    images.icons.man2,
-  ];
+  const { data } = useGetUserProfileQuery();
+  const user = data?.data; // API shape: { data: { ...user } }
+  console.log("user Data", user);
+  const profile = user?.profile ?? {};
+  const preferences = user?.preferences ?? {};
+
+  const display = (value: any) => {
+    if (Array.isArray(value)) return value.length ? value.join(', ') : 'N/A';
+    return value === null || value === undefined ? 'N/A' : String(value);
+  };
+
+  const image = (user?.images && user.images.length > 0)
+    ? user.images.map((img: any) => ({ uri: img?.url || img }))
+    : [images.icons.man2, images.icons.man2, images.icons.man2];
+
+  const videoThumbnails = (user?.videos && user.videos.length > 0)
+    ? user.videos.map((v: any) => ({ uri: v?.thumbnail || v }))
+    : [images.icons.man2, images.icons.man2, images.icons.man2];
 
   const profileQuestions = [
-    { id: '1', title: 'Do you drink?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '2', title: 'Do you smoke cigarettes?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '3', title: 'Do you smoke weed?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '4', title: 'Do you exercise?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '5', title: 'Do you have any pets?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '6', title: 'What makes you, you?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '7', title: 'What\'s your communication style?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '8', title: 'What\'s your highest education level?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '9', title: 'What languages do you speak?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '10', title: 'Who do you want to plan a date with?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '11', title: "What's your zodiac sign?", answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '12', title: 'Do you have children?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '13', title: "What's your religion?", answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '14', title: 'What are your political views?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '15', title: "What's your occupation?", answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '16', title: 'Who I am looking to plan a date with?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '17', title: "What's your ethnicity?", answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '18', title: 'What languages do you prefer?', answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '19', title: "What's your relationship status?", answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '20', title: "What's your body type?", answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
-    { id: '21', title: "What's your height?", answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.' },
+    { id: '1', title: 'Do you drink?', answer: profile?.do_you_drink ?? 'N/A' },
+    { id: '2', title: 'Do you smoke cigarettes?', answer: profile?.do_you_smoke_cigarettes ?? 'N/A' },
+    { id: '3', title: 'Do you smoke weed?', answer: profile?.do_you_smoke_week ?? 'N/A' },
+    { id: '4', title: 'Do you exercise?', answer: profile?.do_you_excercise ?? 'N/A' },
+    { id: '5', title: 'Do you have any pets?', answer: profile?.do_you_have_any_pets ?? 'N/A' },
+    { id: '6', title: 'What makes you, you?', answer: user?.about || '' },
+    { id: '7', title: "What's your communication style?", answer: profile?.communication_style || '' },
+    { id: '8', title: "What's your highest education level?", answer: profile?.education_level || '' },
+    { id: '9', title: 'What languages do you speak?', answer: Array.isArray(profile?.languages_spoken) ? profile.languages_spoken.join(', ') : (profile?.languages_spoken || '') },
+    { id: '10', title: 'Who do you want to plan a date with?', answer: profile?.type_of_relationship || '' },
+    { id: '11', title: "What's your zodiac sign?", answer: profile?.zodiac_sign || '' },
+    { id: '12', title: 'Do you have children?', answer: profile?.has_children || '' },
+    { id: '13', title: "What's your religion?", answer: profile?.religion || '' },
+    { id: '14', title: 'What are your political views?', answer: profile?.political_views || '' },
+    { id: '15', title: "What's your occupation?", answer: profile?.occupation || '' },
+    { id: '16', title: 'Who I am looking to plan a date with?', answer: preferences?.gender || '' },
+    { id: '17', title: "What's your ethnicity?", answer: profile?.ethnicity || '' },
+    { id: '18', title: 'What languages do you prefer?', answer: user?.language || '' },
+    { id: '19', title: "What's your relationship status?", answer: profile?.relationship_status || '' },
+    { id: '20', title: "What's your body type?", answer: profile?.body_type || '' },
+    { id: '21', title: "What's your height?", answer: profile?.height || '' },
 
   ];
 
@@ -55,11 +68,9 @@ const MyProfile = () => {
           <Image source={item.image} style={styles.flagIcon} />
         </TouchableOpacity>
       </Row>
-      {item.answer ? (
-        <Text family="PlusJakartaSans" style={styles.question}>
-          {item.answer}
-        </Text>
-      ) : null}
+      <Text family="PlusJakartaSans" style={styles.question}>
+        {display(item.answer)}
+      </Text>
     </View>
   );
 
@@ -73,7 +84,7 @@ const MyProfile = () => {
         family="JosefinSans"
         weight="semibold"
         style={styles.text}>
-        Profile is on Boost
+        {user?.username ? `${user.username}` : 'Profile'}
       </Text>
 
       <View style={styles.container}>
@@ -82,14 +93,14 @@ const MyProfile = () => {
             <Text size={15} family="PlusJakartaSans" weight="semibold" style={styles.label}>
               Username:
             </Text>
-            <Text style={styles.value}>Elbert James</Text>
+            <Text style={styles.value}>{display(user?.username)}</Text>
             <Text size={15} family="PlusJakartaSans" weight="semibold" style={styles.label}>Phone #:</Text>
             <Row align='center' style={{ marginVertical: 0 }}>
               <Image source={images.icons.usa} style={styles.flagIcon} />
-              <Text style={styles.value}>0-00000-00</Text>
+              <Text style={styles.value}>{display(user?.phone)}</Text>
             </Row>
             <Text size={15} family="PlusJakartaSans" weight="semibold" style={styles.label}>Language:</Text>
-            <Text style={styles.value}>English</Text>
+            <Text style={styles.value}>{display(user?.language)}</Text>
             <TouchableOpacity style={styles.buyButton} onPress={() => navigate("CoinStoreStack")}>
               <Text style={styles.buyButtonText}>Buy Coins</Text>
             </TouchableOpacity>
@@ -99,11 +110,11 @@ const MyProfile = () => {
               Coins:
             </Text>
             <Row style={{ marginVertical: 0 }}>
-              <Text style={styles.value} >50</Text>
+              <Text style={styles.value} >{display(user?.coins)}</Text>
               <Image source={images.icons.coins} style={styles.coinIcon} />
             </Row>
             <Text size={15} family="PlusJakartaSans" weight="semibold" style={styles.label}>Email Address:</Text>
-            <Text style={styles.value}>elbert@gmail.com</Text>
+            <Text style={styles.value}>{display(user?.email)}</Text>
           </View>
         </View>
         <View style={styles.divder}></View>
@@ -112,30 +123,48 @@ const MyProfile = () => {
             About
           </Text>
           <Text family="PlusJakartaSans" style={styles.question}>
-            Just moved back to Jakarta after living at Hongkong. For 13+ years,
-            camas kau dek bek bek
+            {display(user?.about)}
           </Text>
 
-          <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-            Location
-          </Text>
-          <Text family="PlusJakartaSans" style={styles.question}>
-            Lorem ipsum dolor sit abet, convector adipescent alit.
-          </Text>
+          {user?.locations && user.locations.length > 0 ? (
+            <>
+              <Text family="PlusJakartaSans" style={styles.sectionHeader}>
+                Location
+              </Text>
+              <Text family="PlusJakartaSans" style={styles.question}>
+                {user.locations.map((l: any) => l?.city || l).join(', ')}
+              </Text>
+            </>
+          ) : null}
 
-          <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-            Explore your hobbies and interests
-          </Text>
-          <Text family="PlusJakartaSans" style={styles.question}>
-            Lorem ipsum dolor sit abet, convector adipescent alit.
-          </Text>
+          {(profile?.outdoor_and_sports_hobbies?.length || profile?.artistic_and_creative_hobbies?.length || profile?.intellectual_and_educational_hobbies?.length || profile?.culinary_and_lifestyle_hobbies?.length || profile?.fitness_and_wellness_hobbies?.length || profile?.adventure_and_exploration_hobbies?.length || profile?.technology_and_gaming_hobbies?.length || profile?.social_and_community_hobbies?.length) ? (
+            <>
+              <Text family="PlusJakartaSans" style={styles.sectionHeader}>
+                Explore your hobbies and interests
+              </Text>
+              <Text family="PlusJakartaSans" style={styles.question}>
+                {[
+                  ...(profile?.outdoor_and_sports_hobbies || []),
+                  ...(profile?.artistic_and_creative_hobbies || []),
+                  ...(profile?.intellectual_and_educational_hobbies || []),
+                  ...(profile?.culinary_and_lifestyle_hobbies || []),
+                  ...(profile?.fitness_and_wellness_hobbies || []),
+                  ...(profile?.adventure_and_exploration_hobbies || []),
+                  ...(profile?.technology_and_gaming_hobbies || []),
+                  ...(profile?.social_and_community_hobbies || []),
+                ].join(', ')}
+              </Text>
+            </>
+          ) : null}
 
-          <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-            What are you looking for?
-          </Text>
-          <Text family="PlusJakartaSans" style={styles.question}>
-            Lorem ipsum dolor sit abet, convector adipescent alit.
-          </Text>
+          <>
+            <Text family="PlusJakartaSans" style={styles.sectionHeader}>
+              What are you looking for?
+            </Text>
+            <Text family="PlusJakartaSans" style={styles.question}>
+              {display(user?.about_match)}
+            </Text>
+          </>
 
           <Header heading="Lets talk about lifestyle habits" headingSize={22} />
 
@@ -191,7 +220,7 @@ const MyProfile = () => {
               }}
               rightIcon={false}
               onPress={() => {
-                navigate('AuthNavigator', { screen: 'EditProfile' });
+                navigate('EditProfile', { user });
               }}
             />
             <Button
@@ -199,7 +228,7 @@ const MyProfile = () => {
               style={{ width: '48%', height: heightPixel(49) }}
               rightIcon={false}
               onPress={() => {
-                navigate('AuthNavigator', { screen: 'ChangePassword' });
+                navigate('ChangePassword');
               }}
               secondary
             />
