@@ -185,7 +185,7 @@ const EditProfile = () => {
               <Image source={images.icons.pen} style={styles.flagIcon} />
             </TouchableOpacity>
           </Row>
-          <Text family="PlusJakartaSans" style={styles.question}>
+          <View style={styles.hobbiesContainer}>
             {[
               ...(profile?.outdoor_and_sports_hobbies || []),
               ...(profile?.artistic_and_creative_hobbies || []),
@@ -195,8 +195,28 @@ const EditProfile = () => {
               ...(profile?.adventure_and_exploration_hobbies || []),
               ...(profile?.technology_and_gaming_hobbies || []),
               ...(profile?.social_and_community_hobbies || []),
-            ].join(', ') || 'N/A'}
-          </Text>
+            ].length > 0 ? (
+              [
+                ...(profile?.outdoor_and_sports_hobbies || []),
+                ...(profile?.artistic_and_creative_hobbies || []),
+                ...(profile?.intellectual_and_educational_hobbies || []),
+                ...(profile?.culinary_and_lifestyle_hobbies || []),
+                ...(profile?.fitness_and_wellness_hobbies || []),
+                ...(profile?.adventure_and_exploration_hobbies || []),
+                ...(profile?.technology_and_gaming_hobbies || []),
+                ...(profile?.social_and_community_hobbies || []),
+              ].map((hobby, index) => (
+                <View key={index} style={styles.hobbyItem}>
+                  <Text style={styles.bulletPoint}>•</Text>
+                  <Text family="PlusJakartaSans" style={styles.hobbyText}>
+                    {hobby}
+                  </Text>
+                </View>
+              ))
+            ) : (
+              <Text family="PlusJakartaSans" style={styles.question}>N/A</Text>
+            )}
+          </View>
 
           <Row>
             <Text family="PlusJakartaSans" style={styles.sectionHeader}>

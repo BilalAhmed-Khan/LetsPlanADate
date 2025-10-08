@@ -8,6 +8,8 @@ import { persistor, store } from './src/Redux/Store';
 import Toast from 'react-native-toast-message';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
+import { startNetworkLogging } from 'react-native-network-logger';
+import NetworkFab from './src/Components/NetworkFab';
 
 const theme = {
   ...DefaultTheme,
@@ -16,7 +18,10 @@ const theme = {
 function App() {
   useEffect(() => {
     BootSplash.hide({ fade: true });
+    // Start network logging
+    startNetworkLogging();
   }, []);
+
   return (
     <Provider store={store}>
       <PersistGate loading={true} persistor={persistor}>
@@ -30,6 +35,7 @@ function App() {
             <MainNavigator />
             <Toast />
           </NavigationContainer>
+          {/* <NetworkFab /> */}
         </View>
       </PersistGate>
     </Provider>

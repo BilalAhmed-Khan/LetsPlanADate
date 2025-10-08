@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, TouchableOpacity, View, FlatList } from 'react-native';
+import { Image, TouchableOpacity, View, FlatList, ActivityIndicator } from 'react-native';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import { images } from '../../Assets/Images';
@@ -12,9 +12,10 @@ import Button from '../../Components/Button';
 import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 import { navigate } from '../../Utils/navigation';
 import { useGetUserProfileQuery } from '../../Redux/Apis/User';
+import { colors } from '../../Utils/color';
 
 const MyProfile = () => {
-  const { data } = useGetUserProfileQuery();
+  const { data, isLoading } = useGetUserProfileQuery();
   const user = data?.data; // API shape: { data: { ...user } }
   console.log("user Data", user);
   const profile = user?.profile ?? {};
@@ -73,6 +74,25 @@ const MyProfile = () => {
       </Text>
     </View>
   );
+
+  // Show loader while fetching profile data
+  if (isLoading) {
+    return (
+      <AppWrapper>
+        <View style={styles.loaderContainer}>
+          <ActivityIndicator size="large" color={colors.orange} />
+          <Text 
+            size={16} 
+            family="PlusJakartaSans" 
+            weight="medium"
+            style={styles.loaderText}
+          >
+            Loading profile...
+          </Text>
+        </View>
+      </AppWrapper>
+    );
+  }
 
   return (
     <AppWrapper
@@ -142,7 +162,7 @@ const MyProfile = () => {
               <Text family="PlusJakartaSans" style={styles.sectionHeader}>
                 Explore your hobbies and interests
               </Text>
-              <Text family="PlusJakartaSans" style={styles.question}>
+              <View style={styles.hobbiesContainer}>
                 {[
                   ...(profile?.outdoor_and_sports_hobbies || []),
                   ...(profile?.artistic_and_creative_hobbies || []),
@@ -152,8 +172,15 @@ const MyProfile = () => {
                   ...(profile?.adventure_and_exploration_hobbies || []),
                   ...(profile?.technology_and_gaming_hobbies || []),
                   ...(profile?.social_and_community_hobbies || []),
-                ].join(', ')}
-              </Text>
+                ].map((hobby, index) => (
+                  <View key={index} style={styles.hobbyItem}>
+                    <Text style={styles.bulletPoint}>•</Text>
+                    <Text family="PlusJakartaSans" style={styles.hobbyText}>
+                      {hobby}
+                    </Text>
+                  </View>
+                ))}
+              </View>
             </>
           ) : null}
 

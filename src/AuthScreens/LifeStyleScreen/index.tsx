@@ -50,11 +50,11 @@ const LifeStyleScreen = () => {
 
   const [updateProfile, { isLoading }] = useUpdateProfileMutation();
 
-  // ✅ Format pets (multi-select)
+  // ✅ Format pets (multi-select) - returns comma-separated string
   const formatPets = (obj: Record<string, boolean>, otherVal?: string) => {
     const selected = Object.keys(obj).filter(k => obj[k]);
     if (obj['Others'] && otherVal) selected.push(otherVal);
-    return selected;
+    return selected.join(', '); // Convert array to string
   };
 
   return (
@@ -63,11 +63,12 @@ const LifeStyleScreen = () => {
       validationSchema={LifeStyleSchema}
       onSubmit={async (values) => {
         const payload = {
-          drink: selectedDrink ? [selectedDrink] : [],
-          cigarettes: selectedCigarettes ? [selectedCigarettes] : [],
-          weed: selectedWeed ? [selectedWeed] : [],
-          exercise: selectedExercise ? [selectedExercise] : [],
-          pets: formatPets(selectedPets, values.others),
+          do_you_drink: selectedDrink || '',
+          do_you_smoke_cigarettes: selectedCigarettes || '',
+          do_you_smoke_week: selectedWeed || '',
+          do_you_excercise: selectedExercise || '',
+          do_you_have_any_pets: formatPets(selectedPets, values.others),
+          others: values.others,
         };
 
         console.log('Lifestyle Payload:', payload);

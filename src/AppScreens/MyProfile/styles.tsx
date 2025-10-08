@@ -211,4 +211,37 @@ export const styles = StyleSheet.create({
     marginRight: widthPixel(10),
     marginTop: heightPixel(10),
   },
+  loaderContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loaderText: {
+    marginTop: vh * 2,
+    color: colors.darkBlue,
+  },
+  hobbiesContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginBottom: vh * 2,
+  },
+  hobbyItem: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    width: '50%',
+    marginBottom: heightPixel(4),
+    paddingRight: widthPixel(8),
+  },
+  bulletPoint: {
+    fontSize: 12,
+    color: '#666666',
+    marginRight: widthPixel(4),
+    marginTop: heightPixel(1),
+  },
+  hobbyText: {
+    fontSize: 12,
+    color: '#666666',
+    flex: 1,
+    lineHeight: heightPixel(16),
+  },
 });
