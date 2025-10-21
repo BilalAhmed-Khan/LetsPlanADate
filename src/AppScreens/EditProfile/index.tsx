@@ -24,6 +24,7 @@ import Dropdown from '../../Components/DropDown';
 import { DialogBox } from '../../Components/Popups/DialogBox';
 import { goBack, navigate } from '../../Utils/navigation';
 import { useRoute } from '@react-navigation/native';
+import { useUpdateProfileMutation } from '../../Redux/Apis/User';
 
 const EditProfile = () => {
   const route = useRoute<any>();
@@ -36,6 +37,8 @@ const EditProfile = () => {
     ? String(user.full_name)
     : (user?.username || '');
   const [fullName, setFullName] = useState<string>(initialFullName);
+  const [phoneNumber, setPhoneNumber] = useState<string>(user?.phone || '');
+  const [countryCode, setCountryCode] = useState<string>('US');
   const image = [images.icons.man2, images.icons.man2, images.icons.man2];
   const videoThumbnails = [
     images.icons.man2,
@@ -51,6 +54,11 @@ const EditProfile = () => {
 
   const [selectedLanguage, setLanguage] = useState<DropdownItem | null>(user?.language ? { id: user.language, title: user.language, style: {} } : null);
 
+  const [updateProfile, { isLoading: isUpdating }] = useUpdateProfileMutation();
+
+  // Track changed fields with their respective keys
+  const [changedFields, setChangedFields] = useState<any>({});
+
   const Language: DropdownItem[] = [
     { id: 1, title: 'English', style: {} },
     { id: 2, title: 'French', style: {} },
@@ -58,8 +66,61 @@ const EditProfile = () => {
     { id: 4, title: 'Turkish', style: {} },
   ];
 
-  const handleprofile = () => {
-    setDialogVisible(true);
+  // Handle full name change
+  const handleFullNameChange = (text: string) => {
+    setFullName(text);
+    if (text !== initialFullName) {
+      setChangedFields((prev: any) => ({ ...prev, full_name: text }));
+    } else {
+      setChangedFields((prev: any) => {
+        const { full_name, ...rest } = prev;
+        return rest;
+      });
+    }
+  };
+
+  // Handle phone change
+  const handlePhoneChange = (text: string | any) => {
+    const phoneValue = typeof text === 'string' ? text : '';
+    setPhoneNumber(phoneValue);
+    if (phoneValue !== (user?.phone || '')) {
+      setChangedFields((prev: any) => ({ ...prev, phone: phoneValue }));
+    } else {
+      setChangedFields((prev: any) => {
+        const { phone, ...rest } = prev;
+        return rest;
+      });
+    }
+  };
+
+  // Handle language change
+  const handleLanguageChange = (item: DropdownItem) => {
+    setLanguage(item);
+    if (item.title !== user?.language) {
+      setChangedFields((prev: any) => ({ ...prev, language: item.title }));
+    } else {
+      setChangedFields((prev: any) => {
+        const { language, ...rest } = prev;
+        return rest;
+      });
+    }
+  };
+
+  const handleprofile = async () => {
+    try {
+      // Only make API call if there are changes
+      if (Object.keys(changedFields).length === 0) {
+        setDialogVisible(true);
+        return;
+      }
+
+      const response = await updateProfile(changedFields).unwrap();
+      console.log('Profile updated successfully:', response);
+      setDialogVisible(true);
+    } catch (error) {
+      console.error('Failed to update profile:', error);
+      // You can show an error dialog here if needed
+    }
   };
 
   const profileQuestions = [
@@ -131,22 +192,26 @@ const EditProfile = () => {
             returnKeyType="next"
             label="Full Name"
             value={fullName}
-            onChangeText={setFullName}
+            onChangeText={handleFullNameChange}
             placeholderTextColor={colors.darkBlue}
             required
           />
           <PhoneNumberTextInput
-            onChangeText={(text) => console.log('Phone text:', text)}
-            onChangeCountry={(country) => console.log('Country:', country)}
-            onBlur={() => console.log('Phone blur')}
-            placeholder={display(user?.phone)}
+            value={phoneNumber}
+            onChangeText={handlePhoneChange}
+            onChangeCountry={(countryCode: string | any, callingCode: string | any) => {
+              const code = typeof countryCode === 'string' ? countryCode : '';
+              setCountryCode(code);
+            }}
+            onBlur={() => {}}
+            placeholder="Enter phone #"
           />
           <Dropdown
             label="Select Language"
             required
             items={Language}
             selectedItem={selectedLanguage}
-            onItemSelect={(item: DropdownItem) => setLanguage(item)}
+            onItemSelect={handleLanguageChange}
             placeholder={display(user?.language)}
             style={{ marginRight: vh * 3, width: widthPixel(340), height: heightPixel(60) }}
           />
@@ -286,14 +351,13 @@ const EditProfile = () => {
         </Row>
 
         <Button
-          text="Update"
+          text={isUpdating ? "Updating..." : "Update"}
           style={{
             width: '95%',
             height: heightPixel(56),
           }}
-          onPress={() => {
-            handleprofile();
-          }}
+          onPress={handleprofile}
+          disabled={isUpdating}
         />
       </View>
       <DialogBox

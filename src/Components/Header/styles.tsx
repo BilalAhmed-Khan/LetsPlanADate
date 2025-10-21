@@ -7,7 +7,6 @@ export const styles = StyleSheet.create({
     textAlign: 'left',
     alignSelf: 'flex-start',
     color: '#333333',
-    marginBottom: vh * 0.5,
   },
   subheading: {
     textAlign: 'left',

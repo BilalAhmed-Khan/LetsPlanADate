@@ -1,5 +1,5 @@
-import React, { FC, useLayoutEffect, useState } from 'react';
-import { Image, TouchableOpacity, View } from 'react-native';
+import React, { FC, useLayoutEffect, useState, useEffect } from 'react';
+import { Image, TouchableOpacity, View, ActivityIndicator } from 'react-native';
 import { images } from '../../Assets/Images';
 import HomeCard from '../../Components/HomeCard';
 import Row from '../../Components/Row';
@@ -9,10 +9,58 @@ import { goBack, navigate } from '../../Utils/navigation';
 import { styles } from './styles';
 import { colors } from '../../Utils/color';
 import { FiltersPopup } from '../../Components/Popups/FiltersPopup';
+import { useSearchProfilesMutation } from '../../Redux/Apis/User';
+import { IProfile } from '../../Interfaces';
 
 const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
 
   const [filtersShow , setFiltersShow] = useState(false)
+  const [profiles, setProfiles] = useState<IProfile[]>([])
+  const [currentProfileIndex, setCurrentProfileIndex] = useState(0)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [hasMoreProfiles, setHasMoreProfiles] = useState(true)
+  
+  const [searchProfiles, { isLoading, error }] = useSearchProfilesMutation()
+
+  useEffect(() => {
+    fetchProfiles()
+  }, [])
+
+  const fetchProfiles = async (page: number = 1, append: boolean = false) => {
+    try {
+      const response = await searchProfiles({ page }).unwrap()
+      if (response?.data) {
+        if (append) {
+          setProfiles(prev => [...prev, ...response.data])
+        } else {
+          setProfiles(response.data)
+          setCurrentProfileIndex(0)
+        }
+        
+        // Check if there are more pages
+        setHasMoreProfiles(response.meta.current_page < response.meta.last_page)
+        setCurrentPage(response.meta.current_page)
+      }
+    } catch (err) {
+      console.log('Error fetching profiles:', err)
+    }
+  }
+
+  const handleProfileAction = (action: 'like' | 'pass' | 'superlike') => {
+    // Handle profile actions (like, pass, superlike)
+    // Move to next profile
+    if (currentProfileIndex < profiles.length - 1) {
+      setCurrentProfileIndex(currentProfileIndex + 1)
+    } else {
+      // No more profiles in current batch, fetch more if available
+      if (hasMoreProfiles) {
+        fetchProfiles(currentPage + 1, true)
+      } else {
+        // No more profiles available, reset to first profile
+        setCurrentProfileIndex(0)
+      }
+    }
+  }
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -56,6 +104,8 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
   }, [navigation]);
 
 
+  const currentProfile = profiles[currentProfileIndex]
+
   return (
     <>
       <AppWrapper scroll>
@@ -75,7 +125,30 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
             Interact With Your Happiness
           </Text>
         </Row>
-        <HomeCard source={images.icons.dummy}></HomeCard>
+        
+        {isLoading ? (
+          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', height: 400 }}>
+            <ActivityIndicator size="large" color={colors.orange} />
+            <Text style={{ marginTop: 10 }}>Loading profiles...</Text>
+          </View>
+        ) : error ? (
+          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', height: 400 }}>
+            <Text style={{ color: 'red', textAlign: 'center' }}>
+              Error loading profiles. Please try again.
+            </Text>
+          </View>
+        ) : currentProfile ? (
+          <HomeCard 
+            profile={currentProfile}
+            onAction={handleProfileAction}
+          />
+        ) : (
+          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', height: 400 }}>
+            <Text style={{ textAlign: 'center' }}>
+              No profiles available at the moment.
+            </Text>
+          </View>
+        )}
       </AppWrapper>
 
       <FiltersPopup

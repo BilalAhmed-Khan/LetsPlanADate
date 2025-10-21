@@ -57,7 +57,7 @@ export const styles = StyleSheet.create({
     // tintColor: colors.black,
   },
   heading: {
-    marginRight: vw * 5,
+    marginRight: vw * 0.5,
   },
   buttonsContainer: {
     width: vw * 70,
@@ -65,6 +65,7 @@ export const styles = StyleSheet.create({
     backgroundColor: 'red',
     borderRadius: vw * 8,
     marginVertical: vh * 2,
+    marginLeft: vw * 5,
     flexDirection: 'row',
   },
 
@@ -126,5 +127,7 @@ export const styles = StyleSheet.create({
     marginTop: vh * 1,
     paddingHorizontal: 16,
   },
-  genderlabel: {},
+  genderlabel: {
+    marginLeft: vw * 1,
+  },
 });

@@ -154,8 +154,8 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
             <Image
               source={images.icons.back}
               style={{
-                width: heightPixel(44),
-                height: heightPixel(44),
+                width: heightPixel(40),
+                height: heightPixel(40),
                 resizeMode: 'contain',
               }}
             />
@@ -367,7 +367,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         visible={unmatchDialogVisible}
         heading='Unmatch User'
         status="warning"
-        subheading="Are you sure you want to unmatch James Harper?"
+        subheading={`Are you sure you want to unmatch James Harper?`}
         onClose={() => setUnmatchDialogVisible(false)}
         button={[
           {

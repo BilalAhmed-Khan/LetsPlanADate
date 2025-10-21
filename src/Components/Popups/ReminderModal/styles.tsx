@@ -124,7 +124,7 @@ export const styles = StyleSheet.create({
   inputText: {
     color: colors.darkBlue,
     fontFamily: 'JosefinSans-Regular',
-    paddingVertical: 8,
+    paddingTop: 8,
     paddingHorizontal: 12,
     backgroundColor: 'white',
     borderRadius: 20,

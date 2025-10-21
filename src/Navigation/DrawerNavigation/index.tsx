@@ -47,7 +47,7 @@ const DrawerNavigator: FC = () => {
           </DrawerWrapper>
         )}
       </Drawer.Screen>
-      <Drawer.Screen
+      {/* <Drawer.Screen
         name="SubscriptonFeatureStack"
         options={{ title: 'Subscription Features' }}
       >
@@ -56,7 +56,7 @@ const DrawerNavigator: FC = () => {
             <SubscriptonFeatureStack {...props} />
           </DrawerWrapper>
         )}
-      </Drawer.Screen>
+      </Drawer.Screen> */}
       <Drawer.Screen
         name="CoinStoreStack"
         options={{ title: 'Coin Store' }}
@@ -98,7 +98,7 @@ const DrawerNavigator: FC = () => {
           </DrawerWrapper>
         )}
       </Drawer.Screen>
-      {/* <Drawer.Screen
+      <Drawer.Screen
         name="Notifications"
         options={{ title: 'Notifications' }}
       >
@@ -107,7 +107,7 @@ const DrawerNavigator: FC = () => {
             <Notifications {...props} />
           </DrawerWrapper>
         )}
-      </Drawer.Screen> */}
+      </Drawer.Screen>
     </Drawer.Navigator>
   );
 };

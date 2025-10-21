@@ -372,4 +372,53 @@ export interface IMedicalRport {
   emergencyContacts: {name: string; relation: string; phone: string}[];
 }
 
+export interface IProfile {
+  id: number | null;
+  full_name: string;
+  username: string;
+  type: string;
+  email: string;
+  email_verified_at: string | null;
+  stripe_customer_id: string;
+  phone: string;
+  country_code: string | null;
+  dial_code: string | null;
+  image: string | null;
+  status: number;
+  device_token: string | null;
+  language: string;
+  date_of_birth: string;
+  gender: string;
+  about: string | null;
+  about_match: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface ISearchProfilesResponse {
+  data: IProfile[];
+  links: {
+    first: string;
+    last: string;
+    prev: string | null;
+    next: string | null;
+  };
+  meta: {
+    current_page: number;
+    from: number;
+    last_page: number;
+    links: Array<{
+      url: string | null;
+      label: string;
+      active: boolean;
+    }>;
+    path: string;
+    per_page: number;
+    to: number;
+    total: number;
+  };
+  status: boolean;
+  execution_time: string;
+}
+
 // export interface IBabyReport {}

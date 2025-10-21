@@ -114,7 +114,8 @@ const styles = StyleSheet.create({
     width: widthPixel(17),
     height: widthPixel(17),
     resizeMode: 'contain',
-    alignSelf: 'flex-end'
+    alignSelf: 'flex-end',
+    marginLeft: widthPixel(8)
   },
   circle: {
     width: widthPixel(18),

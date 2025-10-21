@@ -57,6 +57,7 @@ const PaymentDetails = ({ route }: { route: any }) => {
               label="CVV No."
               placeholder="Enter CVV number"
               placeholderTextColor={colors.darkBlue}
+              maxLength={3}
             />
             <InputFieldwhite
               returnKeyType='done'
@@ -95,7 +96,7 @@ const PaymentDetails = ({ route }: { route: any }) => {
           <DialogBox
             visible={isDialogVisible}
             onClose={() => setDialogVisible(false)}
-            heading="Success"
+            heading="Successful"
             subheading="Payment successfully made!"
             status="correct"
           />

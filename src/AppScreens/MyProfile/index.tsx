@@ -104,7 +104,7 @@ const MyProfile = () => {
         family="JosefinSans"
         weight="semibold"
         style={styles.text}>
-        {user?.username ? `${user.username}` : 'Profile'}
+        {user?.full_name ? `${user.full_name}` : 'Profile'}
       </Text>
 
       <View style={styles.container}>

@@ -3,7 +3,7 @@ import Row from '../Row';
 import Text from '../Text';
 import { styles } from './styles';
 import React from 'react';
-import { heightPixel, widthPixel } from '../../Utils/helpers';
+import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 import { images } from '../../Assets/Images';
 
 interface HeaderProps {

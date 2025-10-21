@@ -11,7 +11,7 @@ interface FiltersOptionProps {
 }
 
 const FiltersOption: React.FC<FiltersOptionProps> = ({value, onPress}) => (
-  <View style={{marginTop: vh * 1}}>
+  <View style={{marginTop: vh * 1, marginLeft: vw * 3}}>
     <Text size={18} weight="regular">
       {value}
     </Text>

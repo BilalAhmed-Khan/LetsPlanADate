@@ -74,6 +74,28 @@ export const userApi = createApi({
                 body: formData,
             }),
         }),
+
+        searchProfiles: builder.mutation<any, any>({
+            query: (body) => ({
+                url: 'user/search',
+                method: 'POST',
+                body: body,
+            }),
+        }),
+
+        likeUser: builder.query<any, { userId: number }>({
+            query: ({ userId }) => ({
+                url: `user/like/${userId}`,
+                method: 'GET',
+            }),
+        }),
+
+        passUser: builder.query<any, { userId: number }>({
+            query: ({ userId }) => ({
+                url: `user/pass/${userId}`,
+                method: 'GET',
+            }),
+        }),
     }),
 });
 
@@ -82,10 +104,13 @@ export const {
     useGetUserProfileQuery,
     useGetNotificationsQuery,
     useLazyDeleteAccountQuery,
+    useLikeUserQuery,
+    usePassUserQuery,
 
     // Post ---------------------------------------------------------------------------------------------------------------------------------------------
     useChangePasswordMutation,
     useUpdateProfileMutation,
     useUpdateProfileMediaMutation,
     useMarkNotificationMutation,
+    useSearchProfilesMutation,
 } = userApi;

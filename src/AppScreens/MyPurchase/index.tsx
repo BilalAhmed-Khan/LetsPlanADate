@@ -245,7 +245,7 @@ const MyPurchase = ({ route }) => {
           status="correct"
           button={[
             {
-              text: 'Close',
+              text: 'Ok',
               onPress: () => setDialogState(null),
               isLoading: false,
             },

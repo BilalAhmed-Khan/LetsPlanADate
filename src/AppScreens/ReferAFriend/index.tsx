@@ -72,8 +72,8 @@ const ReferAFriend = () => {
             text="Copy"
             rightIcon={false}
             style={{
-              backgroundColor: '#FF6B00',
-              width: widthPixel(90),
+              backgroundColor: '#F05209',
+              width: widthPixel(110),
               height: heightPixel(36),
               borderRadius: widthPixel(25),
               justifyContent: 'center',
@@ -83,7 +83,9 @@ const ReferAFriend = () => {
             }}
             textStyle={{
               height: '100%',
-              width: '100%'
+              width: '100%',
+              marginBottom: heightPixel(2),
+              fontSize: vh * 1.6,
               // marginRight: 0,
             }}
             onPress={() => { }}
