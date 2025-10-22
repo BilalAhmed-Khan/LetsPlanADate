@@ -306,6 +306,14 @@ export type GeneralParamList = {
   SubscriptionLogs: undefined;
   PaymentDetails: undefined;
   PaymentMethods: undefined;
+  StripeCheckout: {
+    planId: number;
+    planName: string;
+    price: string;
+    interval: string;
+    stripePriceId: string;
+    planSlug?: string;
+  };
   YouTubeWebView: undefined;
   ChatScreen: undefined;
   ChatDetails: undefined;

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { FlatList, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, FlatList, TouchableOpacity, View } from 'react-native';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import Text from '../../Components/Text';
@@ -8,6 +8,7 @@ import Dropdown from '../../Components/DropDown';
 import { heightPixel, widthPixel } from '../../Utils/helpers';
 import { styles } from './styles';
 import NotificationCard from '../../Components/NotificationCard';
+import { useGetNotificationsQuery } from '../../Redux/Apis/User';
 
 type DropdownItem = {
   id: string | number;
@@ -25,22 +26,35 @@ const Notifications = () => {
   const [selectedItem, setSelectedItem] = useState<DropdownItem | null>(
     dropdownItems[0],
   );
-  const [notifications, setNotifications] = useState([
-    {
-      id: '1',
-      desc: 'Get notifications for winding down, reflecting, and prepping for tomorrow.',
-      date: '2024-06-01',
-      time: '10:00 AM',
-      isRead: false,
-    },
-    {
-      id: '2',
-      desc: 'Get notifications for winding down, reflecting, and prepping for tomorrow.',
-      date: '2024-06-02',
-      time: '11:00 AM',
-      isRead: true,
-    },
-  ]);
+  const selectedType = (selectedItem?.title || 'All').toLowerCase();
+
+  const { data, isLoading, refetch } = useGetNotificationsQuery({
+    page: { page: 1 },
+    type: selectedType,
+  });
+
+  const apiItems: any[] = useMemo(() => {
+    // Try common shapes: {data: []} or {data: {data: []}} or []
+    const root = (data as any) ?? {};
+    if (Array.isArray(root)) return root;
+    if (Array.isArray(root.data)) return root.data;
+    if (root.data && Array.isArray(root.data.data)) return root.data.data;
+    return [];
+  }, [data]);
+
+  const [notifications, setNotifications] = useState<any[]>([]);
+
+  useEffect(() => {
+    // Map API items to UI shape
+    const mapped = apiItems.map((n: any) => ({
+      id: String(n.id ?? n._id ?? Math.random()),
+      desc: n.message ?? n.description ?? '',
+      date: n.date ?? n.created_at ?? '',
+      time: n.time ?? '',
+      isRead: Boolean(n.is_read ?? n.read ?? false),
+    }));
+    setNotifications(mapped);
+  }, [apiItems]);
 
   const toggleReadStatus = (id: string) => {
     setNotifications(prev =>
@@ -75,7 +89,10 @@ const Notifications = () => {
           <Dropdown
             items={dropdownItems}
             selectedItem={selectedItem}
-            onItemSelect={item => setSelectedItem(item)}
+            onItemSelect={item => {
+              setSelectedItem(item);
+              refetch();
+            }}
             placeholder="All"
             style={{
               width: widthPixel(126),
@@ -92,13 +109,22 @@ const Notifications = () => {
       </Row>
 
       <View style={styles.container}>
-        <FlatList
-          data={notifications}
-          keyExtractor={item => item.id}
-          renderItem={renderNotification}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 20 }}
-        />
+        {isLoading ? (
+          <ActivityIndicator />
+        ) : (
+          <FlatList
+            data={notifications}
+            keyExtractor={item => item.id}
+            renderItem={renderNotification}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ paddingBottom: 20 }}
+            ListEmptyComponent={() => (
+              <Text style={{ textAlign: 'center', marginTop: heightPixel(20) }}>
+                No notifications available
+              </Text>
+            )}
+          />
+        )}
       </View>
     </AppWrapper>
   );

@@ -1,31 +1,102 @@
-import { View } from 'react-native';
+import { View, ActivityIndicator } from 'react-native';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import SubscriptionCard from '../../Components/SubscriptionCard';
 import Text from '../../Components/Text';
 import { styles } from './styles';
 import { heightPixel } from '../../Utils/helpers';
+import { useGetUserSubscriptionsQuery } from '../../Redux/Apis/User';
+
+interface Subscription {
+  id: number;
+  status: string;
+  price_id?: string;
+  product_id?: string;
+  product_name?: string;
+  trial_ends_at?: string | null;
+  ends_at?: string | null;
+  next_billing_date?: string;
+}
 
 const SubscriptionLogs = () => {
+  const { data: subscriptionsData, isLoading, error } = useGetUserSubscriptionsQuery();
+
+  if (isLoading) {
+    return (
+      <AppWrapper scroll contentContainerStyle={{ paddingTop: 0 }}>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#007AFF" />
+          <Text size={16} style={styles.loadingText}>Loading subscriptions...</Text>
+        </View>
+      </AppWrapper>
+    );
+  }
+
+  if (error) {
+    return (
+      <AppWrapper scroll contentContainerStyle={{ paddingTop: 0 }}>
+        <Text size={18} style={styles.errorText}>
+          Error loading subscriptions. Please try again.
+        </Text>
+      </AppWrapper>
+    );
+  }
+
+  // Handle the actual API response structure
+  const subscription: Subscription | null = subscriptionsData?.subscription || null;
+  const currentSubscriptions = subscription && subscription.status === 'active' ? [subscription] : [];
+  const pastSubscriptions = subscription && subscription.status !== 'active' ? [subscription] : [];
+
   return (
     <AppWrapper scroll contentContainerStyle={{ paddingTop: 0 }}>
       <Text size={22} style={[styles.headers, { marginTop: 0 }]}>
         Current Subscription
       </Text>
-      <SubscriptionCard
-        title="Standard Subscription"
-        subscriptionType="Monthly"
-        subscribedOn="06/01/2025"
-        expiresOn="07/01/2025"
-        pricePaid="$12"
-        discount="$05 on 10 coins"
-      />
+      
+      {currentSubscriptions.length > 0 ? (
+        currentSubscriptions.map((subscription: Subscription, index: number) => (
+          <SubscriptionCard
+            key={index}
+            title={subscription.product_name || 'Subscription'}
+            subscriptionType="Monthly"
+            subscribedOn="Active"
+            expiresOn={subscription.next_billing_date || 'N/A'}
+            pricePaid=""
+            discount=""
+          />
+        ))
+      ) : (
+        <View style={styles.emptyStateContainer}>
+          <Text size={16} style={styles.emptyStateText}>
+            No active subscriptions found
+          </Text>
+        </View>
+      )}
+
       <Text size={22} style={styles.headers}>
         Past Subscription
       </Text>
-      <View style={{ gap: heightPixel(20) }}>
-        <SubscriptionCard expiresOn="" title="Basic Subscription" />
-        <SubscriptionCard expiresOn="" title="Basic Subscription" />
-      </View>
+      
+      {pastSubscriptions.length > 0 ? (
+        <View style={{ gap: heightPixel(20) }}>
+          {pastSubscriptions.map((subscription: Subscription, index: number) => (
+            <SubscriptionCard
+              key={index}
+              title={subscription.product_name || 'Subscription'}
+              subscriptionType="Monthly"
+              subscribedOn="Inactive"
+              expiresOn={subscription.ends_at || 'N/A'}
+              pricePaid=""
+              discount=""
+            />
+          ))}
+        </View>
+      ) : (
+        <View style={styles.emptyStateContainer}>
+          <Text size={16} style={styles.emptyStateText}>
+            No past subscriptions found
+          </Text>
+        </View>
+      )}
     </AppWrapper>
   );
 };

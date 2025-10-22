@@ -35,7 +35,6 @@ const HomeCard = ({ source, images: cardImages, profile, onAction }: HomeCardPro
   const [likeUserId, setLikeUserId] = useState<number | null>(null);
   const [passUserId, setPassUserId] = useState<number | null>(null);
 
-  console.log("profile", profile);
   
   // API queries - trigger when userId is set
   const { isLoading: isLiking } = useLikeUserQuery({ userId: likeUserId! }, { skip: !likeUserId });
@@ -164,6 +163,7 @@ const HomeCard = ({ source, images: cardImages, profile, onAction }: HomeCardPro
                       justifyContent: 'space-between',
                       padding: heightPixel(15),
                       paddingVertical: heightPixel(25),
+                      zIndex: 5,
                     }}>
                     <View
                       style={{
@@ -178,6 +178,7 @@ const HomeCard = ({ source, images: cardImages, profile, onAction }: HomeCardPro
                       <Text
                         family="PlusJakartaSans"
                         weight="regular"
+                       
                         size={12}
                         style={{
                           color: colors.secondary,
@@ -194,18 +195,18 @@ const HomeCard = ({ source, images: cardImages, profile, onAction }: HomeCardPro
                         height: heightPixel(40),
                         borderRadius: widthPixel(40 / 2),
                         borderColor: 'white',
-                        borderWidth: 1,
-                        padding: heightPixel(5),
-                        overflow: "hidden"
+                        borderWidth: 2,
+                        backgroundColor: 'rgba(0,0,0,0.8)',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        zIndex: 10,
                       }}>
-                      {/* <BlurView style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} blurType='light' /> */}
                       <Image
                         source={images.icons.person}
                         style={{
-                          height: heightPixel(24),
-                          width: widthPixel(24),
+                          height: heightPixel(20),
+                          width: widthPixel(20),
                           resizeMode: 'contain',
-                          alignSelf: 'center',
                         }}
                       />
                     </TouchableOpacity>
@@ -294,17 +295,18 @@ const HomeCard = ({ source, images: cardImages, profile, onAction }: HomeCardPro
                     height: heightPixel(40),
                     borderRadius: widthPixel(40 / 2),
                     borderColor: 'white',
-                    borderWidth: 1,
-                    padding: heightPixel(5),
-                    overflow: "hidden"
+                    borderWidth: 2,
+                    backgroundColor: 'rgba(0,0,0,0.8)',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    zIndex: 10,
                   }}>
                   <Image
                     source={images.icons.person}
                     style={{
-                      height: heightPixel(24),
-                      width: widthPixel(24),
+                      height: heightPixel(20),
+                      width: widthPixel(20),
                       resizeMode: 'contain',
-                      alignSelf: 'center',
                     }}
                   />
                 </TouchableOpacity>
@@ -373,7 +375,7 @@ const HomeCard = ({ source, images: cardImages, profile, onAction }: HomeCardPro
             borderRadius: widthPixel(2),
             justifyContent: 'center',
             alignItems: 'center',
-          }}>
+          }} pointerEvents="none">
             <View style={{
               width: widthPixel(4),
               height: heightPixel(100 / imageList.length),

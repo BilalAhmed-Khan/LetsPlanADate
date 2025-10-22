@@ -10,6 +10,8 @@ import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { startNetworkLogging } from 'react-native-network-logger';
 import NetworkFab from './src/Components/NetworkFab';
+import { StripeProvider } from '@stripe/stripe-react-native';
+import { stripeConfig } from './src/Utils/stripe';
 
 const theme = {
   ...DefaultTheme,
@@ -23,22 +25,27 @@ function App() {
   }, []);
 
   return (
-    <Provider store={store}>
-      <PersistGate loading={true} persistor={persistor}>
-        <View style={{ flex: 1 }}>
-          <StatusBar
-            translucent
-            backgroundColor={'trasnparent'}
-            barStyle={'dark-content'}
-          />
-          <NavigationContainer ref={navigationRef} theme={theme}>
-            <MainNavigator />
-            <Toast />
-          </NavigationContainer>
-          <NetworkFab />
-        </View>
-      </PersistGate>
-    </Provider>
+    <StripeProvider
+      publishableKey={stripeConfig.publishableKey}
+      merchantIdentifier={stripeConfig.merchantId}
+      urlScheme={stripeConfig.urlScheme}>
+      <Provider store={store}>
+        <PersistGate loading={true} persistor={persistor}>
+          <View style={{ flex: 1 }}>
+            <StatusBar
+              translucent
+              backgroundColor={'trasnparent'}
+              barStyle={'dark-content'}
+            />
+            <NavigationContainer ref={navigationRef} theme={theme}>
+              <MainNavigator />
+              <Toast />
+            </NavigationContainer>
+            {/* <NetworkFab /> */}
+          </View>
+        </PersistGate>
+      </Provider>
+    </StripeProvider>
   );
 }
 

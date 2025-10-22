@@ -8,7 +8,7 @@ import { selectLoggedIn } from '../../Redux/Slice/AuthSlice';
 
 const Stack = createStackNavigator<GeneralParamList>();
 
-const MainNavigator: FC<GeneralScreenProps<'MainNavigator'>> = ({ }) => {
+const MainNavigator: FC = () => {
   const isLoggedIn = useAppSelector(selectLoggedIn)
   return (
     <Stack.Navigator

@@ -8,7 +8,7 @@ import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import { goBack, navigate } from '../../Utils/navigation';
 import { styles } from './styles';
 import { colors } from '../../Utils/color';
-import { FiltersPopup } from '../../Components/Popups/FiltersPopup';
+import { FiltersPopup, FilterData } from '../../Components/Popups/FiltersPopup';
 import { useSearchProfilesMutation } from '../../Redux/Apis/User';
 import { IProfile } from '../../Interfaces';
 
@@ -19,6 +19,7 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
   const [currentProfileIndex, setCurrentProfileIndex] = useState(0)
   const [currentPage, setCurrentPage] = useState(1)
   const [hasMoreProfiles, setHasMoreProfiles] = useState(true)
+  const [currentFilters, setCurrentFilters] = useState<FilterData>({})
   
   const [searchProfiles, { isLoading, error }] = useSearchProfilesMutation()
 
@@ -26,9 +27,14 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
     fetchProfiles()
   }, [])
 
-  const fetchProfiles = async (page: number = 1, append: boolean = false) => {
+  const fetchProfiles = async (page: number = 1, append: boolean = false, filters: FilterData = {}) => {
     try {
-      const response = await searchProfiles({ page }).unwrap()
+      const searchParams = {
+        page,
+        ...filters
+      };
+      
+      const response = await searchProfiles(searchParams).unwrap()
       if (response?.data) {
         if (append) {
           setProfiles(prev => [...prev, ...response.data])
@@ -54,13 +60,18 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
     } else {
       // No more profiles in current batch, fetch more if available
       if (hasMoreProfiles) {
-        fetchProfiles(currentPage + 1, true)
+        fetchProfiles(currentPage + 1, true, currentFilters)
       } else {
         // No more profiles available, reset to first profile
         setCurrentProfileIndex(0)
       }
     }
   }
+
+  const handleApplyFilters = (filters: FilterData) => {
+    setCurrentFilters(filters);
+    fetchProfiles(1, false, filters);
+  };
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -153,25 +164,11 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
 
       <FiltersPopup
         visible={filtersShow}
-        heading='Report User'
-        status="warning"
-        subheading="Are you sure you want to report James Harper?"
+        heading='Filters'
+        status="correct"
+        subheading="Customize your search preferences"
         onClose={() => setFiltersShow(false)}
-        button={[
-          {
-            text: 'Yes',
-            onPress: () => {
-              setFiltersShow(false)
-              // setTimeout(() => {
-              //   setReasonBoxVisible(true);
-              // }, 500)
-            },
-          },
-          {
-            text: 'No',
-            onPress: () => setFiltersShow(false),
-          },
-        ]}
+        onApplyFilters={handleApplyFilters}
       />
     </>
   );

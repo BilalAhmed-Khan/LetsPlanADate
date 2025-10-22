@@ -33,6 +33,7 @@ import ChatDetails from '../../AppScreens/ChatDetails';
 import YouTubeWebView from '../../AppScreens/Youtube';
 import ProfileStack from '../StackNavigation/ProfileStack';
 import ViewProfileStack from '../StackNavigation/ViewProfile';
+import StripeCheckout from '../../Components/StripeCheckout';
 
 const Stack = createStackNavigator<GeneralParamList>();
 
@@ -67,6 +68,11 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
       <Stack.Screen
         name="PaymentMethods"
         component={PaymentMethods}
+        options={StackOptions}
+      />
+      <Stack.Screen
+        name="StripeCheckout"
+        component={StripeCheckout}
         options={StackOptions}
       />
       <Stack.Screen

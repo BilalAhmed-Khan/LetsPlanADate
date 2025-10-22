@@ -24,6 +24,7 @@
     "@react-navigation/native-stack": "^7.3.14",
     "@react-navigation/stack": "^7.3.3",
     "@reduxjs/toolkit": "^2.9.0",
+    "@stripe/stripe-react-native": "^0.55.0",
     "formik": "^2.4.6",
     "i": "^0.3.7",
     "patch-package": "^8.0.0",

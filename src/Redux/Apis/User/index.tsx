@@ -96,6 +96,14 @@ export const userApi = createApi({
                 method: 'GET',
             }),
         }),
+
+        getSubscriptionPlans: builder.query<any, void>({
+            query: () => 'user/plans',
+        }),
+
+        getUserSubscriptions: builder.query<any, void>({
+            query: () => 'user/subscription',
+        }),
     }),
 });
 
@@ -106,6 +114,8 @@ export const {
     useLazyDeleteAccountQuery,
     useLikeUserQuery,
     usePassUserQuery,
+    useGetSubscriptionPlansQuery,
+    useGetUserSubscriptionsQuery,
 
     // Post ---------------------------------------------------------------------------------------------------------------------------------------------
     useChangePasswordMutation,

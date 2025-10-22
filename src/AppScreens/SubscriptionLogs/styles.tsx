@@ -178,4 +178,31 @@ export const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     marginVertical: heightPixel(20),
   },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: vh * 5,
+  },
+  loadingText: {
+    marginTop: vh * 2,
+    color: '#666666',
+    textAlign: 'center',
+  },
+  errorText: {
+    color: '#FF3B30',
+    textAlign: 'center',
+    marginTop: vh * 5,
+    paddingHorizontal: vw * 5,
+  },
+  emptyStateContainer: {
+    paddingVertical: vh * 3,
+    paddingHorizontal: vw * 5,
+    alignItems: 'center',
+  },
+  emptyStateText: {
+    color: '#999999',
+    textAlign: 'center',
+    fontStyle: 'italic',
+  },
 });

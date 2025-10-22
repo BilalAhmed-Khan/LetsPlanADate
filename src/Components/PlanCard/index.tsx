@@ -4,6 +4,7 @@ import Row from '../../Components/Row';
 import { widthPixel, heightPixel } from '../../Utils/helpers';
 import { useState } from 'react';
 import { images } from '../../Assets/Images';
+import { navigate } from '../../Utils/navigation';
 
 const PlanCard = ({
   title,
@@ -49,10 +50,11 @@ const PlanCard = ({
             <Text style={styles.free}> Free</Text>
           </Row>
 
-          <Row>
+          <Row style={{ alignItems: 'center', marginTop: heightPixel(4) }}>
             <Text style={styles.bonus} weight='bold'>Get $20 on 10 coins</Text>
             <Image source={images.icons.coins} style={styles.coins} />
           </Row>
+
 
         </View>
       </Row>
@@ -60,31 +62,63 @@ const PlanCard = ({
   );
 };
 
-const SubscriptionOptions = () => {
+interface SubscriptionOptionsProps {
+  plan?: any[];
+  onPlanSelect?: (plan: any) => void;
+}
 
-  const [selected, setSelected] = useState<'yearly' | 'monthly' | null>(null);
+const SubscriptionOptions = ({ plan, onPlanSelect }: SubscriptionOptionsProps) => {
+  const [selectedPlan, setSelectedPlan] = useState<number | null>(null);
 
-  function handleSelect(option: 'yearly' | 'monthly') {
-    setSelected(option);
+  function handleSelect(planId: number) {
+    setSelectedPlan(planId);
+  }
+
+  function handlePlanSelection(planItem: any) {
+    setSelectedPlan(planItem.id);
+    console.log('Selected plan:', planItem);
+    
+    // Notify parent component about plan selection
+    if (onPlanSelect) {
+      onPlanSelect(planItem);
+    }
+  }
+
+  // If no plan data, show default options
+  if (!plan || plan.length === 0) {
+    return (
+      <View style={styles.container}>
+        <PlanCard
+          title="Yearly"
+          price="$0.00/year"
+          desc="Lorem ipsum dolor sit amet, consectetur adipiscing elit."
+          selected={selectedPlan === 1}
+          onPress={() => handleSelect(1)}
+        />
+        <PlanCard
+          title="Monthly"
+          price="$0.00"
+          originalPrice="$79.99/month"
+          desc="Lorem ipsum dolor sit amet"
+          selected={selectedPlan === 2}
+          onPress={() => handleSelect(2)}
+        />
+      </View>
+    );
   }
 
   return (
     <View style={styles.container}>
-      <PlanCard
-        title="Yearly"
-        price="$0.00/year"
-        desc="Lorem ipsum dolor sit amet,"
-        selected={selected === 'yearly'}
-        onPress={() => handleSelect('yearly')}
-      />
-      <PlanCard
-        title="Monthly"
-        price="$0.00"
-        originalPrice="$79.99/month"
-        desc="Lorem ipsum dolor sit amet"
-        selected={selected === 'monthly'}
-        onPress={() => handleSelect('monthly')}
-      />
+      {plan.map((planItem: any, index: number) => (
+        <PlanCard
+          key={planItem.id || index}
+          title={planItem.name}
+          price={`$${planItem.price}/${planItem.interval}`}
+          desc="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean euismod bibendum laoreet."
+          selected={selectedPlan === planItem.id}
+          onPress={() => handlePlanSelection(planItem)}
+        />
+      ))}
     </View>
   );
 };
@@ -94,7 +128,7 @@ export default SubscriptionOptions;
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    gap: heightPixel(16),
+    gap: heightPixel(8),
     width: "100%"
   },
   card: {
@@ -102,7 +136,8 @@ const styles = StyleSheet.create({
     borderColor: '#1B9EF6',
     borderRadius: widthPixel(12),
     width: "100%",
-    padding: widthPixel(8),
+    padding: widthPixel(16),
+    marginBottom: heightPixel(16),
   },
   selectedCard: {
     backgroundColor: '#F0FAFF',
@@ -111,21 +146,21 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   coins: {
-    width: widthPixel(17),
-    height: widthPixel(17),
+    width: widthPixel(16),
+    height: widthPixel(16),
     resizeMode: 'contain',
-    alignSelf: 'flex-end',
-    marginLeft: widthPixel(8)
+    marginLeft: widthPixel(6),
+    tintColor: '#FFD700',
   },
   circle: {
-    width: widthPixel(18),
-    height: widthPixel(18),
-    borderRadius: widthPixel(9),
-    borderWidth: 1.5,
+    width: widthPixel(20),
+    height: widthPixel(20),
+    borderRadius: widthPixel(10),
+    borderWidth: 2,
     borderColor: '#5494DA',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: heightPixel(8)
+    marginTop: heightPixel(4)
   },
   checkedCircle: {
     backgroundColor: '#5494DA',
@@ -137,15 +172,19 @@ const styles = StyleSheet.create({
   },
   title: {
     color: '#000',
+    fontSize: 20,
+    fontWeight: 'bold',
   },
   description: {
-    // color: '#444',
-    // fontSize: 14,
-    marginTop: heightPixel(2),
+    color: '#666',
+    fontSize: 14,
+    marginTop: heightPixel(4),
+    lineHeight: 20,
   },
   price: {
-    fontSize: 14,
+    fontSize: 16,
     color: '#000',
+    fontWeight: 'bold',
   },
   originalPrice: {
     textDecorationLine: 'line-through',
@@ -154,14 +193,15 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   free: {
-    color: 'orange',
-    marginLeft: widthPixel(6),
-    fontSize: 13,
+    color: '#FF6B35',
+    marginLeft: widthPixel(8),
+    fontSize: 14,
+    fontWeight: '500',
   },
   bonus: {
     color: '#5494DA',
-    // marginTop: heightPixel(8),
     fontSize: 12,
-    marginTop: heightPixel(4)
+    marginTop: heightPixel(4),
+    fontWeight: 'bold',
   },
 });
