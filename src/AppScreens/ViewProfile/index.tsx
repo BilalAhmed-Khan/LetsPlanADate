@@ -1,4 +1,4 @@
-import { FlatList, Image, TouchableOpacity, View } from 'react-native';
+import { FlatList, Image, TouchableOpacity, View, ActivityIndicator, Modal } from 'react-native';
 import { images } from '../../Assets/Images';
 import Header from '../../Components/Header';
 import ImageGallery from '../../Components/ImageGallery';
@@ -9,141 +9,219 @@ import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 import { styles } from './styles';
 import ColorButton from '../../Components/ColorButtons';
+import { useGetUserProfileByIdQuery, useLikeUserQuery, usePassUserQuery } from '../../Redux/Apis/User';
+import { useState, useEffect } from 'react';
+import { colors } from '../../Utils/color';
+import Toast from 'react-native-toast-message';
+import { navigate, goBack } from '../../Utils/navigation';
 
-const ViewProfile = () => {
-  const image = [images.icons.dummy, images.icons.dummy, images.icons.dummy];
-  const videoThumbnails = [
-    images.icons.dummy,
-    images.icons.dummy,
-    images.icons.dummy,
-  ];
+interface ProfileQuestion {
+  id: string;
+  title: string;
+  answer: string;
+}
+
+const ViewProfile = ({ route }: { route: any }) => {
+  const { userId, onRefresh } = route?.params || {};
+  
+  // State for like/pass actions
+  const [likeUserId, setLikeUserId] = useState<number | null>(null);
+  const [passUserId, setPassUserId] = useState<number | null>(null);
+  
+  // API hook to fetch user profile
+  const { data: profileData, isLoading, error } = useGetUserProfileByIdQuery(
+    { userId: userId || 80 }, // Default to user ID 80 if not provided
+    { skip: !userId } // Skip query if no userId provided
+  );
+
+  // API queries for like/pass actions
+  const { isLoading: isLiking } = useLikeUserQuery({ userId: likeUserId! }, { skip: !likeUserId });
+  const { isLoading: isPassing } = usePassUserQuery({ userId: passUserId! }, { skip: !passUserId });
+
+  const userProfile = profileData?.data;
+  
+  // Calculate age from date_of_birth
+  const calculateAge = (dateOfBirth: string) => {
+    if (!dateOfBirth) return 0;
+    const today = new Date();
+    const birthDate = new Date(dateOfBirth);
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+      age--;
+    }
+    return age;
+  };
+
+  // Handle like action
+  const handleLike = () => {
+    if (userProfile?.id) {
+      setLikeUserId(userProfile.id);
+      
+      // Show success toaster
+      Toast.show({
+        type: 'success',
+        text1: 'Liked! 💚',
+        text2: `You liked ${userProfile?.full_name || userProfile?.username || 'this profile'}`,
+        position: 'top',
+        visibilityTime: 2000,
+      });
+      
+      // Navigate back to home after a short delay
+      setTimeout(() => {
+        if (onRefresh) {
+          onRefresh(); // Refresh profiles before going back
+        }
+        goBack();
+        setLikeUserId(null);
+      }, 1500);
+    }
+  };
+
+  // Handle pass action
+  const handlePass = () => {
+    if (userProfile?.id) {
+      setPassUserId(userProfile.id);
+      
+      // Show info toaster
+      Toast.show({
+        type: 'info',
+        text1: 'Passed 👋',
+        text2: `You passed on ${userProfile?.full_name || userProfile?.username || 'this profile'}`,
+        position: 'top',
+        visibilityTime: 2000,
+      });
+      
+      // Navigate back to home after a short delay
+      setTimeout(() => {
+        if (onRefresh) {
+          onRefresh(); // Refresh profiles before going back
+        }
+        goBack();
+        setPassUserId(null);
+      }, 1500);
+    }
+  };
+
+  // Dynamic data from API
+  const userName = userProfile?.full_name || userProfile?.username || 'Unknown User';
+  const userAge = userProfile?.date_of_birth ? calculateAge(userProfile.date_of_birth) : 0;
+  const userLocation = userProfile?.country_code ? `${userProfile.country_code}` : 'Unknown';
+  const userAbout = userProfile?.about || 'No description available';
+  const userAboutMatch = userProfile?.about_match || 'No match description available';
+  const isVerified = userProfile?.email_verified_at ? true : false;
+  const userImages = userProfile?.images || [];
+  const userVideos = userProfile?.videos || [];
+  const userAudio = userProfile?.audio;
+  // Dynamic profile questions based on API data
   const profileQuestions = [
     {
       id: '1',
       title: 'Do you drink?',
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+      answer: userProfile?.profile?.do_you_drink || 'Not specified',
     },
     {
       id: '2',
       title: 'Do you smoke cigarettes?',
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+      answer: userProfile?.profile?.do_you_smoke_cigarettes || 'Not specified',
     },
     {
       id: '3',
       title: 'Do you smoke weed?',
-
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+      answer: userProfile?.profile?.do_you_smoke_week || 'Not specified',
     },
     {
       id: '4',
       title: 'Do you exercise?',
-
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+      answer: userProfile?.profile?.do_you_excercise || 'Not specified',
     },
     {
       id: '5',
       title: 'Do you have any pets?',
-
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+      answer: userProfile?.profile?.do_you_have_any_pets || 'Not specified',
     },
     {
       id: '6',
-      title: 'What makes you,you?',
-
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+      title: 'What makes you, you?',
+      answer: userAbout,
     },
     {
       id: '7',
-      title: 'What’s your communication style?',
-
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+      title: 'What\'s your communication style?',
+      answer: userProfile?.profile?.communication_style || 'Not specified',
     },
     {
       id: '8',
-      title: "What's your highest education level?",
-
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+      title: 'What\'s your highest education level?',
+      answer: userProfile?.profile?.education_level || 'Not specified',
     },
     {
       id: '9',
-      title: 'What’s your love language?',
-
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+      title: 'What\'s your love language?',
+      answer: userProfile?.profile?.love_language || 'Not specified',
     },
     {
       id: '10',
-      title: 'What’s your zodiac sign?',
-
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+      title: 'What\'s your zodiac sign?',
+      answer: userProfile?.profile?.zodiac_sign || 'Not specified',
     },
     {
       id: '11',
       title: 'Do you have children?',
-
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+      answer: userProfile?.profile?.has_children || 'Not specified',
     },
     {
       id: '12',
-      title: 'What’s your religion?',
-
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+      title: 'What\'s your religion?',
+      answer: userProfile?.profile?.religion || 'Not specified',
     },
     {
       id: '13',
-      title: 'What’s your occupation?',
-
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+      title: 'What\'s your occupation?',
+      answer: userProfile?.profile?.occupation || 'Not specified',
     },
     {
       id: '14',
       title: 'Who do you want to plan a date with?',
-
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+      answer: userAboutMatch,
     },
     {
       id: '15',
-      title: 'What your political views?',
-
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+      title: 'What are your political views?',
+      answer: userProfile?.profile?.political_views || 'Not specified',
     },
     {
       id: '16',
-      title: 'What’s your ethnicity?',
-
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+      title: 'What\'s your ethnicity?',
+      answer: userProfile?.profile?.ethnicity || 'Not specified',
     },
     {
       id: '17',
-      title: 'What Languages do you speak?',
-
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+      title: 'What languages do you speak?',
+      answer: userProfile?.profile?.languages_spoken?.join(', ') || 'Not specified',
     },
     {
       id: '18',
-      title: 'What’s your relationship status?',
-
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+      title: 'What\'s your relationship status?',
+      answer: userProfile?.profile?.relationship_status || 'Not specified',
     },
     {
       id: '19',
-      title: 'What’s your body type?',
-
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+      title: 'What\'s your body type?',
+      answer: userProfile?.profile?.body_type || 'Not specified',
     },
     {
       id: '20',
-      title: 'What’s your relationship status?',
-
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+      title: 'What type of relationship are you looking for?',
+      answer: userProfile?.profile?.type_of_relationship || 'Not specified',
     },
     {
       id: '21',
-      title: 'What’s your height?',
-
-      answer: 'Lorem ipsum dolor sit abet, convector adipescent alit.',
+      title: 'What\'s your height?',
+      answer: userProfile?.profile?.height ? `${userProfile.profile.height} ft` : 'Not specified',
     },
   ];
-  const renderQuestionItem = ({ item }) => (
+  const renderQuestionItem = ({ item }: { item: ProfileQuestion }) => (
     <View
       style={{
         marginBottom: vh,
@@ -163,15 +241,68 @@ const ViewProfile = () => {
       ) : null}
     </View>
   );
+  // Show loading state
+  if (isLoading) {
+    return (
+      <AppWrapper scroll>
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', height: 400 }}>
+          <ActivityIndicator size="large" color={colors.orange} />
+          <Text style={{ marginTop: 10 }}>Loading profile...</Text>
+        </View>
+      </AppWrapper>
+    );
+  }
+
+  // Show error state
+  if (error) {
+    return (
+      <AppWrapper scroll>
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', height: 400 }}>
+          <Text style={{ color: 'red', textAlign: 'center' }}>
+            Error loading profile. Please try again.
+          </Text>
+        </View>
+      </AppWrapper>
+    );
+  }
+
   return (
     <AppWrapper scroll>
       <View style={styles.container}>
-        <Image source={images.icons.dummy} style={styles.dummy} />
+        {userProfile?.image ? (
+          <Image 
+            source={{ uri: userProfile.image }} 
+            style={styles.dummy} 
+          />
+        ) : (
+          <View style={[styles.dummy, { 
+            backgroundColor: '#f0f0f0', 
+            justifyContent: 'center', 
+            alignItems: 'center',
+            borderWidth: 1,
+            borderColor: '#ddd'
+          }]}>
+            <Text 
+              family="PlusJakartaSans" 
+              size={16} 
+              weight="medium"
+              style={{ 
+                color: '#666', 
+                textAlign: 'center',
+                paddingHorizontal: 20
+              }}
+            >
+              No image available
+            </Text>
+          </View>
+        )}
         <Row align="center" justify="flex-start" style={{ width: '100%' }}>
           <Text size={24} family="PlusJakartaSans" style={styles.name}>
-            Jenny Wilson, 22
+            {userName}, {userAge}
           </Text>
-          <Image source={images.icons.verified} style={styles.verified} />
+          {isVerified && (
+            <Image source={images.icons.verified} style={styles.verified} />
+          )}
         </Row>
         <Row
           align="center"
@@ -179,24 +310,20 @@ const ViewProfile = () => {
           style={{ width: '100%', marginBottom: vh * 2 }}>
           <Image source={images.icons.pin} style={styles.pin} />
           <Text family="PlusJakartaSans" size={14}>
-            California USA
-          </Text>
-          <Text family="PlusJakartaSans" size={12}>
-            (4 Kilometers away)
+            {userLocation}
           </Text>
         </Row>
         <Text family="PlusJakartaSans" style={styles.sectionHeader}>
           About
         </Text>
         <Text family="PlusJakartaSans" style={styles.question}>
-          Just moved back to Jakarta after living at Hongkong. For 13+ years,
-          camas kau dek bek bek
+          {userAbout}
         </Text>
         <Text family="PlusJakartaSans" style={styles.sectionHeader}>
           Explore your hobbies and interests
         </Text>
         <Text family="PlusJakartaSans" style={styles.question}>
-          Lorem ipsum dolor sit abet, convector adipescent alit.
+          {userAboutMatch}
         </Text>
         <View style={{ alignSelf: 'flex-start' }}>
           <Header
@@ -213,37 +340,50 @@ const ViewProfile = () => {
           renderItem={renderQuestionItem}
         />
       </View>
-      <View style={styles.divder}></View>
-      <ImageGallery title="Images" source={image} showDeleteIcon={false} />
-      <View style={styles.divder}></View>
-      <VideoGallery
-        title="Videos"
-        source={videoThumbnails}
-        onPlayPress={index => console.log('Play video at index:', index)}
-      />
-      <Text family="PlusJakartaSans" size={14} style={styles.title1}>
-        Audio
-      </Text>
-      <Row>
-        <View style={styles.buttoncontainer2}>
-          <View style={styles.audioWrapper}>
-            <TouchableOpacity>
-              <View style={styles.circle}>
-                <Image source={images.icons.play} style={styles.play} />
+      {userImages.length > 0 && (
+        <>
+          <View style={styles.divder}></View>
+          <ImageGallery title="Images" source={userImages} showDeleteIcon={false} />
+          <View style={styles.divder}></View>
+        </>
+      )}
+      {userVideos.length > 0 && (
+        <>
+          <View style={styles.divder}></View>
+          <VideoGallery
+            title="Videos"
+            source={userVideos}
+            onPlayPress={index => console.log('Play video at index:', index)}
+          />
+        </>
+      )}
+      {userAudio && (
+        <>
+          <Text family="PlusJakartaSans" size={14} style={styles.title1}>
+            Audio
+          </Text>
+          <Row>
+            <View style={styles.buttoncontainer2}>
+              <View style={styles.audioWrapper}>
+                <TouchableOpacity>
+                  <View style={styles.circle}>
+                    <Image source={images.icons.play} style={styles.play} />
+                  </View>
+                </TouchableOpacity>
+                <Image source={images.icons.sound} style={styles.sound} />
               </View>
-            </TouchableOpacity>
-            <Image source={images.icons.sound} style={styles.sound} />
-          </View>
-          <View style={styles.timestampRow}>
-            <Text size={12} family="JosefinSans" weight="semibold">
-              00:09
-            </Text>
-            <Text size={12} family="JosefinSans" weight="semibold">
-              00:30
-            </Text>
-          </View>
-        </View>
-      </Row>
+              <View style={styles.timestampRow}>
+                <Text size={12} family="JosefinSans" weight="semibold">
+                  00:09
+                </Text>
+                <Text size={12} family="JosefinSans" weight="semibold">
+                  00:30
+                </Text>
+              </View>
+            </View>
+          </Row>
+        </>
+      )}
 
       <Row
         style={{
@@ -260,6 +400,7 @@ const ViewProfile = () => {
             marginLeft: vh * 5,
             marginBottom: vh * 4,
           }}
+          onPress={handlePass}
         />
         <ColorButton
           source={images.icons.star}
@@ -282,8 +423,46 @@ const ViewProfile = () => {
             marginBottom: vh * 4,
           }}
           icon={{ width: widthPixel(25), height: heightPixel(28) }}
+          onPress={handleLike}
         />
       </Row>
+      
+      {/* Midscreen loader for like/pass actions */}
+      <Modal
+        visible={isLiking || isPassing}
+        transparent
+        animationType="fade"
+        statusBarTranslucent>
+        <View style={{
+          flex: 1,
+          backgroundColor: 'rgba(0, 0, 0, 0.5)',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}>
+          <View style={{
+            backgroundColor: 'white',
+            borderRadius: widthPixel(10),
+            padding: widthPixel(30),
+            alignItems: 'center',
+            justifyContent: 'center',
+            minWidth: widthPixel(200),
+            minHeight: heightPixel(120),
+          }}>
+            <ActivityIndicator size="large" color={colors.orange} />
+            <Text 
+              family="PlusJakartaSans" 
+              size={16} 
+              weight="medium"
+              style={{ 
+                marginTop: heightPixel(15),
+                textAlign: 'center',
+                color: colors.darkBlack
+              }}>
+              {isLiking ? 'Liking Profile...' : 'Passing Profile...'}
+            </Text>
+          </View>
+        </View>
+      </Modal>
     </AppWrapper>
   );
 };

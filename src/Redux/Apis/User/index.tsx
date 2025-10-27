@@ -105,6 +105,11 @@ export const userApi = createApi({
             query: () => 'user/subscription',
         }),
 
+        // Get user profile by ID
+        getUserProfileById: builder.query<any, { userId: number }>({
+            query: ({ userId }) => `user/profile/${userId}`,
+        }),
+
         // Reminder endpoints
         createReminder: builder.mutation<any, {
             title: string;
@@ -155,6 +160,7 @@ export const {
     usePassUserQuery,
     useGetSubscriptionPlansQuery,
     useGetUserSubscriptionsQuery,
+    useGetUserProfileByIdQuery,
     useGetRemindersQuery,
 
     // Post ---------------------------------------------------------------------------------------------------------------------------------------------

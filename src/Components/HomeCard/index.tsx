@@ -27,9 +27,10 @@ interface HomeCardProps {
   images?: any[];
   profile?: IProfile;
   onAction?: (action: 'like' | 'pass' | 'superlike') => void;
+  onRefresh?: () => void;
 }
 
-const HomeCard = ({ source, images: cardImages, profile, onAction }: HomeCardProps) => {
+const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh }: HomeCardProps) => {
   const [isDialogVisible, setDialogVisible] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [likeUserId, setLikeUserId] = useState<number | null>(null);
@@ -188,25 +189,42 @@ const HomeCard = ({ source, images: cardImages, profile, onAction }: HomeCardPro
                     </View>
                     <TouchableOpacity
                       onPress={() => {
-                        navigate('ViewProfileStack');
+                        console.log('Person icon pressed - navigating to ViewProfileStack');
+                        navigate('ViewProfileStack', { 
+                          screen: 'ViewProfile', 
+                          params: { 
+                            userId: profile?.id,
+                            onRefresh: onRefresh
+                          } 
+                        });
                       }}
                       style={{
-                        width: widthPixel(40),
-                        height: heightPixel(40),
-                        borderRadius: widthPixel(40 / 2),
+                        width: widthPixel(48),
+                        height: heightPixel(48),
+                        borderRadius: widthPixel(48 / 2),
                         borderColor: 'white',
                         borderWidth: 2,
-                        backgroundColor: 'rgba(0,0,0,0.8)',
+                        backgroundColor: 'rgba(0,0,0,0.9)',
                         justifyContent: 'center',
                         alignItems: 'center',
                         zIndex: 10,
+                        marginRight: widthPixel(15),
+                        shadowColor: '#000',
+                        shadowOffset: {
+                          width: 0,
+                          height: 2,
+                        },
+                        shadowOpacity: 0.25,
+                        shadowRadius: 3.84,
+                        elevation: 5,
                       }}>
                       <Image
                         source={images.icons.person}
                         style={{
-                          height: heightPixel(20),
-                          width: widthPixel(20),
+                          height: heightPixel(24),
+                          width: widthPixel(24),
                           resizeMode: 'contain',
+                          tintColor: 'white',
                         }}
                       />
                     </TouchableOpacity>
@@ -288,25 +306,42 @@ const HomeCard = ({ source, images: cardImages, profile, onAction }: HomeCardPro
                 </View>
                 <TouchableOpacity
                   onPress={() => {
-                    navigate('ViewProfileStack');
+                    console.log('Person icon pressed - navigating to ViewProfileStack');
+                    navigate('ViewProfileStack', { 
+                      screen: 'ViewProfile', 
+                      params: { 
+                        userId: profile?.id,
+                        onRefresh: onRefresh
+                      } 
+                    });
                   }}
                   style={{
-                    width: widthPixel(40),
-                    height: heightPixel(40),
-                    borderRadius: widthPixel(40 / 2),
+                    width: widthPixel(48),
+                    height: heightPixel(48),
+                    borderRadius: widthPixel(48 / 2),
                     borderColor: 'white',
                     borderWidth: 2,
-                    backgroundColor: 'rgba(0,0,0,0.8)',
+                    backgroundColor: 'rgba(0,0,0,0.9)',
                     justifyContent: 'center',
                     alignItems: 'center',
                     zIndex: 10,
+                    marginRight: widthPixel(50),
+                    shadowColor: '#000',
+                    shadowOffset: {
+                      width: 0,
+                      height: 2,
+                    },
+                    shadowOpacity: 0.25,
+                    shadowRadius: 3.84,
+                    elevation: 5,
                   }}>
                   <Image
                     source={images.icons.person}
                     style={{
-                      height: heightPixel(20),
-                      width: widthPixel(20),
+                      height: heightPixel(24),
+                      width: widthPixel(24),
                       resizeMode: 'contain',
+                      tintColor: 'white',
                     }}
                   />
                 </TouchableOpacity>

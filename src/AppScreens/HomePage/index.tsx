@@ -68,6 +68,13 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
     }
   }
 
+  // Function to refresh profiles when returning from ViewProfile
+  const refreshProfiles = () => {
+    if (profiles.length > 0 && !isLoading) {
+      fetchProfiles(1, false, currentFilters);
+    }
+  };
+
   const handleApplyFilters = (filters: FilterData) => {
     setCurrentFilters(filters);
     fetchProfiles(1, false, filters);
@@ -152,6 +159,7 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
           <HomeCard 
             profile={currentProfile}
             onAction={handleProfileAction}
+            onRefresh={refreshProfiles}
           />
         ) : (
           <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', height: 400 }}>
