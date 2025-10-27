@@ -148,6 +148,11 @@ export const userApi = createApi({
                 method: 'DELETE',
             }),
         }),
+
+        // Virtual gifts endpoint
+        getVirtualGifts: builder.query<any, void>({
+            query: () => 'user/gifts/virtual',
+        }),
     }),
 });
 
@@ -162,6 +167,7 @@ export const {
     useGetUserSubscriptionsQuery,
     useGetUserProfileByIdQuery,
     useGetRemindersQuery,
+    useGetVirtualGiftsQuery,
 
     // Post ---------------------------------------------------------------------------------------------------------------------------------------------
     useChangePasswordMutation,

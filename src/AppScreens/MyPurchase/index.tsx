@@ -1,4 +1,4 @@
-import { FlatList, Image, TextInput, TouchableOpacity, View } from 'react-native';
+import { FlatList, Image, TextInput, TouchableOpacity, View, ActivityIndicator } from 'react-native';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import Dropdown from '../../Components/DropDown';
@@ -10,76 +10,91 @@ import styles from './styles';
 import StickerCard from '../../Components/StickerCard';
 import { DialogBox } from '../../Components/Popups/DialogBox';
 import { navigate } from '../../Utils/navigation';
+import { useGetVirtualGiftsQuery } from '../../Redux/Apis/User';
+import Text from '../../Components/Text';
+import { colors } from '../../Utils/color';
+
+interface DropdownItem {
+  id: string | number;
+  title: string;
+  style: any;
+}
+
+interface GiftItem {
+  id?: number;
+  name?: string;
+  title?: string;
+  description?: string;
+  price?: number;
+  cost?: number;
+  quantity?: number;
+  image?: string;
+}
+
 const Items: DropdownItem[] = [
   { id: 1, title: 'Stickers', style: {} },
   { id: 2, title: 'Greeting Card', style: {} },
   { id: 3, title: 'Perfumes', style: {} },
 ];
 
-const MyPurchase = ({ route }) => {
+const MyPurchase = ({ route }: { route: any }) => {
   const [selectedthing, setselectedthing] = useState<DropdownItem | null>(Items[0]);
   const [activeTab, setActiveTab] = useState<string>('featured');
   type DialogType = 'confirm' | 'success' | 'cancel-warning' | null;
   const [dialogState, setDialogState] = useState<DialogType>(null);
 
+  // API hook to fetch virtual gifts
+  const { data: giftsData, isLoading, error } = useGetVirtualGiftsQuery();
 
   useEffect(() => {
     if (route?.params && route?.params?.type) {
-      setselectedthing(Items.find(item => item?.title?.toLowerCase() === route?.params?.type?.toLowerCase()))
+      const foundItem = Items.find(item => item?.title?.toLowerCase() === route?.params?.type?.toLowerCase());
+      if (foundItem) {
+        setselectedthing(foundItem);
+      }
     }
   }, [route])
 
 
-  const buy_data = [
-    {
-      id: 1,
-      imageSource: images.icons.coffee,
-      title: 'Cup Of Coffee',
-      description:
-        'Lorem ipsum dolor sit amet, consectetur adipiscing elit',
-      price: 200,
-      quantity: 22,
-      showBuyButton: true,
-      showQuantityBox: false,
-      showQuantityControls: true,
-    },
-    {
-      id: 2,
-      imageSource: images.icons.coffee,
-      title: 'Sticker 1',
-      description: 'Cool decorative sticker for your collection.',
-      price: 150,
-      quantity: 1,
-      showBuyButton: true,
-      showQuantityBox: false,
-      showQuantityControls: true,
-    },
-  ];
+  // Dynamic data from API
+  const gifts = giftsData?.data || [];
+  
+  // Debug: Log the API response to understand the structure
+  console.log('Virtual Gifts API Response:', giftsData);
+  console.log('Gifts array:', gifts);
+  
+  // Helper function to safely get image source
+  const getImageSource = (image: any) => {
+    if (typeof image === 'string' && image.trim() !== '') {
+      return { uri: image };
+    }
+    return images.icons.coffee;
+  };
+  
+  // Transform API data to match component structure
+  const buy_data = gifts.map((gift: GiftItem, index: number) => ({
+    id: gift.id || index + 1,
+    imageSource: getImageSource(gift.image),
+    title: gift.name || gift.title || 'Virtual Gift',
+    description: gift.description || 'A wonderful virtual gift for your loved one.',
+    price: gift.price || gift.cost || 100,
+    quantity: gift.quantity || 1,
+    showBuyButton: true,
+    showQuantityBox: false,
+    showQuantityControls: true,
+  }));
 
-  const my_data = [
-    {
-      id: 1,
-      imageSource: images.icons.coffee,
-      title: 'Cup Of Coffee',
-      description:
-        'Lorem ipsum dolor sit amet, consectetur adipiscing elit',
-      price: 200,
-      quantity: 22,
-      showBuyButton: false,
-      showQuantityBox: true,
-    },
-    {
-      id: 2,
-      imageSource: images.icons.coffee,
-      title: 'Sticker 1',
-      description: 'Cool decorative sticker for your collection.',
-      price: 150,
-      quantity: 1,
-      showBuyButton: false,
-      showQuantityBox: true,
-      showQuantityControls: false,
-    },
-  ];
+  const my_data = gifts.map((gift: GiftItem, index: number) => ({
+    id: gift.id || index + 1,
+    imageSource: getImageSource(gift.image),
+    title: gift.name || gift.title || 'Virtual Gift',
+    description: gift.description || 'A wonderful virtual gift for your loved one.',
+    price: gift.price || gift.cost || 100,
+    quantity: gift.quantity || 1,
+    showBuyButton: false,
+    showQuantityBox: true,
+    showQuantityControls: false,
+  }));
 
   return (
     <AppWrapper contentContainerStyle={{ paddingTop: '2%' }}>
@@ -137,25 +152,52 @@ const MyPurchase = ({ route }) => {
         </View>
       </View>
 
-      <FlatList
-        data={activeTab === 'featured' ? buy_data : my_data}
-        keyExtractor={item => item.id.toString()}
-        style={{ width: "100%" }}
-        contentContainerStyle={{ paddingBottom: heightPixel(100) }}
-        renderItem={({ item }) => (
-          <StickerCard
-            imageSource={item.imageSource}
-            title={item.title}
-            description={item.description}
-            price={item.price}
-            quantity={item.quantity}
-            showBuyButton={item.showBuyButton}
-            showQuantityBox={item.showQuantityBox}
-            showQuantityControls={item.showQuantityControls}
-            onPress={() => setDialogState('confirm')}
-          />
-        )}
-      />
+      {isLoading ? (
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', height: 400 }}>
+          <ActivityIndicator size="large" color={colors.orange} />
+          <Text style={{ marginTop: 10 }}>Loading gifts...</Text>
+        </View>
+      ) : error ? (
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', height: 400 }}>
+          <Text style={{ color: 'red', textAlign: 'center' }}>
+            Error loading gifts. Please try again.
+          </Text>
+        </View>
+      ) : gifts.length === 0 ? (
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', height: 400 }}>
+          <Text 
+            family="PlusJakartaSans" 
+            size={18} 
+            weight="medium"
+            style={{ 
+              textAlign: 'center', 
+              color: colors.darkBlack,
+              paddingHorizontal: 20
+            }}>
+            No gifts available
+          </Text>
+        </View>
+      ) : (
+        <FlatList
+          data={activeTab === 'featured' ? buy_data : my_data}
+          keyExtractor={item => item.id.toString()}
+          style={{ width: "100%" }}
+          contentContainerStyle={{ paddingBottom: heightPixel(100) }}
+          renderItem={({ item }) => (
+            <StickerCard
+              imageSource={item.imageSource}
+              title={item.title}
+              description={item.description}
+              price={item.price}
+              quantity={item.quantity}
+              showBuyButton={item.showBuyButton}
+              showQuantityBox={item.showQuantityBox}
+              showQuantityControls={item.showQuantityControls}
+              onPress={() => setDialogState('confirm')}
+            />
+          )}
+        />
+      )}
       {dialogState === 'confirm' && (
         <DialogBox
           visible={true}
