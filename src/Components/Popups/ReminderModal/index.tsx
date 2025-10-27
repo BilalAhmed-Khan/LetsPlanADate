@@ -8,7 +8,7 @@ import Text from '../../Text';
 import InputField from '../../InputField';
 import Button from '../../Button';
 import {styles} from './styles';
-// import DatePicker from 'react-native-date-picker';
+import DatePicker from 'react-native-date-picker';
 
 const ReminderModal: FC<{
   visible: boolean;
@@ -19,7 +19,8 @@ const ReminderModal: FC<{
     date: string;
     time: string;
   }) => void;
-}> = ({visible, onClose, onSave}) => {
+  isLoading?: boolean;
+}> = ({visible, onClose, onSave, isLoading = false}) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [date, setDate] = useState('');
@@ -33,32 +34,37 @@ const ReminderModal: FC<{
     setPickerValue(date ? new Date(date) : new Date());
     setPickerOpen(true);
   };
+  
   const handleTimePick = () => {
     setPickerMode('time');
     setPickerValue(new Date());
     setPickerOpen(true);
   };
 
-  // const handlePickerConfirm = (selected: Date) => {
-  //   setPickerOpen(false);
-  //   if (pickerMode === 'date') {
-  //     const d = selected;
-  //     const formatted = `${d.getMonth() + 1}`.padStart(2, '0') + '/' + `${d.getDate()}`.padStart(2, '0') + '/' + d.getFullYear();
-  //     setDate(formatted);
-  //   } else {
-  //     let hours = selected.getHours();
-  //     let minutes = selected.getMinutes();
-  //     let ampm = hours >= 12 ? 'PM' : 'AM';
-  //     hours = hours % 12;
-  //     hours = hours ? hours : 12;
-  //     const formatted = `${hours}:${minutes.toString().padStart(2, '0')} ${ampm}`;
-  //     setTime(formatted);
-  //   }
-  // };
+  const handlePickerConfirm = (selected: Date) => {
+    setPickerOpen(false);
+    if (pickerMode === 'date') {
+      const d = selected;
+      // Format as YYYY-MM-DD for API
+      const formatted = `${d.getFullYear()}-${(d.getMonth() + 1).toString().padStart(2, '0')}-${d.getDate().toString().padStart(2, '0')}`;
+      setDate(formatted);
+    } else {
+      // Format as HH:MM for API
+      const formatted = `${selected.getHours().toString().padStart(2, '0')}:${selected.getMinutes().toString().padStart(2, '0')}`;
+      setTime(formatted);
+    }
+  };
 
   const handleSave = () => {
     if (onSave) {
       onSave({title, description, date, time});
+      // Close modal immediately to show midscreen loader
+      onClose();
+      // Reset form fields
+      setTitle('');
+      setDescription('');
+      setDate('');
+      setTime('');
     }
   };
 
@@ -136,22 +142,22 @@ const ReminderModal: FC<{
             returnKeyType="done"
           />
 
-          {/* <TouchableOpacity onPress={handleDatePick} activeOpacity={0.8}> */}
+          <TouchableOpacity onPress={handleDatePick} activeOpacity={0.8}>
             <InputField
               label="Select Date"
-              placeholder="mm/dd/yyyy"
+              placeholder="yyyy-mm-dd"
               value={date}
               onChangeText={() => {}}
               containerStyle={styles.inputContainer}
               style={styles.inputText}
               returnKeyType="done"
-              // editable={false}
+              editable={false}
               rightIcon={images.icons.bcalander}
               rightIconStyle={{tintColor:'#242E49'}}
             />
-          {/* </TouchableOpacity> */}
+          </TouchableOpacity>
           
-          {/* <TouchableOpacity onPress={handleTimePick} activeOpacity={0.8}> */}
+          <TouchableOpacity onPress={handleTimePick} activeOpacity={0.8}>
             <InputField
               label="Select Time"
               placeholder="hh:mm"
@@ -160,14 +166,14 @@ const ReminderModal: FC<{
               containerStyle={styles.inputContainer}
               style={styles.inputText}
               returnKeyType="done"
-              // editable={false}
+              editable={false}
               rightIcon={images.icons.bclock}
               rightIconStyle={{tintColor:'#242E49'}}
             />
-          {/* </TouchableOpacity> */}
+          </TouchableOpacity>
 
           <Button
-            text="Save"
+            text={isLoading ? "Saving..." : "Save"}
             onPress={handleSave}
             size={18}
             weight="bold"
@@ -178,16 +184,17 @@ const ReminderModal: FC<{
               borderRadius: heightPixel(44 / 2),
             }}
             rightIcon
+            disabled={isLoading}
           />
         </View>
-        {/* <DatePicker
+        <DatePicker
           modal
           open={pickerOpen}
           date={pickerValue}
           mode={pickerMode}
           onConfirm={handlePickerConfirm}
           onCancel={() => setPickerOpen(false)}
-        /> */}
+        />
       </View>
     </Modal>
   );

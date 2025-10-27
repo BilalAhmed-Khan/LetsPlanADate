@@ -4,11 +4,12 @@ import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
 
 export const styles = StyleSheet.create({
   container: {
-    width: widthPixel(345),
-    height: heightPixel(106),
+    width: widthPixel(325),
     backgroundColor: colors.secondary,
     borderRadius: widthPixel(10),
     marginBottom: heightPixel(15),
+    paddingVertical: heightPixel(10),
+    paddingHorizontal: widthPixel(5),
   },
   imageWrapper: {
     width: widthPixel(72),

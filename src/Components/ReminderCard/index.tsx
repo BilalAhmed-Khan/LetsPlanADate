@@ -12,6 +12,7 @@ type ReminderCardProps = {
   rdate: string;
   time: string;
   read: boolean;
+  onDelete?: () => void;
 };
 
 const ReminderCard = ({
@@ -20,6 +21,7 @@ const ReminderCard = ({
   rdate,
   time,
   read,
+  onDelete,
 }: ReminderCardProps) => {
   //   const [read, setread] = useState();
   return (
@@ -33,24 +35,24 @@ const ReminderCard = ({
       </Text>
       <View>
         <Row
-          style={{
+           style={{
             width: '100%',
-            // justifyContent: 'flex-end',
+            alignItems: 'center',
           }}>
           <Text
             family="PlusJakartaSans"
             size={14}
             weight="regular"
-            style={styles.subtext}>
+            style={[styles.subtext, {flex: 1}]}>
             {subtext}
           </Text>
           <View
             style={{
               flexDirection: 'row',
-              justifyContent: 'flex-end',
-              width: '37%',
+              alignItems: 'center',
+              marginRight: widthPixel(12),
             }}>
-            <TouchableOpacity>
+            <TouchableOpacity onPress={onDelete}>
               <Image source={images.icons.blackminus} style={styles.icon} />
             </TouchableOpacity>
             {!read && (

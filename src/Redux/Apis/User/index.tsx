@@ -104,6 +104,45 @@ export const userApi = createApi({
         getUserSubscriptions: builder.query<any, void>({
             query: () => 'user/subscription',
         }),
+
+        // Reminder endpoints
+        createReminder: builder.mutation<any, {
+            title: string;
+            description: string;
+            reminder_date: string;
+            reminder_time: string;
+        }>({
+            query: (body) => ({
+                url: 'user/reminders',
+                method: 'POST',
+                body: body,
+            }),
+        }),
+
+        getReminders: builder.query<any, void>({
+            query: () => 'user/reminders',
+        }),
+
+        updateReminder: builder.mutation<any, {
+            id: number;
+            title?: string;
+            description?: string;
+            reminder_date?: string;
+            reminder_time?: string;
+        }>({
+            query: ({ id, ...body }) => ({
+                url: `user/reminders/${id}`,
+                method: 'PUT',
+                body: body,
+            }),
+        }),
+
+        deleteReminder: builder.mutation<any, { id: number }>({
+            query: ({ id }) => ({
+                url: `user/reminders/${id}`,
+                method: 'DELETE',
+            }),
+        }),
     }),
 });
 
@@ -116,6 +155,7 @@ export const {
     usePassUserQuery,
     useGetSubscriptionPlansQuery,
     useGetUserSubscriptionsQuery,
+    useGetRemindersQuery,
 
     // Post ---------------------------------------------------------------------------------------------------------------------------------------------
     useChangePasswordMutation,
@@ -123,4 +163,7 @@ export const {
     useUpdateProfileMediaMutation,
     useMarkNotificationMutation,
     useSearchProfilesMutation,
+    useCreateReminderMutation,
+    useUpdateReminderMutation,
+    useDeleteReminderMutation,
 } = userApi;
