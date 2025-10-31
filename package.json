@@ -55,6 +55,7 @@
     "react-redux": "^9.2.0",
     "redux-persist": "^6.0.0",
     "rn-range-slider": "^2.2.2",
+    "socket.io-client": "^4.8.1",
     "toggle-switch-react-native": "^3.3.0",
     "yup": "^1.6.1"
   },
