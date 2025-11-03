@@ -45,7 +45,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
   const dotsRef = React.useRef<View>(null);
 
   const { chatId, name, image } = route.params;
-  const [sendMessage] = useSendMessageMutation();
+  const [sendMessage, { isLoading: isSending }] = useSendMessageMutation();
   const currentUser = useAppSelector(selectUser) as any;
   const authToken = useAppSelector((state: any) => state.auth?.token);
   const currentUserId = currentUser?.id ?? currentUser?.user_id ?? 0;
@@ -392,7 +392,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         />
         </View>
       </AppWrapper>
-      {isLoading && (
+      {(isLoading || isSending) && (
         <View
           style={{
             position: 'absolute',
