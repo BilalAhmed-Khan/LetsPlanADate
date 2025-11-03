@@ -8,10 +8,23 @@ import { heightPixel } from '../../Utils/helpers';
 import { images } from '../../Assets/Images';
 import ChatListComponent from '../../Components/ChatList';
 import { navigate } from '../../Utils/navigation';
+import { useFocusEffect } from '@react-navigation/native';
 import { useGetChatListQuery } from '../../Redux/Apis/Chat';
 import React from 'react';
 const ChatScreen = () => {
-  const { data, isLoading, isError } = useGetChatListQuery({});
+  const { data, isLoading, isError, refetch } = useGetChatListQuery({}, { refetchOnFocus: true, refetchOnReconnect: true });
+
+  useFocusEffect(
+    React.useCallback(() => {
+      // immediate refresh on focus
+      refetch();
+      // poll every 5 seconds while focused
+      const interval = setInterval(() => {
+        refetch();
+      }, 5000);
+      return () => clearInterval(interval);
+    }, [refetch])
+  );
 
   const chats = React.useMemo(() => {
     const apiList = data?.data ?? [];

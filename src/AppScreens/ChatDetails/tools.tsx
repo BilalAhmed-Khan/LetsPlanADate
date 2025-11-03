@@ -139,13 +139,14 @@ export const renderMessageText = (props: any) => (
   />
 );
 export const renderBubble = (props: any) => {
-  const isUser = props.currentMessage.user._id === 1;
+  const isRight = props.position === 'right';
 
   return (
-    <View style={{ marginBottom: vh, flexDirection: 'row' }}>
+    <View style={{ marginBottom: vh }}>
       <Bubble
         {...props}
-        renderTime={renderTime}
+        // Do NOT render time inside bubble; we'll place it outside below
+        renderTime={() => null}
         renderMessageText={renderMessageText}
         wrapperStyle={{
           left: {
@@ -168,11 +169,31 @@ export const renderBubble = (props: any) => {
           },
         }}
       />
+      <View
+        style={{
+          marginTop: vh * 0.5,
+          paddingHorizontal: vw * 3,
+          width: '100%',
+          alignItems: isRight ? 'flex-end' : 'flex-start',
+        }}
+      >
+        <Text
+          style={{
+            color: colors.darkGray,
+            fontSize: 10,
+          }}
+        >
+          {new Date(props.currentMessage.createdAt).toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+          })}
+        </Text>
+      </View>
     </View>
   );
 };
 const renderTime = (props: any) => {
-  const isUser = props.currentMessage.user._id === 1;
+  const isUser = props.currentMessage.user._id === (props.currentUserId ?? 0);
 
   return (
     <View
@@ -184,7 +205,7 @@ const renderTime = (props: any) => {
       }}>
       <Text
         style={{
-          color: isUser ? colors.black : colors.secondary,
+          color: isUser ? colors.black : colors.darkGray,
           fontSize: 10,
         }}>
         {new Date(props.currentMessage.createdAt).toLocaleTimeString([], {

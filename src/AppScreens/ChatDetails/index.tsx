@@ -66,28 +66,9 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
       } as IMessage;
     });
 
-    // Two persistent dummy messages for every chat
-    const dummyOlderDate = new Date(2000, 0, 1, 0, 0, 0);
-    const dummySlightlyNewer = new Date(2000, 0, 1, 0, 1, 0);
-    const dummyMessages: IMessage[] = [
-      {
-        _id: 'dummy-1' as any,
-        text: 'Hello from service provider',
-        createdAt: dummyOlderDate,
-        user: { _id: 1, name: 'Service Provider' },
-      },
-      {
-        _id: 'dummy-2' as any,
-        text: 'Hello from user',
-        createdAt: dummySlightlyNewer,
-        user: { _id: currentUserId || 2, name: 'User' },
-      },
-    ];
-
-    const combined = [...mapped, ...dummyMessages];
     // GiftedChat expects newest first
-    combined.sort((a: any, b: any) => (b.createdAt as any) - (a.createdAt as any));
-    setMessages(combined);
+    mapped.sort((a: any, b: any) => (b.createdAt as any) - (a.createdAt as any));
+    setMessages(mapped);
   }, [chatData, currentUserId]);
 
   const onSend = (newMessages: IMessage[] = []) => {
@@ -372,11 +353,11 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
             _id: currentUserId || 0,
             name: currentUser?.name ?? 'You',
           }}
-          renderChatEmpty={() => (
-            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: heightPixel(40) }}>
-              <Text size={14} weight="medium" style={{ color: '#838383' }}>No messages yet. Say hello!</Text>
-            </View>
-          )}
+          // renderChatEmpty={() => (
+          //   <View>
+          //     <Text>No messages yet. Say hello!</Text>
+          //   </View>
+          // )}
           renderInputToolbar={props =>
             renderInputToolbar(props, text, setText, onSend, currentUserId, currentUser?.name)
           }
