@@ -1,6 +1,7 @@
 import React, { useState, useEffect, FC } from 'react';
 import { GiftedChat, Avatar, IMessage } from 'react-native-gifted-chat';
-import { Image, StatusBar, TouchableOpacity, View } from 'react-native';
+import { Image, StatusBar, TouchableOpacity, View, ActivityIndicator } from 'react-native';
+import socket from '../../Services/socket';
 import {
   renderBubble,
   renderComposer,
@@ -17,6 +18,9 @@ import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import OptionsMenu from '../../Components/MenuPopup';
 import { DialogBox } from '../../Components/Popups/DialogBox';
 import { ReasonBox } from '../../Components/Popups/ReasonBox';
+import { useGetChatQuery, useSendMessageMutation } from '../../Redux/Apis/Chat';
+import useAppSelector from '../../Hooks/useAppSelector';
+import { selectUser } from '../../Redux/Slice/AuthSlice';
 
 const ChatDetails: FC<{ navigation: any; route: any }> = ({
   navigation,
@@ -40,37 +44,136 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
   const [permissionDialogVisible, setPermissionDialogVisible] = useState(false);
   const dotsRef = React.useRef<View>(null);
 
-  const { chatId, name } = route.params;
+  const { chatId, name, image } = route.params;
+  const [sendMessage] = useSendMessageMutation();
+  const currentUser = useAppSelector(selectUser) as any;
+  const currentUserId = currentUser?.id ?? currentUser?.user_id ?? 0;
+  const { data: chatData, refetch, isLoading } = useGetChatQuery({ chat_id: String(chatId) });
 
   useEffect(() => {
-    setMessages([
+    const apiMessages = chatData?.data ?? [];
+    const mapped = apiMessages.map((m: any) => {
+      const createdAtString = `${m.date} ${m.time}`; // e.g., 2025-11-03 10:33
+      return {
+        _id: m.id,
+        text: m.message ?? '',
+        createdAt: new Date(createdAtString),
+        user: {
+          _id: m.user_id,
+          name: m.user_name ?? 'User',
+        },
+      } as IMessage;
+    });
+
+    // Two persistent dummy messages for every chat
+    const dummyOlderDate = new Date(2000, 0, 1, 0, 0, 0);
+    const dummySlightlyNewer = new Date(2000, 0, 1, 0, 1, 0);
+    const dummyMessages: IMessage[] = [
       {
-        _id: 1,
+        _id: 'dummy-1' as any,
         text: 'Hello from service provider',
-        createdAt: new Date(),
-        user: {
-          _id: 1,
-          name: 'Service Provider',
-          // avatar: images.icons.f1,
-        },
+        createdAt: dummyOlderDate,
+        user: { _id: 1, name: 'Service Provider' },
       },
       {
-        _id: 2,
+        _id: 'dummy-2' as any,
         text: 'Hello from user',
-        createdAt: new Date(),
-        user: {
-          _id: 2,
-          name: 'User',
-        },
+        createdAt: dummySlightlyNewer,
+        user: { _id: currentUserId || 2, name: 'User' },
       },
-    ]);
-  }, []);
+    ];
+
+    const combined = [...mapped, ...dummyMessages];
+    // GiftedChat expects newest first
+    combined.sort((a: any, b: any) => (b.createdAt as any) - (a.createdAt as any));
+    setMessages(combined);
+  }, [chatData, currentUserId]);
 
   const onSend = (newMessages: IMessage[] = []) => {
-    setMessages(previousMessages =>
-      GiftedChat.append(previousMessages, newMessages),
-    );
+    // Optimistically add to UI
+    setMessages(previousMessages => GiftedChat.append(previousMessages, newMessages));
+
+    const latest = newMessages[0];
+    if (!latest?.text) {
+      return;
+    }
+
+    const form = new FormData();
+    form.append('chat_id', String(chatId));
+    form.append('message', latest.text);
+    // Fire-and-forget API call
+    sendMessage(form)
+      .unwrap()
+      .then(() => {
+        // refresh from server to reflect authoritative message (timestamps, ids)
+        refetch();
+      })
+      .catch(() => {
+        // optionally handle error/rollback
+      });
   };
+
+  // Realtime: join room for this chat and listen for incoming messages
+  useEffect(() => {
+    if (!chatId) return;
+
+    try {
+      const idStr = String(chatId);
+      // Attempt common join patterns
+      socket.emit('join', { chat_id: idStr });
+      socket.emit('join_room', { room: idStr });
+      socket.emit('subscribe', { room: idStr });
+      socket.emit('join', { room: `chat:${idStr}` });
+    } catch (e) {
+      // no-op
+    }
+
+    const handleIncoming = (payload: any) => {
+      const text = payload?.message ?? payload?.text ?? '';
+      if (!text) return;
+      const createdAtStr = payload?.created_at || (payload?.date && payload?.time ? `${payload.date} ${payload.time}` : undefined);
+      const incoming: IMessage = {
+        _id: payload?.id ?? Date.now(),
+        text,
+        createdAt: createdAtStr ? new Date(createdAtStr) : new Date(),
+        user: {
+          _id: payload?.user_id ?? 0,
+          name: payload?.user_name ?? 'User',
+        },
+      };
+      setMessages(prev => GiftedChat.append(prev, [incoming]));
+    };
+
+    // Broad listeners for common event names
+    socket.on('new_message', handleIncoming);
+    socket.on('message', handleIncoming);
+    socket.on('chat_message', handleIncoming);
+    socket.on('message_created', handleIncoming);
+
+    // Debug all events to diagnose backend event naming
+    const anyLogger = (event: any, ...args: any[]) => {
+      try { console.log('socket:event', event, args?.[0]); } catch {}
+    };
+    // @ts-ignore
+    socket.onAny(anyLogger);
+
+    return () => {
+      socket.off('new_message', handleIncoming);
+      socket.off('message', handleIncoming);
+      socket.off('chat_message', handleIncoming);
+      socket.off('message_created', handleIncoming);
+      // @ts-ignore
+      socket.offAny && socket.offAny();
+      try {
+        const idStr = String(chatId);
+        socket.emit('leave', { chat_id: idStr });
+        socket.emit('leave_room', { room: idStr });
+        socket.emit('unsubscribe', { room: idStr });
+      } catch (e) {
+        // no-op
+      }
+    };
+  }, [chatId]);
 
   const renderAvatar = (props: any) => (
     <Avatar
@@ -137,7 +240,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
 
   return (
     <>
-      <AppWrapper contentContainerStyle={{ paddingBottom: heightPixel(30) }}>
+      <AppWrapper scroll={false} contentContainerStyle={{ alignItems: 'stretch', paddingBottom: heightPixel(30) }}>
         <StatusBar
           translucent
           backgroundColor={'transparent'}
@@ -163,7 +266,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
 
           <Row style={{ flex: 1, marginLeft: widthPixel(10) }}>
             <Image
-              source={images.icons.woman}
+              source={typeof image === 'string' && /^https?:\/\//.test(image) ? { uri: image } : images.icons.woman}
               style={{
                 width: widthPixel(40),
                 height: heightPixel(40),
@@ -177,7 +280,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
                 family="PlusJakartaSans"
                 weight="semibold"
                 style={{ fontWeight: '700' }}>
-                Aria
+                {name}
               </Text>
               <Text
                 size={10}
@@ -237,17 +340,23 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
           </Row>
         </View>
 
+        <View style={{ flex: 1 }}>
         <GiftedChat
           text={text}
           onInputTextChanged={setText}
           messages={messages}
           onSend={onSend}
           user={{
-            _id: 2,
-            name: 'User',
+            _id: currentUserId || 0,
+            name: currentUser?.name ?? 'You',
           }}
+          renderChatEmpty={() => (
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: heightPixel(40) }}>
+              <Text size={14} weight="medium" style={{ color: '#838383' }}>No messages yet. Say hello!</Text>
+            </View>
+          )}
           renderInputToolbar={props =>
-            renderInputToolbar(props, text, setText, onSend)
+            renderInputToolbar(props, text, setText, onSend, currentUserId, currentUser?.name)
           }
           renderSend={() => <View style={{ display: 'none' }}></View>}
           renderBubble={renderBubble}
@@ -259,7 +368,24 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
           showAvatarForEveryMessage={true}
           showUserAvatar
         />
+        </View>
       </AppWrapper>
+      {isLoading && (
+        <View
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(0,0,0,0.2)',
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        >
+          <ActivityIndicator size="large" color={'#000'} />
+        </View>
+      )}
       <OptionsMenu
         visible={menuVisible}
         onClose={() => setMenuVisible(false)}

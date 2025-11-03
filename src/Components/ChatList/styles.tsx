@@ -39,6 +39,8 @@ export default StyleSheet.create({
   },
   message: {
     color: colors.lightestGray,
+    flex: 1, // ADD THIS - allows text to take available space and shrink
+    marginRight: 8, // ADD THIS - gives space between text and badge
   },
   unreadBadge: {
     backgroundColor: colors.orange,
@@ -46,7 +48,8 @@ export default StyleSheet.create({
     height: heightPixel(18),
     width: widthPixel(18),
     justifyContent: "center",
-    alignItems: "center"
+    alignItems: "center",
+    flexShrink: 0
   },
   unreadText: {
     color: '#fff',

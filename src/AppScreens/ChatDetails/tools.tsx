@@ -15,6 +15,8 @@ export const renderInputToolbar = (
   text: string,
   setText: (text: string) => void,
   onSend: (messages: IMessage[]) => void,
+  currentUserId?: number,
+  currentUserName?: string,
 ) => {
   return (
     // <KeyboardAvoidingView 
@@ -82,7 +84,7 @@ export const renderInputToolbar = (
                 _id: Date.now(),
                 text,
                 createdAt: new Date(),
-                user: { _id: 2, name: 'User' },
+                user: { _id: currentUserId ?? 0, name: currentUserName ?? 'You' },
               },
             ]);
             setText('');

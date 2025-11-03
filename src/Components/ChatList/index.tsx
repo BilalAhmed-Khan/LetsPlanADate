@@ -47,8 +47,13 @@ const ChatListComponent: React.FC<ChatListProps> = ({
               weight="semibold"
               size={14}
               style={styles.message}
-              numberOfLines={1}>
-              {item.message}
+              lines={1}>
+              {(() => {
+                const raw = typeof item.message === 'string' ? item.message : '';
+                const single = raw.replace(/\r?\n/g, ' ').trim();
+                const limit = 60;
+                return single.length > limit ? single.slice(0, limit) + '...' : single;
+              })()}
             </Text>
             {(item.unreadCount ?? 0) > 0 && (
               <View style={styles.unreadBadge}>

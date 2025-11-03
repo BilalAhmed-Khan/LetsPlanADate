@@ -22,6 +22,7 @@ const ChatScreen = () => {
       time: item.last_message?.created_at ?? '',
       unreadCount: item.unread ?? 0,
       avatar: images.icons.woman,
+      // image: item.image ?? null,
       user_id: item.user_id,
     }));
   }, [data]);
@@ -30,6 +31,7 @@ const ChatScreen = () => {
     navigate('ChatDetails', {
       chatId: item.id,
       name: item.name,
+      image: item.image,
     });
   };
   return (
