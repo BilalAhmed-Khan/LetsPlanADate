@@ -8,37 +8,28 @@ import { heightPixel } from '../../Utils/helpers';
 import { images } from '../../Assets/Images';
 import ChatListComponent from '../../Components/ChatList';
 import { navigate } from '../../Utils/navigation';
-const mockChatData = [
-  {
-    id: '1',
-    name: 'Maestro Wedding',
-    message: 'Good luck and take care',
-    time: '1 Days Ago',
-    unreadCount: 3,
-    avatar: images.icons.woman,
-  },
-  {
-    id: '2',
-    name: 'Rosegold Craft',
-    message: 'Ok, Got it!',
-    time: '2 Days Ago',
-    unreadCount: 1,
-    avatar: images.icons.woman,
-  },
-  {
-    id: '3',
-    name: 'Rosegold Craft',
-    message: 'Ok, Got it!',
-    time: '32 Days Ago',
-    // unreadCount: 1,
-    avatar: images.icons.woman,
-  },
-];
+import { useGetChatListQuery } from '../../Redux/Apis/Chat';
+import React from 'react';
 const ChatScreen = () => {
-  const handleChatPress = () => {
+  const { data, isLoading, isError } = useGetChatListQuery({});
+
+  const chats = React.useMemo(() => {
+    const apiList = data?.data ?? [];
+    return apiList.map((item: any) => ({
+      id: String(item.id),
+      name: item.name ?? 'Unknown',
+      message: item.last_message?.message ?? '',
+      time: item.last_message?.created_at ?? '',
+      unreadCount: item.unread ?? 0,
+      avatar: images.icons.woman,
+      user_id: item.user_id,
+    }));
+  }, [data]);
+
+  const handleChatPress = (item: any) => {
     navigate('ChatDetails', {
-      chatId: '12345',
-      name: 'John Doe'
+      chatId: item.id,
+      name: item.name,
     });
   };
   return (
@@ -56,21 +47,18 @@ const ChatScreen = () => {
             </Text>
           </TouchableOpacity>
         </Row>
-        <ChatListComponent
-          data={mockChatData}
-          onPressChat={() => {
-            handleChatPress();
-          }}
-        />
-        <Text size={16} weight="semibold" style={styles.seconddate}>
-          20-03-2025
-        </Text>
-        <ChatListComponent
-          data={mockChatData}
-          onPressChat={() => {
-            handleChatPress();
-          }}
-        />
+        {isLoading ? (
+          <Text size={14} weight="medium">Loading...</Text>
+        ) : isError ? (
+          <Text size={14} weight="medium">Failed to load chats</Text>
+        ) : (
+          <ChatListComponent
+            data={chats}
+            onPressChat={(item: any) => {
+              handleChatPress(item);
+            }}
+          />
+        )}
       </View>
     </AppWrapper>
   );

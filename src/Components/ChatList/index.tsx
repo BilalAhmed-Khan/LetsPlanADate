@@ -50,7 +50,7 @@ const ChatListComponent: React.FC<ChatListProps> = ({
               numberOfLines={1}>
               {item.message}
             </Text>
-            {item.unreadCount && item.unreadCount > 0 && (
+            {(item.unreadCount ?? 0) > 0 && (
               <View style={styles.unreadBadge}>
                 <Text style={styles.unreadText} size={10} family='PlusJakartaSans' weight='semibold'>{item.unreadCount}</Text>
               </View>
