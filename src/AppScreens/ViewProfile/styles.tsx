@@ -9,6 +9,7 @@ export const styles = StyleSheet.create({
     flex: 1,
     // flexGrow: 1,
     // backgroundColor: 'red',
+    marginTop: heightPixel(4),
   },
   title: {
     textAlign: 'left',

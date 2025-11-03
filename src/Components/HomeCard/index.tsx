@@ -175,7 +175,7 @@ const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh }: 
                         position: "relative",
                         overflow: "hidden"
                       }}>
-                      {/* <BlurView style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} blurType='light' /> */}
+                      <BlurView style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} blurType='light' />
                       <Text
                         family="PlusJakartaSans"
                         weight="regular"
@@ -204,20 +204,22 @@ const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh }: 
                         borderRadius: widthPixel(48 / 2),
                         borderColor: 'white',
                         borderWidth: 2,
-                        backgroundColor: 'rgba(0,0,0,0.9)',
+                        position: 'relative',
+                        overflow: 'hidden',
                         justifyContent: 'center',
                         alignItems: 'center',
                         zIndex: 10,
-                        marginRight: widthPixel(15),
-                        shadowColor: '#000',
-                        shadowOffset: {
-                          width: 0,
-                          height: 2,
-                        },
-                        shadowOpacity: 0.25,
-                        shadowRadius: 3.84,
-                        elevation: 5,
+                        marginRight: widthPixel(50),
+                        // shadowColor: '#000',
+                        // shadowOffset: {
+                        //   width: 0,
+                        //   height: 2,
+                        // },
+                        // shadowOpacity: 0.25,
+                        // shadowRadius: 3.84,
+                        // elevation: 5,
                       }}>
+                      <BlurView style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} blurType='light' />
                       <Image
                         source={images.icons.person}
                         style={{
@@ -294,6 +296,7 @@ const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh }: 
                     position: "relative",
                     overflow: "hidden"
                   }}>
+                 <BlurView style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} blurType='light' />
                   <Text
                     family="PlusJakartaSans"
                     weight="regular"
@@ -321,20 +324,22 @@ const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh }: 
                     borderRadius: widthPixel(48 / 2),
                     borderColor: 'white',
                     borderWidth: 2,
-                    backgroundColor: 'rgba(0,0,0,0.9)',
+                    position: 'relative',
+                    overflow: 'hidden',
                     justifyContent: 'center',
                     alignItems: 'center',
                     zIndex: 10,
                     marginRight: widthPixel(50),
-                    shadowColor: '#000',
-                    shadowOffset: {
-                      width: 0,
-                      height: 2,
-                    },
-                    shadowOpacity: 0.25,
-                    shadowRadius: 3.84,
-                    elevation: 5,
+                    // shadowColor: '#000',
+                    // shadowOffset: {
+                    //   width: 0,
+                    //   height: 2,
+                    // },
+                    // shadowOpacity: 0.25,
+                    // shadowRadius: 3.84,
+                    // elevation: 5,
                   }}>
+                  <BlurView style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} blurType='light' />
                   <Image
                     source={images.icons.person}
                     style={{

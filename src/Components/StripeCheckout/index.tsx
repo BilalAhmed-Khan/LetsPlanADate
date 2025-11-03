@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { View, Alert, ActivityIndicator } from 'react-native';
 import { useStripe } from '@stripe/stripe-react-native';
-import { navigate } from '../../Utils/navigation';
+import { navigate, resetWithRoutes } from '../../Utils/navigation';
 import { colors } from '../../Utils/color';
 import { heightPixel } from '../../Utils/helpers';
 import Text from '../Text';
 import Button from '../Button';
+import { DialogBox } from '../Popups/DialogBox';
 import AppWrapper from '../Wrappers/Appwrapper';
 import useAppSelector from '../../Hooks/useAppSelector';
 
@@ -27,6 +28,7 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
   const [loading, setLoading] = useState(false);
   const [paymentReady, setPaymentReady] = useState(false);
   const [paymentIntentId, setPaymentIntentId] = useState<string | null>(null);
+  const [successVisible, setSuccessVisible] = useState(false);
   
   const { initPaymentSheet, presentPaymentSheet } = useStripe();
   
@@ -165,6 +167,8 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
         return;
       }
 
+      let subscriptionSucceeded = false;
+      let subscriptionErrorMessage: string | undefined;
       try {
         const subscriptionResponse = await fetch('https://custom-dev.onlinetestingserver.com/danty-backend/api/user/subscribe', {
           method: 'POST',
@@ -180,32 +184,37 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
         });
 
         if (!subscriptionResponse.ok) {
-          const errorText = await subscriptionResponse.text();
-          console.error('Subscription error:', errorText);
-          // Don't throw error here - payment already succeeded
-          console.warn('Payment succeeded but subscription creation failed');
+          const contentType = subscriptionResponse.headers.get('Content-Type') || '';
+          if (contentType.includes('application/json')) {
+            const errJson = await subscriptionResponse.json();
+            subscriptionErrorMessage = errJson?.message || errJson?.error || 'Subscription failed';
+          } else {
+            subscriptionErrorMessage = await subscriptionResponse.text();
+          }
+          console.error('Subscription error:', subscriptionErrorMessage);
         } else {
           const subscriptionData = await subscriptionResponse.json();
           console.log('Subscription created:', subscriptionData);
+          subscriptionSucceeded = true;
         }
       } catch (subscriptionError) {
         console.error('Subscription API error:', subscriptionError);
-        // Continue anyway since payment succeeded
+        subscriptionErrorMessage = 'Subscription request failed';
       }
 
-      // Success!
-      Alert.alert(
-        'Success! 🎉',
-        `Your subscription to ${planName || 'selected plan'} has been activated!`,
-        [
-          {
-            text: 'View Subscriptions',
-            onPress: () => {
-              navigate('AppNavigation', { screen: 'SubscriptionLogs' });
+      if (subscriptionSucceeded) {
+        setSuccessVisible(true);
+      } else {
+        Alert.alert(
+          'Subscription failed',
+          subscriptionErrorMessage || 'Unable to activate your subscription. Your payment may have succeeded, but subscription setup failed. Please contact support or try again.',
+          [
+            {
+              text: 'OK',
             },
-          },
-        ]
-      );
+          ]
+        );
+      }
     } catch (error: any) {
       console.error('Payment error:', error);
       Alert.alert('Error', error.message || 'Payment failed. Please try again.');
@@ -272,6 +281,7 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
         marginBottom: heightPixel(30),
         borderWidth: 1,
         borderColor: '#E0E0E0',
+        width: '100%',
       }}>
         <Text size={18} family="JosefinSans" weight="semibold" style={{ marginBottom: heightPixel(15) }}>
           Subscription Details
@@ -305,7 +315,7 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
           <Text size={18} family="JosefinSans" weight="bold">
             Total:
           </Text>
-          <Text size={20} family="JosefinSans" weight="bold" style={{ color: colors.primary }}>
+          <Text size={20} family="JosefinSans" weight="bold" style={{ color: colors.black }}>
             ${price}
           </Text>
         </View>
@@ -315,7 +325,7 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
         text={paymentReady ? "Pay Now" : "Retry"}
         onPress={paymentReady ? handlePayment : initializePaymentSheet}
         disabled={loading}
-        style={{ marginBottom: heightPixel(15) }}
+        style={{ marginBottom: heightPixel(5) }}
       />
 
       <Button
@@ -333,6 +343,26 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
           You can cancel your subscription at any time.
         </Text>
       </View>
+
+      <DialogBox
+        visible={successVisible}
+        onClose={() => setSuccessVisible(false)}
+        heading="Successful"
+        subheading={`Payment successfully made!`}
+        status="correct"
+        button={[
+          {
+            text: 'Ok',
+            onPress: () => {
+              setSuccessVisible(false);
+              resetWithRoutes([
+                { name: 'DrawerNavigation' },
+                { name: 'SubscriptionLogs' },
+              ], 1);
+            },
+          },
+        ]}
+      />
     </AppWrapper>
   );
 };

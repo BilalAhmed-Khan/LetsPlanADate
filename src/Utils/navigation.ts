@@ -41,4 +41,15 @@ import {
       navigationRef.dispatch(StackActions.replace(name));
     }
   };
+
+  export const resetWithRoutes = (routes: Array<{ name: string; params?: any }>, index: number = routes.length - 1) => {
+    if (navigationRef.isReady()) {
+      navigationRef.dispatch(
+        CommonActions.reset({
+          index,
+          routes,
+        }),
+      );
+    }
+  };
   

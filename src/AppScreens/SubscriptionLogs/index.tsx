@@ -31,6 +31,8 @@ const SubscriptionLogs = () => {
     );
   }
 
+  console.log('subscriptionsData', subscriptionsData);
+
   if (error) {
     return (
       <AppWrapper scroll contentContainerStyle={{ paddingTop: 0 }}>
@@ -57,7 +59,7 @@ const SubscriptionLogs = () => {
           <SubscriptionCard
             key={index}
             title={subscription.product_name || 'Subscription'}
-            subscriptionType="Monthly"
+            subscriptionType={subscription.product_name || 'Subscription'}
             subscribedOn="Active"
             expiresOn={subscription.next_billing_date || 'N/A'}
             pricePaid=""

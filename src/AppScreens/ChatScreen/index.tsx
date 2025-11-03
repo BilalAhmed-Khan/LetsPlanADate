@@ -54,7 +54,7 @@ const ChatScreen = () => {
           style={{ width: '100%', marginVertical: 0 }}
           justify="space-between">
           <Text size={16} weight="semibold">
-            23-03-2025
+            {new Date().toLocaleDateString()}
           </Text>
           <TouchableOpacity onPress={() => navigate('AppNavigation', { screen: 'AutoReply' })}>
             <Text size={14} weight="semibold" style={styles.auto}>
