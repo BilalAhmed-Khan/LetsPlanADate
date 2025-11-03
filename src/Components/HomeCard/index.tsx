@@ -183,6 +183,7 @@ const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh }: 
                         size={12}
                         style={{
                           color: colors.secondary,
+                          marginVertical: heightPixel(2),
                         }}>
                         {profileLocation}
                       </Text>

@@ -496,7 +496,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         visible={unmatchDialogVisible}
         heading='Unmatch User'
         status="warning"
-        subheading={`Are you sure you want to unmatch James Harper?`}
+        subheading={`Are you sure you want to unmatch ${name}?`}
         onClose={() => setUnmatchDialogVisible(false)}
         button={[
           {
@@ -530,7 +530,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
       />
       <DialogBox
         visible={privateContentDialogVisible}
-        heading='Permission Request'
+        heading='Give Permission'
         status="warning"
         subheading="Do you want to give James Harper access to your private content?"
         onClose={() => {
