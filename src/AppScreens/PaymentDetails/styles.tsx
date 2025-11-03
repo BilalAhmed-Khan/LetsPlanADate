@@ -197,13 +197,12 @@ export const styles = StyleSheet.create({
   whiteConatiner: {
     width: "100%",
     borderRadius: widthPixel(20),
-    height: heightPixel(340),
     borderWidth: 1.5,
     borderColor: '#1B9EF6',
     backgroundColor: '#FFFFFF',
     marginTop: vh * 2,
-    padding: vh,
-    // alignSelf: 'center',
+    padding: vh * 2,
+    paddingBottom: vh * 3,
   },
   other: {
     color: '#413EC1',

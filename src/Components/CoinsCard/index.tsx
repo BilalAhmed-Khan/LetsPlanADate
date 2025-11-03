@@ -23,9 +23,7 @@ const CoinsCard = ({text, buttontext, onPress}: CoinsCardProps) => {
         </Text>
         <Button
           text={buttontext}
-          onPress={()=>{
-            navigate('AppNavigation', { screen: 'PaymentDetails' });
-          }}
+          onPress={onPress}
           rightIcon
           style={styles.buyButton}
           size={12}

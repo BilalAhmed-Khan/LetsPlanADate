@@ -12,7 +12,10 @@ const CoinsStore = () => {
     const arr = data?.data ?? [];
     return arr.map((p: any) => ({
       id: String(p.id),
+      packageId: p.id,
+      name: p.name,
       text: `${p.name}`,
+      price: parseFloat(p.price),
       buttonText: `Buy $ ${p.price}`,
       stripe_price_id: p.stripe_price_id,
       coins: p.coins,
@@ -36,7 +39,17 @@ const CoinsStore = () => {
             <CoinsCard
               text={item.text}
               buttontext={item.buttonText}
-              onPress={() => navigate('PaymentDetails', { coins: item.coins, price: item.buttonText, stripe_price_id: item.stripe_price_id })}
+              onPress={() =>
+                navigate('AppNavigation', {
+                  screen: 'PaymentDetails',
+                  params: {
+                    coin_package_id: item.packageId,
+                    coins: item.coins,
+                    price: item.price,
+                    name: item.name,
+                  },
+                })
+              }
             />
           )}
           contentContainerStyle={{ paddingBottom: 20 }}
