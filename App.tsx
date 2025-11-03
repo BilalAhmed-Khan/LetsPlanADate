@@ -59,7 +59,7 @@ function App() {
               <MainNavigator />
               <Toast />
             </NavigationContainer>
-            {/* <NetworkFab /> */}
+            <NetworkFab />
           </View>
         </PersistGate>
       </Provider>

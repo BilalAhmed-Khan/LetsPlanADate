@@ -153,6 +153,11 @@ export const userApi = createApi({
         getVirtualGifts: builder.query<any, void>({
             query: () => 'user/gifts/virtual',
         }),
+
+        // Coin packages
+        getCoinPackages: builder.query<any, void>({
+            query: () => 'user/coin-packages',
+        }),
     }),
 });
 
@@ -168,6 +173,7 @@ export const {
     useGetUserProfileByIdQuery,
     useGetRemindersQuery,
     useGetVirtualGiftsQuery,
+    useGetCoinPackagesQuery,
 
     // Post ---------------------------------------------------------------------------------------------------------------------------------------------
     useChangePasswordMutation,

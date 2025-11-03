@@ -1,41 +1,48 @@
 import React from 'react';
-import { FlatList, View } from 'react-native';
+import { ActivityIndicator, FlatList, View } from 'react-native';
 import CoinsCard from '../../Components/CoinsCard';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import { navigate } from '../../Utils/navigation';
-
-const coinData = [
-  { id: '1', text: '50 Coins', buttonText: 'Buy $ 6.99' },
-  { id: '2', text: '100 Coins', buttonText: 'Buy $ 12.99' },
-  { id: '3', text: '200 Coins', buttonText: 'Buy $ 22.99' },
-  { id: '4', text: '300 Coins', buttonText: 'Buy $ 49.99' },
-  { id: '5', text: '1000 Coins', buttonText: 'Buy $ 99.99' },
-  { id: '6', text: '2000 Coins', buttonText: 'Buy $ 199.99' },
-  { id: '7', text: '5000 Coins', buttonText: 'Buy $ 499.99' },
-  { id: '8', text: '10000 Coins', buttonText: 'Buy $ 999.99' },
-
-];
+import { useGetCoinPackagesQuery } from '../../Redux/Apis/User';
 
 const CoinsStore = () => {
+  const { data, isLoading, isError, refetch } = useGetCoinPackagesQuery();
+  const list = React.useMemo(() => {
+    const arr = data?.data ?? [];
+    return arr.map((p: any) => ({
+      id: String(p.id),
+      text: `${p.name}`,
+      buttonText: `Buy $ ${p.price}`,
+      stripe_price_id: p.stripe_price_id,
+      coins: p.coins,
+    }));
+  }, [data]);
   return (
     <AppWrapper scroll={false} contentContainerStyle={{ marginTop: '2%' }}>
-
-      <FlatList
-        data={coinData}
-        keyExtractor={item => item.id}
-        renderItem={({ item }) => (
-          <CoinsCard
-            text={item.text}
-            buttontext={item.buttonText}
-            // onPress={() => navigate('PaymentDetails', { coins: item.text })}
-            onPress={() => navigate('PaymentDetails')}
-
-          />
-        )}
-        contentContainerStyle={{ paddingBottom: 20 }}
-        showsVerticalScrollIndicator={false}
-      />
+      {isLoading ? (
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', height: 300 }}>
+          <ActivityIndicator />
+        </View>
+      ) : isError ? (
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', height: 300 }}>
+          <View><CoinsCard text={'Error loading coin packages'} buttontext={''} onPress={() => {}} /></View>
+        </View>
+      ) : (
+        <FlatList
+          data={list}
+          keyExtractor={item => item.id}
+          renderItem={({ item }) => (
+            <CoinsCard
+              text={item.text}
+              buttontext={item.buttonText}
+              onPress={() => navigate('PaymentDetails', { coins: item.coins, price: item.buttonText, stripe_price_id: item.stripe_price_id })}
+            />
+          )}
+          contentContainerStyle={{ paddingBottom: 20 }}
+          showsVerticalScrollIndicator={false}
+        />
+      )}
     </AppWrapper>
   );
 };
