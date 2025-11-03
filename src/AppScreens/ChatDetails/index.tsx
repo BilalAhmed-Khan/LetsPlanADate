@@ -47,6 +47,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
   const { chatId, name, image } = route.params;
   const [sendMessage] = useSendMessageMutation();
   const currentUser = useAppSelector(selectUser) as any;
+  const authToken = useAppSelector((state: any) => state.auth?.token);
   const currentUserId = currentUser?.id ?? currentUser?.user_id ?? 0;
   const { data: chatData, refetch, isLoading } = useGetChatQuery({ chat_id: String(chatId) });
 
@@ -119,6 +120,15 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
 
     try {
       const idStr = String(chatId);
+      // Ensure socket carries auth if required by server
+      if (authToken) {
+        // socket.io supports dynamic auth object before connect
+        // @ts-ignore
+        socket.auth = { token: authToken };
+      }
+      if (!socket.connected) {
+        try { socket.connect(); } catch (e) {}
+      }
       // Attempt common join patterns
       socket.emit('join', { chat_id: idStr });
       socket.emit('join_room', { room: idStr });
@@ -131,6 +141,10 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
     const handleIncoming = (payload: any) => {
       const text = payload?.message ?? payload?.text ?? '';
       if (!text) return;
+      const payloadChatId = String(payload?.chat_id ?? payload?.room ?? payload?.chatId ?? '');
+      if (payloadChatId && payloadChatId !== String(chatId)) {
+        return; // ignore other rooms
+      }
       const createdAtStr = payload?.created_at || (payload?.date && payload?.time ? `${payload.date} ${payload.time}` : undefined);
       const incoming: IMessage = {
         _id: payload?.id ?? Date.now(),
@@ -173,7 +187,15 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         // no-op
       }
     };
-  }, [chatId]);
+  }, [chatId, authToken]);
+
+  // Fallback: light polling every 5s to keep in sync if socket misses
+  useEffect(() => {
+    const interval = setInterval(() => {
+      try { refetch(); } catch {}
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [refetch]);
 
   const renderAvatar = (props: any) => (
     <Avatar
