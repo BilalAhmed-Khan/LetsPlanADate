@@ -15,7 +15,7 @@ import { useGetUserProfileQuery, useGetCoinsBalanceQuery } from '../../Redux/Api
 import { colors } from '../../Utils/color';
 
 const MyProfile = () => {
-  const { data, isLoading } = useGetUserProfileQuery();
+  const { data, isLoading, refetch } = useGetUserProfileQuery();
   const { data: coinsRes, isLoading: coinsLoading, isError: coinsError, refetch: refetchCoins } = useGetCoinsBalanceQuery();
   const user = data?.data; // API shape: { data: { ...user } }
   console.log("user Data", user);
@@ -98,7 +98,12 @@ const MyProfile = () => {
   return (
     <AppWrapper
       scroll
-      contentContainerStyle={{ paddingTop: '2%', paddingHorizontal: 0 }}>
+      contentContainerStyle={{ paddingTop: '2%', paddingHorizontal: 0 }}
+      refreshing={isLoading || coinsLoading}
+      onRefresh={() => {
+        refetch();
+        refetchCoins();
+      }}>
       <Image source={images.icons.man} style={styles.image} />
       <Text
         size={14}

@@ -1,65 +1,93 @@
-import React, { useState } from 'react';
-import { Alert, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Alert, View, ActivityIndicator } from 'react-native';
 import { Formik } from 'formik';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import Text from '../../Components/Text';
-import InputFieldwhite from '../../Components/InputFieldwhite';
 import Button from '../../Components/Button';
 import { colors } from '../../Utils/color';
-import { heightPixel, widthPixel } from '../../Utils/helpers';
-import { CardField, useStripe } from '@stripe/stripe-react-native';
+import { heightPixel } from '../../Utils/helpers';
+import { useStripe } from '@stripe/stripe-react-native';
 import { DialogBox } from '../../Components/Popups/DialogBox';
 import { usePurchaseCoinsMutation } from '../../Redux/Apis/User';
 import { resetWithRoutes } from '../../Utils/navigation';
+import useAppSelector from '../../Hooks/useAppSelector';
 
 const CoinPaymentDetails = ({ route }: { route: any }) => {
   const { coin_package_id, price, name } = route?.params ?? {};
-  const { createPaymentMethod } = useStripe();
+  const token = useAppSelector((state) => state.auth.token);
+  const { initPaymentSheet, presentPaymentSheet } = useStripe();
   const [isProcessing, setIsProcessing] = useState(false);
-  const [cardComplete, setCardComplete] = useState(false);
   const [dialogVisible, setDialogVisible] = useState(false);
+  const [paymentReady, setPaymentReady] = useState(false);
+  const [paymentIntentId, setPaymentIntentId] = useState<string | null>(null);
   const [purchaseCoins] = usePurchaseCoinsMutation();
 
-  const handlePurchase = async (values: any) => {
+  useEffect(() => {
+    initializePaymentSheet();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const initializePaymentSheet = async () => {
     try {
       setIsProcessing(true);
-      if (!cardComplete) {
-        Alert.alert('Card details missing', 'Please enter complete card details.');
+      if (!price) {
+        Alert.alert('Error', 'Missing pricing information');
         return;
       }
-
-      const { error, paymentMethod } = await createPaymentMethod({
-        paymentMethodType: 'Card',
-        paymentMethodData: {
-          billingDetails: {
-            address: { postalCode: values?.zipcode },
-          },
+      const response = await fetch('https://custom-dev.onlinetestingserver.com/danty-backend/api/user/payment-intent', {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
         },
+        body: JSON.stringify({ amount: parseFloat(String(price) || '0') }),
       });
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || 'Failed to create payment intent');
+      }
+      const data = await response.json();
+      const clientSecret: string | undefined = data?.client_secret;
+      if (!clientSecret) throw new Error('No client secret received');
+      const piId = clientSecret.split('_secret_')[0];
+      setPaymentIntentId(piId);
+      const { error } = await initPaymentSheet({
+        merchantDisplayName: 'LetsPlanADate',
+        paymentIntentClientSecret: clientSecret,
+        allowsDelayedPaymentMethods: true,
+      });
+      if (error) throw new Error(error.message);
+      setPaymentReady(true);
+    } catch (e: any) {
+      Alert.alert('Error', e?.message || 'Failed to initialize payment');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
 
+  const handlePayment = async () => {
+    try {
+      setIsProcessing(true);
+      const { error } = await presentPaymentSheet();
       if (error) {
-        Alert.alert('Payment error', error.message || 'Unable to create payment method');
+        Alert.alert(`Error code: ${error.code}`, error.message);
         return;
       }
-
-      if (!paymentMethod?.id) {
-        Alert.alert('Payment error', 'No payment method returned');
+      if (!paymentIntentId) {
+        Alert.alert('Error', 'Payment intent ID not found');
         return;
       }
-
       const res = await purchaseCoins({
         coin_package_id,
-        payment_method: paymentMethod.id,
+        payment_intent_id: paymentIntentId,
       });
-
-      // RTK Query returns an object; check for error property
       // @ts-ignore
       if (res?.error) {
         // @ts-ignore
         const msg = res?.error?.data?.message || 'Coin purchase failed';
         throw new Error(msg);
       }
-
       setDialogVisible(true);
     } catch (e: any) {
       Alert.alert('Purchase failed', e?.message || 'Please try again');
@@ -69,67 +97,25 @@ const CoinPaymentDetails = ({ route }: { route: any }) => {
   };
 
   return (
-    <Formik
-      initialValues={{ zipcode: '' }}
-      onSubmit={handlePurchase}
-    >
-      {({ handleSubmit }) => (
-        <AppWrapper scroll contentContainerStyle={{ paddingTop: '2%' }}>
+    <Formik initialValues={{}} onSubmit={() => {}}>
+      {() => (
+        <AppWrapper scroll contentContainerStyle={{ paddingTop: '2%', paddingHorizontal: '5%' }}>
           <Text family="JosefinSans" weight="bold" size={20} style={{ marginBottom: heightPixel(10) }}>
             {name || 'Coins Package'}
           </Text>
-          <Text family="JosefinSans" weight="bold" size={20} style={{ marginBottom: heightPixel(10) }}>
+          <Text family="JosefinSans" weight="bold" size={20} style={{ marginBottom: heightPixel(20) }}>
             Billing Price: ${Number(price || 0).toFixed(2)}
           </Text>
-
-          <Text
-            family="JosefinSans"
-            size={14}
-            weight="bold"
-            style={{
-              fontSize: 14,
-              color: colors.darkBlack,
-              marginTop: heightPixel(6),
-              marginLeft: widthPixel(10),
-              marginBottom: heightPixel(10),
-            }}
-          >
-            Card Number, Expiry, CVV *
-          </Text>
-
-          <CardField
-            postalCodeEnabled={false}
-            cardStyle={{
-              backgroundColor: '#FFFFFF',
-              textColor: '#242E49',
-              borderWidth: 1.5,
-              borderColor: colors.lightGray,
-              borderRadius: heightPixel(16),
-              fontSize: 16,
-            }}
-            style={{
-              width: '100%',
-              height: heightPixel(56),
-              marginVertical: heightPixel(5),
-              borderRadius: heightPixel(16),
-            }}
-            onCardChange={(cardDetails) => setCardComplete(!!cardDetails?.complete)}
-          />
-
-          <InputFieldwhite
-            returnKeyType='done'
-            name="zipcode"
-            label="Billing Zip Code"
-            placeholder="Enter billing zip code"
-            placeholderTextColor={colors.darkBlue}
-            required
-            maxLength={6}
-            keyboardType='number-pad'
-          />
+          {isProcessing && !paymentReady ? (
+            <View style={{ alignItems: 'center', marginVertical: heightPixel(20) }}>
+              <ActivityIndicator color={colors.primary} />
+              <Text family="PlusJakartaSans" size={14} style={{ marginTop: heightPixel(10) }}>Setting up payment...</Text>
+            </View>
+          ) : null}
 
           <Button
-            text="Pay Now"
-            onPress={handleSubmit as any}
+            text={paymentReady ? 'Pay Now' : 'Retry'}
+            onPress={paymentReady ? handlePayment : initializePaymentSheet}
             isLoading={isProcessing}
             disabled={isProcessing}
           />
@@ -140,7 +126,7 @@ const CoinPaymentDetails = ({ route }: { route: any }) => {
               setDialogVisible(false);
               resetWithRoutes([
                 { name: 'DrawerNavigation' },
-                { name: 'CoinStore' },
+                { name: 'BottomNavigation', params: { screen: 'HomeStack' } },
               ], 1);
             }}
             heading="Successful"
@@ -153,7 +139,7 @@ const CoinPaymentDetails = ({ route }: { route: any }) => {
                   setDialogVisible(false);
                   resetWithRoutes([
                     { name: 'DrawerNavigation' },
-                    { name: 'CoinStore' },
+                    { name: 'BottomNavigation', params: { screen: 'HomeStack' } },
                   ], 1);
                 },
               },

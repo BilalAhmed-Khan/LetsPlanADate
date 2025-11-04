@@ -1,5 +1,5 @@
 import React, {FC, ElementType} from 'react';
-import {ImageBackground, View, StyleSheet} from 'react-native';
+import {ImageBackground, View, StyleSheet, RefreshControl} from 'react-native';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import {images} from '../../../Assets/Images';
 import { heightPixel } from '../../../Utils/helpers';
@@ -8,12 +8,16 @@ interface IWrapper {
   children: React.ReactNode;
   contentContainerStyle?: object;
   scroll?: boolean;
+  refreshing?: boolean;
+  onRefresh?: () => void;
 }
 
 const AppWrapper: FC<IWrapper> = ({
   children,
   contentContainerStyle,
   scroll = true,
+  refreshing = false,
+  onRefresh,
 }) => {
   const Container: ElementType = scroll ? KeyboardAwareScrollView : View;
 
@@ -22,6 +26,12 @@ const AppWrapper: FC<IWrapper> = ({
         contentContainerStyle: [styles.scrollContent, contentContainerStyle],
         keyboardShouldPersistTaps: 'handled',
         scrollEnabled: true,
+        refreshControl: (
+          <RefreshControl
+            refreshing={!!refreshing}
+            onRefresh={onRefresh}
+          />
+        ),
       }
     : {
         style: [styles.nonScrollContent, contentContainerStyle],
