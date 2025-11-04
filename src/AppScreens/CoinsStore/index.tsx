@@ -41,12 +41,11 @@ const CoinsStore = () => {
               buttontext={item.buttonText}
               onPress={() =>
                 navigate('AppNavigation', {
-                  screen: 'PaymentDetails',
+                  screen: 'CoinPaymentDetails',
                   params: {
                     coin_package_id: item.packageId,
-                    coins: item.coins,
-                    price: item.price,
                     name: item.name,
+                    price: item.price,
                   },
                 })
               }

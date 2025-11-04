@@ -7,6 +7,7 @@ import Subscriptionplan from '../../AppScreens/SubscrptionPlan';
 import SubscriptionLogs from '../../AppScreens/SubscriptionLogs';
 import PaymentDetails from '../../AppScreens/PaymentDetails';
 import PaymentMethods from '../../AppScreens/PaymentMethods';
+import CoinPaymentDetails from '../../AppScreens/CoinPaymentDetails';
 import WorkTogther from '../../AppScreens/WatchTogrther';
 import ReminderScreen from '../../AppScreens/ReminderScreen';
 import AutoReply from '../../AppScreens/AutoReply';
@@ -63,6 +64,11 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
       <Stack.Screen
         name="PaymentDetails"
         component={PaymentDetails}
+        options={StackOptions}
+      />
+      <Stack.Screen
+        name="CoinPaymentDetails"
+        component={CoinPaymentDetails}
         options={StackOptions}
       />
       <Stack.Screen

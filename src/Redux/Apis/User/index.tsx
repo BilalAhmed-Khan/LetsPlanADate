@@ -158,6 +158,20 @@ export const userApi = createApi({
         getCoinPackages: builder.query<any, void>({
             query: () => 'user/coin-packages',
         }),
+
+        // Coins balance
+        getCoinsBalance: builder.query<any, void>({
+            query: () => 'user/coins/balance',
+        }),
+
+        // Purchase coins
+        purchaseCoins: builder.mutation<any, { coin_package_id: number; payment_method: string } | { coin_package_id: number; payment_intent_id: string }>({
+            query: (body) => ({
+                url: 'user/coins/purchase',
+                method: 'POST',
+                body,
+            }),
+        }),
     }),
 });
 
@@ -174,6 +188,7 @@ export const {
     useGetRemindersQuery,
     useGetVirtualGiftsQuery,
     useGetCoinPackagesQuery,
+    useGetCoinsBalanceQuery,
 
     // Post ---------------------------------------------------------------------------------------------------------------------------------------------
     useChangePasswordMutation,
@@ -184,4 +199,5 @@ export const {
     useCreateReminderMutation,
     useUpdateReminderMutation,
     useDeleteReminderMutation,
+    usePurchaseCoinsMutation,
 } = userApi;

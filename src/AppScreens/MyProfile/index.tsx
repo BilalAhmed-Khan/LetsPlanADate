@@ -11,11 +11,12 @@ import VideoGallery from '../../Components/VideoGallery';
 import Button from '../../Components/Button';
 import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 import { navigate } from '../../Utils/navigation';
-import { useGetUserProfileQuery } from '../../Redux/Apis/User';
+import { useGetUserProfileQuery, useGetCoinsBalanceQuery } from '../../Redux/Apis/User';
 import { colors } from '../../Utils/color';
 
 const MyProfile = () => {
   const { data, isLoading } = useGetUserProfileQuery();
+  const { data: coinsRes, isLoading: coinsLoading, isError: coinsError, refetch: refetchCoins } = useGetCoinsBalanceQuery();
   const user = data?.data; // API shape: { data: { ...user } }
   console.log("user Data", user);
   const profile = user?.profile ?? {};
@@ -130,7 +131,7 @@ const MyProfile = () => {
               Coins:
             </Text>
             <Row style={{ marginVertical: 0 }}>
-              <Text style={styles.value} >{display(user?.coins)}</Text>
+              <Text style={styles.value} >{coinsLoading ? '...' : (coinsRes?.data?.balance ?? 'N/A')}</Text>
               <Image source={images.icons.coins} style={styles.coinIcon} />
             </Row>
             <Text size={15} family="PlusJakartaSans" weight="semibold" style={styles.label}>Email Address:</Text>

@@ -13,18 +13,22 @@ import useAppSelector from '../../Hooks/useAppSelector';
 interface StripeCheckoutProps {
   route?: {
     params?: {
-      planId: number;
-      planName: string;
-      price: string;
-      interval: string;
+      planId?: number;
+      planName?: string;
+      price?: string;
+      interval?: string;
       stripePriceId?: string;
       planSlug?: string;
+      // Coins flow
+      isCoins?: boolean;
+      coin_package_id?: number;
+      name?: string;
     };
   };
 }
 
 const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
-  const { planId, planName, price, interval, planSlug } = route?.params || {};
+  const { planId, planName, price, interval, planSlug, isCoins, coin_package_id, name } = route?.params || {};
   const [loading, setLoading] = useState(false);
   const [paymentReady, setPaymentReady] = useState(false);
   const [paymentIntentId, setPaymentIntentId] = useState<string | null>(null);
@@ -48,8 +52,8 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
     try {
       setLoading(true);
       
-      if (!price || !planId) {
-        Alert.alert('Error', 'Missing plan information');
+      if (!price) {
+        Alert.alert('Error', 'Missing pricing information');
         return;
       }
 
@@ -65,6 +69,9 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
         },
         body: JSON.stringify({
           amount: parseFloat(price || '0'),
+          // Pass identifiers for backend reconciliation if needed
+          plan_id: isCoins ? undefined : planId,
+          plan_slug: isCoins ? 'coins' : planSlug,
         }),
       });
 
@@ -160,10 +167,50 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
 
       console.log('Payment successful!', paymentOption);
 
-      // Step 3: Create subscription on your backend
+      // Post-payment handling
       if (!paymentIntentId) {
         console.error('No payment intent ID available');
         Alert.alert('Error', 'Payment intent ID not found');
+        return;
+      }
+
+      if (isCoins) {
+        // For coins, call the purchase API after successful payment
+        if (!coin_package_id) {
+          Alert.alert('Error', 'Coin package ID not found');
+          return;
+        }
+
+        try {
+          // Call purchase API with payment intent ID
+          // The backend should extract the payment method from the payment intent
+          const purchaseResponse = await fetch(
+            'https://custom-dev.onlinetestingserver.com/danty-backend/api/user/coins/purchase',
+            {
+              method: 'POST',
+              headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${getAuthToken()}`,
+              },
+              body: JSON.stringify({
+                coin_package_id: coin_package_id,
+                payment_method: paymentIntentId, // Backend will extract payment method from payment intent
+              }),
+            },
+          );
+
+          if (!purchaseResponse.ok) {
+            const errorData = await purchaseResponse.json().catch(() => ({ message: 'Coin purchase failed' }));
+            throw new Error(errorData.message || errorData.error || 'Coin purchase failed');
+          }
+
+          console.log('✅ Coin purchase successful');
+          setSuccessVisible(true);
+        } catch (purchaseError: any) {
+          console.error('Coin purchase error:', purchaseError);
+          Alert.alert('Purchase failed', purchaseError?.message || 'Please try again');
+        }
         return;
       }
 
@@ -179,7 +226,7 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
           },
           body: JSON.stringify({
             plan_slug: planSlug || getPlanSlug(planName || ''),
-            payment_intent_id: paymentIntentId,
+            plan_id: planId,
           }),
         });
 
@@ -236,8 +283,8 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
     return planSlugMap[planName] || 'basic-monthly';
   };
 
-  // Check if we have required plan data
-  if (!planId || !planName || !price) {
+  // Check if we have required data
+  if ((!planId || !planName) && !isCoins) {
     return (
       <AppWrapper scroll contentContainerStyle={{ paddingTop: '2%', justifyContent: 'center', alignItems: 'center', flex: 1 }}>
         <Text family="PlusJakartaSans" size={16} style={{ textAlign: 'center', color: colors.red }}>
@@ -267,7 +314,7 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
     <AppWrapper scroll contentContainerStyle={{ paddingTop: '2%', paddingHorizontal: '5%' }}>
       <View style={{ alignItems: 'center', marginBottom: heightPixel(30) }}>
         <Text size={24} family="JosefinSans" weight="bold" style={{ marginBottom: heightPixel(10), textAlign: 'center' }}>
-          Complete Your Subscription
+          {isCoins ? 'Complete Your Purchase' : 'Complete Your Subscription'}
         </Text>
         <Text size={14} family="PlusJakartaSans" style={{ textAlign: 'center', color: colors.gray }}>
           Secure payment powered by Stripe
@@ -284,25 +331,29 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
         width: '100%',
       }}>
         <Text size={18} family="JosefinSans" weight="semibold" style={{ marginBottom: heightPixel(15) }}>
-          Subscription Details
+          {isCoins ? 'Order Details' : 'Subscription Details'}
         </Text>
         
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: heightPixel(10) }}>
           <Text size={15} family="PlusJakartaSans" style={{ color: colors.gray }}>
-            Plan:
+            {isCoins ? 'Package:' : 'Plan:'}
           </Text>
           <Text size={15} family="PlusJakartaSans" weight="semibold">
-            {planName}
+            {isCoins ? (name || 'Coins Package') : planName}
           </Text>
         </View>
         
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: heightPixel(10) }}>
+          {!isCoins && (
           <Text size={15} family="PlusJakartaSans" style={{ color: colors.gray }}>
             Billing:
           </Text>
+          )}
+          {!isCoins && (
           <Text size={15} family="PlusJakartaSans" weight="semibold">
             {interval}
           </Text>
+          )}
         </View>
         
         <View style={{ 
@@ -355,10 +406,17 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
             text: 'Ok',
             onPress: () => {
               setSuccessVisible(false);
-              resetWithRoutes([
-                { name: 'DrawerNavigation' },
-                { name: 'SubscriptionLogs' },
-              ], 1);
+              if (isCoins) {
+                resetWithRoutes([
+                  { name: 'DrawerNavigation' },
+                  { name: 'CoinStore' },
+                ], 1);
+              } else {
+                resetWithRoutes([
+                  { name: 'DrawerNavigation' },
+                  { name: 'SubscriptionLogs' },
+                ], 1);
+              }
             },
           },
         ]}
