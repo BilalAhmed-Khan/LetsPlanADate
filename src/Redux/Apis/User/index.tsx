@@ -154,6 +154,11 @@ export const userApi = createApi({
             query: () => 'user/gifts/virtual',
         }),
 
+        // My purchased virtual gifts endpoint
+        getMyVirtualGifts: builder.query<any, void>({
+            query: () => 'user/gifts/my-virtual',
+        }),
+
         // Coin packages
         getCoinPackages: builder.query<any, void>({
             query: () => 'user/coin-packages',
@@ -172,6 +177,21 @@ export const userApi = createApi({
                 body,
             }),
         }),
+
+        // Buy virtual gift (multipart form)
+        buyGift: builder.mutation<any, { gift_id: number | string; quantity: number | string }>({
+            query: ({ gift_id, quantity }) => {
+                const formData = new FormData();
+                formData.append('gift_id', String(gift_id));
+                formData.append('quantity', String(quantity));
+                return {
+                    url: 'user/gifts/buy',
+                    method: 'POST',
+                    body: formData,
+                    formData: true,
+                } as any;
+            },
+        }),
     }),
 });
 
@@ -187,6 +207,7 @@ export const {
     useGetUserProfileByIdQuery,
     useGetRemindersQuery,
     useGetVirtualGiftsQuery,
+    useGetMyVirtualGiftsQuery,
     useGetCoinPackagesQuery,
     useGetCoinsBalanceQuery,
 
@@ -200,4 +221,5 @@ export const {
     useUpdateReminderMutation,
     useDeleteReminderMutation,
     usePurchaseCoinsMutation,
+    useBuyGiftMutation,
 } = userApi;

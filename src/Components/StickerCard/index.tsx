@@ -15,7 +15,7 @@ interface StickerCardProps {
   showBuyButton?: boolean;
   showQuantityBox?: boolean;
   showQuantityControls?: boolean;
-  onPress?: () => void;
+  onPress?: (qty?: number) => void;
 }
 
 const StickerCard: React.FC<StickerCardProps> = ({
@@ -37,7 +37,7 @@ const StickerCard: React.FC<StickerCardProps> = ({
   };
 
   const handleBuy = () => {
-    console.log(`Buying ${currentQty} of ${title}`);
+    onPress?.(currentQty);
   };
 
   return (
@@ -78,7 +78,7 @@ const StickerCard: React.FC<StickerCardProps> = ({
             </View>
           )}
           {showBuyButton && (
-            <TouchableOpacity onPress={onPress} style={styles.buyButton}>
+            <TouchableOpacity onPress={handleBuy} style={styles.buyButton}>
               <Image source={images.icons.surprise} style={styles.buyIcon} />
               <Text size={10} family='PlusJakartaSans' weight='medium' >Buy</Text>
             </TouchableOpacity>

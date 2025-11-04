@@ -10,7 +10,7 @@ import styles from './styles';
 import StickerCard from '../../Components/StickerCard';
 import { DialogBox } from '../../Components/Popups/DialogBox';
 import { navigate } from '../../Utils/navigation';
-import { useGetVirtualGiftsQuery } from '../../Redux/Apis/User';
+import { useGetVirtualGiftsQuery, useGetMyVirtualGiftsQuery, useBuyGiftMutation } from '../../Redux/Apis/User';
 import Text from '../../Components/Text';
 import { colors } from '../../Utils/color';
 
@@ -25,10 +25,10 @@ interface GiftItem {
   name?: string;
   title?: string;
   description?: string;
-  price?: number;
+  coins?: number;
   cost?: number;
   quantity?: number;
-  image?: string;
+  image?: string | { path?: string };
 }
 
 const Items: DropdownItem[] = [
@@ -42,9 +42,28 @@ const MyPurchase = ({ route }: { route: any }) => {
   const [activeTab, setActiveTab] = useState<string>('featured');
   type DialogType = 'confirm' | 'success' | 'cancel-warning' | null;
   const [dialogState, setDialogState] = useState<DialogType>(null);
+  const [selectedGiftId, setSelectedGiftId] = useState<number | null>(null);
+  const [selectedQty, setSelectedQty] = useState<number>(1);
+  const [buyGift, { isLoading: isBuying }] = useBuyGiftMutation();
 
-  // API hook to fetch virtual gifts
-  const { data: giftsData, isLoading, error } = useGetVirtualGiftsQuery();
+  // Centralized handler to perform the gift purchase API call
+  const handleBuyGift = async () => {
+    try {
+      if (!selectedGiftId) return;
+      const res: any = await buyGift({ gift_id: selectedGiftId, quantity: selectedQty });
+      if (res?.error) {
+        setDialogState('cancel-warning');
+      } else {
+        setDialogState('success');
+      }
+    } catch (e) {
+      setDialogState('cancel-warning');
+    }
+  };
+
+  // API hooks to fetch gifts
+  const { data: giftsData, isLoading: isLoadingVirtual, error: errorVirtual, refetch: refetchVirtual } = useGetVirtualGiftsQuery();
+  const { data: myGiftsData, isLoading: isLoadingMy, error: errorMy, refetch: refetchMy } = useGetMyVirtualGiftsQuery();
 
   useEffect(() => {
     if (route?.params && route?.params?.type) {
@@ -58,6 +77,9 @@ const MyPurchase = ({ route }: { route: any }) => {
 
   // Dynamic data from API
   const gifts = giftsData?.data || [];
+  const myGifts = myGiftsData?.data || [];
+
+  console.log("gifts", gifts);
   
   // Debug: Log the API response to understand the structure
   console.log('Virtual Gifts API Response:', giftsData);
@@ -68,29 +90,33 @@ const MyPurchase = ({ route }: { route: any }) => {
     if (typeof image === 'string' && image.trim() !== '') {
       return { uri: image };
     }
+    if (image && typeof image === 'object' && typeof image.path === 'string' && image.path.trim() !== '') {
+      return { uri: image.path };
+    }
     return images.icons.coffee;
   };
   
   // Transform API data to match component structure
   const buy_data = gifts.map((gift: GiftItem, index: number) => ({
     id: gift.id || index + 1,
-    imageSource: getImageSource(gift.image),
+    imageSource: getImageSource((gift as any).image?.path ? (gift as any).image.path : (gift as any).image),
     title: gift.name || gift.title || 'Virtual Gift',
     description: gift.description || 'A wonderful virtual gift for your loved one.',
-    price: gift.price || gift.cost || 100,
+    price: gift?.coins,
     quantity: gift.quantity || 1,
     showBuyButton: true,
     showQuantityBox: false,
     showQuantityControls: true,
   }));
 
-  const my_data = gifts.map((gift: GiftItem, index: number) => ({
-    id: gift.id || index + 1,
-    imageSource: getImageSource(gift.image),
-    title: gift.name || gift.title || 'Virtual Gift',
-    description: gift.description || 'A wonderful virtual gift for your loved one.',
-    price: gift.price || gift.cost || 100,
-    quantity: gift.quantity || 1,
+  // Map "my virtual gifts" structure: each entry has { id, gift: { ... } }
+  const my_data = myGifts.map((entry: any, index: number) => ({
+    id: entry?.id || index + 1,
+    imageSource: getImageSource(entry?.gift?.image?.path ?? entry?.gift?.image),
+    title: entry?.gift?.title || 'Virtual Gift',
+    description: entry?.gift?.description || 'A wonderful virtual gift for your loved one.',
+    price: entry?.gift?.coins,
+    quantity: 1,
     showBuyButton: false,
     showQuantityBox: true,
     showQuantityControls: false,
@@ -152,18 +178,18 @@ const MyPurchase = ({ route }: { route: any }) => {
         </View>
       </View>
 
-      {isLoading ? (
+      {(activeTab === 'featured' ? isLoadingVirtual : isLoadingMy) ? (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', height: 400 }}>
           <ActivityIndicator size="large" color={colors.orange} />
           <Text style={{ marginTop: 10 }}>Loading gifts...</Text>
         </View>
-      ) : error ? (
+      ) : (activeTab === 'featured' ? errorVirtual : errorMy) ? (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', height: 400 }}>
           <Text style={{ color: 'red', textAlign: 'center' }}>
             Error loading gifts. Please try again.
           </Text>
         </View>
-      ) : gifts.length === 0 ? (
+      ) : (activeTab === 'featured' ? gifts.length === 0 : myGifts.length === 0) ? (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', height: 400 }}>
           <Text 
             family="PlusJakartaSans" 
@@ -183,6 +209,14 @@ const MyPurchase = ({ route }: { route: any }) => {
           keyExtractor={item => item.id.toString()}
           style={{ width: "100%" }}
           contentContainerStyle={{ paddingBottom: heightPixel(100) }}
+          refreshing={activeTab === 'featured' ? !!isLoadingVirtual : !!isLoadingMy}
+          onRefresh={() => {
+            if (activeTab === 'featured') {
+              refetchVirtual();
+            } else {
+              refetchMy();
+            }
+          }}
           renderItem={({ item }) => (
             <StickerCard
               imageSource={item.imageSource}
@@ -193,7 +227,7 @@ const MyPurchase = ({ route }: { route: any }) => {
               showBuyButton={item.showBuyButton}
               showQuantityBox={item.showQuantityBox}
               showQuantityControls={item.showQuantityControls}
-              onPress={() => setDialogState('confirm')}
+              onPress={(qty) => { setSelectedGiftId(item.id); setSelectedQty(qty || 1); setDialogState('confirm'); }}
             />
           )}
         />
@@ -208,8 +242,8 @@ const MyPurchase = ({ route }: { route: any }) => {
           button={[
             {
               text: 'Yes',
-              onPress: () => setDialogState('success'),
-              isLoading: false,
+              onPress: handleBuyGift,
+              isLoading: isBuying,
             },
             {
               text: 'No',
@@ -254,67 +288,7 @@ const MyPurchase = ({ route }: { route: any }) => {
         />
       )}
 
-      {dialogState === 'confirm' && (
-        <DialogBox
-          visible={true}
-          onClose={() => setDialogState(null)}
-          heading={`Buy ${selectedthing?.title ?? 'Item'}`}
-          subheading={`Are you sure you want to buy this ${selectedthing?.title?.toLowerCase() ?? 'item'
-            }?`}
-          status="warning"
-          button={[
-            {
-              text: 'Yes',
-              onPress: () => setDialogState('success'),
-              isLoading: false,
-            },
-            {
-              text: 'No',
-              onPress: () => setDialogState('cancel-warning'),
-              isLoading: false,
-            },
-          ]}
-        />
-      )}
-
-      {dialogState === 'success' && (
-        <DialogBox
-          visible={true}
-          onClose={() => setDialogState(null)}
-          heading="Successful"
-          subheading={`The ${selectedthing?.title?.toLowerCase() ?? 'gift'
-            } has been added to your list!`}
-          status="correct"
-          button={[
-            {
-              text: 'Ok',
-              onPress: () => setDialogState(null),
-              isLoading: false,
-            },
-          ]}
-        />
-      )}
-
-      {dialogState === 'cancel-warning' && (
-        <DialogBox
-          visible={true}
-          onClose={() => setDialogState(null)}
-          heading="Insufficient Coins"
-          subheading={`You don't have enough coins to buy this ${selectedthing?.title?.toLowerCase() ?? 'item'
-            }.`}
-          status="warning"
-          button={[
-            {
-              text: 'Okay',
-              onPress: () => {
-                setDialogState(null);
-                navigate('AppNavigation', { screen: 'UpgradeSubscription' });
-              },
-              isLoading: false,
-            },
-          ]}
-        />
-      )}
+      
     </AppWrapper>
   );
 };
