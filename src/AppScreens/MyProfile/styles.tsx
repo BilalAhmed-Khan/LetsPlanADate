@@ -244,4 +244,27 @@ export const styles = StyleSheet.create({
     flex: 1,
     lineHeight: heightPixel(16),
   },
+  sliderContainer: {
+    flex: 1,
+    marginLeft: widthPixel(10),
+    marginRight: widthPixel(30),
+    marginTop: heightPixel(10),
+    justifyContent: 'center',
+  },
+  slider: {
+    width: '100%',
+    height: heightPixel(40),
+  },
+  waveformContainer: {
+    flex: 1,
+    marginLeft: widthPixel(10),
+    marginRight: widthPixel(30),
+    marginTop: heightPixel(10),
+    height: heightPixel(54.98),
+    justifyContent: 'center',
+  },
+  waveform: {
+    width: '100%',
+    height: heightPixel(54.98),
+  },
 });

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { Image, TouchableOpacity, View, FlatList, ActivityIndicator } from 'react-native';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
@@ -14,6 +14,7 @@ import { navigate } from '../../Utils/navigation';
 import { useGetUserProfileQuery, useGetCoinsBalanceQuery } from '../../Redux/Apis/User';
 import { colors } from '../../Utils/color';
 import SafeImage from '../../Components/SafeImage';
+import TrackPlayer, { useProgress, usePlaybackState, Capability, State, Event } from 'react-native-track-player';
 
 const MyProfile = () => {
   const { data, isLoading, refetch } = useGetUserProfileQuery();
@@ -23,10 +24,150 @@ const MyProfile = () => {
   const profile = user?.profile ?? {};
   const preferences = user?.preferences ?? {};
 
+  // Audio player state
+  const [hasEnded, setHasEnded] = useState(false);
+  const [isAudioLoaded, setIsAudioLoaded] = useState(false);
+  const trackIdRef = useRef<string | null>(null);
+  const { position, duration } = useProgress();
+  const playbackState = usePlaybackState();
+
   const display = (value: any) => {
     if (Array.isArray(value)) return value.length ? value.join(', ') : 'N/A';
     return value === null || value === undefined ? 'N/A' : String(value);
   };
+
+  // Format time helper function
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
+  };
+
+  // Initialize TrackPlayer
+  useEffect(() => {
+    const setupPlayer = async () => {
+      try {
+        await TrackPlayer.setupPlayer();
+        await TrackPlayer.updateOptions({
+          capabilities: [Capability.Play, Capability.Pause, Capability.Stop],
+        });
+      } catch (error) {
+        console.error('Failed to setup TrackPlayer:', error);
+      }
+    };
+    setupPlayer();
+
+    // Listen for playback end
+    const playbackTrackChanged = TrackPlayer.addEventListener(
+      Event.PlaybackTrackChanged,
+      async (data) => {
+        if (data.nextTrack == null) {
+          // Playback ended
+          setHasEnded(true);
+        }
+      }
+    );
+
+    const playbackStateListener = TrackPlayer.addEventListener(
+      Event.PlaybackState,
+      ({ state: tpState }) => {
+        if (tpState === State.Ended) {
+          setHasEnded(true);
+        } else if (tpState === State.Playing) {
+          setHasEnded(false);
+        }
+      }
+    );
+
+    return () => {
+      playbackTrackChanged.remove();
+      playbackStateListener.remove();
+      TrackPlayer.reset().catch(() => {});
+    };
+  }, []);
+
+  // Reset audio state when user changes
+  useEffect(() => {
+    return () => {
+      // Reset when user changes
+      trackIdRef.current = null;
+      setIsAudioLoaded(false);
+      setHasEnded(false);
+    };
+  }, [user?.id]);
+
+  // Load audio track when user audio is available
+  useEffect(() => {
+    const loadAudioTrack = async () => {
+      if (!user?.audio?.path || trackIdRef.current) return;
+
+      try {
+        const audioUrl = user.audio.path;
+        const trackId = `profile-audio-${user.id}`;
+        
+        await TrackPlayer.reset();
+        await TrackPlayer.add({
+          id: trackId,
+          url: audioUrl,
+          title: 'Profile Audio',
+          artist: user.full_name || 'User',
+        });
+
+        trackIdRef.current = trackId;
+        setIsAudioLoaded(true);
+      } catch (error) {
+        console.error('Failed to load audio track:', error);
+      }
+    };
+
+    loadAudioTrack();
+  }, [user?.audio?.path, user?.id]);
+
+  // Handle play/pause using TrackPlayer
+  const handlePlayPause = useCallback(async () => {
+    if (!user?.audio?.path) return;
+
+    try {
+      if (!isAudioLoaded || !trackIdRef.current) {
+        // Load track first
+        const audioUrl = user.audio.path;
+        const trackId = `profile-audio-${user.id}`;
+        
+        await TrackPlayer.reset();
+        await TrackPlayer.add({
+          id: trackId,
+          url: audioUrl,
+          title: 'Profile Audio',
+          artist: user.full_name || 'User',
+        });
+
+        trackIdRef.current = trackId;
+        setIsAudioLoaded(true);
+        setHasEnded(false);
+        await TrackPlayer.play();
+      } else {
+        // Check if audio has ended - if so, restart from beginning
+        if (hasEnded || (duration > 0 && position >= duration - 0.5)) {
+          await TrackPlayer.seekTo(0);
+          setHasEnded(false);
+          await TrackPlayer.play();
+        } else {
+          // Toggle play/pause
+          const state = await TrackPlayer.getState();
+          if (state === State.Playing) {
+            await TrackPlayer.pause();
+          } else {
+            await TrackPlayer.play();
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Failed to play/pause audio:', error);
+    }
+  }, [user?.audio?.path, user?.id, isAudioLoaded, hasEnded, position, duration]);
+
+  // Check if audio is currently playing
+  const isPlaying = playbackState.state === State.Playing;
 
   // Helper to safely normalize image sources
   const normalizeImageSource = (img: any) => {
@@ -222,7 +363,7 @@ const MyProfile = () => {
                   ...(profile?.social_and_community_hobbies || []),
                 ].map((hobby, index) => (
                   <View key={index} style={styles.hobbyItem}>
-                    <Text style={styles.bulletPoint}>?</Text>
+                    <Text style={styles.bulletPoint}>*</Text>
                     <Text family="PlusJakartaSans" style={styles.hobbyText}>
                       {hobby}
                     </Text>
@@ -268,19 +409,22 @@ const MyProfile = () => {
           <Row>
             <View style={styles.buttoncontainer2}>
               <View style={styles.audioWrapper}>
-                <TouchableOpacity>
+                <TouchableOpacity onPress={handlePlayPause} disabled={!user?.audio?.path}>
                   <View style={styles.circle}>
-                    <Image source={images.icons.play} style={styles.play} />
+                    <Image 
+                      source={isPlaying ? images.icons.pause : images.icons.play} 
+                      style={styles.play} 
+                    />
                   </View>
                 </TouchableOpacity>
                 <Image source={images.icons.sound} style={styles.sound} />
               </View>
               <View style={styles.timestampRow}>
                 <Text size={12} family="JosefinSans" weight="semibold">
-                  00:09
+                  {user?.audio?.path ? formatTime(position || 0) : '00:00'}
                 </Text>
                 <Text size={12} family="JosefinSans" weight="semibold">
-                  00:30
+                  {user?.audio?.path ? formatTime(duration || 0) : '00:00'}
                 </Text>
               </View>
             </View>
