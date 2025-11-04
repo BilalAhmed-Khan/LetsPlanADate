@@ -16,6 +16,7 @@ import { colors } from '../../Utils/color';
 import SafeImage from '../../Components/SafeImage';
 import TrackPlayer, { useProgress, usePlaybackState, Capability, State, Event } from 'react-native-track-player';
 import WaveformVisualizer from '../../Components/WaveformVisualizer';
+import VideoPlayerModal from '../../Components/Popups/VideoPlayerModal';
 
 const MyProfile = () => {
   const { data, isLoading, refetch } = useGetUserProfileQuery();
@@ -31,6 +32,10 @@ const MyProfile = () => {
   const trackIdRef = useRef<string | null>(null);
   const { position, duration } = useProgress();
   const playbackState = usePlaybackState();
+
+  // Video player state
+  const [selectedVideoUri, setSelectedVideoUri] = useState<string | null>(null);
+  const [isVideoModalVisible, setIsVideoModalVisible] = useState(false);
 
   const display = (value: any) => {
     if (Array.isArray(value)) return value.length ? value.join(', ') : 'N/A';
@@ -195,9 +200,24 @@ const MyProfile = () => {
     ? user.images.map((img: any) => normalizeImageSource(img))
     : [images.icons.man2, images.icons.man2, images.icons.man2];
 
+  // Extract video thumbnails and paths
   const videoThumbnails = (user?.videos && user.videos.length > 0)
     ? user.videos.map((v: any) => normalizeImageSource(v))
     : [images.icons.man2, images.icons.man2, images.icons.man2];
+
+  // Handle video play
+  const handleVideoPlay = useCallback((index: number) => {
+    if (user?.videos && user.videos[index]?.path) {
+      const videoPath = user.videos[index].path;
+      setSelectedVideoUri(videoPath);
+      setIsVideoModalVisible(true);
+    }
+  }, [user?.videos]);
+
+  const handleCloseVideoModal = useCallback(() => {
+    setIsVideoModalVisible(false);
+    setSelectedVideoUri(null);
+  }, []);
 
   const profileQuestions = [
     { id: '1', title: 'Do you drink?', answer: profile?.do_you_drink ?? 'N/A' },
@@ -407,7 +427,7 @@ const MyProfile = () => {
         <VideoGallery
           title="Videos"
           source={videoThumbnails}
-          onPlayPress={index => console.log('Play video at index:', index)}
+          onPlayPress={handleVideoPlay}
         />
         <View style={{ paddingHorizontal: '5%' }}>
           <Text size={14} family="PlusJakartaSans" style={styles.label2}>
@@ -469,6 +489,12 @@ const MyProfile = () => {
           </Row>
         </View>
       </View>
+
+      <VideoPlayerModal
+        visible={isVideoModalVisible}
+        videoUri={selectedVideoUri}
+        onClose={handleCloseVideoModal}
+      />
     </AppWrapper>
   );
 };
