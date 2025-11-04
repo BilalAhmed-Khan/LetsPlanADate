@@ -134,7 +134,7 @@ const AddVideos = () => {
         onPress={handleNext}
         isLoading={isLoading}
         style={{ marginTop: '10%' }}
-        disabled={getSelectedCount() === 0}
+        // disabled={getSelectedCount() === 0}
       />
     </AppWrapper>
   );

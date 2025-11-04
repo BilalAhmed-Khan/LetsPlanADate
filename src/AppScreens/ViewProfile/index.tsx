@@ -1,4 +1,5 @@
 import { FlatList, Image, TouchableOpacity, View, ActivityIndicator, Modal } from 'react-native';
+import SafeImage from '../../Components/SafeImage';
 import { images } from '../../Assets/Images';
 import Header from '../../Components/Header';
 import ImageGallery from '../../Components/ImageGallery';
@@ -110,7 +111,21 @@ const ViewProfile = ({ route }: { route: any }) => {
   const userAbout = userProfile?.about || 'No description available';
   const userAboutMatch = userProfile?.about_match || 'No match description available';
   const isVerified = userProfile?.email_verified_at ? true : false;
-  const userImages = userProfile?.images || [];
+  
+  // Process images array - extract path property and convert to { uri: string } format
+  const rawImages = userProfile?.images || [];
+  const userImages = Array.isArray(rawImages) 
+    ? rawImages.map((img: any) => {
+        if (img && typeof img === 'object') {
+          const imagePath = img.path || img.url;
+          if (imagePath && typeof imagePath === 'string' && imagePath.trim() !== '') {
+            return { uri: imagePath.trim() };
+          }
+        }
+        return null;
+      }).filter((img: any) => img !== null)
+    : [];
+  
   const userVideos = userProfile?.videos || [];
   const userAudio = userProfile?.audio;
   // Dynamic profile questions based on API data
@@ -269,9 +284,9 @@ const ViewProfile = ({ route }: { route: any }) => {
   return (
     <AppWrapper scroll>
       <View style={styles.container}>
-        {userProfile?.image ? (
-          <Image 
-            source={{ uri: userProfile.image }} 
+        {profileImageSource ? (
+          <SafeImage 
+            source={profileImageSource} 
             style={styles.dummy} 
           />
         ) : (

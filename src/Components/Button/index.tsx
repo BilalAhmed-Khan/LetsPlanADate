@@ -26,9 +26,11 @@ const Button: FC<IButton> = ({
   size = 16,
   textStyle,
 }) => {
+  const isDisabled = isLoading || disabled;
+  
   return (
     <TouchableOpacity
-      disabled={isLoading || disabled}
+      disabled={isDisabled}
       onPress={onPress}
       style={[
         styles.btnStyle,
@@ -37,6 +39,7 @@ const Button: FC<IButton> = ({
           borderWidth: 1,
           borderColor: colors.orange,
         },
+        isDisabled && { opacity: 0.5 },
         style,
       ]}>
       {isLoading ? (

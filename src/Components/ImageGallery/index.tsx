@@ -1,13 +1,6 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  Image,
-  FlatList,
-  StyleSheet,
-  TouchableOpacity,
-  ImageSourcePropType,
-} from 'react-native';
+import { View, Text, FlatList, StyleSheet, TouchableOpacity, ImageSourcePropType } from 'react-native';
+import SafeImage from '../SafeImage';
 import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 import Row from '../Row';
 import { images } from '../../Assets/Images';
@@ -44,11 +37,53 @@ const ImageGallery = ({
         keyExtractor={(item, index) => index.toString()}
         contentContainerStyle={styles.imageList}
         showsHorizontalScrollIndicator={false}
-        renderItem={({ item, index }) => (
-          <View style={styles.imageWrapper}>
-            <TouchableOpacity>
-              <Image source={item} style={styles.image} />
-            </TouchableOpacity>
+        renderItem={({ item, index }) => {
+          // Ensure item is properly formatted for Image component
+          let imageSource: any = images.icons.man2; // Default fallback
+          
+          try {
+            if (typeof item === 'number') {
+              // Local image reference
+              imageSource = item;
+            } else if (typeof item === 'string') {
+              const itemStr = String(item);
+              const trimmed = itemStr.trim();
+              if (trimmed !== '') {
+                // String URL
+                imageSource = { uri: trimmed };
+              }
+            } else if (item && typeof item === 'object' && !Array.isArray(item)) {
+              // Check if it's { uri: string } format
+              const itemAny = item as any;
+              if (itemAny.uri !== undefined && itemAny.uri !== null) {
+                const uriValue = itemAny.uri;
+                if (typeof uriValue === 'string') {
+                  const trimmed = uriValue.trim();
+                  if (trimmed !== '') {
+                    imageSource = { uri: trimmed };
+                  }
+                }
+              } else {
+                // Try to extract path or url from raw API object
+                const imagePath = itemAny.path || itemAny.url;
+                if (imagePath && typeof imagePath === 'string') {
+                  const trimmed = imagePath.trim();
+                  if (trimmed !== '') {
+                    imageSource = { uri: trimmed };
+                  }
+                }
+              }
+            }
+          } catch (error) {
+            console.warn('Error processing image in ImageGallery:', error);
+            imageSource = images.icons.man2;
+          }
+          
+          return (
+            <View style={styles.imageWrapper}>
+              <TouchableOpacity>
+                <SafeImage source={imageSource} style={styles.image} />
+              </TouchableOpacity>
             {showDeleteIcon && (
               <TouchableOpacity
                 style={styles.deleteIconWrapper}
@@ -57,7 +92,8 @@ const ImageGallery = ({
               </TouchableOpacity>
             )}
           </View>
-        )}
+          );
+        }}
       />
     </View>
   );

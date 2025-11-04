@@ -13,6 +13,7 @@ import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 import { navigate } from '../../Utils/navigation';
 import { useGetUserProfileQuery, useGetCoinsBalanceQuery } from '../../Redux/Apis/User';
 import { colors } from '../../Utils/color';
+import SafeImage from '../../Components/SafeImage';
 
 const MyProfile = () => {
   const { data, isLoading, refetch } = useGetUserProfileQuery();
@@ -27,12 +28,27 @@ const MyProfile = () => {
     return value === null || value === undefined ? 'N/A' : String(value);
   };
 
+  // Helper to safely normalize image sources
+  const normalizeImageSource = (img: any) => {
+    if (!img) return images.icons.man2;
+    if (typeof img === 'string' && img.trim() !== '') {
+      return { uri: img.trim() };
+    }
+    if (typeof img === 'object') {
+      const path = img?.path || img?.url || img?.thumbnail;
+      if (path && typeof path === 'string' && path.trim() !== '') {
+        return { uri: path.trim() };
+      }
+    }
+    return images.icons.man2;
+  };
+
   const image = (user?.images && user.images.length > 0)
-    ? user.images.map((img: any) => ({ uri: img?.url || img }))
+    ? user.images.map((img: any) => normalizeImageSource(img))
     : [images.icons.man2, images.icons.man2, images.icons.man2];
 
   const videoThumbnails = (user?.videos && user.videos.length > 0)
-    ? user.videos.map((v: any) => ({ uri: v?.thumbnail || v }))
+    ? user.videos.map((v: any) => normalizeImageSource(v))
     : [images.icons.man2, images.icons.man2, images.icons.man2];
 
   const profileQuestions = [
@@ -66,9 +82,11 @@ const MyProfile = () => {
         <Text family="PlusJakartaSans" style={styles.sectionHeader}>
           {item.title}
         </Text>
-        <TouchableOpacity>
-          <Image source={item.image} style={styles.flagIcon} />
-        </TouchableOpacity>
+        {item.image && (
+          <TouchableOpacity>
+            <SafeImage source={item.image} style={styles.flagIcon} />
+          </TouchableOpacity>
+        )}
       </Row>
       <Text family="PlusJakartaSans" style={styles.question}>
         {display(item.answer)}
@@ -104,7 +122,31 @@ const MyProfile = () => {
         refetch();
         refetchCoins();
       }}>
-      <Image source={images.icons.man} style={styles.image} />
+      {(() => {
+        // Determine dynamic profile image with safe fallbacks
+        let profileImageSource: any = images.icons.man;
+        try {
+          if (user?.image) {
+            if (typeof user.image === 'string' && user.image.trim() !== '') {
+              profileImageSource = { uri: user.image.trim() };
+            } else if (typeof user.image === 'object') {
+              const path = user.image?.path || user.image?.url;
+              if (path && typeof path === 'string' && path.trim() !== '') {
+                profileImageSource = { uri: path.trim() };
+              }
+            }
+          } else if (Array.isArray(user?.images) && user!.images.length > 0) {
+            const first = user!.images[0];
+            const normalized = normalizeImageSource(first);
+            if (normalized && normalized !== images.icons.man2) {
+              profileImageSource = normalized;
+            }
+          }
+        } catch (e) {
+          // keep default icon on any error
+        }
+        return <SafeImage source={profileImageSource} style={styles.image} />;
+      })()}
       <Text
         size={14}
         family="JosefinSans"
@@ -180,7 +222,7 @@ const MyProfile = () => {
                   ...(profile?.social_and_community_hobbies || []),
                 ].map((hobby, index) => (
                   <View key={index} style={styles.hobbyItem}>
-                    <Text style={styles.bulletPoint}>•</Text>
+                    <Text style={styles.bulletPoint}>?</Text>
                     <Text family="PlusJakartaSans" style={styles.hobbyText}>
                       {hobby}
                     </Text>

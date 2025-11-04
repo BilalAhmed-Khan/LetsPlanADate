@@ -11,6 +11,7 @@ import {
 import { heightPixel, vh, vw, widthPixel } from '../../Utils/helpers';
 import Row from '../Row';
 import { images } from '../../Assets/Images';
+import SafeImage from '../SafeImage';
 
 interface VideoGalleryProps {
   title: string;

@@ -124,6 +124,8 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
 
   const currentProfile = profiles[currentProfileIndex]
 
+  
+
   return (
     <>
       <AppWrapper scroll>

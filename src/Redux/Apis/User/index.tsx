@@ -154,9 +154,19 @@ export const userApi = createApi({
             query: () => 'user/gifts/virtual',
         }),
 
+        // Greeting cards endpoint
+        getGreetingCards: builder.query<any, void>({
+            query: () => 'user/gifts/greeting-card',
+        }),
+
         // My purchased virtual gifts endpoint
         getMyVirtualGifts: builder.query<any, void>({
             query: () => 'user/gifts/my-virtual',
+        }),
+
+        // My purchased greeting cards endpoint
+        getMyGreetingCards: builder.query<any, void>({
+            query: () => 'user/gifts/my-greeting-card',
         }),
 
         // Coin packages
@@ -207,7 +217,9 @@ export const {
     useGetUserProfileByIdQuery,
     useGetRemindersQuery,
     useGetVirtualGiftsQuery,
+    useGetGreetingCardsQuery,
     useGetMyVirtualGiftsQuery,
+    useGetMyGreetingCardsQuery,
     useGetCoinPackagesQuery,
     useGetCoinsBalanceQuery,
 

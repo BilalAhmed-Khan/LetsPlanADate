@@ -57,13 +57,85 @@ const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh }: 
   const profileName = profile?.full_name || profile?.username || 'Alfonso Gouse';
   const profileAge = profile?.date_of_birth ? calculateAge(profile.date_of_birth) : 23;
   const profileLocation = profile?.country_code ? `${profile.country_code} (16.8 km away)` : 'California (16.8 km away)';
-  const hasProfileImage = profile?.image && profile.image.trim() !== '';
-  const profileImages = hasProfileImage ? [profile.image] : [];
   const isVerified = profile?.email_verified_at ? true : false;
   
+  // Process profile images - profile.image FIRST, then profile.images array
+  const profileImagesList: Array<string | { uri: string } | number> = [];
+
+  // STEP 1: Add main profile image FIRST if it exists (string URL)
+  if (profile?.image && typeof profile.image === 'string' && profile.image.trim() !== '') {
+    profileImagesList.push(profile.image); // Add as string, will be converted to { uri: string } in renderItem
+  }
+
+  // STEP 2: Process images array from API and add all items
+  const profileImagesArray = (profile as any)?.images || [];
+  if (Array.isArray(profileImagesArray) && profileImagesArray.length > 0) {
+    profileImagesArray.forEach((imgObj: any) => {
+      if (imgObj && typeof imgObj === 'object' && !Array.isArray(imgObj)) {
+        // Extract path property (primary) or url property (fallback)
+        let imagePath: any = null;
+        
+        // Try path first
+        if (imgObj.path !== undefined && imgObj.path !== null) {
+          imagePath = imgObj.path;
+        }
+        // Fallback to url
+        else if (imgObj.url !== undefined && imgObj.url !== null) {
+          imagePath = imgObj.url;
+        }
+        
+        // CRITICAL: Ensure imagePath is a STRING, not an object
+        if (imagePath !== null && imagePath !== undefined) {
+          // Convert to string if it's not already
+          const uriString = typeof imagePath === 'string' 
+            ? imagePath.trim() 
+            : (typeof imagePath === 'number' 
+              ? String(imagePath) 
+              : null);
+          
+          // Only add if we have a valid non-empty string
+          if (uriString && uriString !== '' && uriString !== 'null' && uriString !== 'undefined') {
+            profileImagesList.push({ uri: uriString });
+          }
+        }
+      }
+    });
+  }
+
   // Default images if none provided (only for non-profile cards)
   const defaultImages = [images.icons.dummy, images.icons.dummy, images.icons.dummy];
-  const imageList = profile ? profileImages : (cardImages || defaultImages);
+  
+  // Use processed images or fallback to defaults
+  let rawImageList = profile 
+    ? (profileImagesList.length > 0 ? profileImagesList : defaultImages)
+    : (cardImages || defaultImages);
+  
+  // FINAL SAFETY: Normalize the entire imageList to ensure NO raw objects
+  const imageList = rawImageList.map((item: any) => {
+    // If it's a number (local image), return as-is
+    if (typeof item === 'number') {
+      return item;
+    }
+    
+    // If it's a string, return as-is (will be converted in renderItem)
+    if (typeof item === 'string' && item.trim() !== '') {
+      return item;
+    }
+    
+    // If it's an object with uri property
+    if (item && typeof item === 'object' && !Array.isArray(item)) {
+      if (item.uri !== undefined && item.uri !== null) {
+        const uriValue = item.uri;
+        // Ensure uri is a string
+        if (typeof uriValue === 'string' && uriValue.trim() !== '') {
+          return { uri: uriValue.trim() };
+        }
+      }
+    }
+    
+    // Fallback to default for any invalid item
+    return images.icons.dummy;
+  });
   
   const handleDialog = () => {
     setDialogVisible(true);
@@ -115,6 +187,8 @@ const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh }: 
     }
   };
 
+  
+
   const onScroll = (event: any) => {
     const slideSize = event.nativeEvent.layoutMeasurement.height;
     const index = event.nativeEvent.contentOffset.y / slideSize;
@@ -140,17 +214,64 @@ const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh }: 
             onScroll={onScroll}
             scrollEventThrottle={16}
             keyExtractor={(item, index) => index.toString()}
-            renderItem={({ item }) => (
-              <ImageBackground
-                source={typeof item === 'string' ? { uri: item } : item}
-                style={{
-                  width: widthPixel(375), // Full width of the card
-                  height: heightPixel(381), // Full height of the container
-                  borderRadius: heightPixel(20),
-                }}
-                imageStyle={{
-                  borderRadius: heightPixel(20),
-                }}>
+            renderItem={({ item }) => {
+              let imageSource: any = images.icons.dummy; // Default fallback
+              
+              try {
+                if (typeof item === 'string' && item.trim() !== '') {
+                  // String URL - convert to { uri: string }
+                  imageSource = { uri: item.trim() };
+                } else if (typeof item === 'number') {
+                  // Local image reference (from require())
+                  imageSource = item;
+                } else if (item && typeof item === 'object' && !Array.isArray(item)) {
+                  // Check if it's already formatted { uri: string }
+                  if (item.uri !== undefined && item.uri !== null) {
+                    // CRITICAL: Ensure uri is a STRING, not an object
+                    const uriValue = item.uri;
+                    if (typeof uriValue === 'string' && uriValue.trim() !== '') {
+                      imageSource = { uri: uriValue.trim() };
+                    } else {
+                      // uri is not a string, use default
+                      imageSource = images.icons.dummy;
+                    }
+                  } else {
+                    // Object but no uri property, use default
+                    imageSource = images.icons.dummy;
+                  }
+                } else {
+                  // Invalid type, use default
+                  imageSource = images.icons.dummy;
+                }
+              } catch (error) {
+                // If anything fails, use default
+                console.warn('Error processing image source:', error);
+                imageSource = images.icons.dummy;
+              }
+              
+              // FINAL VALIDATION: Ensure imageSource is safe
+              if (imageSource !== null && imageSource !== undefined) {
+                // If it's an object with uri, ensure uri is a string
+                if (typeof imageSource === 'object' && imageSource.uri) {
+                  if (typeof imageSource.uri !== 'string') {
+                    imageSource = images.icons.dummy;
+                  }
+                }
+              } else {
+                imageSource = images.icons.dummy;
+              }
+              
+              return (
+                <ImageBackground
+                  source={imageSource}
+                  style={{
+                    width: widthPixel(375), // Full width of the card
+                    height: heightPixel(381), // Full height of the container
+                    borderRadius: heightPixel(20),
+                  }}
+                  imageStyle={{
+                    borderRadius: heightPixel(20),
+                  }}>
                 <LinearGradient
                   colors={['rgba(255,255,255,0.1)', 'rgba(0,0,0,0.75)']}
                   style={{
@@ -260,7 +381,8 @@ const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh }: 
                   </View>
                 </LinearGradient>
               </ImageBackground>
-            )}
+              );
+            }}
           />
         ) : (
           // No image available - show text overlay

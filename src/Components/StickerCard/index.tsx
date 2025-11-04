@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { View, Image, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity, Image } from 'react-native';
 import { images } from '../../Assets/Images';
 import Text from '../Text';
 import styles from './styles';
 import Row from '../Row';
 import { widthPixel } from '../../Utils/helpers';
+import SafeImage from '../SafeImage';
 
 interface StickerCardProps {
   imageSource: any;
@@ -46,7 +47,7 @@ const StickerCard: React.FC<StickerCardProps> = ({
       activeOpacity={1}
       style={styles.container}>
       <View style={{ flex: 0.35 }}>
-        <Image source={imageSource} style={styles.stickerImage} />
+        <SafeImage source={imageSource} style={styles.stickerImage} />
       </View>
       <View style={{ flex: 0.65, justifyContent: "space-evenly", height: "100%" }}>
         <Text size={16} weight='semibold'>{title}</Text>
