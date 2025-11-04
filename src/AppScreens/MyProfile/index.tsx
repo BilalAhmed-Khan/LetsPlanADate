@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { Image, TouchableOpacity, View, FlatList, ActivityIndicator } from 'react-native';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
@@ -15,6 +15,7 @@ import { useGetUserProfileQuery, useGetCoinsBalanceQuery } from '../../Redux/Api
 import { colors } from '../../Utils/color';
 import SafeImage from '../../Components/SafeImage';
 import TrackPlayer, { useProgress, usePlaybackState, Capability, State, Event } from 'react-native-track-player';
+import WaveformVisualizer from '../../Components/WaveformVisualizer';
 
 const MyProfile = () => {
   const { data, isLoading, refetch } = useGetUserProfileQuery();
@@ -168,6 +169,12 @@ const MyProfile = () => {
 
   // Check if audio is currently playing
   const isPlaying = playbackState.state === State.Playing;
+
+  // Calculate progress percentage (0-1)
+  const progress = useMemo(() => {
+    if (!duration || duration === 0) return 0;
+    return Math.min(position / duration, 1);
+  }, [position, duration]);
 
   // Helper to safely normalize image sources
   const normalizeImageSource = (img: any) => {
@@ -417,7 +424,15 @@ const MyProfile = () => {
                     />
                   </View>
                 </TouchableOpacity>
-                <Image source={images.icons.sound} style={styles.sound} />
+                {user?.audio?.path ? (
+                  <WaveformVisualizer
+                    progress={progress}
+                    isPlaying={isPlaying}
+                    style={styles.waveformVisualizer}
+                  />
+                ) : (
+                  <Image source={images.icons.sound} style={styles.sound} />
+                )}
               </View>
               <View style={styles.timestampRow}>
                 <Text size={12} family="JosefinSans" weight="semibold">

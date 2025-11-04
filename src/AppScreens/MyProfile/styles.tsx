@@ -267,4 +267,8 @@ export const styles = StyleSheet.create({
     width: '100%',
     height: heightPixel(54.98),
   },
+  waveformVisualizer: {
+    marginTop: heightPixel(10),
+    marginRight: widthPixel(30),
+  },
 });
