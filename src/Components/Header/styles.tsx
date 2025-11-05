@@ -7,6 +7,15 @@ export const styles = StyleSheet.create({
     textAlign: 'left',
     alignSelf: 'flex-start',
     color: '#333333',
+    marginLeft: widthPixel(-20),
+  },
+  verifyIcon: {
+    width: widthPixel(40),
+    height: widthPixel(40),
+    resizeMode: 'contain',
+    marginLeft: 0,
+    alignSelf: 'flex-start',
+    marginRight: widthPixel(70),
   },
   subheading: {
     textAlign: 'left',

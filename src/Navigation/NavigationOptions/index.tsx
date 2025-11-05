@@ -122,11 +122,11 @@ const routes = [
     title: 'Change Password',
     back: true,
   },
-  // {
-  //   route_name: 'VerifyourProfile',
-  //   title: 'Verify Profile',
-  //   back: true,
-  // },
+  {
+    route_name: 'VerifyourProfile',
+    title: 'Verify Profile',
+    back: true,
+  },
   {
     route_name: 'HideProfile',
     title: 'Hide Profile',

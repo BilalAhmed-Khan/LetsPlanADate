@@ -7,6 +7,9 @@ import { heightPixel, widthPixel } from '../../Utils/helpers';
 import Button from '../../Components/Button';
 import React, { useState } from 'react';
 import { VerifyModal } from '../../Components/Popups/VerifyModal';
+import { images } from '../../Assets/Images';
+import SafeImage from '../../Components/SafeImage';
+import { goBack } from '../../Utils/navigation';
 
 const VerifyYourProfile = () => {
   const [modalVisible, setModalVisible] = useState(false);
@@ -17,6 +20,8 @@ const VerifyYourProfile = () => {
           heading="Verify Your Profile"
           headingSize={20}
           weight="semibold"
+          backIcon={true}
+          goBack={goBack}
         />
       </View>
       <View style={styles.container}>

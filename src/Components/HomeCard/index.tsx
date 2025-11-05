@@ -433,12 +433,15 @@ const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh }: 
                 <TouchableOpacity
                   onPress={() => {
                     console.log('Person icon pressed - navigating to ViewProfileStack');
-                    navigate('ViewProfileStack', { 
-                      screen: 'ViewProfile', 
-                      params: { 
-                        userId: profile?.id,
-                        onRefresh: onRefresh
-                      } 
+                    navigate('AppNavigation', {
+                      screen: 'ViewProfileStack',
+                      params: {
+                        screen: 'ViewProfile',
+                        params: {
+                          userId: profile?.id,
+                          onRefresh: onRefresh,
+                        },
+                      },
                     });
                   }}
                   style={{

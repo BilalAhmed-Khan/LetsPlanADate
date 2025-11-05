@@ -1,10 +1,12 @@
-import { Image, View } from 'react-native';
+import { Image, TouchableOpacity, View } from 'react-native';
 import Row from '../Row';
 import Text from '../Text';
 import { styles } from './styles';
 import React from 'react';
 import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 import { images } from '../../Assets/Images';
+import SafeImage from '../SafeImage';
+import { goBack as navigationGoBack } from '../../Utils/navigation';
 
 interface HeaderProps {
   heading: string;
@@ -15,6 +17,8 @@ interface HeaderProps {
   weight?: 'regular' | 'medium' | 'semibold' | 'bold';
   family?: 'JosefinSans' | 'PlusJakartaSans';
   substyle?: React.CSSProperties | object;
+  backIcon?: boolean;
+  goBack?: () => void | undefined;
 }
 
 const Header = ({
@@ -26,11 +30,18 @@ const Header = ({
   weight = 'regular',
   substyle,
   subheadingSize = 16,
+  backIcon = false,
+  goBack,
 }: HeaderProps) => {
   return (
     <>
       <View style={{ width: '100%' }}>
-        <Row align="flex-start">
+        <Row align="flex-start" style={backIcon ? { marginLeft: '-15%', width: '120%' } : undefined}>
+          {backIcon ? (
+            <TouchableOpacity onPress={() => (goBack || navigationGoBack)()}>
+              <SafeImage source={images.icons.back} style={styles.verifyIcon} />
+            </TouchableOpacity>
+          ) : null}
           <Text
             size={headingSize}
             weight={weight}

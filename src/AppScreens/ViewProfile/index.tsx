@@ -114,20 +114,29 @@ const ViewProfile = ({ route }: { route: any }) => {
   
   // Process images array - extract path property and convert to { uri: string } format
   const rawImages = userProfile?.images || [];
-  const userImages = Array.isArray(rawImages) 
-    ? rawImages.map((img: any) => {
-        if (img && typeof img === 'object') {
-          const imagePath = img.path || img.url;
-          if (imagePath && typeof imagePath === 'string' && imagePath.trim() !== '') {
-            return { uri: imagePath.trim() };
+  const userImages = Array.isArray(rawImages)
+    ? rawImages
+        .map((img: any) => {
+          if (img && typeof img === 'object') {
+            const imagePath = img.path || img.url;
+            if (imagePath && typeof imagePath === 'string' && imagePath.trim() !== '') {
+              return { uri: imagePath.trim() };
+            }
           }
-        }
-        return null;
-      }).filter((img: any) => img !== null)
+          return null;
+        })
+        .filter((img: any) => img !== null)
     : [];
+
+  // If array is empty, fall back to top-level image field returned by API
+  if (userImages.length === 0 && userProfile?.image && typeof userProfile.image === 'string') {
+    userImages.push({ uri: userProfile.image });
+  }
   
   const userVideos = userProfile?.videos || [];
   const userAudio = userProfile?.audio;
+  // Pick a primary image for the profile header (first available image)
+  const profileImageSource = userImages.length > 0 ? userImages[0] : null;
   // Dynamic profile questions based on API data
   const profileQuestions = [
     {
