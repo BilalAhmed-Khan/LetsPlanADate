@@ -227,6 +227,7 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
           body: JSON.stringify({
             plan_slug: planSlug || getPlanSlug(planName || ''),
             plan_id: planId,
+            payment_intent_id: paymentIntentId,
           }),
         });
 
