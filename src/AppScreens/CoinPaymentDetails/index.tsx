@@ -124,10 +124,20 @@ const CoinPaymentDetails = ({ route }: { route: any }) => {
             visible={dialogVisible}
             onClose={() => {
               setDialogVisible(false);
+              // Navigate to MyProfile within BottomNavigation without resetting
+              // Using nested navigation to ensure correct tab is targeted
               resetWithRoutes([
                 { name: 'DrawerNavigation' },
-                { name: 'BottomNavigation', params: { screen: 'HomeStack' } },
+                { name: 'BottomNavigation' },
               ], 1);
+              // Then navigate to Profile tab
+              // Prefer direct navigate to avoid reset issues in development
+              // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+              // @ts-ignore
+              require('../../Utils/navigation').navigate('DrawerNavigation', {
+                screen: 'BottomNavigation',
+                params: { screen: 'ProfileStack' },
+              });
             }}
             heading="Successful"
             subheading="Payment successfully made!"
@@ -137,10 +147,17 @@ const CoinPaymentDetails = ({ route }: { route: any }) => {
                 text: 'Ok',
                 onPress: () => {
                   setDialogVisible(false);
+                  // Navigate to MyProfile within BottomNavigation without resetting
                   resetWithRoutes([
                     { name: 'DrawerNavigation' },
-                    { name: 'BottomNavigation', params: { screen: 'HomeStack' } },
+                    { name: 'BottomNavigation' },
                   ], 1);
+                  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+                  // @ts-ignore
+                  require('../../Utils/navigation').navigate('DrawerNavigation', {
+                    screen: 'BottomNavigation',
+                    params: { screen: 'ProfileStack' },
+                  });
                 },
               },
             ]}
