@@ -1,18 +1,29 @@
-import { FlatList, Image, TextInput, TouchableOpacity, View, ActivityIndicator } from 'react-native';
+import {
+  FlatList,
+  Image,
+  TextInput,
+  TouchableOpacity,
+  View,
+  ActivityIndicator,
+} from 'react-native';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import Dropdown from '../../Components/DropDown';
-import { heightPixel, widthPixel } from '../../Utils/helpers';
-import { useEffect, useState } from 'react';
+import {heightPixel, widthPixel} from '../../Utils/helpers';
+import {useEffect, useState} from 'react';
 import TabButtons from '../../Components/FeatureButton';
-import { images } from '../../Assets/Images';
+import {images} from '../../Assets/Images';
 import styles from './styles';
 import StickerCard from '../../Components/StickerCard';
-import { DialogBox } from '../../Components/Popups/DialogBox';
-import { navigate } from '../../Utils/navigation';
-import { useGetVirtualGiftsQuery, useGetMyVirtualGiftsQuery, useBuyGiftMutation } from '../../Redux/Apis/User';
+import {DialogBox} from '../../Components/Popups/DialogBox';
+import {navigate} from '../../Utils/navigation';
+import {
+  useGetVirtualGiftsQuery,
+  useGetMyVirtualGiftsQuery,
+  useBuyGiftMutation,
+} from '../../Redux/Apis/User';
 import Text from '../../Components/Text';
-import { colors } from '../../Utils/color';
+import {colors} from '../../Utils/color';
 
 interface DropdownItem {
   id: string | number;
@@ -28,29 +39,34 @@ interface GiftItem {
   coins?: number;
   cost?: number;
   quantity?: number;
-  image?: string | { path?: string };
+  image?: string | {path?: string};
 }
 
 const Items: DropdownItem[] = [
-  { id: 1, title: 'Stickers', style: {} },
-  { id: 2, title: 'Greeting Card', style: {} },
-  { id: 3, title: 'Perfumes', style: {} },
+  {id: 1, title: 'Stickers', style: {}},
+  {id: 2, title: 'Greeting Card', style: {}},
+  {id: 3, title: 'Perfumes', style: {}},
 ];
 
-const MyPurchase = ({ route }: { route: any }) => {
-  const [selectedthing, setselectedthing] = useState<DropdownItem | null>(Items[0]);
+const MyPurchase = ({route}: {route: any}) => {
+  const [selectedthing, setselectedthing] = useState<DropdownItem | null>(
+    Items[0],
+  );
   const [activeTab, setActiveTab] = useState<string>('featured');
   type DialogType = 'confirm' | 'success' | 'cancel-warning' | null;
   const [dialogState, setDialogState] = useState<DialogType>(null);
   const [selectedGiftId, setSelectedGiftId] = useState<number | null>(null);
   const [selectedQty, setSelectedQty] = useState<number>(1);
-  const [buyGift, { isLoading: isBuying }] = useBuyGiftMutation();
+  const [buyGift, {isLoading: isBuying}] = useBuyGiftMutation();
 
   // Centralized handler to perform the gift purchase API call
   const handleBuyGift = async () => {
     try {
       if (!selectedGiftId) return;
-      const res: any = await buyGift({ gift_id: selectedGiftId, quantity: selectedQty });
+      const res: any = await buyGift({
+        gift_id: selectedGiftId,
+        quantity: selectedQty,
+      });
       if (res?.error) {
         setDialogState('cancel-warning');
       } else {
@@ -62,46 +78,68 @@ const MyPurchase = ({ route }: { route: any }) => {
   };
 
   // API hooks to fetch gifts
-  const { data: giftsData, isLoading: isLoadingVirtual, error: errorVirtual, refetch: refetchVirtual } = useGetVirtualGiftsQuery();
-  const { data: myGiftsData, isLoading: isLoadingMy, error: errorMy, refetch: refetchMy } = useGetMyVirtualGiftsQuery();
+  const {
+    data: giftsData,
+    isLoading: isLoadingVirtual,
+    error: errorVirtual,
+    refetch: refetchVirtual,
+  } = useGetVirtualGiftsQuery();
+  const {
+    data: myGiftsData,
+    isLoading: isLoadingMy,
+    error: errorMy,
+    refetch: refetchMy,
+  } = useGetMyVirtualGiftsQuery();
 
   useEffect(() => {
     if (route?.params && route?.params?.type) {
-      const foundItem = Items.find(item => item?.title?.toLowerCase() === route?.params?.type?.toLowerCase());
+      const foundItem = Items.find(
+        item =>
+          item?.title?.toLowerCase() === route?.params?.type?.toLowerCase(),
+      );
       if (foundItem) {
         setselectedthing(foundItem);
       }
     }
-  }, [route])
-
+  }, [route]);
 
   // Dynamic data from API
   const gifts = giftsData?.data || [];
   const myGifts = myGiftsData?.data || [];
 
-  console.log("gifts", gifts);
-  
+  console.log('gifts', gifts);
+
   // Debug: Log the API response to understand the structure
   console.log('Virtual Gifts API Response:', giftsData);
   console.log('Gifts array:', gifts);
-  
+
   // Helper function to safely get image source
   const getImageSource = (image: any) => {
     if (typeof image === 'string' && image.trim() !== '') {
-      return { uri: image };
+      return {uri: image};
     }
-    if (image && typeof image === 'object' && typeof image.path === 'string' && image.path.trim() !== '') {
-      return { uri: image.path };
+    if (
+      image &&
+      typeof image === 'object' &&
+      typeof image.path === 'string' &&
+      image.path.trim() !== ''
+    ) {
+      return {uri: image.path};
     }
     return images.icons.coffee;
   };
-  
+
   // Transform API data to match component structure
   const buy_data = gifts.map((gift: GiftItem, index: number) => ({
     id: gift.id || index + 1,
-    imageSource: getImageSource((gift as any).image?.path ? (gift as any).image.path : (gift as any).image),
+    imageSource: getImageSource(
+      (gift as any).image?.path
+        ? (gift as any).image.path
+        : (gift as any).image,
+    ),
     title: gift.name || gift.title || 'Virtual Gift',
-    description: gift.description || 'A wonderful virtual gift for your loved one.',
+    description:
+      gift.description || 'A wonderful virtual gift for your loved one.',
     price: gift?.coins,
     quantity: gift.quantity || 1,
     showBuyButton: true,
@@ -114,7 +152,9 @@ const MyPurchase = ({ route }: { route: any }) => {
     id: entry?.id || index + 1,
     imageSource: getImageSource(entry?.gift?.image?.path ?? entry?.gift?.image),
     title: entry?.gift?.title || 'Virtual Gift',
-    description: entry?.gift?.description || 'A wonderful virtual gift for your loved one.',
+    description:
+      entry?.gift?.description ||
+      'A wonderful virtual gift for your loved one.',
     price: entry?.gift?.coins,
     quantity: 1,
     showBuyButton: false,
@@ -123,9 +163,14 @@ const MyPurchase = ({ route }: { route: any }) => {
   }));
 
   return (
-    <AppWrapper contentContainerStyle={{ paddingTop: '2%' }}>
-      <View style={{ width: "100%", gap: heightPixel(20), marginBottom: heightPixel(20) }}>
-        <View style={{ alignSelf: 'center' }}>
+    <AppWrapper contentContainerStyle={{paddingTop: '2%'}}>
+      <View
+        style={{
+          width: '100%',
+          gap: heightPixel(20),
+          marginBottom: heightPixel(20),
+        }}>
+        <View style={{alignSelf: 'center'}}>
           <Dropdown
             items={Items}
             selectedItem={selectedthing}
@@ -139,22 +184,26 @@ const MyPurchase = ({ route }: { route: any }) => {
           />
         </View>
 
-        <View style={{ alignSelf: 'center' }}>
+        <View style={{alignSelf: 'center', justifyContent: 'center'}}>
           <TabButtons
             tabs={[
               {
                 key: 'featured',
                 title:
                   selectedthing?.title === 'Greeting Card'
-                    ? 'Buy Greeting Card' : selectedthing?.title === 'Perfumes' ? 'Buy Perfumes'
-                      : 'Buy sticker',
+                    ? 'Buy Greeting Card'
+                    : selectedthing?.title === 'Perfumes'
+                    ? 'Buy Perfumes'
+                    : 'Buy sticker',
               },
               {
                 key: 'all',
                 title:
                   selectedthing?.title === 'Greeting Card'
-                    ? 'My Greeting Card' : selectedthing?.title === 'Perfumes' ? 'My Perfumes'
-                      : 'My sticker',
+                    ? 'My Greeting Card'
+                    : selectedthing?.title === 'Perfumes'
+                    ? 'My Perfumes'
+                    : 'My sticker',
               },
             ]}
             activeTab={activeTab}
@@ -179,26 +228,46 @@ const MyPurchase = ({ route }: { route: any }) => {
       </View>
 
       {(activeTab === 'featured' ? isLoadingVirtual : isLoadingMy) ? (
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', height: 400 }}>
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+            height: 400,
+          }}>
           <ActivityIndicator size="large" color={colors.orange} />
-          <Text style={{ marginTop: 10 }}>Loading gifts...</Text>
+          <Text style={{marginTop: 10}}>Loading gifts...</Text>
         </View>
       ) : (activeTab === 'featured' ? errorVirtual : errorMy) ? (
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', height: 400 }}>
-          <Text style={{ color: 'red', textAlign: 'center' }}>
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+            height: 400,
+          }}>
+          <Text style={{color: 'red', textAlign: 'center'}}>
             Error loading gifts. Please try again.
           </Text>
         </View>
-      ) : (activeTab === 'featured' ? gifts.length === 0 : myGifts.length === 0) ? (
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', height: 400 }}>
-          <Text 
-            family="PlusJakartaSans" 
-            size={18} 
+      ) : (
+          activeTab === 'featured' ? gifts.length === 0 : myGifts.length === 0
+        ) ? (
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+            height: 400,
+          }}>
+          <Text
+            family="PlusJakartaSans"
+            size={18}
             weight="medium"
-            style={{ 
-              textAlign: 'center', 
+            style={{
+              textAlign: 'center',
               color: colors.darkBlack,
-              paddingHorizontal: 20
+              paddingHorizontal: 20,
             }}>
             No gifts available
           </Text>
@@ -207,9 +276,11 @@ const MyPurchase = ({ route }: { route: any }) => {
         <FlatList
           data={activeTab === 'featured' ? buy_data : my_data}
           keyExtractor={item => item.id.toString()}
-          style={{ width: "100%" }}
-          contentContainerStyle={{ paddingBottom: heightPixel(100) }}
-          refreshing={activeTab === 'featured' ? !!isLoadingVirtual : !!isLoadingMy}
+          style={{width: '100%'}}
+          contentContainerStyle={{paddingBottom: heightPixel(100)}}
+          refreshing={
+            activeTab === 'featured' ? !!isLoadingVirtual : !!isLoadingMy
+          }
           onRefresh={() => {
             if (activeTab === 'featured') {
               refetchVirtual();
@@ -217,7 +288,7 @@ const MyPurchase = ({ route }: { route: any }) => {
               refetchMy();
             }
           }}
-          renderItem={({ item }) => (
+          renderItem={({item}) => (
             <StickerCard
               imageSource={item.imageSource}
               title={item.title}
@@ -227,7 +298,11 @@ const MyPurchase = ({ route }: { route: any }) => {
               showBuyButton={item.showBuyButton}
               showQuantityBox={item.showQuantityBox}
               showQuantityControls={item.showQuantityControls}
-              onPress={(qty) => { setSelectedGiftId(item.id); setSelectedQty(qty || 1); setDialogState('confirm'); }}
+              onPress={qty => {
+                setSelectedGiftId(item.id);
+                setSelectedQty(qty || 1);
+                setDialogState('confirm');
+              }}
             />
           )}
         />
@@ -287,8 +362,6 @@ const MyPurchase = ({ route }: { route: any }) => {
           ]}
         />
       )}
-
-      
     </AppWrapper>
   );
 };

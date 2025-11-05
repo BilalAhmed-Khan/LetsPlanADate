@@ -1,6 +1,6 @@
-import { StyleSheet } from 'react-native';
-import { colors } from '../../../Utils/color';
-import { heightPixel, vh, vw, widthPixel } from '../../../Utils/helpers';
+import {StyleSheet} from 'react-native';
+import {colors} from '../../../Utils/color';
+import {heightPixel, vh, vw, widthPixel} from '../../../Utils/helpers';
 
 export const styles = StyleSheet.create({
   absoluteStyle: {

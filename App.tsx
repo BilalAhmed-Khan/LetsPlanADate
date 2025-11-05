@@ -1,17 +1,17 @@
-import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
-import { useEffect } from 'react';
-import { StatusBar, View } from 'react-native';
+import {DefaultTheme, NavigationContainer} from '@react-navigation/native';
+import {useEffect} from 'react';
+import {StatusBar, View} from 'react-native';
 import BootSplash from 'react-native-bootsplash';
 import MainNavigator from './src/Navigation/MainNavigation';
-import { navigationRef } from './src/Utils/navigation';
-import { persistor, store } from './src/Redux/Store';
+import {navigationRef} from './src/Utils/navigation';
+import {persistor, store} from './src/Redux/Store';
 import Toast from 'react-native-toast-message';
-import { Provider } from 'react-redux';
-import { PersistGate } from 'redux-persist/integration/react';
-import { startNetworkLogging } from 'react-native-network-logger';
+import {Provider} from 'react-redux';
+import {PersistGate} from 'redux-persist/integration/react';
+import {startNetworkLogging} from 'react-native-network-logger';
 import NetworkFab from './src/Components/NetworkFab';
-import { StripeProvider } from '@stripe/stripe-react-native';
-import { stripeConfig } from './src/Utils/stripe';
+import {StripeProvider} from '@stripe/stripe-react-native';
+import {stripeConfig} from './src/Utils/stripe';
 import socket from './src/Services/socket';
 
 const theme = {
@@ -20,7 +20,7 @@ const theme = {
 };
 function App() {
   useEffect(() => {
-    BootSplash.hide({ fade: true });
+    BootSplash.hide({fade: true});
     // Start network logging
     startNetworkLogging();
     const onConnect = () => {
@@ -49,7 +49,7 @@ function App() {
       urlScheme={stripeConfig.urlScheme}>
       <Provider store={store}>
         <PersistGate loading={true} persistor={persistor}>
-          <View style={{ flex: 1 }}>
+          <View style={{flex: 1}}>
             <StatusBar
               translucent
               backgroundColor={'trasnparent'}
