@@ -22,7 +22,6 @@ const MyProfile = () => {
   const { data, isLoading, refetch } = useGetUserProfileQuery();
   const { data: coinsRes, isLoading: coinsLoading, isError: coinsError, refetch: refetchCoins } = useGetCoinsBalanceQuery();
   const user = data?.data; // API shape: { data: { ...user } }
-  console.log("user Data", user);
   const profile = user?.profile ?? {};
   const preferences = user?.preferences ?? {};
 

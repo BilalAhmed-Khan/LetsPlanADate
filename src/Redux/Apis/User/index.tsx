@@ -202,6 +202,11 @@ export const userApi = createApi({
                 } as any;
             },
         }),
+
+        // Apply for affiliate (GET)
+        applyForAffiliate: builder.query<any, void>({
+            query: () => 'user/apply-for-affiliate',
+        }),
     }),
 });
 
@@ -234,4 +239,6 @@ export const {
     useDeleteReminderMutation,
     usePurchaseCoinsMutation,
     useBuyGiftMutation,
+    useApplyForAffiliateQuery,
+    useLazyApplyForAffiliateQuery,
 } = userApi;

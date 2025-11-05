@@ -6,6 +6,7 @@ import {DialogBox} from '../../Components/Popups/DialogBox';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import {widthPixel} from '../../Utils/helpers';
 import {navigate} from '../../Utils/navigation';
+import {useLazyApplyForAffiliateQuery} from '../../Redux/Apis/User';
 
 const cardData = [
   {id: '1', txt: 'Boost Your Profile'},
@@ -35,6 +36,9 @@ const Setting = () => {
     | 'DeactivateModal'
     | null
   >(null);
+  const [affiliateStatus, setAffiliateStatus] = useState<string | null>(null);
+  const [affiliateMessage, setAffiliateMessage] = useState<string | null>(null);
+  const [triggerApplyAffiliate, {isFetching: isApplyingAffiliate}] = useLazyApplyForAffiliateQuery();
 
   const handleCardPress = (item: {
     id: string;
@@ -153,9 +157,24 @@ const Setting = () => {
         button={[
           {
             text: 'Yes',
-            onPress: () => {
-              setVisibleModal('affiliateSuccess');
+            onPress: async () => {
+              try {
+                const response: any = await triggerApplyAffiliate().unwrap();
+                const statusFromApi = response?.data?.status ?? '';
+                const messageFromApi = response?.data?.message ?? null;
+                setAffiliateStatus(statusFromApi);
+                setAffiliateMessage(messageFromApi);
+                setVisibleModal('affiliateSuccess');
+              } catch (e) {
+                setAffiliateStatus('failed');
+                // Try to extract message from error response shape
+                const err: any = e as any;
+                const messageFromError = err?.data?.data?.message || err?.data?.message || 'Request failed';
+                setAffiliateMessage(messageFromError);
+                setVisibleModal('affiliateSuccess');
+              }
             },
+            isLoading: isApplyingAffiliate,
           },
           {
             text: 'No',
@@ -167,15 +186,16 @@ const Setting = () => {
       <DialogBox
         visible={visibleModal === 'affiliateSuccess'}
         status="correct"
-        subheading="Your request has been sent to the Admin. After the Admin's approval you
- will get the affiliate link to use."
+        heading="Affiliate Request"
+        subheading={affiliateMessage || ''}
         onClose={() => setVisibleModal(null)}
         button={[
           {
             text: 'Ok',
             onPress: () => {
               setVisibleModal(null);
-              navigate('AppNavigation', {screen: 'AffiliateLink'});
+              setAffiliateStatus(null);
+              setAffiliateMessage(null);
             },
           },
         ]}
