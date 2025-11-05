@@ -59,7 +59,23 @@ const useAudio = () => {
   // Setup TrackPlayer once
   useEffect(() => {
     const setupPlayer = async () => {
-      await TrackPlayer.setupPlayer();
+      try {
+        // If TrackPlayer is already initialized, this will not throw
+        await TrackPlayer.getCurrentTrack();
+      } catch {
+        // Not initialized yet – proceed to setup
+        try {
+          await TrackPlayer.setupPlayer();
+        } catch (e: any) {
+          // Ignore double-initialization error
+          const msg = String(e?.message || e);
+          if (!msg.includes('already been initialized')) {
+            throw e;
+          }
+        }
+      }
+
+      // Update options safely
       await TrackPlayer.updateOptions({
         capabilities: [Capability.Play, Capability.Pause, Capability.Stop],
       });

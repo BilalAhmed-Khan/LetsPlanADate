@@ -53,13 +53,25 @@ const MyProfile = () => {
   useEffect(() => {
     const setupPlayer = async () => {
       try {
-        await TrackPlayer.setupPlayer();
-        await TrackPlayer.updateOptions({
-          capabilities: [Capability.Play, Capability.Pause, Capability.Stop],
-        });
-      } catch (error) {
-        console.error('Failed to setup TrackPlayer:', error);
+        // If already initialized, this will succeed
+        await TrackPlayer.getCurrentTrack();
+      } catch {
+        // Not initialized ? perform setup
+        try {
+          await TrackPlayer.setupPlayer();
+        } catch (e: any) {
+          // Suppress double-initialization error
+          const msg = String(e?.message || e);
+          if (!msg.includes('already been initialized')) {
+            throw e;
+          }
+        }
       }
+
+      // Update capabilities
+      await TrackPlayer.updateOptions({
+        capabilities: [Capability.Play, Capability.Pause, Capability.Stop],
+      });
     };
     setupPlayer();
 
