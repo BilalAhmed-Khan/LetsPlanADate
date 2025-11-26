@@ -72,6 +72,20 @@ const styles = StyleSheet.create({
     marginTop: heightPixel(10),
     marginBottom: heightPixel(15)
   },
+  buttoncontainer2: {
+    width: '100%',
+    borderRadius: widthPixel(10),
+    borderColor: colors.borderCircle,
+    backgroundColor: colors.secondary,
+    borderWidth: 1,
+    marginTop: vh,
+  },
+  timestampRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: vh * 2,
+    marginBottom: vh * 1,
+  },
   recordText: {
     color: colors.borderCircle,
   },

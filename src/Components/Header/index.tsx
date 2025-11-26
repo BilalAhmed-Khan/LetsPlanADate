@@ -35,13 +35,15 @@ const Header = ({
 }: HeaderProps) => {
   return (
     <>
-      <View style={{ width: '100%' }}>
-        <Row align="flex-start" style={backIcon ? { marginLeft: '-15%', width: '120%' } : undefined}>
-          {backIcon ? (
+      <View style={{ width: '100%', marginLeft: widthPixel(10) }}>
+        {backIcon ? (
+          <Row align="flex-start" style={{ marginBottom: 0 }}>
             <TouchableOpacity onPress={() => (goBack || navigationGoBack)()}>
               <SafeImage source={images.icons.back} style={styles.verifyIcon} />
             </TouchableOpacity>
-          ) : null}
+          </Row>
+        ) : null}
+        <View style={{ width: '100%' }}>
           <Text
             size={headingSize}
             weight={weight}
@@ -58,15 +60,15 @@ const Header = ({
               </Text>
             )}
           </Text>
-        </Row>
-        {subheading ? (
-          <Text
-            size={subheadingSize}
-            family="PlusJakartaSans"
-            style={[styles.subheading, substyle]}>
-            {subheading}
-          </Text>
-        ) : null}
+          {subheading ? (
+            <Text
+              size={subheadingSize}
+              family="PlusJakartaSans"
+              style={[styles.subheading, substyle]}>
+              {subheading}
+            </Text>
+          ) : null}
+        </View>
       </View>
     </>
   );

@@ -1,5 +1,5 @@
 import { Image, TouchableOpacity, View } from 'react-native';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import { vh } from '../../Utils/helpers';
 import Header from '../../Components/Header';
@@ -9,9 +9,13 @@ import Text from '../../Components/Text';
 import Button from '../../Components/Button';
 import { navigate } from '../../Utils/navigation';
 import useAudio from '../../Hooks/useAudio';
+import AudioCard from '../../Components/AudioCard';
+import Row from '../../Components/Row';
+import { useProgress } from 'react-native-track-player';
 
 const VoiceRecorder = ({ navigation }) => {
-  const { state, onStartRecord, onStopRecord, discardRecording } = useAudio();
+  const { state, onStartRecord, onStopRecord, onStartPlay, onPausePlay, discardRecording } = useAudio();
+  const { position, duration } = useProgress();
   const [elapsedSec, setElapsedSec] = useState(0);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -20,7 +24,7 @@ const VoiceRecorder = ({ navigation }) => {
       headerRight: () => state.currentTrack && (
         <TouchableOpacity
           style={styles.skip_button}
-          onPress={discardRecording}>
+          onPress={() => discardRecording(() => {})}>
           <Text
             size={16}
             weight="medium"
@@ -65,6 +69,37 @@ const VoiceRecorder = ({ navigation }) => {
     return `${minutes}:${seconds}:${milliseconds}`;
   };
 
+  // Format time for audio player (MM:SS format)
+  const formatAudioTime = (totalMilliseconds: number) => {
+    const total = Math.max(0, Math.floor(totalMilliseconds / 1000));
+    const minutes = Math.floor(total / 60).toString().padStart(2, '0');
+    const seconds = (total % 60).toString().padStart(2, '0');
+    return `${minutes}:${seconds}`;
+  };
+
+  // Calculate left timestamp (progress) for audio player
+  const leftTimestamp = useMemo(() => {
+    if (state.currentTrack) {
+      // Use position from useProgress (in seconds) - this updates in real-time
+      return formatAudioTime((position || 0) * 1000);
+    }
+    return '00:00';
+  }, [state.currentTrack, position]);
+
+  // Calculate right timestamp (total duration) for audio player
+  const rightTimestamp = useMemo(() => {
+    if (state.currentTrack) {
+      // Use duration from useProgress (in seconds) if available
+      // Otherwise use recordSecs (final recording duration in ms)
+      if (duration && duration > 0) {
+        return formatAudioTime(duration * 1000);
+      } else if (state.recordSecs > 0) {
+        return formatAudioTime(state.recordSecs);
+      }
+    }
+    return '00:00';
+  }, [state.currentTrack, duration, state.recordSecs]);
+
   return (
     <AppWrapper scroll contentContainerStyle={{ paddingTop: '2%' }}>
       <View style={{ marginLeft: vh }}>
@@ -86,18 +121,41 @@ const VoiceRecorder = ({ navigation }) => {
           <Image source={images.icons.recorder} style={styles.recorder} />
         </View>
       </TouchableOpacity>
-      {state.currentTrack || state.isRecording ? (
+      {state.isRecording ? (
         <Text
           size={28}
           family="JosefinSans"
           weight="regular"
           style={styles.text}>
-          {state.isRecording
-            ? formatTime(elapsedSec)
-            : state.recordTime
-              ? state.recordTime
-              : '00:00:00'}
+          {formatTime(elapsedSec)}
         </Text>
+      ) : state.currentTrack ? (
+        <Row>
+          <View style={styles.buttoncontainer2}>
+            <AudioCard
+              currentTrack={state.currentTrack}
+              onPlayPause={async () => {
+                if (!state.currentTrack) return;
+                if (state.isPlaying) {
+                  await onPausePlay();
+                } else {
+                  await onStartPlay(state.currentTrack);
+                }
+              }}
+              onStopPlay={async () => {
+                await onPausePlay();
+              }}
+            />
+            <View style={styles.timestampRow}>
+              <Text size={12} family="JosefinSans" weight="semibold">
+                {leftTimestamp}
+              </Text>
+              <Text size={12} family="JosefinSans" weight="semibold">
+                {rightTimestamp}
+              </Text>
+            </View>
+          </View>
+        </Row>
       ) : (
         <Text
           size={28}

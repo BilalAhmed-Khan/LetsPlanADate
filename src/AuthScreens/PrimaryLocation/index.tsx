@@ -1,13 +1,13 @@
-import { Platform, TouchableOpacity, View, PermissionsAndroid } from 'react-native';
+import { Platform, TouchableOpacity, View, PermissionsAndroid, Keyboard } from 'react-native';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
-import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
+import { heightPixel, vh, vw, widthPixel } from '../../Utils/helpers';
 import Text from '../../Components/Text';
 import { styles } from './styles';
 import { images } from '../../Assets/Images';
 import InputField from '../../Components/InputField';
 import { colors } from '../../Utils/color';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import Dropdown from '../../Components/DropDown';
 import Row from '../../Components/Row';
 import { ToggleButton } from '../../Components/ToggleButton';
@@ -16,6 +16,7 @@ import { navigate } from '../../Utils/navigation';
 import MapView, { Marker, PROVIDER_GOOGLE, Region } from 'react-native-maps';
 import Geolocation from '@react-native-community/geolocation';
 import { useUpdateProfileMutation } from '../../Redux/Apis/User';
+import { GooglePlacesAutocomplete } from 'react-native-google-places-autocomplete';
 
 const PrimaryLocation = () => {
   type DropdownItem = {
@@ -24,6 +25,7 @@ const PrimaryLocation = () => {
   };
 
   const [updateProfile, { isLoading }] = useUpdateProfileMutation();
+  const mapRef = useRef<MapView>(null);
 
   const [selectedCountry, setCountry] = useState<DropdownItem | null>(null);
   const [check, setCheck] = useState(false);
@@ -36,6 +38,10 @@ const PrimaryLocation = () => {
 
   const [city, setCity] = useState('');
   const [stateName, setStateName] = useState('');
+  const [zipCode, setZipCode] = useState('');
+  const [address, setAddress] = useState('');
+  const isUpdatingFromAutocompleteRef = useRef(false);
+  const placesAutocompleteRef = useRef<any>(null);
 
   const Country: DropdownItem[] = [
     { id: 1, title: 'USA' },
@@ -55,13 +61,131 @@ const PrimaryLocation = () => {
     return true;
   };
 
-  // Reverse Geocode
+  // Google Places API Key - Retrieved from AndroidManifest.xml
+  // This is the same key used for Google Maps in your app
+  const GOOGLE_PLACES_API_KEY = 'AIzaSyCPjswVN671cE2z_BKhoBeWZ0CyUKFgddw';
+
+  // Fetch place details manually if needed
+  const fetchPlaceDetails = async (placeId: string) => {
+    try {
+      const response = await fetch(
+        `https://maps.googleapis.com/maps/api/place/details/json?place_id=${placeId}&key=${GOOGLE_PLACES_API_KEY}&fields=geometry,address_components,formatted_address,name`
+      );
+      const result = await response.json();
+      return result.result;
+    } catch (error) {
+      console.error('Error fetching place details:', error);
+      return null;
+    }
+  };
+
+  // Handle place selection from Google Autocomplete
+  const handlePlaceSelect = async (data: any, details: any) => {
+    // Dismiss keyboard to close dropdown
+    Keyboard.dismiss();
+
+    // If details aren't available, fetch them manually using place_id
+    if (!details && data?.place_id) {
+      details = await fetchPlaceDetails(data.place_id);
+    }
+
+    if (!details) {
+      console.warn('Could not fetch place details');
+      // Still set the address text from data
+      if (data?.description) {
+        setAddress(data.description);
+      }
+      return;
+    }
+
+    try {
+      isUpdatingFromAutocompleteRef.current = true;
+      const { geometry, address_components, formatted_address } = details;
+
+      // Update map region to selected location using animateToRegion to prevent flashing
+      if (geometry?.location && mapRef.current) {
+        const newRegion: Region = {
+          latitude: geometry.location.lat,
+          longitude: geometry.location.lng,
+          latitudeDelta: 0.015,
+          longitudeDelta: 0.0121,
+        };
+        
+        // Use animateToRegion instead of setRegion to prevent feedback loop
+        mapRef.current.animateToRegion(newRegion, 1000);
+        
+        // Update region state after animation starts
+        setRegion(newRegion);
+      }
+
+      // Extract address components
+      let cityName = '';
+      let state = '';
+      let zip = '';
+      let countryName = '';
+
+      address_components.forEach((component: any) => {
+        const types = component.types;
+
+        // City extraction - try multiple types
+        if (!cityName) {
+          if (types.includes('locality')) {
+            cityName = component.long_name;
+          } else if (types.includes('administrative_area_level_2')) {
+            cityName = component.long_name;
+          } else if (types.includes('sublocality') || types.includes('sublocality_level_1')) {
+            cityName = component.long_name;
+          }
+        }
+
+        // State extraction
+        if (types.includes('administrative_area_level_1')) {
+          state = component.short_name || component.long_name;
+        }
+
+        // Zip code extraction
+        if (types.includes('postal_code')) {
+          zip = component.long_name;
+        }
+
+        // Country extraction
+        if (types.includes('country')) {
+          countryName = component.long_name;
+        }
+      });
+
+      // Update form fields
+      setAddress(formatted_address || '');
+      setCity(cityName);
+      setStateName(state);
+      setZipCode(zip);
+
+      // Update country dropdown
+      if (countryName) {
+        const found = Country.find(c => c.title === countryName);
+        if (found) {
+          setCountry(found);
+        } else {
+          setCountry({ id: 0, title: countryName });
+        }
+      }
+
+      // Reset flag after animation completes
+      setTimeout(() => {
+        isUpdatingFromAutocompleteRef.current = false;
+      }, 1500);
+    } catch (err) {
+      console.log('Place Selection Error:', err);
+      isUpdatingFromAutocompleteRef.current = false;
+    }
+  };
+
+  // Reverse Geocode (for map drag updates)
   const reverseGeocode = async (latitude: number, longitude: number) => {
     try {
       const res = await fetch(
         `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`,
       );
-      console.log(res);
 
       const data = await res.json();
 
@@ -80,6 +204,7 @@ const PrimaryLocation = () => {
           data.address.state_district ||
           ''
         );
+        setZipCode(data.address.postcode || '');
 
         if (data.address.country) {
           const found = Country.find(c => c.title === data.address.country);
@@ -100,11 +225,18 @@ const PrimaryLocation = () => {
       Geolocation.getCurrentPosition(
         position => {
           const { latitude, longitude } = position.coords;
-          setRegion(prev => ({
-            ...prev,
+          const newRegion: Region = {
             latitude,
             longitude,
-          }));
+            latitudeDelta: 0.015,
+            longitudeDelta: 0.0121,
+          };
+          
+          // Use animateToRegion for initial location too to prevent flashing
+          if (mapRef.current) {
+            mapRef.current.animateToRegion(newRegion, 500);
+          }
+          setRegion(newRegion);
           reverseGeocode(latitude, longitude);
         },
         error => {
@@ -120,9 +252,10 @@ const PrimaryLocation = () => {
   const handleSubmit = async () => {
     const payload = {
       address: {
-        address: `${city}, ${stateName}`,
+        address: address || `${city}, ${stateName}`,
         city: city,
         state: stateName,
+        zipCode: zipCode,
         country: selectedCountry?.title || '',
         latitude: region.latitude,
         longitude: region.longitude,
@@ -155,12 +288,17 @@ const PrimaryLocation = () => {
       {/* MAP */}
       <View style={styles.imageConatiner}>
         <MapView
+          ref={mapRef}
           provider={Platform.OS === 'ios' ? undefined : PROVIDER_GOOGLE}
           style={styles.imageConatiner}
           region={region}
           onRegionChangeComplete={newRegion => {
-            setRegion(newRegion);
-            reverseGeocode(newRegion.latitude, newRegion.longitude);
+            // Only update and reverse geocode if not updating from autocomplete
+            // This prevents the flashing/feedback loop when autocomplete updates the map
+            if (!isUpdatingFromAutocompleteRef.current) {
+              setRegion(newRegion);
+              reverseGeocode(newRegion.latitude, newRegion.longitude);
+            }
           }}
         >
           <Marker
@@ -176,6 +314,83 @@ const PrimaryLocation = () => {
 
       {/* FORM */}
       <View style={styles.whiteConatiner}>
+        <View style={{ width: widthPixel(293) }}>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+            <Text
+              family="JosefinSans"
+              size={14}
+              weight="bold"
+              style={{ 
+                fontSize: 14,
+                color: '#333333',
+                marginTop: vh * 0.3,
+                marginLeft: vh,
+                marginVertical: vh * 0.4,
+              }}>
+              Address
+            </Text>
+          </View>
+          <GooglePlacesAutocomplete
+            ref={placesAutocompleteRef}
+            placeholder="Enter city or address"
+            onPress={(data, details = null) => {
+              handlePlaceSelect(data, details);
+            }}
+            query={{
+              key: GOOGLE_PLACES_API_KEY,
+              language: 'en',
+            }}
+            fetchDetails={true}
+            textInputProps={{
+              placeholderTextColor: colors.darkBlue,
+              returnKeyType: 'search',
+            }}
+            suppressDefaultStyles={false}
+            styles={{
+              container: {
+                flex: 0,
+                width: widthPixel(293),
+              },
+              textInputContainer: {
+                width: widthPixel(293),
+                height: heightPixel(48),
+                borderColor: '#C2CEEE',
+                borderWidth: 3,
+                borderRadius: 0,
+                paddingHorizontal: 0,
+                backgroundColor: 'transparent',
+              },
+              textInput: {
+                height: heightPixel(48),
+                fontSize: 16,
+                paddingLeft: vw * 3,
+                color: colors.darkBlue,
+                backgroundColor: 'transparent',
+              },
+              listView: {
+                backgroundColor: '#FFFFFF',
+                borderColor: '#C2CEEE',
+                borderWidth: 1,
+                borderRadius: 5,
+                marginTop: 5,
+                maxHeight: 200,
+                zIndex: 1000,
+              },
+              row: {
+                padding: 10,
+                height: 44,
+              },
+              separator: {
+                height: 1,
+                backgroundColor: '#C2CEEE',
+              },
+            }}
+            enablePoweredByContainer={false}
+            debounce={300}
+            renderDescription={(row) => row.description || row.formatted_address || row.name}
+          />
+        </View>
+
         <View style={{ width: widthPixel(293) }}>
           <InputField
             returnKeyType="done"
@@ -208,7 +423,24 @@ const PrimaryLocation = () => {
               height: heightPixel(48),
               borderColor: '#C2CEEE',
               borderWidth: 3,
-              marginBottom: vh,
+            }}
+          />
+        </View>
+
+        <View style={{ width: widthPixel(293) }}>
+          <InputField
+            returnKeyType="done"
+            name="ZipCode"
+            label="Zip Code"
+            placeholder="Enter zip code"
+            value={zipCode}
+            onChangeText={setZipCode}
+            placeholderTextColor={colors.darkBlue}
+            textInputContainerStyle={{
+              width: widthPixel(293),
+              height: heightPixel(48),
+              borderColor: '#C2CEEE',
+              borderWidth: 3,
             }}
           />
         </View>

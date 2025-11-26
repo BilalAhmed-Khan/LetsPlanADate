@@ -7,7 +7,7 @@ export const styles = StyleSheet.create({
     textAlign: 'left',
     alignSelf: 'flex-start',
     color: '#333333',
-    marginLeft: widthPixel(-20),
+    marginLeft: widthPixel(-8),
   },
   verifyIcon: {
     width: widthPixel(40),
@@ -22,7 +22,7 @@ export const styles = StyleSheet.create({
     marginTop: vh,
     alignSelf: 'flex-start',
     marginBottom: widthPixel(15),
-    
+    marginLeft: widthPixel(-8),
   },
   required: {
     color: colors.orange,

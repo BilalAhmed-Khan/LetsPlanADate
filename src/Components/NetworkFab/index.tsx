@@ -41,7 +41,7 @@ const NetworkFab: FC = () => {
               </View>
             </TouchableOpacity>
           </View>
-          <NetworkLogger />
+          <NetworkLogger theme='dark' />
         </View>
       </Modal>
     </>

@@ -153,6 +153,23 @@ const LoginScreen = () => {
                 <Text style={styles.forget2}>Signup</Text>
               </TouchableOpacity>
             </Row>
+            {/* Test button to navigate directly to AddVideos screen */}
+            <TouchableOpacity
+              disabled={isLoading}
+              onPress={() => {
+                navigate('PrimaryLocation');
+              }}
+              style={{
+                marginTop: heightPixel(20),
+                padding: 10,
+                backgroundColor: colors.purple,
+                borderRadius: 8,
+                alignSelf: 'center',
+              }}>
+              <Text style={{ color: 'white', fontWeight: 'bold' }}>
+                Test: Go to Add Videos
+              </Text>
+            </TouchableOpacity>
           </>
         )}
       </Formik>

@@ -59,7 +59,9 @@ function App() {
               <MainNavigator />
               <Toast />
             </NavigationContainer>
-            {/* <NetworkFab /> */}
+            {__DEV__ && (
+              <NetworkFab />
+            )}
           </View>
         </PersistGate>
       </Provider>
