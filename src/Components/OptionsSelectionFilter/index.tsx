@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { widthPixel } from '../../Utils/helpers';
 import { OptionButton } from '../OptionButton';
 import Text from '../Text';
@@ -8,10 +8,11 @@ import Row from '../Row';
 interface OptionsSelectionFilterProps {
   title?: string;
   data: string[];
-  onChange: (selected: string | null) => void;
+  onChange: (selected: string | string[] | null) => void;
   containerStyle?: object;
   id?: string;
   length?: number;
+  multiSelect?: boolean;
 }
 
 export const OptionsSelectionFilter: React.FC<OptionsSelectionFilterProps> = ({
@@ -19,38 +20,58 @@ export const OptionsSelectionFilter: React.FC<OptionsSelectionFilterProps> = ({
   onChange,
   containerStyle,
   id,
+  multiSelect = false,
 }) => {
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [selectedOptions, setSelectedOptions] = useState<Record<string, boolean>>({});
 
   const handleSelect = (option: string): void => {
-    const newValue = option === selectedOption ? null : option; // allow deselect if same
-    setSelectedOption(newValue);
-    onChange(newValue);
+    if (multiSelect) {
+      const updated = {
+        ...selectedOptions,
+        [option]: !selectedOptions[option],
+      };
+      setSelectedOptions(updated);
+      const selectedArray = Object.keys(updated).filter(key => updated[key]);
+      onChange(selectedArray.length > 0 ? selectedArray : null);
+    } else {
+      const newValue = option === selectedOption ? null : option; // allow deselect if same
+      setSelectedOption(newValue);
+      onChange(newValue);
+    }
   };
+
+  const isVerticalLayout = multiSelect;
 
   return (
     <View style={[styles.container, containerStyle]}>
-      <View style={styles.optionList}>
-        {data.map((option: string) => (
-          <View key={option} style={styles.optionItem}>
-            <OptionButton
-              check={selectedOption === option}
-              setCheck={() => handleSelect(option)}
-            />
-            <Row>
+      <View style={[styles.optionList, isVerticalLayout && styles.optionListVertical]}>
+        {data.map((option: string) => {
+          const isChecked = multiSelect 
+            ? selectedOptions[option] || false
+            : selectedOption === option;
+          
+          return (
+            <TouchableOpacity 
+              key={option} 
+              style={[styles.optionItem, isVerticalLayout && styles.optionItemVertical]}
+              onPress={() => handleSelect(option)}
+              activeOpacity={0.7}>
+              <OptionButton
+                check={isChecked}
+                setCheck={() => handleSelect(option)}
+              />
               <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap' }}>
-                {id && (
-                  <Text
-                    size={14}
-                    family="PlusJakartaSans"
-                    style={styles.optionText}>
-                    {option}
-                  </Text>
-                )}
+                <Text
+                  size={14}
+                  family="PlusJakartaSans"
+                  style={styles.optionText}>
+                  {option}
+                </Text>
               </View>
-            </Row>
-          </View>
-        ))}
+            </TouchableOpacity>
+          );
+        })}
       </View>
     </View>
   );
@@ -71,13 +92,22 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'space-between',
   },
+  optionListVertical: {
+    flexDirection: 'column',
+    flexWrap: 'nowrap',
+  },
   optionItem: {
     width: '44.5%',
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: widthPixel(5),
   },
+  optionItemVertical: {
+    width: '100%',
+    marginBottom: widthPixel(15),
+  },
   optionText: {
-    marginLeft: widthPixel(5),
+    marginLeft: widthPixel(8),
+    flex: 1,
   },
 });

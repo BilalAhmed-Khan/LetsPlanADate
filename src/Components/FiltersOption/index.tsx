@@ -31,7 +31,7 @@ const FiltersOption: React.FC<FiltersOptionProps> = ({value, onPress}) => (
       onPress={onPress}>
       <Image
         source={images.icons.plus}
-        style={{width: vw * 6, height: vh * 3}}
+        style={{width: vw * 4, height: vh * 2, marginTop: vh * 0.3}}
       />
       <Text weight="semibold" size={14} style={{marginLeft: vw * 2}}>
         Add this to filter

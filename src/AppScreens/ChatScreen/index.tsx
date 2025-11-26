@@ -1,4 +1,4 @@
-import { TouchableOpacity, View } from 'react-native';
+import { Image, TouchableOpacity, View } from 'react-native';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import Header from '../../Components/Header';
 import Text from '../../Components/Text';
@@ -13,6 +13,7 @@ import { useGetChatListQuery } from '../../Redux/Apis/Chat';
 import React from 'react';
 import socket from '../../Services/socket';
 import useAppSelector from '../../Hooks/useAppSelector';
+import Button from '../../Components/Button';
 const ChatScreen = () => {
   const authToken = useAppSelector((state: any) => state.auth?.token);
   const { data, isLoading, isError, refetch } = useGetChatListQuery({}, { refetchOnFocus: true, refetchOnReconnect: true });
@@ -68,6 +69,7 @@ const ChatScreen = () => {
     }));
   }, [data]);
 
+
   const handleChatPress = (item: any) => {
     navigate('ChatDetails', {
       chatId: item.id,
@@ -94,6 +96,32 @@ const ChatScreen = () => {
           <Text size={14} weight="medium">Loading...</Text>
         ) : isError ? (
           <Text size={14} weight="medium">Failed to load chats</Text>
+        ) : chats.length === 0 ? (
+          <>
+            <View />
+            <Image source={images.icons.doublechat} style={styles.dummy} />
+            <Text
+              family="JosefinSans"
+              size={20}
+              weight="bold"
+              style={{ marginTop: heightPixel(30) }}>
+              Find your conversations here
+            </Text>
+            <Text
+              style={styles.chattext}
+              size={15}
+              family="PlusJakartaSans"
+              weight="medium">
+              When someone likes your profile as well, you will be able to chat
+              with them here.
+            </Text>
+            <Button
+              text="Back To Swiping"
+              onPress={() => {
+                navigate('HomeStack');
+              }}
+            />
+          </>
         ) : (
           <ChatListComponent
             data={chats}

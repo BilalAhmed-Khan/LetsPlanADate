@@ -119,7 +119,7 @@ export const styles = StyleSheet.create({
     height: 1,
     backgroundColor: 'rgba(51, 51, 51, 0.3)',
     marginVertical: 20,
-    width: '95%',
+    width: '92%',
     alignSelf: 'center'
   },
   sectionHeader: {

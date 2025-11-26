@@ -8,17 +8,18 @@ const Stack = createStackNavigator();
 
 const ChatStack = () => (
   <Stack.Navigator>
-   <Stack.Screen 
-     name="ChatIntroduction" 
-     component={ChatIntroduction} 
-     options={StackOptions}
-   />
-    <Stack.Screen 
-      name="ChatScreen" 
-      component={ChatScreen} 
+    {/* Default to ChatScreen; it decides whether to show the intro or chat list */}
+    <Stack.Screen
+      name="ChatScreen"
+      component={ChatScreen}
+      options={StackOptions}
+    />
+    <Stack.Screen
+      name="ChatIntroduction"
+      component={ChatIntroduction}
       options={StackOptions}
     />
   </Stack.Navigator>
 );
 
-export default ChatStack; 
+export default ChatStack;

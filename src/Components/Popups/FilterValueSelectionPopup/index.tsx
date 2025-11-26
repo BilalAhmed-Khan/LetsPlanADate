@@ -40,13 +40,14 @@ export const FilterValueSelectionPopup: FC<IFilterValueSelectionPopup> = ({
                 <LinearGradient colors={['#FFF', '#C3E8FF']} style={styles.dialogContainer}>
                     <View style={styles.firstContainer}>
                         {heading && (
-                            <Text
-                                size={26}
-                                weight="medium"
-                                family="JosefinSans"
-                                style={styles.textStyle}>
-                                {heading}
-                            </Text>
+                            <View style={styles.textStyle}>
+                                <Text
+                                    size={26}
+                                    weight="medium"
+                                    family="JosefinSans">
+                                    {heading}
+                                </Text>
+                            </View>
                         )}
                         <TouchableOpacity onPress={onClose} style={styles.crossContainer}>
                             <Image
@@ -57,26 +58,26 @@ export const FilterValueSelectionPopup: FC<IFilterValueSelectionPopup> = ({
                     </View>
 
                     <View style={styles.optionsContainer}>
-
                         <OptionsSelectionFilter
-                            data={options}
+                            data={options || []}
                             title="Creative and Artistic Hobbies:"
                             id={options}
                             containerStyle={{
                                 backgroundColor: 'transparent',
+                                borderWidth: 0,
                                 borderColor: 'transparent',
                                 paddingHorizontal: 0,
+                                paddingBottom: 0,
                             }}
                             length={options?.length}
+                            multiSelect={heading?.includes('Communication Style')}
                             onChange={(selected) => {
                                 console.log("Selected options: ", selected);
                                 // You can also store it in state here if needed
                             }}
                         />
 
-
                         <View style={styles.lastContainer}>
-
                             <Switch
                                 value={notifications}
                                 onValueChange={() => setNotifications(prev => !prev)}
@@ -92,7 +93,6 @@ export const FilterValueSelectionPopup: FC<IFilterValueSelectionPopup> = ({
                                 style={styles.lasttextStyle}>
                                 Show Other People If I Run Out
                             </Text>
-
                         </View>
                     </View>
 

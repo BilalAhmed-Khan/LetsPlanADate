@@ -102,7 +102,7 @@ const ImageGallery = ({
 const styles = StyleSheet.create({
   container: {
     height: heightPixel(150),
-    marginVertical: heightPixel(5),
+    marginVertical: heightPixel(1),
     marginRight: widthPixel(10),
   },
   title: {

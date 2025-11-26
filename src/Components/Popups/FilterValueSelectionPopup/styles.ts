@@ -18,17 +18,16 @@ export const styles = StyleSheet.create({
   },
   dialogContainer: {
     width: vw * 85,
-    // height: vh * 47,
+    maxHeight: '90%',
     backgroundColor: '#C3E8FF',
     borderRadius: vh * 3,
     borderWidth: heightPixel(1.5),
     borderColor: colors.orange,
-    // padding: vh * 1,
-    paddingTop: vh * 2,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingBottom: vh * 3
-    // paddingHorizontal: vw * 5
+    paddingTop: vh * 3,
+    paddingHorizontal: vw * 4,
+    paddingBottom: vh * 3,
+    alignItems: "flex-start",
+    justifyContent: "flex-start",
   },
   crossContainer: {
     height: vh * 4,
@@ -48,14 +47,8 @@ export const styles = StyleSheet.create({
 
   },
   textStyle: {
-    marginLeft: vw * 5,
-    width: '75%',
-    // backgroundColor:'red'
-    // color: colors.black,
-    // textAlign: 'center',
-    // marginTop: vh,
-    // width: '90%',
-    // alignSelf: 'center',
+    flex: 1,
+    paddingRight: vw * 2,
   },
   sub_text: {
     marginBottom: vh,
@@ -64,16 +57,19 @@ export const styles = StyleSheet.create({
   },
 
   optionsContainer: {
-    marginHorizontal: vw * 4,
-    marginTop: vh * 2
-    // backgroundColor:'yellow'
+    width: '100%',
+    marginTop: vh * 3,
   },
   lastContainer: {
-    flexDirection:'row'
-
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: vh * 3,
+    width: '100%',
   },
   lasttextStyle: {
     color: colors.black,
+    marginLeft: vw * 2,
+    flex: 1,
   },
   switch: {
     transform: [{ scaleX: 1 }, { scaleY: 1 }], // change scale if you want bigger

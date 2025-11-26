@@ -430,8 +430,8 @@ const MyProfile = () => {
           />
 
 
-          <View style={styles.divder} />
         </View>
+          <View style={styles.divder} />
         <ImageGallery title="Images" source={image} showDeleteIcon={false} />
         <View style={styles.divder}></View>
 
@@ -502,7 +502,7 @@ const MyProfile = () => {
           <Button
             text="Likes Me"
             style={{
-              width: '100%',
+              width: '50%',
               height: heightPixel(49),
               marginTop: heightPixel(12),
             }}

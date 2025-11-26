@@ -10,9 +10,7 @@ import { styles } from './styles';
 const ChatIntroduction = () => {
   return (
     <AppWrapper scroll contentContainerStyle={{ paddingTop: '2%' }}>
-      <View>
-
-      </View>
+      <View />
       <Image source={images.icons.doublechat} style={styles.dummy} />
       <Text
         family="JosefinSans"
@@ -29,9 +27,13 @@ const ChatIntroduction = () => {
         When someone likes your profile as well, you will be able to chat with
         them here.
       </Text>
-      <Button text="Back To Swiping" onPress={() => {
-        navigate('ChatStack', { screen: 'ChatScreen' })
-      }} />
+      {/* Back to swiping should go to Home instead of ChatScreen */}
+      <Button
+        text="Back To Swiping"
+        onPress={() => {
+          navigate('HomeStack');
+        }}
+      />
     </AppWrapper>
   );
 };

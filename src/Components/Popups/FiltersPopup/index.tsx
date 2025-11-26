@@ -209,7 +209,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
       ? petsOptions
       : selectedFilterValue == 'What Makes Them, Them?'
       ? whatMakesThemOptions
-      : selectedFilterValue == "What's Their Communication Cyle?"
+      : selectedFilterValue == "What's Their Communication Style?"
       ? communicationStyleOptions
       : selectedFilterValue == "What's Their Highest Education Level?"
       ? educationOptions
