@@ -1,5 +1,5 @@
 import { BlurView } from '@react-native-community/blur';
-import React, { FC, useState } from 'react';
+import React, { FC, useState, useEffect } from 'react';
 import { Image, Modal, Switch, TouchableOpacity, View } from 'react-native';
 import { images } from '../../../Assets/Images';
 import { IDialoxgBox, IFilterValueSelectionPopup } from '../../../Interfaces';
@@ -23,10 +23,17 @@ export const FilterValueSelectionPopup: FC<IFilterValueSelectionPopup> = ({
     subheading,
     status = 'correct',
     options,
+    onSelect,
+    initialValue,
 }) => {
 
     const [notifications, setNotifications] = useState(false)
+    const [selectedValues, setSelectedValues] = useState<string | string[] | null>(initialValue || null)
 
+    // Update selectedValues when initialValue changes (when popup opens with new filter)
+    useEffect(() => {
+      setSelectedValues(initialValue || null);
+    }, [initialValue, visible]);
 
     return (
         <Modal visible={visible} transparent animationType="fade" statusBarTranslucent>
@@ -70,10 +77,14 @@ export const FilterValueSelectionPopup: FC<IFilterValueSelectionPopup> = ({
                                 paddingBottom: 0,
                             }}
                             length={options?.length}
-                            multiSelect={heading?.includes('Communication Style')}
+                            multiSelect={heading?.includes('Communication Style') || heading?.includes('Hobbies And Interests') || heading?.includes('Hobbies and Interests')}
+                            initialValue={initialValue}
                             onChange={(selected) => {
-                                console.log("Selected options: ", selected);
-                                // You can also store it in state here if needed
+                                setSelectedValues(selected);
+                                // Always call onSelect when selection changes, even if null/empty
+                                if (onSelect) {
+                                    onSelect(selected);
+                                }
                             }}
                         />
 

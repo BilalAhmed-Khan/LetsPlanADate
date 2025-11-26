@@ -98,6 +98,11 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
   const [ageMin, setAgeMin] = useState(18);
   const [ageMax, setAgeMax] = useState(65);
   
+  // Track if basic filters have been explicitly changed
+  const [genderChanged, setGenderChanged] = useState<boolean>(false);
+  const [distanceChanged, setDistanceChanged] = useState<boolean>(false);
+  const [ageChanged, setAgeChanged] = useState<boolean>(false);
+  
   // Advanced filter states
   const [selectedEducation, setSelectedEducation] = useState<string>('');
   const [selectedOccupation, setSelectedOccupation] = useState<string>('');
@@ -105,57 +110,134 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
   const [selectedPoliticalViews, setSelectedPoliticalViews] = useState<string>('');
   const [selectedDrinking, setSelectedDrinking] = useState<string>('');
   const [selectedSmoking, setSelectedSmoking] = useState<string>('');
+  const [selectedWeed, setSelectedWeed] = useState<string>('');
   const [selectedExercise, setSelectedExercise] = useState<string>('');
   const [selectedPets, setSelectedPets] = useState<string>('');
   const [selectedHobbies, setSelectedHobbies] = useState<string[]>([]);
+  const [selectedChildren, setSelectedChildren] = useState<string>('');
+  const [selectedCommunicationStyle, setSelectedCommunicationStyle] = useState<string[]>([]);
 
   const collectFilterData = (): FilterData => {
     const filters: FilterData = {};
     
-    // Basic filters
-    if (male) filters.gender = 'man';
-    else if (female) filters.gender = 'woman';
-    else if (nonBinary) filters.gender = 'non-binary';
+    // Basic filters - only include if they've been explicitly changed
+    if (genderChanged) {
+      if (male) filters.gender = 'man';
+      else if (female) filters.gender = 'woman';
+      else if (nonBinary) filters.gender = 'non-binary';
+    }
     
-    filters.distance = distance;
-    filters.age_min = ageMin;
-    filters.age_max = ageMax;
+    if (distanceChanged) {
+      filters.distance = distance;
+    }
     
-    // Advanced filters
+    if (ageChanged) {
+      filters.age_min = ageMin;
+      filters.age_max = ageMax;
+    }
+    
+    // Advanced filters - map to API payload structure
     if (selectedEducation) filters.education_level = selectedEducation;
     if (selectedOccupation) filters.occupation = selectedOccupation;
-    if (selectedReligion) filters.religion = selectedReligion;
-    if (selectedPoliticalViews) filters.political_views = selectedPoliticalViews;
-    if (selectedDrinking) filters.do_you_drink = selectedDrinking;
-    if (selectedSmoking) filters.do_you_smoke_cigarettes = selectedSmoking;
-    if (selectedExercise) filters.do_you_excercise = selectedExercise;
-    if (selectedPets) filters.do_you_have_any_pets = selectedPets;
+    if (selectedReligion) filters.religion = selectedReligion.toLowerCase();
+    if (selectedPoliticalViews) filters.political_views = selectedPoliticalViews.toLowerCase();
+    if (selectedDrinking) {
+      // Map drinking options to API format - API expects values like "socially"
+      const drinkingMap: Record<string, string> = {
+        'Non drinker': 'no',
+        'Social drinker': 'socially',
+        'Heavy drinker': 'yes',
+      };
+      filters.do_you_drink = drinkingMap[selectedDrinking] || selectedDrinking.toLowerCase();
+    }
+    if (selectedSmoking) {
+      // Map smoking options to API format - API expects "no" or "yes"
+      const smokingMap: Record<string, string> = {
+        'Non smoker': 'no',
+        'Light smoker': 'yes',
+        'Heavy smoker': 'yes',
+      };
+      filters.do_you_smoke_cigarettes = smokingMap[selectedSmoking] || 'no';
+    }
+    if (selectedWeed) {
+      // Map weed options to API format - API expects "no" or "yes" (note: API field is "do_you_smoke_week")
+      const weedMap: Record<string, string> = {
+        'Non weed smoker': 'no',
+        'Light weed smoker': 'yes',
+        'Heavy weed smoker': 'yes',
+      };
+      filters.do_you_smoke_week = weedMap[selectedWeed] || 'no';
+    }
+    if (selectedExercise) {
+      // API expects values like "regularly", "daily", etc.
+      filters.do_you_excercise = selectedExercise.toLowerCase();
+    }
+    if (selectedPets) {
+      // API expects values like "dog", "cat", etc. or "no pets"
+      const petsMap: Record<string, string> = {
+        'No pets': 'no',
+      };
+      filters.do_you_have_any_pets = petsMap[selectedPets] || selectedPets.toLowerCase();
+    }
+    
+    // Categorize hobbies based on the actual hobby options
     if (selectedHobbies.length > 0) {
-      // Categorize hobbies based on the filter structure
-      filters.outdoor_and_sports_hobbies = selectedHobbies.filter(h => 
-        ['hiking', 'football', 'soccer', 'basketball', 'tennis'].includes(h)
+      // Map hobbies to categories based on the actual options from data.ts
+      // outdoor_and_sports_hobbies: Sports
+      const outdoorSports = selectedHobbies.filter(h => 
+        ['Sports'].some(cat => h.toLowerCase() === cat.toLowerCase())
       );
-      filters.artistic_and_creative_hobbies = selectedHobbies.filter(h => 
-        ['painting', 'music', 'dancing', 'photography'].includes(h)
+      if (outdoorSports.length > 0) {
+        filters.outdoor_and_sports_hobbies = outdoorSports;
+      }
+      
+      // artistic_and_creative_hobbies: Music, Movies & TV shows
+      const artisticCreative = selectedHobbies.filter(h => 
+        ['Music', 'Movies & TV shows'].some(cat => h.toLowerCase() === cat.toLowerCase())
       );
-      filters.intellectual_and_educational_hobbies = selectedHobbies.filter(h => 
-        ['reading', 'chess', 'puzzles', 'learning'].includes(h)
+      if (artisticCreative.length > 0) {
+        filters.artistic_and_creative_hobbies = artisticCreative;
+      }
+      
+      // intellectual_and_educational_hobbies: Reading
+      const intellectualEducational = selectedHobbies.filter(h => 
+        ['Reading'].some(cat => h.toLowerCase() === cat.toLowerCase())
       );
-      filters.culinary_and_lifestyle_hobbies = selectedHobbies.filter(h => 
-        ['cooking', 'baking', 'gardening'].includes(h)
+      if (intellectualEducational.length > 0) {
+        filters.intellectual_and_educational_hobbies = intellectualEducational;
+      }
+      
+      // culinary_and_lifestyle_hobbies: Cooking
+      const culinaryLifestyle = selectedHobbies.filter(h => 
+        ['Cooking'].some(cat => h.toLowerCase() === cat.toLowerCase())
       );
-      filters.fitness_and_wellness_hobbies = selectedHobbies.filter(h => 
-        ['yoga', 'gym', 'running', 'cycling'].includes(h)
+      if (culinaryLifestyle.length > 0) {
+        filters.culinary_and_lifestyle_hobbies = culinaryLifestyle;
+      }
+      
+      // fitness_and_wellness_hobbies: Fitness
+      const fitnessWellness = selectedHobbies.filter(h => 
+        ['Fitness'].some(cat => h.toLowerCase() === cat.toLowerCase())
       );
-      filters.adventure_and_exploration_hobbies = selectedHobbies.filter(h => 
-        ['traveling', 'camping', 'exploring'].includes(h)
+      if (fitnessWellness.length > 0) {
+        filters.fitness_and_wellness_hobbies = fitnessWellness;
+      }
+      
+      // adventure_and_exploration_hobbies: Travel
+      const adventureExploration = selectedHobbies.filter(h => 
+        ['Travel'].some(cat => h.toLowerCase() === cat.toLowerCase())
       );
-      filters.technology_and_gaming_hobbies = selectedHobbies.filter(h => 
-        ['coding', 'gaming', 'tech'].includes(h)
+      if (adventureExploration.length > 0) {
+        filters.adventure_and_exploration_hobbies = adventureExploration;
+      }
+      
+      // technology_and_gaming_hobbies: Gaming
+      const technologyGaming = selectedHobbies.filter(h => 
+        ['Gaming'].some(cat => h.toLowerCase() === cat.toLowerCase())
       );
-      filters.social_and_community_hobbies = selectedHobbies.filter(h => 
-        ['volunteering', 'events', 'socializing'].includes(h)
-      );
+      if (technologyGaming.length > 0) {
+        filters.technology_and_gaming_hobbies = technologyGaming;
+      }
     }
     
     return filters;
@@ -183,15 +265,68 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
     setSelectedPoliticalViews('');
     setSelectedDrinking('');
     setSelectedSmoking('');
+    setSelectedWeed('');
     setSelectedExercise('');
     setSelectedPets('');
     setSelectedHobbies([]);
+    setSelectedChildren('');
+    setSelectedCommunicationStyle([]);
+    
+    // Reset change tracking flags
+    setGenderChanged(false);
+    setDistanceChanged(false);
+    setAgeChanged(false);
     
     // Make API call with empty payload
     if (onApplyFilters) {
       onApplyFilters({});
     }
     onClose();
+  };
+
+  const handleFilterSelect = (selected: string | string[] | null) => {
+    if (!selectedFilterValue) return;
+    
+    const filterLabel = selectedFilterValue;
+    const isMultiSelect = filterLabel === 'Their Hobbies And Interests?' || 
+                         filterLabel === "What's Their Communication Style?";
+    
+    // For single-select filters, only update if a value is selected
+    // For multi-select filters, update even if null (to allow deselecting)
+    if (!isMultiSelect && !selected) return;
+    
+    // Map filter selections to state variables based on filter label
+    if (filterLabel === "What's Their Highest Education Level?") {
+      setSelectedEducation(Array.isArray(selected) ? selected[0] : (selected || ''));
+    } else if (filterLabel === "What's Their Occupation?") {
+      setSelectedOccupation(Array.isArray(selected) ? selected[0] : (selected || ''));
+    } else if (filterLabel === "What's Their Religion?") {
+      setSelectedReligion(Array.isArray(selected) ? selected[0] : (selected || ''));
+    } else if (filterLabel === 'What Are Their Political Views?') {
+      setSelectedPoliticalViews(Array.isArray(selected) ? selected[0] : (selected || ''));
+    } else if (filterLabel === 'Do They Drink?') {
+      setSelectedDrinking(Array.isArray(selected) ? selected[0] : (selected || ''));
+    } else if (filterLabel === 'Do They Smoke Cigarettes?') {
+      setSelectedSmoking(Array.isArray(selected) ? selected[0] : (selected || ''));
+    } else if (filterLabel === 'Do They Smoke Weed?') {
+      setSelectedWeed(Array.isArray(selected) ? selected[0] : (selected || ''));
+    } else if (filterLabel === 'Do They Exercise?') {
+      setSelectedExercise(Array.isArray(selected) ? selected[0] : (selected || ''));
+    } else if (filterLabel === 'Do They Have Any Pets?') {
+      setSelectedPets(Array.isArray(selected) ? selected[0] : (selected || ''));
+    } else if (filterLabel === 'Their Hobbies And Interests?') {
+      setSelectedHobbies(Array.isArray(selected) ? selected : (selected ? [selected] : []));
+    } else if (filterLabel === "What's Their Communication Style?") {
+      setSelectedCommunicationStyle(Array.isArray(selected) ? selected : (selected ? [selected] : []));
+    } else if (filterLabel === 'Do They Have Children?') {
+      setSelectedChildren(Array.isArray(selected) ? selected[0] : (selected || ''));
+    }
+    
+    // For single-select filters, close the popup after selection
+    // For multi-select filters, keep it open so user can select multiple options
+    if (!isMultiSelect && selected) {
+      setSelectedFilter(false);
+    }
   };
 
   const optionsss =
@@ -358,6 +493,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
                         setMale(true);
                         setFemale(false);
                         setNonBinary(false);
+                        setGenderChanged(true);
                       }}>
                       <Image
                         source={images.icons.maleicon}
@@ -384,6 +520,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
                         setMale(false);
                         setFemale(true);
                         setNonBinary(false);
+                        setGenderChanged(true);
                       }}>
                       <Image
                         source={images.icons.femaleicon}
@@ -415,6 +552,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
                       setMale(false);
                       setFemale(false);
                       setNonBinary(true);
+                      setGenderChanged(true);
                     }}>
                     <Image
                       source={images.icons.nonbinaryicon}
@@ -435,7 +573,10 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
                 <View style={{paddingHorizontal: 16, marginTop: 12}}>
                   <DistanceSliderr
                     value={distance}
-                    onChange={setDistance}
+                    onChange={(value) => {
+                      setDistance(value);
+                      setDistanceChanged(true);
+                    }}
                     min={1}
                     max={200}
                     step={1}
@@ -453,6 +594,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
                     onChange={(low, high) => {
                       setAgeMin(low);
                       setAgeMax(high);
+                      setAgeChanged(true);
                     }}
                   />
                 </View>
@@ -485,9 +627,25 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
         visible={selectedFilter}
         status="correct"
         heading={selectedFilterValue}
-        subheading="James Harper has been unmatched successfully!"
+        subheading="Select your preferences"
         onClose={() => setSelectedFilter(false)}
         options={optionsss || []}
+        onSelect={handleFilterSelect}
+        initialValue={
+          selectedFilterValue === "What's Their Highest Education Level?" ? selectedEducation :
+          selectedFilterValue === "What's Their Occupation?" ? selectedOccupation :
+          selectedFilterValue === "What's Their Religion?" ? selectedReligion :
+          selectedFilterValue === 'What Are Their Political Views?' ? selectedPoliticalViews :
+          selectedFilterValue === 'Do They Drink?' ? selectedDrinking :
+          selectedFilterValue === 'Do They Smoke Cigarettes?' ? selectedSmoking :
+          selectedFilterValue === 'Do They Smoke Weed?' ? selectedWeed :
+          selectedFilterValue === 'Do They Exercise?' ? selectedExercise :
+          selectedFilterValue === 'Do They Have Any Pets?' ? selectedPets :
+          selectedFilterValue === 'Their Hobbies And Interests?' ? selectedHobbies :
+          selectedFilterValue === "What's Their Communication Style?" ? selectedCommunicationStyle :
+          selectedFilterValue === 'Do They Have Children?' ? selectedChildren :
+          null
+        }
       />
     </>
   );

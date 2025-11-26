@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { widthPixel } from '../../Utils/helpers';
 import { OptionButton } from '../OptionButton';
@@ -13,6 +13,7 @@ interface OptionsSelectionFilterProps {
   id?: string;
   length?: number;
   multiSelect?: boolean;
+  initialValue?: string | string[] | null;
 }
 
 export const OptionsSelectionFilter: React.FC<OptionsSelectionFilterProps> = ({
@@ -21,9 +22,27 @@ export const OptionsSelectionFilter: React.FC<OptionsSelectionFilterProps> = ({
   containerStyle,
   id,
   multiSelect = false,
+  initialValue,
 }) => {
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [selectedOptions, setSelectedOptions] = useState<Record<string, boolean>>({});
+
+  // Initialize with initialValue when it changes (e.g., when popup opens)
+  useEffect(() => {
+    if (multiSelect) {
+      if (Array.isArray(initialValue) && initialValue.length > 0) {
+        const initialOptions: Record<string, boolean> = {};
+        initialValue.forEach(option => {
+          initialOptions[option] = true;
+        });
+        setSelectedOptions(initialOptions);
+      } else {
+        setSelectedOptions({});
+      }
+    } else {
+      setSelectedOption(initialValue && !Array.isArray(initialValue) ? initialValue : null);
+    }
+  }, [initialValue, multiSelect]);
 
   const handleSelect = (option: string): void => {
     if (multiSelect) {
