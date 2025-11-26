@@ -80,19 +80,36 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
       return;
     }
 
+    const payload: any = {
+      chat_id: String(chatId),
+      message: latest.text,
+    };
+
+    try {
+      // Prefer socket for realtime send
+      if (authToken) {
+        // @ts-ignore
+        socket.auth = { token: authToken };
+      }
+      if (!socket.connected) {
+        try { socket.connect(); } catch (e) {}
+      }
+
+      // Emit on a few common event names so we match backend
+      socket.emit('send_message', payload);
+      socket.emit('chat_message', payload);
+      socket.emit('message', payload);
+    } catch (e) {
+      // no-op, we'll still try HTTP below
+    }
+
+    // Also hit HTTP API as a reliability fallback; UI will stay in sync via socket events
     const form = new FormData();
     form.append('chat_id', String(chatId));
     form.append('message', latest.text);
-    // Fire-and-forget API call
-    sendMessage(form)
-      .unwrap()
-      .then(() => {
-        // refresh from server to reflect authoritative message (timestamps, ids)
-        refetch();
-      })
-      .catch(() => {
-        // optionally handle error/rollback
-      });
+    sendMessage(form).catch(() => {
+      // optionally handle error/rollback
+    });
   };
 
   // Realtime: join room for this chat and listen for incoming messages
@@ -170,12 +187,9 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
     };
   }, [chatId, authToken]);
 
-  // Fallback: light polling every 5s to keep in sync if socket misses
+  // Initial load from REST; ongoing updates come from socket
   useEffect(() => {
-    const interval = setInterval(() => {
-      try { refetch(); } catch {}
-    }, 5000);
-    return () => clearInterval(interval);
+    try { refetch(); } catch {}
   }, [refetch]);
 
   const renderAvatar = (props: any) => (

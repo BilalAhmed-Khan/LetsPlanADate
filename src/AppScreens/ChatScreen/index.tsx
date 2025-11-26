@@ -11,20 +11,48 @@ import { navigate } from '../../Utils/navigation';
 import { useFocusEffect } from '@react-navigation/native';
 import { useGetChatListQuery } from '../../Redux/Apis/Chat';
 import React from 'react';
+import socket from '../../Services/socket';
+import useAppSelector from '../../Hooks/useAppSelector';
 const ChatScreen = () => {
+  const authToken = useAppSelector((state: any) => state.auth?.token);
   const { data, isLoading, isError, refetch } = useGetChatListQuery({}, { refetchOnFocus: true, refetchOnReconnect: true });
 
   useFocusEffect(
     React.useCallback(() => {
-      // immediate refresh on focus
+      // ensure socket is connected with latest auth
+      try {
+        if (authToken) {
+          // @ts-ignore
+          socket.auth = { token: authToken };
+        }
+        if (!socket.connected) {
+          try { socket.connect(); } catch (e) {}
+        }
+      } catch (e) {}
+
+      // immediate refresh on focus (no interval polling)
       refetch();
-      // poll every 5 seconds while focused
-      const interval = setInterval(() => {
-        refetch();
-      }, 5000);
-      return () => clearInterval(interval);
-    }, [refetch])
+    }, [refetch, authToken])
   );
+
+  // Realtime: refresh chat list whenever a new message event arrives
+  React.useEffect(() => {
+    const handleAnyMessage = (payload: any) => {
+      try { refetch(); } catch {}
+    };
+
+    socket.on('new_message', handleAnyMessage);
+    socket.on('message', handleAnyMessage);
+    socket.on('chat_message', handleAnyMessage);
+    socket.on('message_created', handleAnyMessage);
+
+    return () => {
+      socket.off('new_message', handleAnyMessage);
+      socket.off('message', handleAnyMessage);
+      socket.off('chat_message', handleAnyMessage);
+      socket.off('message_created', handleAnyMessage);
+    };
+  }, [refetch]);
 
   const chats = React.useMemo(() => {
     const apiList = data?.data ?? [];

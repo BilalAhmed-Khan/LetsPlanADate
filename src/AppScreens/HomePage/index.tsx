@@ -20,6 +20,7 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
   const [currentPage, setCurrentPage] = useState(1)
   const [hasMoreProfiles, setHasMoreProfiles] = useState(true)
   const [currentFilters, setCurrentFilters] = useState<FilterData>({})
+  const [isRefreshing, setIsRefreshing] = useState(false)
   
   const [searchProfiles, { isLoading, error }] = useSearchProfilesMutation()
 
@@ -75,6 +76,16 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
     }
   };
 
+  const handlePullToRefresh = async () => {
+    if (isLoading || isRefreshing) {
+      return;
+    }
+
+    setIsRefreshing(true);
+    await fetchProfiles(1, false, currentFilters);
+    setIsRefreshing(false);
+  };
+
   const handleApplyFilters = (filters: FilterData) => {
     setCurrentFilters(filters);
     fetchProfiles(1, false, filters);
@@ -128,7 +139,11 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
 
   return (
     <>
-      <AppWrapper scroll>
+      <AppWrapper
+        scroll
+        refreshing={isRefreshing}
+        onRefresh={handlePullToRefresh}
+      >
         <Row align='center' style={styles.secondaryHeader}>
           <TouchableOpacity
             style={styles.backstyle}

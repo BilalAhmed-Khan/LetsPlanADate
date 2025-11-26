@@ -69,7 +69,7 @@ const PrimaryLocation = () => {
   const fetchPlaceDetails = async (placeId: string) => {
     try {
       const response = await fetch(
-        `https://maps.googleapis.com/maps/api/place/details/json?place_id=${placeId}&key=${GOOGLE_PLACES_API_KEY}&fields=geometry,address_components,formatted_address,name`
+        `https://maps.googleapis.com/maps/api/place/details/json?place_id=${placeId}&key=${GOOGLE_PLACES_API_KEY}&fields=geometry,address_components,formatted_address,name`,
       );
       const result = await response.json();
       return result.result;
@@ -91,9 +91,12 @@ const PrimaryLocation = () => {
 
     if (!details) {
       console.warn('Could not fetch place details');
-      // Still set the address text from data
+      // Still set the address text from data so user sees what was selected
       if (data?.description) {
         setAddress(data.description);
+        if (placesAutocompleteRef.current?.setAddressText) {
+          placesAutocompleteRef.current.setAddressText(data.description);
+        }
       }
       return;
     }
@@ -160,6 +163,13 @@ const PrimaryLocation = () => {
       setStateName(state);
       setZipCode(zip);
 
+      // Ensure the autocomplete input shows the selected address text
+      if (placesAutocompleteRef.current?.setAddressText) {
+        placesAutocompleteRef.current.setAddressText(
+          formatted_address || data?.description || '',
+        );
+      }
+
       // Update country dropdown
       if (countryName) {
         const found = Country.find(c => c.title === countryName);
@@ -169,6 +179,16 @@ const PrimaryLocation = () => {
           setCountry({ id: 0, title: countryName });
         }
       }
+
+      // Ensure the autocomplete input shows the selected address text
+      if (placesAutocompleteRef.current?.setAddressText) {
+        placesAutocompleteRef.current.setAddressText(
+          formatted_address || data?.description || '',
+        );
+      }
+
+      // Close dropdown via keyboard blur; component will hide list
+      Keyboard.dismiss();
 
       // Reset flag after animation completes
       setTimeout(() => {
@@ -356,12 +376,12 @@ const PrimaryLocation = () => {
                 height: heightPixel(48),
                 borderColor: '#C2CEEE',
                 borderWidth: 3,
-                borderRadius: 0,
+                borderRadius: 30,
                 paddingHorizontal: 0,
                 backgroundColor: 'transparent',
               },
               textInput: {
-                height: heightPixel(48),
+                height: heightPixel(42),
                 fontSize: 16,
                 paddingLeft: vw * 3,
                 color: colors.darkBlue,

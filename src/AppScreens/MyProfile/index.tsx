@@ -476,7 +476,7 @@ const MyProfile = () => {
             </View>
           </Row>
 
-          <Row style={{ width: "100%" }} justify='space-between'>
+          <Row style={{ width: '100%' }} justify="space-between">
             <Button
               text="Edit Profile"
               style={{
@@ -498,6 +498,19 @@ const MyProfile = () => {
               secondary
             />
           </Row>
+
+          <Button
+            text="Likes Me"
+            style={{
+              width: '100%',
+              height: heightPixel(49),
+              marginTop: heightPixel(12),
+            }}
+            rightIcon={false}
+            onPress={() => {
+              navigate('SubscriptionFeature');
+            }}
+          />
         </View>
       </View>
 

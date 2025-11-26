@@ -9,6 +9,7 @@ import { AddMore } from '../../Components/AddMore';
 import Button from '../../Components/Button';
 import { navigate } from '../../Utils/navigation';
 import { useUpdateProfileMediaMutation } from '../../Redux/Apis/User';
+import Toast from 'react-native-toast-message';
 
 interface VideoItem {
   id: string;
@@ -82,6 +83,15 @@ const AddVideos = () => {
   };
 
   const handleNext = async () => {
+    // Ensure at least one video is added before proceeding
+    if (getSelectedCount() === 0) {
+      Toast.show({
+        text2: 'Please add at least one video to proceed!',
+        type: 'info',
+      });
+      return;
+    }
+
     const fd = formatDataForBackend();
     console.log('FormData parts:', (fd as any)._parts);
 

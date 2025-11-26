@@ -44,7 +44,6 @@ export const styles = StyleSheet.create({
     borderColor: '#1B9EF6',
     overflow: 'hidden',
     alignSelf: 'center',
-    marginTop: vh * 2,
   },
   image: {
     width: widthPixel(333),

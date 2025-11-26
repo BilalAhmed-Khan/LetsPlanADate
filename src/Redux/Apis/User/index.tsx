@@ -105,6 +105,19 @@ export const userApi = createApi({
             query: () => 'user/subscription',
         }),
 
+        // Likes / views lists
+        getLikesMe: builder.query<any, void>({
+            query: () => 'user/likes-me',
+        }),
+
+        getMyLikes: builder.query<any, void>({
+            query: () => 'user/my-likes',
+        }),
+
+        getViewedMe: builder.query<any, void>({
+            query: () => 'user/viewed-me',
+        }),
+
         // Get user profile by ID
         getUserProfileById: builder.query<any, { userId: number }>({
             query: ({ userId }) => `user/profile/${userId}`,
@@ -220,6 +233,9 @@ export const {
     useGetSubscriptionPlansQuery,
     useGetUserSubscriptionsQuery,
     useGetUserProfileByIdQuery,
+    useGetLikesMeQuery,
+    useGetMyLikesQuery,
+    useGetViewedMeQuery,
     useGetRemindersQuery,
     useGetVirtualGiftsQuery,
     useGetGreetingCardsQuery,
