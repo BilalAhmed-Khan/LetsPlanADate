@@ -64,8 +64,9 @@ export const styles = StyleSheet.create({
     marginLeft: 2,
   },
   inputContainer: {
-    width: '100%',
+    width: '97%',
     marginBottom: vh * 1.5,
+    marginHorizontal: vw * 1,
     marginTop: 0,
   },
   textarea: {
@@ -92,6 +93,7 @@ export const styles = StyleSheet.create({
     paddingVertical: vh * 2,
     paddingHorizontal: vw * 4,
     marginBottom: vh * 2,
+    marginHorizontal: vw * 1,
     justifyContent: 'center',
   },
   uploadIcon: {

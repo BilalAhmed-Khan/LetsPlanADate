@@ -412,7 +412,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         visible={reportDialogVisible}
         heading='Report User'
         status="warning"
-        subheading="Are you sure you want to report James Harper?"
+        subheading={`Are you sure you want to report ${name}?`}
         onClose={() => setReportDialogVisible(false)}
         button={[
           {
@@ -434,7 +434,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         visible={blockDialogVisible}
         heading='Block User'
         status="warning"
-        subheading="Are you sure you want to block James Harper?"
+        subheading={`Are you sure you want to block ${name}?`}
         onClose={() => setBlockDialogVisible(false)}
         button={[
           {
@@ -456,7 +456,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         visible={blockSuccessDialogVisible}
         status="correct"
         heading="Successful"
-        subheading="James Harper has been blocked successfully!"
+        subheading={`${name} has been blocked successfully!`}
         onClose={() => setBlockSuccessDialogVisible(false)}
         button={[
           {
@@ -473,7 +473,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         visible={watchTogetherDialogVisible}
         heading='Accept Request'
         status="warning"
-        subheading="There is a request to watch together from James Harper. Do you want to accept?"
+        subheading={`There is a request to watch together from ${name}. Do you want to accept?`}
         onClose={() => setWatchTogetherDialogVisible(false)}
         button={[
           {
@@ -493,7 +493,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         visible={watchSuccessDialogVisible}
         status="correct"
         heading="Watch Together"
-        subheading="You are now watching together with James Harper!"
+        subheading={`You are now watching together with ${name}!`}
         onClose={() => setWatchSuccessDialogVisible(false)}
         button={[
           {
@@ -530,7 +530,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         visible={unmatchSuccessDialogVisible}
         status="correct"
         heading="Successful"
-        subheading="James Harper has been unmatched successfully!"
+        subheading={`${name} has been unmatched successfully!`}
         onClose={() => setUnmatchSuccessDialogVisible(false)}
         button={[
           {
@@ -546,7 +546,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         visible={privateContentDialogVisible}
         heading='Give Permission'
         status="warning"
-        subheading="Do you want to give James Harper access to your private content?"
+        subheading={`Do you want to give ${name} access to your private content?`}
         onClose={() => {
           setPrivateContentDialogVisible(false);
         }}
@@ -571,7 +571,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         visible={removeAccessDialogVisible}
         heading='Remove Access'
         status="warning"
-        subheading="You want to remove the access of James Harper from your private content?"
+        subheading={`You want to remove the access of ${name} from your private content?`}
         onClose={() => setRemoveAccessDialogVisible(false)}
         button={[
           {
@@ -621,7 +621,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         visible={permissionDialogVisible}
         heading='Successful'
         status="correct"
-        subheading="James Harper permission was granted successfully!"
+        subheading={`${name} permission was granted successfully!`}
         onClose={() => setPermissionDialogVisible(false)}
         button={[
           {
@@ -637,7 +637,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         visible={removeAccessSuccessDialogVisible}
         heading='Successful'
         status="correct"
-        subheading="James Harper access removed successfully!"
+        subheading={`${name} access removed successfully!`}
         onClose={() => setRemoveAccessSuccessDialogVisible(false)}
         button={[
           {
@@ -653,7 +653,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         visible={reportSuccessVisible}
         status="correct"
         heading="Successful"
-        subheading="James Harper has been reported. Your report against this user has been submitted to the admin."
+        subheading={`${name} has been reported. Your report against this user has been submitted to the admin.`}
         onClose={() => setReportSuccessVisible(false)}
         button={[
           {
