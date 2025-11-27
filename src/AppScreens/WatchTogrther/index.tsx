@@ -9,7 +9,7 @@ import {goBack} from '../../Utils/navigation';
 import Text from '../../Components/Text';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
-import socket from '../../Services/socket';
+import chatSocket from '../../Services/socket';
 import useAppSelector from '../../Hooks/useAppSelector';
 import {useRoute} from '@react-navigation/native';
 
@@ -22,6 +22,12 @@ const WatchTogether = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
+  const playerRef = useRef<any>(null);
+  const currentTimeRef = useRef<number>(0);
+  const [currentTime, setCurrentTime] = useState(0);
+  const lastSentTimeRef = useRef<string>('');
+  const isReceivingSyncRef = useRef(false);
+  const timeUpdateIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   // Extract YouTube video ID from various URL formats
   const extractVideoId = (url: string): string | null => {
@@ -82,96 +88,111 @@ const WatchTogether = () => {
     return () => clearTimeout(timer);
   }, []);
 
-  // Socket integration for real-time video sharing
+  // Helper function to format time from seconds to "M:SS" or "MM:SS"
+  const formatTime = (seconds: number): string => {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  // Helper function to parse time from "M:SS" or "MM:SS" to seconds
+  const parseTime = (timeStr: string): number => {
+    const parts = timeStr.split(':');
+    if (parts.length !== 2) return 0;
+    const mins = parseInt(parts[0], 10) || 0;
+    const secs = parseInt(parts[1], 10) || 0;
+    return mins * 60 + secs;
+  };
+
+  // Socket integration for real-time video sync
   useEffect(() => {
     if (!chatId || initialLoading || !currentUserId) return;
 
-    try {
-      const idStr = String(chatId);
-      const roomName = `wt-${idStr}`;
-      
-      // Connect socket with user ID and auth token
-      socket.connect(String(currentUserId), authToken);
-      
-      // Get the actual socket.io instance
-      const socketInstance = socket.socket;
-      if (!socketInstance) {
-        console.warn('Socket not initialized');
+    console.log('[WatchTogether] 🔌 Setting up socket for watch together:', chatId);
+    chatSocket.connect(String(currentUserId), authToken);
+
+    // Wait for connection before setting up listeners
+    const setupSocket = () => {
+      if (!chatSocket.isSocketConnected()) {
+        setTimeout(setupSocket, 200);
         return;
       }
 
-      // Wait for connection before joining rooms
-      const joinRoom = () => {
-        if (!socketInstance.connected) return;
+      console.log('[WatchTogether] ✅ Socket connected, setting up watch together listeners');
+
+      // Listen for time sync events from other user
+      const handleTimeSync = (data: { chat_id: number; tm: string }) => {
+        if (!data || !data.tm) return;
+
+        console.log('[WatchTogether] 📺 Received time sync:', data.tm);
         
-        // Join the watch together room using backend format: wt-{chat_id}
-        socketInstance.emit('join', { chat_id: idStr });
-        socketInstance.emit('join_room', { room: roomName });
-        socketInstance.emit('subscribe', { room: roomName });
+        // Prevent feedback loop - don't process if we just sent this time
+        if (data.tm === lastSentTimeRef.current) {
+          console.log('[WatchTogether] ⚠️ Ignoring our own time sync');
+          return;
+        }
+
+        // Mark that we're receiving a sync (to prevent sending our own update immediately after)
+        isReceivingSyncRef.current = true;
         
-        // Emit join event - backend will determine who's first (host)
-        socketInstance.emit('join_watch_together', {
-          chat_id: idStr,
-          room: roomName,
-          user_id: currentUserId,
-        });
+        // Parse time and seek to it
+        const targetTime = parseTime(data.tm);
+        if (playerRef.current && targetTime > 0) {
+          console.log('[WatchTogether] 🎯 Seeking to time:', targetTime, 'seconds');
+          playerRef.current.seekTo(targetTime, true);
+          currentTimeRef.current = targetTime;
+          setCurrentTime(targetTime);
+        }
+
+        // Reset flag after a short delay
+        setTimeout(() => {
+          isReceivingSyncRef.current = false;
+        }, 500);
       };
 
-      // Join immediately if already connected, otherwise wait for connection
-      if (socketInstance.connected) {
-        joinRoom();
-      } else {
-        socketInstance.once('connect', joinRoom);
-      }
-      
-      // Listen for video link from other user using backend event name
-      const handleVideoLink = (payload: any) => {
-        console.log('Received watchTogetherEvent:', payload);
-        const receivedUrl = payload?.video_url || payload?.url || payload?.link || '';
-        const senderId = payload?.user_id || payload?.sender_id;
-        
-        // Accept video from the other user (not our own)
-        if (receivedUrl && receivedUrl.trim() && senderId && senderId !== currentUserId) {
-          console.log('Received video from other user:', receivedUrl);
-          setYoutubeUrl(receivedUrl);
-          // Auto-play the video
-          const videoId = extractVideoId(receivedUrl);
-          if (videoId) {
-            setIsLoading(true);
-            setPlaying(false);
+      // Set up listener for watch together events
+      const cleanupSocket = chatSocket.onWatchTogetherEvent(String(chatId), handleTimeSync);
+
+      // Start sending time updates periodically (every 2 seconds)
+      timeUpdateIntervalRef.current = setInterval(() => {
+        if (!isReceivingSyncRef.current && playerRef.current && currentTimeRef.current > 0) {
+          const timeStr = formatTime(currentTimeRef.current);
+          // Only send if time has changed
+          if (timeStr !== lastSentTimeRef.current) {
+            console.log('[WatchTogether] 📤 Sending time sync:', timeStr);
+            chatSocket.sendWatchTogetherEvent(String(chatId), timeStr);
+            lastSentTimeRef.current = timeStr;
           }
         }
-      };
+      }, 2000);
 
-      // Set up event listener
-      socketInstance.on('watchTogetherEvent', handleVideoLink);
-
-      // Cleanup function
+      // Return cleanup function
       return () => {
-        if (!socketInstance) return;
-        
-        // Remove all event listeners
-        socketInstance.off('watchTogetherEvent', handleVideoLink);
-        socketInstance.off('connect', joinRoom);
-        
-        // Leave room on unmount
-        try {
-          socketInstance.emit('leave', { chat_id: idStr });
-          socketInstance.emit('leave_room', { room: roomName });
-          socketInstance.emit('unsubscribe', { room: roomName });
-          socketInstance.emit('leave_watch_together', {
-            chat_id: idStr,
-            room: roomName,
-            user_id: currentUserId,
-          });
-        } catch (e) {
-          console.warn('Error leaving room:', e);
+        cleanupSocket();
+        if (timeUpdateIntervalRef.current) {
+          clearInterval(timeUpdateIntervalRef.current);
+          timeUpdateIntervalRef.current = null;
         }
       };
-    } catch (e) {
-      console.warn('Socket error in WatchTogether:', e);
-    }
-  }, [chatId, currentUserId, otherUserId, authToken, initialLoading]);
+    };
+
+    let cleanupFn: (() => void) | undefined;
+    const setupTimeout = setTimeout(() => {
+      cleanupFn = setupSocket();
+    }, 500);
+
+    // Cleanup function
+    return () => {
+      clearTimeout(setupTimeout);
+      if (cleanupFn) {
+        cleanupFn();
+      }
+      if (timeUpdateIntervalRef.current) {
+        clearInterval(timeUpdateIntervalRef.current);
+        timeUpdateIntervalRef.current = null;
+      }
+    };
+  }, [chatId, currentUserId, authToken, initialLoading]);
 
   const videoId = useMemo(() => extractVideoId(youtubeUrl), [youtubeUrl]);
 
@@ -179,50 +200,13 @@ const WatchTogether = () => {
     setYoutubeUrl(text);
     const videoId = extractVideoId(text);
     
-    // If user pasted a valid video link, share it with the other user via socket
-    if (chatId && text.trim() && videoId && currentUserId) {
-      try {
-        const socketInstance = socket.socket;
-        if (!socketInstance || !socketInstance.connected) {
-          console.warn('Socket not connected, cannot share video');
-          // Still allow local playback
-          if (videoId) {
-            setIsLoading(true);
-            setPlaying(false);
-          }
-          return;
-        }
-        
-        const idStr = String(chatId);
-        const roomName = `wt-${idStr}`;
-        
-        console.log('Sharing video with other user:', text.trim());
-        
-        // Use backend event name: watchTogetherEvent
-        socketInstance.emit('watchTogetherEvent', {
-          chat_id: idStr,
-          room: roomName,
-          video_url: text.trim(),
-          link: text.trim(),
-          url: text.trim(),
-          user_id: currentUserId,
-        });
-        
-        // Set loading for local playback
-        setIsLoading(true);
-        setPlaying(false);
-      } catch (e) {
-        console.warn('Error sharing video link:', e);
-        // Still allow local playback
-        if (videoId) {
-          setIsLoading(true);
-          setPlaying(false);
-        }
-      }
-    } else if (videoId) {
-      // If no chatId, just set loading for local playback
+    if (videoId) {
       setIsLoading(true);
       setPlaying(false);
+      // Reset time tracking when new video is loaded
+      currentTimeRef.current = 0;
+      setCurrentTime(0);
+      lastSentTimeRef.current = '';
     }
   };
 
@@ -234,6 +218,14 @@ const WatchTogether = () => {
       setPlaying(false);
     } else if (state === 'ended') {
       setPlaying(false);
+    }
+  };
+
+  // Track video progress to sync time
+  const onProgress = (data: { currentTime: number; duration: number }) => {
+    if (data && data.currentTime) {
+      currentTimeRef.current = data.currentTime;
+      setCurrentTime(data.currentTime);
     }
   };
 
@@ -292,11 +284,13 @@ const WatchTogether = () => {
                 </View>
               )}
               <YoutubePlayer
+                ref={playerRef}
                 height={heightPixel(222)}
                 width={widthPixel(333)}
                 videoId={videoId}
                 play={playing}
                 onChangeState={onStateChange}
+                onProgress={onProgress}
                 onReady={() => {
                   setIsLoading(false);
                   setPlaying(true);

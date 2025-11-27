@@ -1,6 +1,7 @@
 import React, { useState, useEffect, FC } from 'react';
 import { GiftedChat, Avatar, IMessage } from 'react-native-gifted-chat';
 import { Image, StatusBar, TouchableOpacity, View, ActivityIndicator } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import chatSocket from '../../Services/socket';
 import {
   renderBubble,
@@ -48,25 +49,53 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
   const [sendMessage, { isLoading: isSending }] = useSendMessageMutation();
   const currentUser = useAppSelector(selectUser) as any;
   const authToken = useAppSelector((state: any) => state.auth?.token);
-  const currentUserId = currentUser?.id ?? currentUser?.user_id ?? 0;
-  const { data: chatData, isLoading } = useGetChatQuery({ chat_id: String(chatId) });
+  // Normalize to string for consistent comparison with GiftedChat
+  const currentUserId = String(currentUser?.id ?? currentUser?.user_id ?? 0);
+  const { data: chatData, isLoading, refetch } = useGetChatQuery(
+    { chat_id: String(chatId) },
+    { refetchOnFocus: true, refetchOnReconnect: true }
+  );
   const [initialLoadDone, setInitialLoadDone] = React.useState(false);
   // Track recent message IDs and hashes to prevent duplicates
   const recentMessagesRef = React.useRef<Set<string>>(new Set());
+  const previousChatIdRef = React.useRef<string | null>(null);
 
-  // Load initial messages ONLY once on mount - after that, all messages come from socket
+  // Reset initialLoadDone when chatId changes
   useEffect(() => {
-    if (initialLoadDone || !chatData?.data) return;
+    if (previousChatIdRef.current !== null && previousChatIdRef.current !== String(chatId)) {
+      console.log('[ChatDetails] Chat ID changed, resetting messages');
+      setInitialLoadDone(false);
+      setMessages([]);
+      recentMessagesRef.current.clear();
+    }
+    previousChatIdRef.current = String(chatId);
+  }, [chatId]);
+
+  // Reload messages when screen is focused
+  useFocusEffect(
+    React.useCallback(() => {
+      console.log('[ChatDetails] Screen focused, reloading messages from API');
+      refetch();
+      // Reset to allow fresh load from API
+      setInitialLoadDone(false);
+    }, [refetch])
+  );
+
+  // Load messages from API - this is the source of truth
+  useEffect(() => {
+    if (!chatData?.data) return;
     
     const apiMessages = chatData?.data ?? [];
     const mapped = apiMessages.map((m: any) => {
       const createdAtString = `${m.date} ${m.time}`; // e.g., 2025-11-03 10:33
+      // Normalize user_id to string to match currentUserId format
+      const messageUserId = String(m.user_id ?? 0);
       return {
-        _id: m.id,
+        _id: String(m.id),
         text: m.message ?? '',
         createdAt: new Date(createdAtString),
         user: {
-          _id: m.user_id,
+          _id: messageUserId,
           name: m.user_name ?? 'User',
         },
       } as IMessage;
@@ -74,43 +103,138 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
 
     // GiftedChat expects newest first
     mapped.sort((a: any, b: any) => (b.createdAt as any) - (a.createdAt as any));
-    setMessages(mapped);
-    setInitialLoadDone(true);
-    console.log('[ChatDetails] Initial messages loaded from API:', mapped.length);
-  }, [chatData, initialLoadDone]);
+    
+    // Always use API messages as source of truth
+    // This ensures persisted messages are always shown correctly
+    console.log('[ChatDetails] Loading messages from API:', mapped.length);
+    console.log('[ChatDetails] Current User ID:', currentUserId);
+    console.log('[ChatDetails] Message user IDs:', mapped.map((m: IMessage) => m.user._id));
+    
+    if (!initialLoadDone) {
+      // Initial load: set messages directly
+      setMessages(mapped);
+      setInitialLoadDone(true);
+      // Clear recent messages ref when initially loading
+      recentMessagesRef.current.clear();
+    } else {
+      // On refetch: merge API messages with recent optimistic messages
+      // Keep optimistic messages that are very recent (< 3 seconds) and from current user
+      setMessages(prev => {
+        const now = Date.now();
+        const optimisticMessages = prev.filter((msg: IMessage) => {
+          const msgTime = new Date(msg.createdAt).getTime();
+          const isRecent = now - msgTime < 3000; // Less than 3 seconds old
+          const isFromCurrentUser = String(msg.user._id) === String(currentUserId);
+          // Check if this message already exists in API response
+          const existsInApi = mapped.some((apiMsg: IMessage) => {
+            // Match by text and user (in case ID hasn't been assigned yet)
+            return apiMsg.text.trim() === msg.text.trim() && 
+                   String(apiMsg.user._id) === String(msg.user._id);
+          });
+          return isRecent && isFromCurrentUser && !existsInApi;
+        });
+        
+        // Combine API messages (source of truth) with recent optimistic messages
+        const combined = [...mapped, ...optimisticMessages];
+        // Remove duplicates by ID
+        const uniqueById = new Map();
+        combined.forEach(msg => {
+          const id = String(msg._id);
+          if (!uniqueById.has(id)) {
+            uniqueById.set(id, msg);
+          }
+        });
+        const final = Array.from(uniqueById.values());
+        // Sort by date (newest first)
+        final.sort((a: any, b: any) => (b.createdAt as any) - (a.createdAt as any));
+        return final;
+      });
+    }
+  }, [chatData, initialLoadDone, currentUserId]);
 
-  const onSend = (newMessages: IMessage[] = []) => {
+  const onSend = async (newMessages: IMessage[] = []) => {
     const latest = newMessages[0];
-    if (!latest?.text) {
+    if (!latest?.text || !latest.text.trim()) {
+      console.warn('[ChatDetails] ⚠️ Cannot send empty message');
       return;
     }
 
-    // Optimistically add to UI immediately
-    setMessages(previousMessages => GiftedChat.append(previousMessages, newMessages));
+    const tempMessageId = latest._id;
+    const messageText = latest.text.trim();
+    console.log('[ChatDetails] 📤 Sending message:', messageText);
+
+    // Add message hash to recent messages to prevent socket echo duplicates
+    const messageHash = `${String(currentUserId)}_${messageText.toLowerCase()}_${Date.now()}`;
+    recentMessagesRef.current.add(messageHash);
+    
+    // Clean up old hashes (keep only last 50)
+    if (recentMessagesRef.current.size > 50) {
+      const firstKey = recentMessagesRef.current.values().next().value;
+      if (firstKey) {
+        recentMessagesRef.current.delete(firstKey);
+      }
+    }
+
+    // Optimistically add to UI immediately with correct user ID
+    // Ensure the message has the correct user._id so it appears on the right side
+    const optimisticMessage = {
+      ...newMessages[0],
+      user: {
+        _id: currentUserId,
+        name: currentUser?.name ?? 'You',
+      },
+    };
+    setMessages(previousMessages => GiftedChat.append(previousMessages, [optimisticMessage]));
 
     // Step 1: Save message via API first (to persist in database)
     const form = new FormData();
     form.append('chat_id', String(chatId));
-    form.append('message', latest.text);
+    form.append('message', messageText);
     
-    sendMessage(form)
-      .then((response: any) => {
-        console.log('[ChatDetails] ✅ Message saved via API:', response);
-        
-        // Step 2: Also send via socket for real-time delivery to other users
-        if (chatSocket.isSocketConnected()) {
-          // Get device token if available (for FCM notifications)
-          const deviceToken = null; // You can get this from your app state if needed
-          chatSocket.sendMessage(latest.text, String(chatId), String(currentUserId), deviceToken);
-        } else {
-          console.warn('[ChatDetails] ⚠️ Socket not connected, message saved but not broadcasted');
-        }
-      })
-      .catch((error: any) => {
-        console.error('[ChatDetails] ❌ Failed to save message via API:', error);
-        // Optionally remove optimistic message on error
-        // setMessages(prev => prev.filter(m => m._id !== latest._id));
+    try {
+      console.log('[ChatDetails] 💾 Saving message to API...');
+      
+      const response = await sendMessage(form).unwrap();
+      console.log('[ChatDetails] ✅ Message saved via API successfully:', response);
+      
+      // Step 2: Send via socket for real-time delivery to other users
+      // The API save ensures persistence, socket ensures real-time delivery
+      if (chatSocket.isSocketConnected()) {
+        const deviceToken = undefined; // You can get this from your app state if needed
+        chatSocket.sendMessage(messageText, String(chatId), currentUserId, deviceToken);
+        console.log('[ChatDetails] 📡 Message broadcasted via socket');
+      } else {
+        console.warn('[ChatDetails] ⚠️ Socket not connected, message saved but not broadcasted');
+      }
+      
+      // Step 3: Refetch after a short delay to get the server version with proper ID
+      // This ensures the optimistic message is replaced with the persisted one
+      setTimeout(async () => {
+        await refetch();
+      }, 500);
+      
+      // Remove hash after 5 seconds to allow legitimate resends
+      setTimeout(() => {
+        recentMessagesRef.current.delete(messageHash);
+      }, 5000);
+      
+    } catch (error: any) {
+      console.error('[ChatDetails] ❌ Failed to save message via API:', error);
+      console.error('[ChatDetails] Error details:', {
+        status: error?.status,
+        data: error?.data,
+        message: error?.message,
       });
+      
+      // Remove optimistic message on error
+      setMessages(prev => prev.filter(m => String(m._id) !== String(tempMessageId)));
+      
+      // Remove hash on error
+      recentMessagesRef.current.delete(messageHash);
+      
+      // Show error to user (optional - you can add a toast/alert here)
+      console.error('[ChatDetails] Message failed to save. Please try again.');
+    }
   };
 
   // Socket connection and real-time message handling
@@ -153,9 +277,57 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
       // Payload structure: { id, chat_id, user_id, user_name, image, message, read_at, date, time, file }
       const messageId = data.id || data._id;
       const messageText = data.message || data.content || data.text || '';
-      const senderId = data.user_id || data.sender || data.senderId || '';
+      // Normalize sender ID to string for consistent comparison
+      const senderId = String(data.user_id || data.sender || data.senderId || '');
       const senderName = data.user_name || data.sender_name || data.username || 'User';
       const messageChatId = data.chat_id || data.room || data.roomId || data.chatId;
+      // currentUserId is already normalized to string
+      const currentUserIdStr = currentUserId;
+      
+      console.log('[ChatDetails] 🔍 Message check:', {
+        senderId,
+        currentUserId: currentUserIdStr,
+        messageText: messageText.substring(0, 20),
+        match: senderId === currentUserIdStr,
+      });
+      
+      // IMPORTANT: Ignore messages from current user - we already added them optimistically
+      // The socket broadcast is only for the other user to receive the message
+      if (senderId === currentUserIdStr || senderId === String(currentUserIdStr)) {
+        console.log('[ChatDetails] ⚠️ Ignoring message from current user (already added optimistically):', {
+          senderId,
+          currentUserId: currentUserIdStr,
+          messageText: messageText.substring(0, 30),
+        });
+        return;
+      }
+      
+      // Additional check: If we recently sent a message with the same text, ignore it
+      // This catches cases where user_id might not match exactly or socket echoes
+      const trimmedText = messageText.trim().toLowerCase();
+      const recentSentMessage = Array.from(recentMessagesRef.current).some(hash => {
+        // Check if hash contains our user ID and the message text
+        const hashLower = hash.toLowerCase();
+        return hashLower.includes(currentUserIdStr) && hashLower.includes(trimmedText);
+      });
+      
+      if (recentSentMessage) {
+        console.log('[ChatDetails] ⚠️ Ignoring message - matches recently sent message (socket echo):', trimmedText);
+        return;
+      }
+      
+      // Also check if this exact message already exists in our messages list
+      // This prevents duplicates even if hash check fails
+      const messageExists = messages.some(msg => {
+        const msgText = msg.text.trim().toLowerCase();
+        const msgUserId = String(msg.user._id);
+        return msgText === trimmedText && msgUserId === currentUserIdStr;
+      });
+      
+      if (messageExists) {
+        console.log('[ChatDetails] ⚠️ Ignoring message - already exists in messages list:', trimmedText);
+        return;
+      }
       
       if (!messageText) {
         console.log('[ChatDetails] ⚠️ No message text found, ignoring');
@@ -203,44 +375,55 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         return;
       }
 
-      // Don't add duplicate messages
-      setMessages(prev => {
-        const isFromCurrentUser = String(senderId) === String(currentUserId);
-        
-        // Check for duplicates by ID first (most reliable)
-        if (messageId) {
-          const exists = prev.some(msg => String(msg._id) === String(messageId));
-          if (exists) {
-            console.log('[ChatDetails] ⚠️ Message already exists (by ID), skipping:', messageId);
-            return prev;
-          }
-        }
-        
-        // Enhanced duplicate detection: check for same text, sender, and timestamp
-        // This catches duplicates even if they have different IDs or no IDs
-        const duplicate = prev.some(msg => {
-          const sameSender = String(msg.user._id) === String(senderId);
-          const sameText = msg.text.trim() === messageText.trim();
-          
-          if (sameSender && sameText) {
-            const timeDiff = Math.abs(new Date(msg.createdAt).getTime() - timestamp.getTime());
-            // If same text, same sender, and within 3 seconds, it's a duplicate
-            if (timeDiff < 3000) {
-              console.log('[ChatDetails] ⚠️ Duplicate message detected (same text/sender/time):', {
-                existingId: msg._id,
-                newId: messageId,
-                timeDiff: timeDiff + 'ms'
-              });
-              return true;
+        // Don't add duplicate messages
+        // Note: We already filtered out messages from current user above, so this is only for other users' messages
+        setMessages(prev => {
+          // Check for duplicates by ID first (most reliable)
+          if (messageId) {
+            const existsById = prev.some(msg => String(msg._id) === String(messageId));
+            if (existsById) {
+              console.log('[ChatDetails] ⚠️ Message already exists (by ID), skipping:', messageId);
+              return prev;
             }
           }
-          return false;
-        });
-        
-        if (duplicate) {
-          console.log('[ChatDetails] ⚠️ Duplicate message, skipping');
-          return prev;
-        }
+          
+          // Check if this message matches a recently sent message (socket echo prevention)
+          const trimmedText = messageText.trim().toLowerCase();
+          const isRecentSent = Array.from(recentMessagesRef.current).some(hash => {
+            const hashLower = hash.toLowerCase();
+            return hashLower.includes(currentUserIdStr) && hashLower.includes(trimmedText);
+          });
+          
+          if (isRecentSent) {
+            console.log('[ChatDetails] ⚠️ Message matches recently sent message (socket echo), skipping');
+            return prev;
+          }
+          
+          // Enhanced duplicate detection: check for same text, sender, and timestamp
+          // This catches duplicates even if they have different IDs or no IDs
+          const duplicate = prev.some(msg => {
+            const sameSender = String(msg.user._id) === String(senderId);
+            const sameText = msg.text.trim().toLowerCase() === trimmedText;
+            
+            if (sameSender && sameText) {
+              const timeDiff = Math.abs(new Date(msg.createdAt).getTime() - timestamp.getTime());
+              // If same text, same sender, and within 5 seconds, it's a duplicate
+              if (timeDiff < 5000) {
+                console.log('[ChatDetails] ⚠️ Duplicate message detected (same text/sender/time):', {
+                  existingId: msg._id,
+                  newId: messageId,
+                  timeDiff: timeDiff + 'ms'
+                });
+                return true;
+              }
+            }
+            return false;
+          });
+          
+          if (duplicate) {
+            console.log('[ChatDetails] ⚠️ Duplicate message, skipping');
+            return prev;
+          }
 
         // Mark this message as processed
         recentMessagesRef.current.add(messageHash);
@@ -248,7 +431,9 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         // Clean up old hashes (keep only last 100)
         if (recentMessagesRef.current.size > 100) {
           const firstKey = recentMessagesRef.current.values().next().value;
-          recentMessagesRef.current.delete(firstKey);
+          if (firstKey) {
+            recentMessagesRef.current.delete(firstKey);
+          }
         }
         
         // Remove hash after 10 seconds to allow legitimate resends
@@ -278,7 +463,9 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
     // Cleanup on unmount
     return () => {
       console.log('[ChatDetails] 🧹 Cleaning up socket listeners for chat:', chatId);
-      clearTimeout(setupTimeout);
+      if (setupTimeout) {
+        clearTimeout(setupTimeout);
+      }
       cleanupMessage();
       chatSocket.leaveRoom(String(chatId));
     };
@@ -468,7 +655,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
           messages={messages}
           onSend={onSend}
           user={{
-            _id: currentUserId || 0,
+            _id: currentUserId,
             name: currentUser?.name ?? 'You',
           }}
           // renderChatEmpty={() => (

@@ -128,6 +128,7 @@ const ChatScreen = () => {
         ) : chats.length === 0 ? (
           <>
             <View />
+            <AppWrapper>
             <Image source={images.icons.doublechat} style={styles.dummy} />
             <Text
               family="JosefinSans"
@@ -150,6 +151,7 @@ const ChatScreen = () => {
                 navigate('HomeStack');
               }}
             />
+            </AppWrapper>
           </>
         ) : (
           <ChatListComponent

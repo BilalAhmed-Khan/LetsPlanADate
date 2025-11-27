@@ -91,6 +91,70 @@ const PaymentDetails = ({ route }: { route: any }) => {
       setIsProcessing(false);
     }
   };
+
+  const handleBoostPurchase = async (values: any) => {
+    try {
+      setIsProcessing(true);
+
+      if (!cardComplete) {
+        Alert.alert('Card details missing', 'Please enter complete card details.');
+        setIsProcessing(false);
+        return;
+      }
+
+      // 1) Create a PaymentMethod from the entered card
+      const { error, paymentMethod } = await createPaymentMethod({
+        paymentMethodType: 'Card',
+        paymentMethodData: {
+          billingDetails: {
+            address: {
+              postalCode: values?.zipcode,
+            },
+          },
+        },
+      });
+
+      if (error) {
+        Alert.alert('Payment error', error.message || 'Unable to create payment method');
+        setIsProcessing(false);
+        return;
+      }
+
+      if (!paymentMethod?.id) {
+        Alert.alert('Payment error', 'No payment method returned');
+        setIsProcessing(false);
+        return;
+      }
+
+      // 2) Call backend to purchase boost profile with hardcoded $10
+      const res = await fetch(
+        'https://custom-dev.onlinetestingserver.com/danty-backend/api/user/boost/purchase',
+        {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            payment_method: paymentMethod.id,
+            amount: 10.00, // Hardcoded $10 for boost profile
+          }),
+        },
+      );
+
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({ message: 'Boost purchase failed' }));
+        throw new Error(errorData.message || errorData.error || 'Boost purchase failed');
+      }
+
+      setBoostSuccessful(true);
+    } catch (e: any) {
+      Alert.alert('Purchase failed', e?.message || 'Please try again');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
   return (
     <Formik
       initialValues={{
@@ -99,7 +163,7 @@ const PaymentDetails = ({ route }: { route: any }) => {
       }}
       onSubmit={values => {
         if (boost) {
-          setBoostSuccessful(true);
+          handleBoostPurchase(values);
         } else if (coin_package_id) {
           handleCoinPurchase(values);
         } else {
@@ -120,6 +184,10 @@ const PaymentDetails = ({ route }: { route: any }) => {
                 Billing Price: ${Number(price || 0).toFixed(2)}
               </Text>
             </>
+          ) : boost ? (
+            <Text family="JosefinSans" weight="bold" size={20} style={{ marginBottom: heightPixel(10) }}>
+              Billing Price: $10.00
+            </Text>
           ) : (
             <Text family="JosefinSans" weight="bold" size={20} style={{ marginBottom: heightPixel(10) }}>
               Billing Price: 0.00

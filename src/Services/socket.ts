@@ -261,6 +261,63 @@ class ChatSocket {
   isSocketConnected() {
     return this.socket && this.isConnected;
   }
+
+  /**
+   * Send watch together event (time sync)
+   * Backend expects: { chat_id, tm } where tm is time in format "M:SS" or "MM:SS"
+   * @param {string} chatId - Chat ID
+   * @param {string} time - Time in format "M:SS" or "MM:SS" (e.g., "1:28", "2:45")
+   */
+  sendWatchTogetherEvent(chatId: string, time: string) {
+    if (!this.socket || !this.isConnected) {
+      console.error('[Socket] ❌ Cannot send watch together event: not connected');
+      return false;
+    }
+
+    const payload = {
+      chat_id: Number(chatId),
+      tm: String(time),
+    };
+
+    console.log('[Socket] 📺 Sending watch together event:', payload);
+    try {
+      this.socket.emit('watchTogetherEvent', payload);
+      return true;
+    } catch (error) {
+      console.error('[Socket] ❌ Error sending watch together event:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Listen for watch together events from a specific chat
+   * Backend emits to: wt-{chat_id} event
+   * @param {string} chatId - Chat ID to listen for
+   * @param {Function} callback - Callback function with payload { chat_id, tm }
+   * @returns {Function} cleanup function
+   */
+  onWatchTogetherEvent(chatId: string, callback: (data: { chat_id: number; tm: string }) => void) {
+    if (!this.socket) {
+      console.error('[Socket] ❌ Socket not initialized');
+      return () => {};
+    }
+
+    const eventName = `wt-${chatId}`;
+    const wrappedCallback = (data: any) => {
+      console.log('[Socket] 📺 Watch together event received for chat:', chatId, data);
+      callback(data);
+    };
+
+    // Backend emits to: wt-{chat_id} event
+    this.socket.on(eventName, wrappedCallback);
+
+    // Return cleanup function
+    return () => {
+      if (this.socket) {
+        this.socket.off(eventName, wrappedCallback);
+      }
+    };
+  }
 }
 
 // Export singleton instance

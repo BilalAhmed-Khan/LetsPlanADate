@@ -16,15 +16,19 @@ export const chatApi = createApi({
         },
     }),
 
+    tagTypes: ['ChatList', 'Chat'],
+
     endpoints: builder => ({
         // Get ---------------------------------------------------------------------------------------------------------------------------------------------
         getChatList: builder.query<any, { search?: string; status?: string }>({
             query: () => 'user/chat/getChatList',
             keepUnusedDataFor: 0,
+            providesTags: ['ChatList'],
         }),
 
         getChat: builder.query<any, { chat_id: string }>({
             query: ({ chat_id }) => `user/chat/getChat/${chat_id}`,
+            providesTags: (result, error, { chat_id }) => [{ type: 'Chat', id: chat_id }],
         }),
 
         // Post --------------------------------------------------------------------------------------------------------------------------------------------
@@ -35,6 +39,7 @@ export const chatApi = createApi({
                 body: formData,
                 formData: true,
             }),
+            invalidatesTags: ['ChatList'],
         }),
 
         sendMessage: builder.mutation<any, FormData>({
@@ -44,6 +49,20 @@ export const chatApi = createApi({
                 body: formData,
                 formData: true,
             }),
+            // Invalidate both chat list and all chat queries to ensure messages are refetched
+            // The API response should contain chat_id, but to be safe we invalidate all Chat tags
+            invalidatesTags: (result, error, arg) => {
+                // Try to get chat_id from result if available
+                const chatId = result?.data?.chat_id || result?.chat_id;
+                if (chatId) {
+                    return [
+                        'ChatList',
+                        { type: 'Chat', id: String(chatId) }
+                    ];
+                }
+                // Fallback: invalidate all Chat tags to ensure refetch
+                return ['ChatList', 'Chat'];
+            },
         }),
     }),
 });

@@ -16,12 +16,13 @@ import { navigate } from '../../Utils/navigation';
 import MapView, { Marker, PROVIDER_GOOGLE, Region } from 'react-native-maps';
 import Geolocation from '@react-native-community/geolocation';
 import { useUpdateProfileMutation } from '../../Redux/Apis/User';
-import { GooglePlacesAutocomplete } from 'react-native-google-places-autocomplete';
+import PlacesAutocompleteDropdown from '../../Components/PlacesAutocompleteDropdown';
 
 const PrimaryLocation = () => {
   type DropdownItem = {
-    id: number;
+    id: string | number;
     title: string;
+    style: object;
   };
 
   const [updateProfile, { isLoading }] = useUpdateProfileMutation();
@@ -41,13 +42,12 @@ const PrimaryLocation = () => {
   const [zipCode, setZipCode] = useState('');
   const [address, setAddress] = useState('');
   const isUpdatingFromAutocompleteRef = useRef(false);
-  const placesAutocompleteRef = useRef<any>(null);
 
   const Country: DropdownItem[] = [
-    { id: 1, title: 'USA' },
-    { id: 2, title: 'Canada' },
-    { id: 3, title: 'Mexico' },
-    { id: 4, title: 'UK' },
+    { id: 1, title: 'USA', style: {} },
+    { id: 2, title: 'Canada', style: {} },
+    { id: 3, title: 'Mexico', style: {} },
+    { id: 4, title: 'UK', style: {} },
   ];
 
   // Request location permission (Android only)
@@ -94,9 +94,6 @@ const PrimaryLocation = () => {
       // Still set the address text from data so user sees what was selected
       if (data?.description) {
         setAddress(data.description);
-        if (placesAutocompleteRef.current?.setAddressText) {
-          placesAutocompleteRef.current.setAddressText(data.description);
-        }
       }
       return;
     }
@@ -163,28 +160,14 @@ const PrimaryLocation = () => {
       setStateName(state);
       setZipCode(zip);
 
-      // Ensure the autocomplete input shows the selected address text
-      if (placesAutocompleteRef.current?.setAddressText) {
-        placesAutocompleteRef.current.setAddressText(
-          formatted_address || data?.description || '',
-        );
-      }
-
       // Update country dropdown
       if (countryName) {
         const found = Country.find(c => c.title === countryName);
         if (found) {
           setCountry(found);
         } else {
-          setCountry({ id: 0, title: countryName });
+          setCountry({ id: 0, title: countryName, style: {} });
         }
-      }
-
-      // Ensure the autocomplete input shows the selected address text
-      if (placesAutocompleteRef.current?.setAddressText) {
-        placesAutocompleteRef.current.setAddressText(
-          formatted_address || data?.description || '',
-        );
       }
 
       // Close dropdown via keyboard blur; component will hide list
@@ -229,7 +212,7 @@ const PrimaryLocation = () => {
         if (data.address.country) {
           const found = Country.find(c => c.title === data.address.country);
           if (found) setCountry(found);
-          else setCountry({ id: 0, title: data.address.country });
+          else setCountry({ id: 0, title: data.address.country, style: {} });
         }
       }
     } catch (err) {
@@ -335,79 +318,22 @@ const PrimaryLocation = () => {
       {/* FORM */}
       <View style={styles.whiteConatiner}>
         <View style={{ width: widthPixel(293) }}>
-          <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
-            <Text
-              family="JosefinSans"
-              size={14}
-              weight="bold"
-              style={{ 
-                fontSize: 14,
-                color: '#333333',
-                marginTop: vh * 0.3,
-                marginLeft: vh,
-                marginVertical: vh * 0.4,
-              }}>
-              Address
-            </Text>
-          </View>
-          <GooglePlacesAutocomplete
-            ref={placesAutocompleteRef}
+          <PlacesAutocompleteDropdown
+            apiKey={GOOGLE_PLACES_API_KEY}
             placeholder="Enter city or address"
-            onPress={(data, details = null) => {
+            label="Address"
+            value={address}
+            onPlaceSelect={(data, details) => {
               handlePlaceSelect(data, details);
             }}
-            query={{
-              key: GOOGLE_PLACES_API_KEY,
-              language: 'en',
+            textInputContainerStyle={{
+              width: widthPixel(293),
+              height: heightPixel(48),
+              borderColor: '#C2CEEE',
+              borderWidth: 3,
             }}
-            fetchDetails={true}
-            textInputProps={{
-              placeholderTextColor: colors.darkBlue,
-              returnKeyType: 'search',
-            }}
-            suppressDefaultStyles={false}
-            styles={{
-              container: {
-                flex: 0,
-                width: widthPixel(293),
-              },
-              textInputContainer: {
-                width: widthPixel(293),
-                height: heightPixel(48),
-                borderColor: '#C2CEEE',
-                borderWidth: 3,
-                borderRadius: 30,
-                paddingHorizontal: 0,
-                backgroundColor: 'transparent',
-              },
-              textInput: {
-                height: heightPixel(42),
-                fontSize: 16,
-                paddingLeft: vw * 3,
-                color: colors.darkBlue,
-                backgroundColor: 'transparent',
-              },
-              listView: {
-                backgroundColor: '#FFFFFF',
-                borderColor: '#C2CEEE',
-                borderWidth: 1,
-                borderRadius: 5,
-                marginTop: 5,
-                maxHeight: 200,
-                zIndex: 1000,
-              },
-              row: {
-                padding: 10,
-                height: 44,
-              },
-              separator: {
-                height: 1,
-                backgroundColor: '#C2CEEE',
-              },
-            }}
-            enablePoweredByContainer={false}
+            placeholderTextColor={colors.darkBlue}
             debounce={300}
-            renderDescription={(row) => row.description || row.formatted_address || row.name}
           />
         </View>
 
@@ -509,3 +435,4 @@ const PrimaryLocation = () => {
 };
 
 export default PrimaryLocation;
+

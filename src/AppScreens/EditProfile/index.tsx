@@ -25,6 +25,7 @@ import { DialogBox } from '../../Components/Popups/DialogBox';
 import { goBack, navigate } from '../../Utils/navigation';
 import { useRoute } from '@react-navigation/native';
 import { useUpdateProfileMutation } from '../../Redux/Apis/User';
+import SafeImage from '../../Components/SafeImage';
 
 const EditProfile = () => {
   const route = useRoute<any>();
@@ -39,12 +40,30 @@ const EditProfile = () => {
   const [fullName, setFullName] = useState<string>(initialFullName);
   const [phoneNumber, setPhoneNumber] = useState<string>(user?.phone || '');
   const [countryCode, setCountryCode] = useState<string>('US');
-  const image = [images.icons.man2, images.icons.man2, images.icons.man2];
-  const videoThumbnails = [
-    images.icons.man2,
-    images.icons.man2,
-    images.icons.man2,
-  ];
+
+  // Helper to safely normalize image sources
+  const normalizeImageSource = (img: any) => {
+    if (!img) return images.icons.man2;
+    if (typeof img === 'string' && img.trim() !== '') {
+      return { uri: img.trim() };
+    }
+    if (typeof img === 'object') {
+      const path = img?.path || img?.url || img?.thumbnail;
+      if (path && typeof path === 'string' && path.trim() !== '') {
+        return { uri: path.trim() };
+      }
+    }
+    return images.icons.man2;
+  };
+
+  const image = (user?.images && user.images.length > 0)
+    ? user.images.map((img: any) => normalizeImageSource(img))
+    : [images.icons.man2, images.icons.man2, images.icons.man2];
+
+  // Extract video thumbnails and paths
+  const videoThumbnails = (user?.videos && user.videos.length > 0)
+    ? user.videos.map((v: any) => normalizeImageSource(v))
+    : [images.icons.man2, images.icons.man2, images.icons.man2];
 
   type DropdownItem = {
     id: string | number;
@@ -153,9 +172,11 @@ const EditProfile = () => {
         <Text family="PlusJakartaSans" style={styles.sectionHeader}>
           {item.title}
         </Text>
-        <TouchableOpacity>
-          <Image source={item.image} style={styles.flagIcon} />
-        </TouchableOpacity>
+        {item.image && (
+          <TouchableOpacity>
+            <SafeImage source={item.image} style={styles.flagIcon} />
+          </TouchableOpacity>
+        )}
       </Row>
       {item.answer ? (
         <Text family="PlusJakartaSans" style={styles.question}>
@@ -165,12 +186,37 @@ const EditProfile = () => {
     </View>
   );
 
+  // Determine dynamic profile image with safe fallbacks
+  const profileImageSource = useMemo(() => {
+    try {
+      if (user?.image) {
+        if (typeof user.image === 'string' && user.image.trim() !== '') {
+          return { uri: user.image.trim() };
+        } else if (typeof user.image === 'object') {
+          const path = user.image?.path || user.image?.url;
+          if (path && typeof path === 'string' && path.trim() !== '') {
+            return { uri: path.trim() };
+          }
+        }
+      } else if (Array.isArray(user?.images) && user.images.length > 0) {
+        const first = user.images[0];
+        const normalized = normalizeImageSource(first);
+        if (normalized && normalized !== images.icons.man2) {
+          return normalized;
+        }
+      }
+    } catch (e) {
+      // keep default icon on any error
+    }
+    return images.icons.man;
+  }, [user?.image, user?.images]);
+
   return (
     <AppWrapper
       scroll
       contentContainerStyle={{ paddingTop: '2%', paddingHorizontal: 0 }}>
 
-      <Image source={images.icons.man} style={styles.image} />
+      <SafeImage source={profileImageSource} style={styles.image} />
 
       <View style={styles.container}>
 

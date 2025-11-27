@@ -15,7 +15,7 @@ export const renderInputToolbar = (
   text: string,
   setText: (text: string) => void,
   onSend: (messages: IMessage[]) => void,
-  currentUserId?: number,
+  currentUserId?: string | number,
   currentUserName?: string,
 ) => {
   return (
@@ -84,7 +84,7 @@ export const renderInputToolbar = (
                 _id: Date.now(),
                 text,
                 createdAt: new Date(),
-                user: { _id: currentUserId ?? 0, name: currentUserName ?? 'You' },
+                user: { _id: String(currentUserId ?? 0), name: currentUserName ?? 'You' },
               },
             ]);
             setText('');
