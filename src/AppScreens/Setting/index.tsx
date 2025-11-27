@@ -7,6 +7,9 @@ import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import {widthPixel} from '../../Utils/helpers';
 import {navigate} from '../../Utils/navigation';
 import {useLazyApplyForAffiliateQuery} from '../../Redux/Apis/User';
+import useAppDispatch from '../../Hooks/useAppDispatch';
+import {logOut} from '../../Redux/Slice/AuthSlice';
+import {useLogoutMutation} from '../../Redux/Apis/Auth';
 
 const cardData = [
   {id: '1', txt: 'Boost Your Profile'},
@@ -21,6 +24,8 @@ const cardData = [
 ];
 
 const Setting = () => {
+  const dispatch = useAppDispatch();
+  const [triggerLogout, {isLoading: isLoggingOut}] = useLogoutMutation();
   const [visibleModal, setVisibleModal] = useState<
     | 'confirm'
     | 'success'
@@ -268,10 +273,18 @@ const Setting = () => {
         button={[
           {
             text: 'Yes',
-            onPress: () => {
-              setVisibleModal(null);
-              navigate('AuthNavigator', {screen: 'Login'});
+            onPress: async () => {
+              try {
+                await triggerLogout(undefined).unwrap();
+                setVisibleModal(null);
+                dispatch(logOut());
+              } catch (error) {
+                // Even if API call fails, logout locally
+                setVisibleModal(null);
+                dispatch(logOut());
+              }
             },
+            isLoading: isLoggingOut,
           },
           {
             text: 'No',

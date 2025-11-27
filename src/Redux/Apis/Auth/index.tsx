@@ -6,8 +6,12 @@ export const authApi = createApi({
     baseQuery: fetchBaseQuery({
         baseUrl: 'https://custom-dev.onlinetestingserver.com/danty-backend/api/',
 
-        prepareHeaders: (headers, { }) => {
+        prepareHeaders: (headers, { getState }: any) => {
             headers.set('Accept', `application/json`);
+            let token = getState()?.auth?.token;
+            if (token) {
+                headers.set('Authorization', `Bearer ${token}`);
+            }
             return headers;
         },
     }),
@@ -64,6 +68,7 @@ export const authApi = createApi({
 
 export const {
     useLoginMutation,
+    useLogoutMutation,
     useSignupMutation,
     useForgotPasswordMutation,
     useVerifycodeMutation,
