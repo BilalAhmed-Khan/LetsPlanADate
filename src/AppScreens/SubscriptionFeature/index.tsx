@@ -74,7 +74,7 @@ const SubscriptionFeature: FC = () => {
   } = useGetViewedMeQuery();
 
   const getDataForTab = useMemo(() => {
-    const transform = (raw: any) => {
+    const transform = (raw: any, isMyLikes: boolean = false) => {
       if (!raw) {
         return [];
       }
@@ -82,18 +82,35 @@ const SubscriptionFeature: FC = () => {
       // Handle the API response structure: response.data is an array
       const list = Array.isArray(raw?.data) ? raw.data : raw;
 
+      // Helper function to construct image URL
+      const getImageSource = (imagePath: string | null | undefined) => {
+        if (!imagePath || typeof imagePath !== 'string' || imagePath.trim() === '') {
+          return images.icons.dummy;
+        }
+
+        const trimmedImage = imagePath.trim();
+        
+        // If it's already a full URL, use it directly
+        if (trimmedImage.startsWith('http://') || trimmedImage.startsWith('https://')) {
+          return { uri: trimmedImage };
+        }
+
+        // Otherwise, construct the full URL from the base API URL
+        const baseUrl = 'https://custom-dev.onlinetestingserver.com/danty-backend';
+        const imageUrl = `${baseUrl}/storage/${trimmedImage}`;
+        return { uri: imageUrl };
+      };
+
       return list.map((item: any, index: number) => {
+        // For my-likes API, user data is nested in item.target
         // For likes-me API, user data is nested in item.user
         // For other APIs, it might be directly on item
-        const userData = item?.user || item;
+        const userData = isMyLikes ? item?.target : (item?.user || item);
         const createdAt = item?.created_at || userData?.created_at;
 
         return {
           id: String(item?.id ?? userData?.id ?? index),
-          source:
-            userData?.image || userData?.avatar
-              ? { uri: String(userData.image || userData.avatar) }
-              : images.icons.dummy,
+          source: getImageSource(userData?.image || userData?.avatar),
           text: userData?.full_name || userData?.name || userData?.username || 'Unknown',
           day: formatTimeAgo(createdAt),
         };
@@ -102,7 +119,7 @@ const SubscriptionFeature: FC = () => {
 
     switch (activeTab) {
       case 'myLikes':
-        return transform(myLikesRes);
+        return transform(myLikesRes, true);
       case 'viewedMe':
         return transform(viewedMeRes);
       default:

@@ -5,14 +5,31 @@ import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import { styles } from './styles';
 import { images } from '../../Assets/Images';
 import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
-import { useState } from 'react';
 import Row from '../../Components/Row';
 import Button from '../../Components/Button';
 import { fonts } from '../../Assets/Fonts';
 import { colors } from '../../Utils/color';
+import { useGetUserProfileQuery } from '../../Redux/Apis/User';
+import Clipboard from '@react-native-clipboard/clipboard';
+import Toast from 'react-native-toast-message';
 
 const ReferAFriend = () => {
-  const [text, setText] = useState('');
+  const { data, isLoading } = useGetUserProfileQuery();
+  const user = data?.data;
+  const referralCode = user?.referral_code || user?.referralCode || '';
+
+  const handleCopy = () => {
+    if (referralCode) {
+      Clipboard.setString(referralCode);
+      Toast.show({
+        type: 'success',
+        text1: 'Copied!',
+        text2: 'Referral code copied to clipboard',
+        position: 'top',
+        visibilityTime: 2000,
+      });
+    }
+  };
 
   return (
     <AppWrapper scroll contentContainerStyle={{ marginTop: 0 }}>
@@ -63,10 +80,10 @@ const ReferAFriend = () => {
               color: '#242E49',
               padding: 0,
             }}
-            value={text}
-            onChangeText={setText}
-            placeholder="AbcXdf-1233"
+            value={referralCode}
+            placeholder={isLoading ? "Loading..." : "Referral code"}
             placeholderTextColor={'#242E49'}
+            editable={false}
           />
           <Button
             text="Copy"
@@ -88,7 +105,8 @@ const ReferAFriend = () => {
               fontSize: vh * 1.6,
               // marginRight: 0,
             }}
-            onPress={() => { }}
+            onPress={handleCopy}
+            disabled={!referralCode || isLoading}
           />
         </View>
       </View>

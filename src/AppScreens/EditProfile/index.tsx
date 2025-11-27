@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect, useRef, useCallback } from 'react';
 import {
   Image,
   TouchableOpacity,
@@ -26,6 +26,8 @@ import { goBack, navigate } from '../../Utils/navigation';
 import { useRoute } from '@react-navigation/native';
 import { useUpdateProfileMutation } from '../../Redux/Apis/User';
 import SafeImage from '../../Components/SafeImage';
+import TrackPlayer, { useProgress, usePlaybackState, Capability, State, Event } from 'react-native-track-player';
+import WaveformVisualizer from '../../Components/WaveformVisualizer';
 
 const EditProfile = () => {
   const route = useRoute<any>();
@@ -34,6 +36,158 @@ const EditProfile = () => {
   const preferences = user?.preferences ?? {};
   const display = (v: any) => (v === null || v === undefined || v === '' ? 'N/A' : Array.isArray(v) ? (v.length ? v.join(', ') : 'N/A') : String(v));
   const [isDialogVisible, setDialogVisible] = useState(false);
+
+  // Format time helper function
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
+  };
+
+  // Initialize TrackPlayer
+  useEffect(() => {
+    const setupPlayer = async () => {
+      try {
+        // If already initialized, this will succeed
+        await TrackPlayer.getCurrentTrack();
+      } catch {
+        // Not initialized ? perform setup
+        try {
+          await TrackPlayer.setupPlayer();
+        } catch (e: any) {
+          // Suppress double-initialization error
+          const msg = String(e?.message || e);
+          if (!msg.includes('already been initialized')) {
+            throw e;
+          }
+        }
+      }
+
+      // Update capabilities
+      await TrackPlayer.updateOptions({
+        capabilities: [Capability.Play, Capability.Pause, Capability.Stop],
+      });
+    };
+    setupPlayer();
+
+    // Listen for playback end
+    const playbackTrackChanged = TrackPlayer.addEventListener(
+      Event.PlaybackTrackChanged,
+      async (data) => {
+        if (data.nextTrack == null) {
+          // Playback ended
+          setHasEnded(true);
+        }
+      }
+    );
+
+    const playbackStateListener = TrackPlayer.addEventListener(
+      Event.PlaybackState,
+      ({ state: tpState }) => {
+        if (tpState === State.Ended) {
+          setHasEnded(true);
+        } else if (tpState === State.Playing) {
+          setHasEnded(false);
+        }
+      }
+    );
+
+    return () => {
+      playbackTrackChanged.remove();
+      playbackStateListener.remove();
+      TrackPlayer.reset().catch(() => {});
+    };
+  }, []);
+
+  // Reset audio state when user changes
+  useEffect(() => {
+    return () => {
+      // Reset when user changes
+      trackIdRef.current = null;
+      setIsAudioLoaded(false);
+      setHasEnded(false);
+    };
+  }, [user?.id]);
+
+  // Load audio track when user audio is available
+  useEffect(() => {
+    const loadAudioTrack = async () => {
+      if (!user?.audio?.path || trackIdRef.current) return;
+
+      try {
+        const audioUrl = user.audio.path;
+        const trackId = `profile-audio-${user.id}`;
+        
+        await TrackPlayer.reset();
+        await TrackPlayer.add({
+          id: trackId,
+          url: audioUrl,
+          title: 'Profile Audio',
+          artist: user.full_name || 'User',
+        });
+
+        trackIdRef.current = trackId;
+        setIsAudioLoaded(true);
+      } catch (error) {
+        console.error('Failed to load audio track:', error);
+      }
+    };
+
+    loadAudioTrack();
+  }, [user?.audio?.path, user?.id]);
+
+  // Handle play/pause using TrackPlayer
+  const handlePlayPause = useCallback(async () => {
+    if (!user?.audio?.path) return;
+
+    try {
+      if (!isAudioLoaded || !trackIdRef.current) {
+        // Load track first
+        const audioUrl = user.audio.path;
+        const trackId = `profile-audio-${user.id}`;
+        
+        await TrackPlayer.reset();
+        await TrackPlayer.add({
+          id: trackId,
+          url: audioUrl,
+          title: 'Profile Audio',
+          artist: user.full_name || 'User',
+        });
+
+        trackIdRef.current = trackId;
+        setIsAudioLoaded(true);
+        setHasEnded(false);
+        await TrackPlayer.play();
+      } else {
+        // Check if audio has ended - if so, restart from beginning
+        if (hasEnded || (duration > 0 && position >= duration - 0.5)) {
+          await TrackPlayer.seekTo(0);
+          setHasEnded(false);
+          await TrackPlayer.play();
+        } else {
+          // Toggle play/pause
+          const state = await TrackPlayer.getState();
+          if (state === State.Playing) {
+            await TrackPlayer.pause();
+          } else {
+            await TrackPlayer.play();
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Failed to play/pause audio:', error);
+    }
+  }, [user?.audio?.path, user?.id, isAudioLoaded, hasEnded, position, duration]);
+
+  // Check if audio is currently playing
+  const isPlaying = playbackState.state === State.Playing;
+
+  // Calculate progress percentage (0-1)
+  const progress = useMemo(() => {
+    if (!duration || duration === 0) return 0;
+    return Math.min(position / duration, 1);
+  }, [position, duration]);
+
   const initialFullName = (user?.full_name && String(user.full_name).trim() !== '')
     ? String(user.full_name)
     : (user?.username || '');
@@ -77,6 +231,13 @@ const EditProfile = () => {
 
   // Track changed fields with their respective keys
   const [changedFields, setChangedFields] = useState<any>({});
+
+  // Audio player state
+  const [hasEnded, setHasEnded] = useState(false);
+  const [isAudioLoaded, setIsAudioLoaded] = useState(false);
+  const trackIdRef = useRef<string | null>(null);
+  const { position, duration } = useProgress();
+  const playbackState = usePlaybackState();
 
   const Language: DropdownItem[] = [
     { id: 1, title: 'English', style: {} },
@@ -378,19 +539,30 @@ const EditProfile = () => {
         <Row style={{ paddingHorizontal: '5%' }}>
           <View style={styles.buttoncontainer2}>
             <View style={styles.audioWrapper}>
-              <TouchableOpacity>
+              <TouchableOpacity onPress={handlePlayPause} disabled={!user?.audio?.path}>
                 <View style={styles.circle}>
-                  <Image source={images.icons.play} style={styles.play} />
+                  <Image 
+                    source={isPlaying ? images.icons.pause : images.icons.play} 
+                    style={styles.play} 
+                  />
                 </View>
               </TouchableOpacity>
-              <Image source={images.icons.sound} style={styles.sound} />
+              {user?.audio?.path ? (
+                <WaveformVisualizer
+                  progress={progress}
+                  isPlaying={isPlaying}
+                  style={styles.waveformVisualizer}
+                />
+              ) : (
+                <Image source={images.icons.sound} style={styles.sound} />
+              )}
             </View>
             <View style={styles.timestampRow}>
               <Text size={12} family="JosefinSans" weight="semibold">
-                00:09
+                {user?.audio?.path ? formatTime(position || 0) : '00:00'}
               </Text>
               <Text size={12} family="JosefinSans" weight="semibold">
-                00:30
+                {user?.audio?.path ? formatTime(duration || 0) : '00:00'}
               </Text>
             </View>
           </View>

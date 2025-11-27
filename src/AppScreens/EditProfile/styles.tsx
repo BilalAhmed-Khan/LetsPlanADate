@@ -232,4 +232,8 @@ export const styles = StyleSheet.create({
     flex: 1,
     lineHeight: heightPixel(16),
   },
+  waveformVisualizer: {
+    marginTop: heightPixel(10),
+    marginRight: widthPixel(30),
+  },
 });
