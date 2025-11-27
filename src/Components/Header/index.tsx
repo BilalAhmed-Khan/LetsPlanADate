@@ -35,40 +35,60 @@ const Header = ({
 }: HeaderProps) => {
   return (
     <>
-      <View style={{ width: '100%', marginLeft: widthPixel(10) }}>
+      <View style={{ width: '100%', marginLeft: widthPixel(3) }}>
         {backIcon ? (
-          <Row align="flex-start" style={{ marginBottom: 0 }}>
+          <Row align="center" style={{ marginBottom: 0, marginVertical: 0 }}>
             <TouchableOpacity onPress={() => (goBack || navigationGoBack)()}>
               <SafeImage source={images.icons.back} style={styles.verifyIcon} />
             </TouchableOpacity>
-          </Row>
-        ) : null}
-        <View style={{ width: '100%' }}>
-          <Text
-            size={headingSize}
-            weight={weight}
-            family={family}
-            style={styles.title}>
-            {heading}
-            {showRequired && (
+            <View style={{ flex: 1 }}>
               <Text
-                family={family}
+                size={headingSize}
                 weight={weight}
-                size={28}
-                style={styles.required}>
-                *
+                family={family}
+                style={[styles.title, { textAlign: 'center', alignSelf: 'center' }]}>
+                {heading}
+                {showRequired && (
+                  <Text
+                    family={family}
+                    weight={weight}
+                    size={28}
+                    style={styles.required}>
+                    *
+                  </Text>
+                )}
               </Text>
-            )}
-          </Text>
-          {subheading ? (
+            </View>
+            <View style={{ width: widthPixel(40), marginRight: widthPixel(12) }} />
+          </Row>
+        ) : (
+          <View style={{ width: '100%' }}>
             <Text
-              size={subheadingSize}
-              family="PlusJakartaSans"
-              style={[styles.subheading, substyle]}>
-              {subheading}
+              size={headingSize}
+              weight={weight}
+              family={family}
+              style={styles.title}>
+              {heading}
+              {showRequired && (
+                <Text
+                  family={family}
+                  weight={weight}
+                  size={28}
+                  style={styles.required}>
+                  *
+                </Text>
+              )}
             </Text>
-          ) : null}
-        </View>
+          </View>
+        )}
+        {subheading ? (
+          <Text
+            size={subheadingSize}
+            family="PlusJakartaSans"
+            style={[styles.subheading, substyle]}>
+            {subheading}
+          </Text>
+        ) : null}
       </View>
     </>
   );

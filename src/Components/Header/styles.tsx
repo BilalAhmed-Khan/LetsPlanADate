@@ -14,8 +14,8 @@ export const styles = StyleSheet.create({
     height: widthPixel(40),
     resizeMode: 'contain',
     marginLeft: 0,
-    alignSelf: 'flex-start',
-    marginRight: widthPixel(70),
+    alignSelf: 'center',
+    marginRight: widthPixel(12),
   },
   subheading: {
     textAlign: 'left',

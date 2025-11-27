@@ -94,7 +94,7 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
       <Stack.Screen
         name="WorkTogther"
         component={WorkTogther}
-        options={StackOptions}
+        options={{headerShown: false}}
       />
       <Stack.Screen
         name="ReminderScreen"

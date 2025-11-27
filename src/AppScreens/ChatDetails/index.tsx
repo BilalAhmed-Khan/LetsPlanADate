@@ -226,7 +226,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
       setBlockDialogVisible(true);
 
     } else if (option === 'Watch together') {
-      setWatchTogetherDialogVisible(true);
+      navigate('AppNavigation', { screen: 'WorkTogther' });
     } else if (option === 'Un match') {
       setUnmatchDialogVisible(true);
     }
@@ -501,7 +501,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
             onPress: () => {
               setWatchSuccessDialogVisible(false);
               setWatchTogetherDialogVisible(false);
-              navigate("AppNavigation", { screen: "YouTubeWebView" })
+              navigate("AppNavigation", { screen: "WorkTogther" })
             }
           },
         ]}
