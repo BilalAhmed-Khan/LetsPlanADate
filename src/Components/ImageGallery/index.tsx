@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, FlatList, StyleSheet, TouchableOpacity, ImageSourcePropType } from 'react-native';
+import { View, Text, FlatList, StyleSheet, TouchableOpacity, ImageSourcePropType, Image } from 'react-native';
 import SafeImage from '../SafeImage';
 import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 import Row from '../Row';
