@@ -1,4 +1,4 @@
-import {StyleSheet} from 'react-native';
+import {Platform, StyleSheet} from 'react-native';
 import {colors} from '../../Utils/color';
 import {heightPixel, widthPixel} from '../../Utils/helpers';
 
@@ -28,12 +28,12 @@ const styles = StyleSheet.create({
   // },
   activeText: {
     color: 'white',
-    marginTop: heightPixel(10),
+    marginTop: Platform.OS === 'ios' ? 0 : heightPixel(7)
     // textTransform: 'uppercase',
   },
   inactiveText: {
     color: colors.orange,
-    marginTop: heightPixel(10),
+    marginTop: Platform.OS === 'ios' ? 0 : heightPixel(7)
   },
 });
 export default styles;
