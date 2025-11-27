@@ -238,6 +238,15 @@ export const styles = StyleSheet.create({
     shadowRadius: 2,
     elevation: 2,
   },
+  urlInputDisabled: {
+    backgroundColor: '#f5f5f5',
+    opacity: 0.7,
+  },
+  guestMessage: {
+    marginTop: heightPixel(8),
+    color: '#666',
+    textAlign: 'center',
+  },
   videoWrapper: {
     width: '100%',
     alignItems: 'center',

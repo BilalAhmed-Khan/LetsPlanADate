@@ -55,6 +55,32 @@ const ChatScreen = () => {
     };
   }, [refetch]);
 
+  // Helper function to construct image URL from filename
+  // React Native Image component requires a full URL - cannot use just filenames
+  const getImageSource = (image: string | null | undefined) => {
+    if (!image || typeof image !== 'string' || image.trim() === '') {
+      return images.icons.woman; // Fallback to default
+    }
+    
+    const trimmedImage = image.trim();
+    
+    // If already a full URL (starts with http:// or https://), use it directly
+    if (/^https?:\/\//.test(trimmedImage)) {
+      return { uri: trimmedImage };
+    }
+    
+    // Otherwise, construct the full URL from the base API URL
+    // Try common Laravel storage paths
+    const baseUrl = 'https://custom-dev.onlinetestingserver.com/danty-backend';
+    
+    // Common patterns (try the most common one first):
+    // 1. /storage/ (Laravel's public storage symlink)
+    // 2. /public/storage/
+    // 3. /uploads/
+    const imageUrl = `${baseUrl}/storage/${trimmedImage}`;
+    return { uri: imageUrl };
+  };
+
   const chats = React.useMemo(() => {
     const apiList = data?.data ?? [];
     return apiList.map((item: any) => ({
@@ -63,8 +89,8 @@ const ChatScreen = () => {
       message: item.last_message?.message ?? '',
       time: item.last_message?.created_at ?? '',
       unreadCount: item.unread ?? 0,
-      avatar: images.icons.woman,
-      // image: item.image ?? null,
+      avatar: getImageSource(item.image),
+      image: item.image ?? null,
       user_id: item.user_id,
     }));
   }, [data]);

@@ -226,7 +226,19 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
       setBlockDialogVisible(true);
 
     } else if (option === 'Watch together') {
-      navigate('AppNavigation', { screen: 'WorkTogther' });
+      // Find the other user's ID from messages
+      const apiMessages = chatData?.data ?? [];
+      const otherUser = apiMessages.find((m: any) => m.user_id !== currentUserId);
+      const otherUserId = otherUser?.user_id || null;
+      
+      navigate('AppNavigation', { 
+        screen: 'WorkTogther',
+        params: {
+          chatId: chatId,
+          otherUserId: otherUserId,
+          currentUserId: currentUserId,
+        }
+      });
     } else if (option === 'Un match') {
       setUnmatchDialogVisible(true);
     }

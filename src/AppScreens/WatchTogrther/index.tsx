@@ -9,21 +9,21 @@ import {goBack} from '../../Utils/navigation';
 import Text from '../../Components/Text';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
+import socket from '../../Services/socket';
+import useAppSelector from '../../Hooks/useAppSelector';
+import {useRoute} from '@react-navigation/native';
 
 const WatchTogether = () => {
+  const route = useRoute<any>();
+  const { chatId, otherUserId, currentUserId } = route.params || {};
+  const authToken = useAppSelector((state: any) => state.auth?.token);
   const [showWarning, setShowWarning] = useState(false);
   const [youtubeUrl, setYoutubeUrl] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setInitialLoading(false);
-    }, 2000);
-
-    return () => clearTimeout(timer);
-  }, []);
+  const [isHost, setIsHost] = useState(false);
+  const [hostVideoUrl, setHostVideoUrl] = useState('');
 
   // Extract YouTube video ID from various URL formats
   const extractVideoId = (url: string): string | null => {
@@ -76,6 +76,104 @@ const WatchTogether = () => {
     return null;
   };
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setInitialLoading(false);
+    }, 2000);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Socket integration for real-time video sharing
+  useEffect(() => {
+    if (!chatId || initialLoading) return;
+
+    try {
+      const idStr = String(chatId);
+      const roomName = `wt-${idStr}`;
+      
+      // Ensure socket carries auth
+      if (authToken) {
+        // @ts-ignore
+        socket.auth = { token: authToken };
+      }
+      
+      if (!socket.connected) {
+        try { socket.connect(); } catch (e) {}
+      }
+
+      // Join the watch together room using backend format: wt-{chat_id}
+      socket.emit('join', { chat_id: idStr });
+      socket.emit('join_room', { room: roomName });
+      socket.emit('subscribe', { room: roomName });
+      
+      // Listen for video link from host using backend event name
+      const handleVideoLink = (payload: any) => {
+        const receivedUrl = payload?.video_url || payload?.url || payload?.link || '';
+        const senderId = payload?.user_id || payload?.sender_id;
+        
+        // Only accept video from the other user (not our own)
+        if (receivedUrl && senderId && senderId !== currentUserId) {
+          setHostVideoUrl(receivedUrl);
+          setYoutubeUrl(receivedUrl);
+          setIsHost(false); // If we receive a video, we're the guest
+          // Auto-play for guest
+          const videoId = extractVideoId(receivedUrl);
+          if (videoId) {
+            setIsLoading(true);
+            setPlaying(false);
+          }
+        }
+      };
+
+      // Listen for host confirmation from backend
+      const handleHostStatus = (payload: any) => {
+        const isUserHost = payload?.is_host || payload?.host === currentUserId || payload?.user_id === currentUserId;
+        if (isUserHost) {
+          setIsHost(true);
+        } else {
+          setIsHost(false);
+        }
+      };
+
+      // Set up event listeners
+      socket.on('watchTogetherEvent', handleVideoLink);
+      socket.on('host_status', handleHostStatus);
+      socket.on('watch_together_host', handleHostStatus);
+
+      // Emit join event - backend will determine who's first (host)
+      socket.emit('join_watch_together', {
+        chat_id: idStr,
+        room: roomName,
+        user_id: currentUserId,
+      });
+
+      // Initially assume we're host (first to enter)
+      // Backend will send confirmation if we're not
+      setIsHost(true);
+
+      // Cleanup function
+      return () => {
+        // Remove all event listeners
+        socket.off('watchTogetherEvent', handleVideoLink);
+        socket.off('host_status', handleHostStatus);
+        socket.off('watch_together_host', handleHostStatus);
+        
+        // Leave room on unmount
+        socket.emit('leave', { chat_id: idStr });
+        socket.emit('leave_room', { room: roomName });
+        socket.emit('unsubscribe', { room: roomName });
+        socket.emit('leave_watch_together', {
+          chat_id: idStr,
+          room: roomName,
+          user_id: currentUserId,
+        });
+      };
+    } catch (e) {
+      console.warn('Socket error in WatchTogether:', e);
+    }
+  }, [chatId, currentUserId, otherUserId, authToken, initialLoading]);
+
   const videoId = useMemo(() => extractVideoId(youtubeUrl), [youtubeUrl]);
 
   const handleUrlChange = (text: string) => {
@@ -84,6 +182,24 @@ const WatchTogether = () => {
     if (videoId) {
       setIsLoading(true);
       setPlaying(false);
+      
+      // If user is host and pasted a valid video link, share it via socket
+      if (isHost && chatId && text.trim()) {
+        try {
+          const idStr = String(chatId);
+          const roomName = `wt-${idStr}`;
+          // Use backend event name: watchTogetherEvent
+          socket.emit('watchTogetherEvent', {
+            chat_id: idStr,
+            room: roomName,
+            video_url: text.trim(),
+            link: text.trim(),
+            user_id: currentUserId,
+          });
+        } catch (e) {
+          console.warn('Error sharing video link:', e);
+        }
+      }
     }
   };
 
@@ -131,14 +247,20 @@ const WatchTogether = () => {
       {/* YouTube Link Input */}
       <View style={styles.urlInputContainer}>
         <TextInput
-          placeholder="Paste YouTube video link here..."
-          style={styles.urlInput}
+          placeholder={isHost ? "Paste YouTube video link here..." : "Waiting for host to share a video..."}
+          style={[styles.urlInput, !isHost && styles.urlInputDisabled]}
           placeholderTextColor="#888"
           value={youtubeUrl}
           onChangeText={handleUrlChange}
           autoCapitalize="none"
           autoCorrect={false}
+          editable={isHost}
         />
+        {!isHost && youtubeUrl && (
+          <Text size={12} weight="medium" family="PlusJakartaSans" style={styles.guestMessage}>
+            Watching video shared by host
+          </Text>
+        )}
       </View>
 
       {/* Video Player Container */}
