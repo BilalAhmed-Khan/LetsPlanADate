@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState, FC } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import { images } from '../../Assets/Images';
 import Button from '../../Components/Button';
@@ -16,7 +16,42 @@ import {
 
 type TabKey = 'likesMe' | 'myLikes' | 'viewedMe';
 
-const SubscriptionFeature = () => {
+// Helper function to format date to "time ago" format
+const formatTimeAgo = (dateString: string): string => {
+  if (!dateString) return 'Recently';
+  
+  try {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+    
+    if (diffInSeconds < 60) {
+      return 'Just now';
+    } else if (diffInSeconds < 3600) {
+      const minutes = Math.floor(diffInSeconds / 60);
+      return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'} ago`;
+    } else if (diffInSeconds < 86400) {
+      const hours = Math.floor(diffInSeconds / 3600);
+      return `${hours} ${hours === 1 ? 'hour' : 'hours'} ago`;
+    } else if (diffInSeconds < 604800) {
+      const days = Math.floor(diffInSeconds / 86400);
+      return `${days} ${days === 1 ? 'day' : 'days'} ago`;
+    } else if (diffInSeconds < 2592000) {
+      const weeks = Math.floor(diffInSeconds / 604800);
+      return `${weeks} ${weeks === 1 ? 'week' : 'weeks'} ago`;
+    } else if (diffInSeconds < 31536000) {
+      const months = Math.floor(diffInSeconds / 2592000);
+      return `${months} ${months === 1 ? 'month' : 'months'} ago`;
+    } else {
+      const years = Math.floor(diffInSeconds / 31536000);
+      return `${years} ${years === 1 ? 'year' : 'years'} ago`;
+    }
+  } catch (error) {
+    return 'Recently';
+  }
+};
+
+const SubscriptionFeature: FC = () => {
   const [activeTab, setActiveTab] = useState<TabKey>('likesMe');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isTabSwitchLoading, setIsTabSwitchLoading] = useState(false);
@@ -44,17 +79,25 @@ const SubscriptionFeature = () => {
         return [];
       }
 
+      // Handle the API response structure: response.data is an array
       const list = Array.isArray(raw?.data) ? raw.data : raw;
 
-      return list.map((item: any, index: number) => ({
-        id: String(item?.id ?? index),
-        source:
-          item?.image || item?.avatar
-            ? { uri: String(item.image || item.avatar) }
-            : images.icons.dummy,
-        text: item?.name || item?.full_name || item?.username || 'Unknown',
-        day: item?.time_ago || item?.created_at || '1 Day Ago',
-      }));
+      return list.map((item: any, index: number) => {
+        // For likes-me API, user data is nested in item.user
+        // For other APIs, it might be directly on item
+        const userData = item?.user || item;
+        const createdAt = item?.created_at || userData?.created_at;
+
+        return {
+          id: String(item?.id ?? userData?.id ?? index),
+          source:
+            userData?.image || userData?.avatar
+              ? { uri: String(userData.image || userData.avatar) }
+              : images.icons.dummy,
+          text: userData?.full_name || userData?.name || userData?.username || 'Unknown',
+          day: formatTimeAgo(createdAt),
+        };
+      });
     };
 
     switch (activeTab) {
@@ -109,7 +152,7 @@ const SubscriptionFeature = () => {
     }
   };
 
-  const renderItem = ({ item }) => (
+  const renderItem = ({ item }: { item: { id: string; source: any; text: string; day: string } }) => (
     <PeopleComponent source={item.source} text={item.text} day={item.day} />
   );
 
@@ -172,7 +215,7 @@ const SubscriptionFeature = () => {
               <Text
                 size={14}
                 family="PlusJakartaSans"
-                style={{ color: colors.grey, textAlign: 'center' }}>
+                style={{ color: colors.gray, textAlign: 'center' }}>
                 {activeTab === 'likesMe'
                   ? 'No one liked your profile yet.'
                   : activeTab === 'myLikes'

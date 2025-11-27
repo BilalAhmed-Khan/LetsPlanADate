@@ -1,19 +1,267 @@
-// @ts-ignore - use CJS build path compatible with Metro bundler
-import io from 'socket.io-client/dist/socket.io.js';
-import type { Socket } from 'socket.io-client';
+/**
+ * Socket.IO client for real-time chat
+ * Simple implementation based on working GoodEye pattern
+ */
+import io from 'socket.io-client';
 
 const SOCKET_URL = 'https://custom-dev.onlinetestingserver.com:9997/';
 
-export const socket: Socket = io(SOCKET_URL, {
-  transports: ['websocket'],
-  forceNew: true,
-  autoConnect: true,
-  reconnection: true,
-  reconnectionAttempts: Infinity,
-  reconnectionDelay: 1000,
-  timeout: 20000,
-});
+class ChatSocket {
+  socket: any = null;
+  isConnected: boolean = false;
+  userId: string | null = null;
 
-export default socket;
+  /**
+   * Connect to the socket server
+   * @param {string} userId - Current user ID
+   * @param {string} authToken - Authentication token
+   */
+  connect(userId: string, authToken?: string) {
+    // If already connected with same user, return
+    if (this.socket && this.isConnected && this.userId === userId) {
+      console.log('[Socket] ✅ Already connected for user:', userId);
+      return;
+    }
 
+    // Disconnect existing socket if connecting with different user
+    if (this.socket && this.userId !== userId) {
+      console.log('[Socket] 🔄 Switching user, disconnecting old socket...');
+      this.disconnect();
+    }
 
+    this.userId = userId;
+
+    console.log('[Socket] 🔌 Connecting to:', SOCKET_URL);
+    console.log('[Socket] 🔌 User ID:', userId);
+
+    try {
+      // Create socket connection - use polling first (more reliable for React Native)
+      this.socket = io(SOCKET_URL, {
+        transports: ['polling', 'websocket'], // Start with polling, upgrade to websocket
+        upgrade: true,
+        reconnection: true,
+        reconnectionAttempts: Infinity,
+        reconnectionDelay: 1000,
+        reconnectionDelayMax: 5000,
+        timeout: 20000,
+        forceNew: false,
+        query: { 
+          userId: String(userId),
+          ...(authToken && { token: authToken })
+        },
+        path: '/socket.io/',
+      });
+
+      // Setup connection event listeners
+      this.setupConnectionListeners();
+
+      // Connect the socket
+      this.socket.connect();
+
+      // Log all events for debugging
+      this.socket.onAny((eventName: string, ...args: any[]) => {
+        console.log('[Socket] 📡 Event:', eventName, args?.[0]);
+      });
+    } catch (error) {
+      console.error('[Socket] ❌ Failed to create connection:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Setup connection event listeners
+   */
+  setupConnectionListeners() {
+    if (!this.socket) return;
+
+    this.socket.on('connect', () => {
+      this.isConnected = true;
+      console.log('[Socket] ✅ Connected! ID:', this.socket.id);
+      console.log('[Socket] ✅ Transport:', this.socket.io.engine.transport.name);
+    });
+
+    this.socket.on('disconnect', (reason: string) => {
+      this.isConnected = false;
+      console.log('[Socket] ❌ Disconnected:', reason);
+      
+      if (reason === 'io server disconnect') {
+        console.log('[Socket] 🔄 Server disconnected, reconnecting...');
+        this.socket.connect();
+      }
+    });
+
+    this.socket.on('connect_error', (error: any) => {
+      console.error('[Socket] ❌ Connection error:', error.message);
+    });
+
+    this.socket.on('reconnect_attempt', (attemptNumber: number) => {
+      console.log('[Socket] 🔄 Reconnection attempt', attemptNumber);
+    });
+
+    this.socket.on('reconnect', (attemptNumber: number) => {
+      this.isConnected = true;
+      console.log('[Socket] ✅ Reconnected after', attemptNumber, 'attempts');
+    });
+
+    this.socket.on('reconnect_error', (error: any) => {
+      console.error('[Socket] ❌ Reconnection error:', error.message);
+    });
+  }
+
+  /**
+   * Join a chat room
+   * @param {string} roomId - Chat room ID
+   */
+  joinRoom(roomId: string) {
+    if (!this.socket || !this.isConnected) {
+      console.error('[Socket] ❌ Cannot join room: not connected');
+      return false;
+    }
+
+    console.log('[Socket] 🚪 Joining room:', roomId);
+    this.socket.emit('join', String(roomId));
+    return true;
+  }
+
+  /**
+   * Leave a chat room
+   * @param {string} roomId - Chat room ID
+   */
+  leaveRoom(roomId: string) {
+    if (!this.socket || !this.isConnected) {
+      return false;
+    }
+
+    console.log('[Socket] 🚪 Leaving room:', roomId);
+    this.socket.emit('leave', String(roomId));
+    return true;
+  }
+
+  /**
+   * Send a message via socket (for real-time broadcasting)
+   * Note: Message should already be saved via API first
+   * @param {string} message - Message text
+   * @param {string} chatId - Chat ID
+   * @param {string} userId - Sender user ID
+   * @param {string} deviceToken - Optional device token for FCM
+   */
+  sendMessage(message: string, chatId: string, userId: string, deviceToken?: string) {
+    if (!this.socket || !this.isConnected) {
+      console.error('[Socket] ❌ Cannot send: not connected');
+      console.error('[Socket]   Socket exists:', !!this.socket);
+      console.error('[Socket]   Is connected:', this.isConnected);
+      return false;
+    }
+
+    // Backend expects: { chat_id, text, user_id, device_token }
+    const payload: any = {
+      chat_id: String(chatId),
+      text: String(message), // Backend uses 'text', not 'message'
+      user_id: String(userId),
+    };
+
+    if (deviceToken) {
+      payload.device_token = deviceToken;
+    }
+
+    console.log('[Socket] 📤 Broadcasting message via socket:', payload);
+    console.log('[Socket]   Socket ID:', this.socket.id);
+    console.log('[Socket]   Socket connected:', this.socket.connected);
+
+    try {
+      // Backend listens for 'sendMessage' event
+      this.socket.emit('sendMessage', payload);
+      console.log('[Socket] ✅ Message broadcasted via socket');
+      return true;
+    } catch (error) {
+      console.error('[Socket] ❌ Error sending message:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Listen for incoming messages from a specific chat room
+   * Backend emits to: data.chat_id event and 'newReceivedMessage' event
+   * We only listen to chat_id event to avoid duplicates
+   * @param {string} chatId - Chat ID to listen for
+   * @param {Function} callback - Callback function
+   * @returns {Function} cleanup function
+   */
+  onMessageReceived(chatId: string, callback: (data: any) => void) {
+    if (!this.socket) {
+      console.error('[Socket] ❌ Socket not initialized');
+      return () => {};
+    }
+
+    const wrappedCallback = (data: any) => {
+      console.log('[Socket] 📩 Message received for chat:', chatId, data);
+      callback(data);
+    };
+
+    // Backend emits to two places:
+    // 1. io.emit(data.chat_id, data) - chat-specific event
+    // 2. io.emit("newReceivedMessage", data) - global event
+    // 
+    // We only listen to the chat_id event to avoid duplicates.
+    // The chat_id event is more specific and reliable.
+    this.socket.on(String(chatId), wrappedCallback);
+
+    // Return cleanup function
+    return () => {
+      if (this.socket) {
+        this.socket.off(String(chatId), wrappedCallback);
+      }
+    };
+  }
+
+  /**
+   * Listen for any incoming messages (global listener)
+   * @param {Function} callback - Callback function
+   * @returns {Function} cleanup function
+   */
+  onAnyMessageReceived(callback: (data: any) => void) {
+    if (!this.socket) {
+      console.error('[Socket] ❌ Socket not initialized');
+      return () => {};
+    }
+
+    const wrappedCallback = (data: any) => {
+      console.log('[Socket] 📩 Any message received:', data);
+      callback(data);
+    };
+
+    // Listen to global 'newReceivedMessage' event
+    this.socket.on('newReceivedMessage', wrappedCallback);
+
+    // Return cleanup function
+    return () => {
+      if (this.socket) {
+        this.socket.off('newReceivedMessage', wrappedCallback);
+      }
+    };
+  }
+
+  /**
+   * Disconnect from socket server
+   */
+  disconnect() {
+    if (this.socket) {
+      console.log('[Socket] 🔌 Disconnecting...');
+      this.socket.removeAllListeners();
+      this.socket.disconnect();
+      this.socket = null;
+      this.isConnected = false;
+      this.userId = null;
+    }
+  }
+
+  /**
+   * Check if socket is connected
+   */
+  isSocketConnected() {
+    return this.socket && this.isConnected;
+  }
+}
+
+// Export singleton instance
+export default new ChatSocket();

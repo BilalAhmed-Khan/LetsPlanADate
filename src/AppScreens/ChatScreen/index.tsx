@@ -11,49 +11,52 @@ import { navigate } from '../../Utils/navigation';
 import { useFocusEffect } from '@react-navigation/native';
 import { useGetChatListQuery } from '../../Redux/Apis/Chat';
 import React from 'react';
-import socket from '../../Services/socket';
+import chatSocket from '../../Services/socket';
 import useAppSelector from '../../Hooks/useAppSelector';
+import { selectUser } from '../../Redux/Slice/AuthSlice';
 import Button from '../../Components/Button';
 const ChatScreen = () => {
   const authToken = useAppSelector((state: any) => state.auth?.token);
   const { data, isLoading, isError, refetch } = useGetChatListQuery({}, { refetchOnFocus: true, refetchOnReconnect: true });
 
+  const currentUser = useAppSelector(selectUser) as any;
+  const currentUserId = currentUser?.id ?? currentUser?.user_id ?? 0;
+
   useFocusEffect(
     React.useCallback(() => {
-      // ensure socket is connected with latest auth
+      // Connect socket if we have a user
       try {
-        if (authToken) {
-          // @ts-ignore
-          socket.auth = { token: authToken };
+        if (currentUserId) {
+          chatSocket.connect(String(currentUserId), authToken || undefined);
         }
-        if (!socket.connected) {
-          try { socket.connect(); } catch (e) {}
-        }
-      } catch (e) {}
+      } catch (e) {
+        console.log('[ChatScreen] Socket connection error:', e);
+      }
 
-      // immediate refresh on focus (no interval polling)
+      // Refresh chat list on focus
       refetch();
-    }, [refetch, authToken])
+    }, [refetch, authToken, currentUserId])
   );
 
   // Realtime: refresh chat list whenever a new message event arrives
   React.useEffect(() => {
+    if (!currentUserId) return;
+
     const handleAnyMessage = (payload: any) => {
-      try { refetch(); } catch {}
+      try { 
+        console.log('[ChatScreen] 📩 Received message event, refreshing list');
+        refetch(); 
+      } catch (e) {
+        console.log('[ChatScreen] Error refreshing on message:', e);
+      }
     };
 
-    socket.on('new_message', handleAnyMessage);
-    socket.on('message', handleAnyMessage);
-    socket.on('chat_message', handleAnyMessage);
-    socket.on('message_created', handleAnyMessage);
+    const cleanup = chatSocket.onAnyMessageReceived(handleAnyMessage);
 
     return () => {
-      socket.off('new_message', handleAnyMessage);
-      socket.off('message', handleAnyMessage);
-      socket.off('chat_message', handleAnyMessage);
-      socket.off('message_created', handleAnyMessage);
+      cleanup();
     };
-  }, [refetch]);
+  }, [refetch, currentUserId]);
 
   // Helper function to construct image URL from filename
   // React Native Image component requires a full URL - cannot use just filenames

@@ -12,7 +12,6 @@ import {startNetworkLogging} from 'react-native-network-logger';
 import NetworkFab from './src/Components/NetworkFab';
 import {StripeProvider} from '@stripe/stripe-react-native';
 import {stripeConfig} from './src/Utils/stripe';
-import socket from './src/Services/socket';
 
 const theme = {
   ...DefaultTheme,
@@ -23,23 +22,7 @@ function App() {
     BootSplash.hide({fade: true});
     // Start network logging
     startNetworkLogging();
-    const onConnect = () => {
-      console.log('Socket connected', socket.id);
-    };
-    const onConnectError = (err: any) => {
-      console.log('Socket connect_error', err?.message || err);
-    };
-    const onDisconnect = (reason: string) => {
-      console.log('Socket disconnected', reason);
-    };
-    socket.on('connect', onConnect);
-    socket.on('connect_error', onConnectError);
-    socket.on('disconnect', onDisconnect);
-    return () => {
-      socket.off('connect', onConnect);
-      socket.off('connect_error', onConnectError);
-      socket.off('disconnect', onDisconnect);
-    };
+    // Socket connection is now handled per-component with auth tokens
   }, []);
 
   return (
