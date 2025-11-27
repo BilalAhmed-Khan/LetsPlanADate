@@ -267,7 +267,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
           style={{
             flexDirection: 'row',
             alignItems: 'center',
-            paddingTop: heightPixel(30),
+            paddingTop: heightPixel(5),
             justifyContent: 'space-between',
           }}>
           <TouchableOpacity onPress={goBack}>

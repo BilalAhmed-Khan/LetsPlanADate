@@ -10,7 +10,7 @@ import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import Dropdown from '../../Components/DropDown';
 import {heightPixel, widthPixel} from '../../Utils/helpers';
-import {useEffect, useState} from 'react';
+import {useEffect, useState, useLayoutEffect} from 'react';
 import TabButtons from '../../Components/FeatureButton';
 import {images} from '../../Assets/Images';
 import styles from './styles';
@@ -24,6 +24,7 @@ import {
 } from '../../Redux/Apis/User';
 import Text from '../../Components/Text';
 import {colors} from '../../Utils/color';
+import {GiftShopFilterSheet} from '../../Components/Popups/GiftShopFilterSheet';
 
 interface DropdownItem {
   id: string | number;
@@ -48,7 +49,7 @@ const Items: DropdownItem[] = [
   {id: 3, title: 'Perfumes', style: {}},
 ];
 
-const MyPurchase = ({route}: {route: any}) => {
+const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
   const [selectedthing, setselectedthing] = useState<DropdownItem | null>(
     Items[0],
   );
@@ -58,6 +59,14 @@ const MyPurchase = ({route}: {route: any}) => {
   const [selectedGiftId, setSelectedGiftId] = useState<number | null>(null);
   const [selectedQty, setSelectedQty] = useState<number>(1);
   const [buyGift, {isLoading: isBuying}] = useBuyGiftMutation();
+  const [filterSheetVisible, setFilterSheetVisible] = useState(false);
+  const [filters, setFilters] = useState<{
+    priceRange: string;
+    order: string;
+  }>({
+    priceRange: 'Low to high',
+    order: 'A TO Z',
+  });
 
   // Centralized handler to perform the gift purchase API call
   const handleBuyGift = async () => {
@@ -103,6 +112,36 @@ const MyPurchase = ({route}: {route: any}) => {
     }
   }, [route]);
 
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <TouchableOpacity
+          style={{
+            height: heightPixel(44),
+            width: heightPixel(44),
+            borderRadius: heightPixel(22),
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginHorizontal: widthPixel(12),
+            backgroundColor: colors.secondary,
+            borderColor: colors.black,
+            borderWidth: 1,
+            marginRight: widthPixel(15),
+          }}
+          onPress={() => setFilterSheetVisible(true)}>
+          <Image
+            source={images.icons.filter}
+            style={{
+              width: heightPixel(24),
+              height: heightPixel(24),
+              resizeMode: 'contain',
+            }}
+          />
+        </TouchableOpacity>
+      ),
+    });
+  }, [navigation]);
+
   // Dynamic data from API
   const gifts = giftsData?.data || [];
   const myGifts = myGiftsData?.data || [];
@@ -129,8 +168,37 @@ const MyPurchase = ({route}: {route: any}) => {
     return images.icons.coffee;
   };
 
+  // Helper function to sort data based on filters
+  const sortData = (data: any[]) => {
+    let sorted = [...data];
+
+    // Sort by price
+    if (filters.priceRange === 'Low to high') {
+      sorted.sort((a, b) => (a.price || 0) - (b.price || 0));
+    } else if (filters.priceRange === 'High to low') {
+      sorted.sort((a, b) => (b.price || 0) - (a.price || 0));
+    }
+
+    // Sort by title/name (A to Z or Z to A)
+    if (filters.order === 'A TO Z') {
+      sorted.sort((a, b) => {
+        const titleA = (a.title || '').toLowerCase();
+        const titleB = (b.title || '').toLowerCase();
+        return titleA.localeCompare(titleB);
+      });
+    } else if (filters.order === 'Z TO A') {
+      sorted.sort((a, b) => {
+        const titleA = (a.title || '').toLowerCase();
+        const titleB = (b.title || '').toLowerCase();
+        return titleB.localeCompare(titleA);
+      });
+    }
+
+    return sorted;
+  };
+
   // Transform API data to match component structure
-  const buy_data = gifts.map((gift: GiftItem, index: number) => ({
+  const buy_data_raw = gifts.map((gift: GiftItem, index: number) => ({
     id: gift.id || index + 1,
     imageSource: getImageSource(
       (gift as any).image?.path
@@ -148,7 +216,7 @@ const MyPurchase = ({route}: {route: any}) => {
   }));
 
   // Map "my virtual gifts" structure: each entry has { id, gift: { ... } }
-  const my_data = myGifts.map((entry: any, index: number) => ({
+  const my_data_raw = myGifts.map((entry: any, index: number) => ({
     id: entry?.id || index + 1,
     imageSource: getImageSource(entry?.gift?.image?.path ?? entry?.gift?.image),
     title: entry?.gift?.title || 'Virtual Gift',
@@ -161,6 +229,17 @@ const MyPurchase = ({route}: {route: any}) => {
     showQuantityBox: true,
     showQuantityControls: false,
   }));
+
+  // Apply sorting to the data
+  const buy_data = sortData(buy_data_raw);
+  const my_data = sortData(my_data_raw);
+
+  const handleApplyFilters = (newFilters: {
+    priceRange: string;
+    order: string;
+  }) => {
+    setFilters(newFilters);
+  };
 
   return (
     <AppWrapper contentContainerStyle={{paddingTop: '2%'}}>
@@ -362,6 +441,12 @@ const MyPurchase = ({route}: {route: any}) => {
           ]}
         />
       )}
+
+      <GiftShopFilterSheet
+        visible={filterSheetVisible}
+        onClose={() => setFilterSheetVisible(false)}
+        onApply={handleApplyFilters}
+      />
     </AppWrapper>
   );
 };
