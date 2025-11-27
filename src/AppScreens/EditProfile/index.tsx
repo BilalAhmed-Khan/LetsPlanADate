@@ -180,7 +180,7 @@ const EditProfile = () => {
   }, [user?.audio?.path, user?.id, isAudioLoaded, hasEnded, position, duration]);
 
   // Check if audio is currently playing
-  const isPlaying = playbackState.state === State.Playing;
+  const isPlaying = playbackState?.state === State.Playing;
 
   // Calculate progress percentage (0-1)
   const progress = useMemo(() => {
@@ -237,7 +237,10 @@ const EditProfile = () => {
   const [isAudioLoaded, setIsAudioLoaded] = useState(false);
   const trackIdRef = useRef<string | null>(null);
   const { position, duration } = useProgress();
-  const playbackState = usePlaybackState();
+  const playbackStateHook = usePlaybackState();
+  const playbackState = useMemo(() => {
+    return playbackStateHook || { state: State.None };
+  }, [playbackStateHook]);
 
   const Language: DropdownItem[] = [
     { id: 1, title: 'English', style: {} },
