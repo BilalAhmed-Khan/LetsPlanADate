@@ -36,6 +36,8 @@ import ProfileStack from '../StackNavigation/ProfileStack';
 import ViewProfileStack from '../StackNavigation/ViewProfile';
 import StripeCheckout from '../../Components/StripeCheckout';
 import CallScreen from '../../AppScreens/CallScreen';
+import VoiceRecorder from '../../AuthScreens/VoiceRecorder';
+import IntroductionPlayer from '../../AuthScreens/IntroductionPlayer';
 
 const Stack = createStackNavigator<GeneralParamList>();
 
@@ -194,6 +196,16 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
         component={ViewProfileStack}
         // options={StackOptions}
         options={{headerShown: false}}
+      />
+      <Stack.Screen
+        name="VoiceRecorder"
+        component={VoiceRecorder}
+        options={StackOptions}
+      />
+      <Stack.Screen
+        name="IntroductionPlayer"
+        component={IntroductionPlayer}
+        options={StackOptions}
       />
     </Stack.Navigator>
   );

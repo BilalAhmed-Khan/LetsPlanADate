@@ -254,13 +254,13 @@ export type GeneralParamList = {
   ForgotOptions: undefined;
   ForgotPassword: undefined;
   AboutMe: undefined;
-  VoiceRecorder: undefined;
+  VoiceRecorder: {returnTo?: string} | undefined;
   UsernameScreen: undefined;
   SetPassword: undefined;
   RecentPictures: undefined;
   OptionsScreen: undefined;
   RelationshipScreen: undefined;
-  IntroductionPlayer: undefined;
+  IntroductionPlayer: {track?: any; returnTo?: string} | undefined;
   LifeStyleScreen: undefined;
   PrimaryLocation: undefined;
   GenderPrefrence: undefined;

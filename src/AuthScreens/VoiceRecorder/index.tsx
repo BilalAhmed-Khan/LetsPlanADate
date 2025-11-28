@@ -12,8 +12,11 @@ import useAudio from '../../Hooks/useAudio';
 import AudioCard from '../../Components/AudioCard';
 import Row from '../../Components/Row';
 import { useProgress } from 'react-native-track-player';
+import { useRoute } from '@react-navigation/native';
 
 const VoiceRecorder = ({ navigation }) => {
+  const route = useRoute<any>();
+  const returnTo = route?.params?.returnTo;
   const { state, onStartRecord, onStopRecord, onStartPlay, onPausePlay, discardRecording } = useAudio();
   const { position, duration } = useProgress();
   const [elapsedSec, setElapsedSec] = useState(0);
@@ -172,11 +175,11 @@ const VoiceRecorder = ({ navigation }) => {
           if (state.isRecording) {
             const track = await onStopRecord(() => ({} as any));
             if (track) {
-              navigate('IntroductionPlayer', { track });
+              navigate('IntroductionPlayer', { track, returnTo });
               return;
             }
           } else if (state.currentTrack) {
-            navigate('IntroductionPlayer', { track: state.currentTrack });
+            navigate('IntroductionPlayer', { track: state.currentTrack, returnTo });
             return;
           }
         }}

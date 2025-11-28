@@ -20,6 +20,8 @@ import Text from '../../Components/Text';
 import Row from '../../Components/Row';
 import ImageGallery from '../../Components/ImageGallery';
 import VideoGallery from '../../Components/VideoGallery';
+import VideoPlayerModal from '../../Components/Popups/VideoPlayerModal';
+import ImageViewerModal from '../../Components/Popups/ImageViewerModal';
 import Button from '../../Components/Button';
 import { heightPixel, vh, vw, widthPixel } from '../../Utils/helpers';
 import InputField from '../../Components/InputField';
@@ -28,7 +30,7 @@ import PhoneNumberTextInput from '../../Components/Phone';
 import Dropdown from '../../Components/DropDown';
 import { DialogBox } from '../../Components/Popups/DialogBox';
 import { goBack, navigate } from '../../Utils/navigation';
-import { useRoute } from '@react-navigation/native';
+import { useRoute, useFocusEffect } from '@react-navigation/native';
 import { useUpdateProfileMutation, useGetUserProfileQuery, useUpdateProfileMediaMutation } from '../../Redux/Apis/User';
 import SafeImage from '../../Components/SafeImage';
 import TrackPlayer, { useProgress, usePlaybackState, Capability, State, Event } from 'react-native-track-player';
@@ -195,6 +197,13 @@ const EditProfile = () => {
   // Get fresh profile data from API (this will update when refetched)
   const { data: profileData, isLoading: isProfileLoading, refetch: refetchProfile } = useGetUserProfileQuery();
   
+  // Refetch profile data when screen comes into focus (e.g., after audio upload)
+  useFocusEffect(
+    useCallback(() => {
+      refetchProfile();
+    }, [refetchProfile])
+  );
+  
   // Use fresh data from API if available, otherwise fallback to route params
   const apiUser = profileData?.data;
   const user = apiUser || routeUser;
@@ -301,6 +310,14 @@ const EditProfile = () => {
   const [pendingVideos, setPendingVideos] = useState<any[]>([]);
   const [deletedImageIds, setDeletedImageIds] = useState<string[]>([]);
   const [deletedVideoIds, setDeletedVideoIds] = useState<string[]>([]);
+  
+  // Image viewer state
+  const [selectedImageUri, setSelectedImageUri] = useState<string | null>(null);
+  const [isImageModalVisible, setIsImageModalVisible] = useState(false);
+  
+  // Video player state
+  const [selectedVideoUri, setSelectedVideoUri] = useState<string | null>(null);
+  const [isVideoModalVisible, setIsVideoModalVisible] = useState(false);
 
   // Format time helper function
   const formatTime = (seconds: number) => {
@@ -369,6 +386,7 @@ const EditProfile = () => {
     return () => {
       // Reset when user changes
       trackIdRef.current = null;
+      audioUrlRef.current = null;
       setIsAudioLoaded(false);
       setHasEnded(false);
     };
@@ -378,6 +396,7 @@ const EditProfile = () => {
   const [hasEnded, setHasEnded] = useState(false);
   const [isAudioLoaded, setIsAudioLoaded] = useState(false);
   const trackIdRef = useRef<string | null>(null);
+  const audioUrlRef = useRef<string | null>(null);
   const { position, duration } = useProgress();
   const playbackStateHook = usePlaybackState();
   const playbackState = useMemo(() => {
@@ -396,12 +415,31 @@ const EditProfile = () => {
   // Load audio track when user audio is available
   useEffect(() => {
     const loadAudioTrack = async () => {
-      if (!user?.audio?.path || trackIdRef.current) return;
+      if (!user?.audio?.path) {
+        // Reset audio state if no audio
+        trackIdRef.current = null;
+        audioUrlRef.current = null;
+        setIsAudioLoaded(false);
+        return;
+      }
+
+      const audioUrl = user.audio.path;
+      const trackId = `profile-audio-${user.id}`;
+      const currentTrackId = trackIdRef.current;
+      const currentAudioUrl = audioUrlRef.current;
+      
+      // If audio URL changed (new upload), reset and reload
+      if (currentAudioUrl && currentAudioUrl !== audioUrl) {
+        trackIdRef.current = null;
+        audioUrlRef.current = null;
+        setIsAudioLoaded(false);
+        await TrackPlayer.reset();
+      }
+      
+      // If already loaded with same audio URL, don't reload
+      if (currentAudioUrl === audioUrl && currentTrackId === trackId) return;
 
       try {
-        const audioUrl = user.audio.path;
-        const trackId = `profile-audio-${user.id}`;
-        
         await TrackPlayer.reset();
         await TrackPlayer.add({
           id: trackId,
@@ -411,9 +449,14 @@ const EditProfile = () => {
         });
 
         trackIdRef.current = trackId;
+        audioUrlRef.current = audioUrl;
         setIsAudioLoaded(true);
+        setHasEnded(false);
       } catch (error) {
         console.error('Failed to load audio track:', error);
+        trackIdRef.current = null;
+        audioUrlRef.current = null;
+        setIsAudioLoaded(false);
       }
     };
 
@@ -501,18 +544,33 @@ const EditProfile = () => {
   }, [user?.images, pendingImages, deletedImageIds]);
 
   // Extract video thumbnails and paths - use useMemo to recalculate when user data changes, including pending videos
-  const videoThumbnails = useMemo(() => {
-    const userVideos = (user?.videos && user.videos.length > 0)
-      ? user.videos
-          .filter((v: any, index: number) => !deletedVideoIds.includes(v?.id?.toString()))
-          .map((v: any) => normalizeImageSource(v))
-          .filter((img: any) => img !== null)
+  // Also store a mapping of thumbnail index to video object for delete operations
+  const { videoThumbnails, videoIndexMapping } = useMemo(() => {
+    // Filter out deleted videos
+    const filteredUserVideos = (user?.videos && user.videos.length > 0)
+      ? user.videos.filter((v: any) => !deletedVideoIds.includes(v?.id?.toString()))
       : [];
     
-    // Add pending videos (newly selected but not yet uploaded)
-    const pendingVideoSources = pendingVideos.map((video: any) => ({ uri: video.uri }));
+    // Map to thumbnails and create index mapping
+    const thumbnails: any[] = [];
+    const mapping: Array<{ type: 'user' | 'pending'; index: number; video?: any }> = [];
     
-    return [...userVideos, ...pendingVideoSources];
+    // Add user video thumbnails
+    filteredUserVideos.forEach((video: any) => {
+      const normalized = normalizeImageSource(video);
+      if (normalized !== null) {
+        thumbnails.push(normalized);
+        mapping.push({ type: 'user' as const, index: -1, video });
+      }
+    });
+    
+    // Add pending videos
+    pendingVideos.forEach((video: any, pendingIndex: number) => {
+      thumbnails.push({ uri: video.uri });
+      mapping.push({ type: 'pending' as const, index: pendingIndex });
+    });
+    
+    return { videoThumbnails: thumbnails, videoIndexMapping: mapping };
   }, [user?.videos, pendingVideos, deletedVideoIds]);
 
   type DropdownItem = {
@@ -1020,34 +1078,6 @@ const EditProfile = () => {
     }
   }, [apiUser?.image]);
 
-  // Handle profile image picker
-  const handleProfileImagePress = () => {
-    if (Platform.OS === 'ios') {
-      ActionSheetIOS.showActionSheetWithOptions(
-        {
-          options: ['Cancel', 'Camera', 'Photo Library'],
-          cancelButtonIndex: 0,
-        },
-        (buttonIndex) => {
-          if (buttonIndex === 1) {
-            openCamera();
-          } else if (buttonIndex === 2) {
-            openGallery();
-          }
-        }
-      );
-    } else {
-      Alert.alert(
-        'Select Image',
-        'Choose an option',
-        [
-          { text: 'Cancel', style: 'cancel' },
-          { text: 'Camera', onPress: openCamera },
-          { text: 'Photo Library', onPress: openGallery },
-        ]
-      );
-    }
-  };
 
   const openCamera = async () => {
     try {
@@ -1094,6 +1124,58 @@ const EditProfile = () => {
       }
     }
   };
+
+  // Handle profile image press - view in full screen or open picker
+  const handleProfileImagePress = useCallback(() => {
+    // If there's a profile image, open it in full view
+    if (profileImageSource) {
+      let imageUri: string | null = null;
+      
+      if (profileImageSource && typeof profileImageSource === 'object') {
+        imageUri = (profileImageSource as any)?.uri || (profileImageSource as any)?.path || (profileImageSource as any)?.url || null;
+      } else if (typeof profileImageSource === 'string') {
+        imageUri = profileImageSource;
+      }
+      
+      if (imageUri) {
+        setSelectedImageUri(imageUri);
+        setIsImageModalVisible(true);
+        return;
+      }
+    }
+    
+    // If no image or URI extraction failed, open picker to select/change image
+    handleEditProfileImage();
+  }, [profileImageSource]);
+
+  // Handle edit profile image (open picker)
+  const handleEditProfileImage = useCallback(() => {
+    if (Platform.OS === 'ios') {
+      ActionSheetIOS.showActionSheetWithOptions(
+        {
+          options: ['Cancel', 'Camera', 'Photo Library'],
+          cancelButtonIndex: 0,
+        },
+        (buttonIndex) => {
+          if (buttonIndex === 1) {
+            openCamera();
+          } else if (buttonIndex === 2) {
+            openGallery();
+          }
+        }
+      );
+    } else {
+      Alert.alert(
+        'Select Image',
+        'Choose an option',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Camera', onPress: openCamera },
+          { text: 'Photo Library', onPress: openGallery },
+        ]
+      );
+    }
+  }, []);
 
   // Handle multiple images selection (store in state, upload on Update)
   const handleAddImages = async () => {
@@ -1174,29 +1256,84 @@ const EditProfile = () => {
 
   // Handle video delete
   const handleDeleteVideo = (index: number) => {
+    // Use the mapping to find which video to delete
+    if (index >= 0 && index < videoIndexMapping.length) {
+      const mappingItem = videoIndexMapping[index];
+      
+      if (mappingItem.type === 'user' && mappingItem.video?.id) {
+        // It's an existing video from the API - add to deleted list
+        setDeletedVideoIds(prev => {
+          const videoIdStr = mappingItem.video.id.toString();
+          if (prev.includes(videoIdStr)) {
+            return prev; // Already marked for deletion
+          }
+          return [...prev, videoIdStr];
+        });
+      } else if (mappingItem.type === 'pending') {
+        // It's a pending video (newly selected but not yet uploaded) - remove directly
+        setPendingVideos(prev => prev.filter((_, i) => i !== mappingItem.index));
+      }
+    }
+  };
+
+  // Handle image press to open in full view
+  const handleImagePress = useCallback((index: number) => {
+    // The image array is already normalized and contains all images (existing + pending)
+    if (image && image.length > 0 && index < image.length) {
+      const imageSource = image[index];
+      // Extract URI from normalized image source
+      let imageUri: string | null = null;
+      
+      if (typeof imageSource === 'string') {
+        imageUri = imageSource;
+      } else if (imageSource && typeof imageSource === 'object') {
+        imageUri = (imageSource as any)?.uri || (imageSource as any)?.path || (imageSource as any)?.url || null;
+      }
+      
+      if (imageUri) {
+        setSelectedImageUri(imageUri);
+        setIsImageModalVisible(true);
+      }
+    }
+  }, [image]);
+
+  // Handle video play
+  const handleVideoPlay = useCallback((index: number) => {
     // Calculate which videos are currently displayed (excluding deleted ones)
     const currentUserVideos = (user?.videos || []).filter((v: any) => !deletedVideoIds.includes(v?.id?.toString()));
     const totalDisplayedVideos = currentUserVideos.length + pendingVideos.length;
     
+    let videoUri: string | null = null;
+    
     if (index < currentUserVideos.length) {
       // It's an existing video from the API
-      const videoToDelete = currentUserVideos[index];
-      // If it has an ID, add to deleted list
-      if (videoToDelete?.id) {
-        setDeletedVideoIds(prev => {
-          // Avoid duplicates
-          if (prev.includes(videoToDelete.id.toString())) {
-            return prev;
-          }
-          return [...prev, videoToDelete.id.toString()];
-        });
-      }
+      const videoObj = currentUserVideos[index];
+      videoUri = videoObj?.path || videoObj?.url || null;
     } else if (index < totalDisplayedVideos) {
       // It's a pending video (newly selected but not yet uploaded)
       const pendingIndex = index - currentUserVideos.length;
-      setPendingVideos(prev => prev.filter((_, i) => i !== pendingIndex));
+      const pendingVideo = pendingVideos[pendingIndex];
+      videoUri = pendingVideo?.uri || null;
     }
-  };
+    
+    if (videoUri) {
+      setSelectedVideoUri(videoUri);
+      setIsVideoModalVisible(true);
+    }
+  }, [user?.videos, pendingVideos, deletedVideoIds]);
+
+
+  // Handle close image modal
+  const handleCloseImageModal = useCallback(() => {
+    setIsImageModalVisible(false);
+    setSelectedImageUri(null);
+  }, []);
+
+  // Handle close video modal
+  const handleCloseVideoModal = useCallback(() => {
+    setIsVideoModalVisible(false);
+    setSelectedVideoUri(null);
+  }, []);
 
 
   // Handle filter modal for edit icons
@@ -1282,7 +1419,10 @@ const EditProfile = () => {
       scroll
       contentContainerStyle={{ paddingTop: '2%', paddingHorizontal: 0 }}>
 
-      <TouchableOpacity onPress={handleProfileImagePress} style={{ alignSelf: 'center' }}>
+      <TouchableOpacity 
+        onPress={handleProfileImagePress}
+        onLongPress={handleEditProfileImage}
+        style={{ alignSelf: 'center' }}>
         {profileImageSource ? (
           <SafeImage source={profileImageSource} style={styles.image} />
         ) : (
@@ -1440,6 +1580,7 @@ const EditProfile = () => {
               showDeleteIcon
               onDelete={handleDeleteImage}
               onEdit={handleAddImages}
+              onImagePress={handleImagePress}
             />
             <View style={styles.divder}></View>
           </>
@@ -1468,7 +1609,7 @@ const EditProfile = () => {
             samllIcon={images.icons.pen}
             title="Videos"
             source={videoThumbnails}
-            onPlayPress={index => console.log('Play video at index:', index)}
+            onPlayPress={handleVideoPlay}
             showDelete
             onDelete={handleDeleteVideo}
             onEdit={handleAddVideos}
@@ -1497,7 +1638,7 @@ const EditProfile = () => {
             Audio
           </Text>
           <TouchableOpacity onPress={() => {
-            Alert.alert('Edit Audio', 'This feature will be implemented');
+            navigate('VoiceRecorder', { returnTo: 'EditProfile' });
           }}>
             <Image source={images.icons.pen} style={styles.flagIcon} />
           </TouchableOpacity>
@@ -1659,6 +1800,20 @@ const EditProfile = () => {
           </View>
         </View>
       </Modal>
+      
+      {/* Image Viewer Modal */}
+      <ImageViewerModal
+        visible={isImageModalVisible}
+        imageUri={selectedImageUri}
+        onClose={handleCloseImageModal}
+      />
+      
+      {/* Video Player Modal */}
+      <VideoPlayerModal
+        visible={isVideoModalVisible}
+        videoUri={selectedVideoUri}
+        onClose={handleCloseVideoModal}
+      />
     </AppWrapper>
   );
 };

@@ -18,6 +18,7 @@ import SafeImage from '../../Components/SafeImage';
 import TrackPlayer, { useProgress, usePlaybackState, Capability, State, Event } from 'react-native-track-player';
 import WaveformVisualizer from '../../Components/WaveformVisualizer';
 import VideoPlayerModal from '../../Components/Popups/VideoPlayerModal';
+import ImageViewerModal from '../../Components/Popups/ImageViewerModal';
 
 const MyProfile = () => {
   const { data, isLoading, refetch } = useGetUserProfileQuery(undefined, { refetchOnFocus: true });
@@ -45,6 +46,10 @@ const MyProfile = () => {
   // Video player state
   const [selectedVideoUri, setSelectedVideoUri] = useState<string | null>(null);
   const [isVideoModalVisible, setIsVideoModalVisible] = useState(false);
+  
+  // Image viewer state
+  const [selectedImageUri, setSelectedImageUri] = useState<string | null>(null);
+  const [isImageModalVisible, setIsImageModalVisible] = useState(false);
 
   const display = (value: any) => {
     if (Array.isArray(value)) return value.length ? value.join(', ') : 'N/A';
@@ -240,6 +245,74 @@ const MyProfile = () => {
     setSelectedVideoUri(null);
   }, []);
 
+  // Handle image press to open in full view
+  const handleImagePress = useCallback((index: number) => {
+    // The image array is already normalized and contains all images
+    if (image && image.length > 0 && index < image.length) {
+      const imageSource = image[index];
+      // Extract URI from normalized image source
+      let imageUri: string | null = null;
+      
+      if (typeof imageSource === 'string') {
+        imageUri = imageSource;
+      } else if (imageSource && typeof imageSource === 'object') {
+        imageUri = (imageSource as any)?.uri || (imageSource as any)?.path || (imageSource as any)?.url || null;
+      }
+      
+      if (imageUri) {
+        setSelectedImageUri(imageUri);
+        setIsImageModalVisible(true);
+      }
+    }
+  }, [image]);
+
+  // Handle close image modal
+  const handleCloseImageModal = useCallback(() => {
+    setIsImageModalVisible(false);
+    setSelectedImageUri(null);
+  }, []);
+
+  // Handle profile image press to open in full view
+  const handleProfileImagePress = useCallback(() => {
+    // Determine dynamic profile image
+    let profileImageSource: any = null;
+    try {
+      if (user?.image) {
+        if (typeof user.image === 'string' && user.image.trim() !== '') {
+          profileImageSource = { uri: user.image.trim() };
+        } else if (typeof user.image === 'object') {
+          const path = user.image?.path || user.image?.url;
+          if (path && typeof path === 'string' && path.trim() !== '') {
+            profileImageSource = { uri: path.trim() };
+          }
+        }
+      } else if (Array.isArray(user?.images) && user.images.length > 0) {
+        const first = user.images[0];
+        const normalized = normalizeImageSource(first);
+        if (normalized) {
+          profileImageSource = normalized;
+        }
+      }
+    } catch (e) {
+      // keep null on any error
+    }
+    
+    if (profileImageSource) {
+      let imageUri: string | null = null;
+      
+      if (profileImageSource && typeof profileImageSource === 'object') {
+        imageUri = (profileImageSource as any)?.uri || (profileImageSource as any)?.path || (profileImageSource as any)?.url || null;
+      } else if (typeof profileImageSource === 'string') {
+        imageUri = profileImageSource;
+      }
+      
+      if (imageUri) {
+        setSelectedImageUri(imageUri);
+        setIsImageModalVisible(true);
+      }
+    }
+  }, [user?.image, user?.images]);
+
   const profileQuestions = [
     { id: '1', title: 'Do you drink?', answer: profile?.do_you_drink ?? 'N/A' },
     { id: '2', title: 'Do you smoke cigarettes?', answer: profile?.do_you_smoke_cigarettes ?? 'N/A' },
@@ -311,40 +384,45 @@ const MyProfile = () => {
         refetch();
         refetchCoins();
       }}>
-      {(() => {
-        // Determine dynamic profile image
-        let profileImageSource: any = null;
-        try {
-          if (user?.image) {
-            if (typeof user.image === 'string' && user.image.trim() !== '') {
-              profileImageSource = { uri: user.image.trim() };
-            } else if (typeof user.image === 'object') {
-              const path = user.image?.path || user.image?.url;
-              if (path && typeof path === 'string' && path.trim() !== '') {
-                profileImageSource = { uri: path.trim() };
+      <TouchableOpacity 
+        onPress={handleProfileImagePress}
+        style={{ alignSelf: 'center' }}
+        activeOpacity={0.8}>
+        {(() => {
+          // Determine dynamic profile image
+          let profileImageSource: any = null;
+          try {
+            if (user?.image) {
+              if (typeof user.image === 'string' && user.image.trim() !== '') {
+                profileImageSource = { uri: user.image.trim() };
+              } else if (typeof user.image === 'object') {
+                const path = user.image?.path || user.image?.url;
+                if (path && typeof path === 'string' && path.trim() !== '') {
+                  profileImageSource = { uri: path.trim() };
+                }
+              }
+            } else if (Array.isArray(user?.images) && user!.images.length > 0) {
+              const first = user!.images[0];
+              const normalized = normalizeImageSource(first);
+              if (normalized) {
+                profileImageSource = normalized;
               }
             }
-          } else if (Array.isArray(user?.images) && user!.images.length > 0) {
-            const first = user!.images[0];
-            const normalized = normalizeImageSource(first);
-            if (normalized) {
-              profileImageSource = normalized;
-            }
+          } catch (e) {
+            // keep null on any error
           }
-        } catch (e) {
-          // keep null on any error
-        }
-        
-        if (profileImageSource) {
-          return <SafeImage source={profileImageSource} style={styles.image} />;
-        } else {
-          return (
-            <View style={[styles.image, styles.naContainer]}>
-              <Image source={images.icons.person} style={styles.personIcon} />
-            </View>
-          );
-        }
-      })()}
+          
+          if (profileImageSource) {
+            return <SafeImage source={profileImageSource} style={styles.image} />;
+          } else {
+            return (
+              <View style={[styles.image, styles.naContainer]}>
+                <Image source={images.icons.person} style={styles.personIcon} />
+              </View>
+            );
+          }
+        })()}
+      </TouchableOpacity>
       <Text
         size={14}
         family="JosefinSans"
@@ -453,7 +531,12 @@ const MyProfile = () => {
           <View style={styles.divder} />
         {image.length > 0 ? (
           <>
-            <ImageGallery title="Images" source={image} showDeleteIcon={false} />
+            <ImageGallery 
+              title="Images" 
+              source={image} 
+              showDeleteIcon={false}
+              onImagePress={handleImagePress}
+            />
             <View style={styles.divder}></View>
           </>
         ) : (
@@ -569,6 +652,13 @@ const MyProfile = () => {
         visible={isVideoModalVisible}
         videoUri={selectedVideoUri}
         onClose={handleCloseVideoModal}
+      />
+      
+      {/* Image Viewer Modal */}
+      <ImageViewerModal
+        visible={isImageModalVisible}
+        imageUri={selectedImageUri}
+        onClose={handleCloseImageModal}
       />
     </AppWrapper>
   );

@@ -12,6 +12,7 @@ interface ImageGalleryProps {
   onDelete?: (index: number) => void;
   onEdit?: () => void;
   showDeleteIcon?: boolean;
+  onImagePress?: (index: number) => void;
 }
 
 const ImageGallery = ({
@@ -21,6 +22,7 @@ const ImageGallery = ({
   onDelete,
   onEdit,
   showDeleteIcon = true,
+  onImagePress,
 }: ImageGalleryProps) => {
   return (
     <View style={styles.container}>
@@ -86,7 +88,9 @@ const ImageGallery = ({
           
           return (
             <View style={styles.imageWrapper}>
-              <TouchableOpacity>
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => onImagePress?.(index)}>
                 <SafeImage source={imageSource} style={styles.image} />
               </TouchableOpacity>
             {showDeleteIcon && (

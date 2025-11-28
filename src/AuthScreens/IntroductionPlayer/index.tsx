@@ -17,6 +17,7 @@ import { useUpdateProfileMediaMutation } from '../../Redux/Apis/User';
 const IntroductionPlayer = ({ navigation }) => {
   const route = useRoute<any>();
   const passedTrack = route?.params?.track;
+  const returnTo = route?.params?.returnTo;
   const { state, onStartPlay, onPausePlay, discardRecording } = useAudio();
   const bars = useRef(new Array(30).fill(0).map(() => new Animated.Value(0))).current;
   const loopRef = useRef<Animated.CompositeAnimation | null>(null);
@@ -107,7 +108,13 @@ const IntroductionPlayer = ({ navigation }) => {
     const response = await updateProfileMedia(payload);
 
     if (response?.data?.status) {
-      navigate('GenderPrefrence');
+      if (returnTo) {
+        // Navigate back to the screen specified in returnTo (e.g., EditProfile)
+        navigate(returnTo as any);
+      } else {
+        // Default behavior for auth flow
+        navigate('GenderPrefrence');
+      }
     }
   };
 
