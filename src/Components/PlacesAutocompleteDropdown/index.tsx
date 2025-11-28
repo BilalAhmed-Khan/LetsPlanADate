@@ -61,6 +61,8 @@ const PlacesAutocompleteDropdown: React.FC<PlacesAutocompleteDropdownProps> = ({
   const [focused, setFocused] = useState(false);
   const debounceTimer = useRef<NodeJS.Timeout | null>(null);
   const inputRef = useRef<TextInput>(null);
+  const justSelectedRef = useRef(false);
+  const blurTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Fetch autocomplete predictions from Google Places API
   const fetchPredictions = async (input: string) => {
@@ -97,6 +99,11 @@ const PlacesAutocompleteDropdown: React.FC<PlacesAutocompleteDropdownProps> = ({
 
   // Debounced search
   useEffect(() => {
+    // Don't fetch predictions if we just selected a place
+    if (justSelectedRef.current) {
+      return;
+    }
+
     if (debounceTimer.current) {
       clearTimeout(debounceTimer.current);
     }
@@ -128,10 +135,26 @@ const PlacesAutocompleteDropdown: React.FC<PlacesAutocompleteDropdownProps> = ({
 
   // Handle place selection
   const handlePlaceSelect = async (prediction: PlacePrediction) => {
-    Keyboard.dismiss();
-    setSearchText(prediction.description);
+    // Clear any pending blur timeout
+    if (blurTimeoutRef.current) {
+      clearTimeout(blurTimeoutRef.current);
+      blurTimeoutRef.current = null;
+    }
+
+    // Set flag to prevent suggestions from showing
+    justSelectedRef.current = true;
+    
+    // Close dropdown immediately
     setShowSuggestions(false);
     setPredictions([]);
+    setFocused(false);
+    
+    // Blur input and dismiss keyboard
+    inputRef.current?.blur();
+    Keyboard.dismiss();
+    
+    // Set the search text
+    setSearchText(prediction.description);
 
     // Fetch place details
     const details = await fetchPlaceDetails(prediction.place_id);
@@ -144,12 +167,23 @@ const PlacesAutocompleteDropdown: React.FC<PlacesAutocompleteDropdownProps> = ({
       },
       details,
     );
+
+    // Reset flag after a short delay to allow normal behavior to resume
+    setTimeout(() => {
+      justSelectedRef.current = false;
+    }, 500);
   };
 
   // Sync external value changes
   useEffect(() => {
     if (value !== undefined && value !== searchText) {
       setSearchText(value);
+      // If value is being set externally and matches a selected description, 
+      // ensure suggestions are hidden
+      if (value && justSelectedRef.current) {
+        setShowSuggestions(false);
+        setPredictions([]);
+      }
     }
   }, [value]);
 
@@ -217,8 +251,20 @@ const PlacesAutocompleteDropdown: React.FC<PlacesAutocompleteDropdownProps> = ({
             }}
             onBlur={() => {
               setFocused(false);
-              // Delay hiding suggestions to allow selection
-              setTimeout(() => setShowSuggestions(false), 200);
+              // Clear any existing timeout
+              if (blurTimeoutRef.current) {
+                clearTimeout(blurTimeoutRef.current);
+              }
+              // Delay hiding suggestions to allow selection, but only if we didn't just select
+              if (!justSelectedRef.current) {
+                blurTimeoutRef.current = setTimeout(() => {
+                  setShowSuggestions(false);
+                  blurTimeoutRef.current = null;
+                }, 200);
+              } else {
+                // If we just selected, hide immediately
+                setShowSuggestions(false);
+              }
             }}
             returnKeyType="search"
           />

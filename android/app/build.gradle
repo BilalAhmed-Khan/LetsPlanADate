@@ -136,4 +136,7 @@ dependencies {
     } else {
         implementation jscFlavor
     }
+    
+    // VideoSDK WebRTC dependency - REQUIRED
+    implementation project(':rnwebrtc')
 }

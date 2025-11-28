@@ -21,6 +21,9 @@ target 'letsplanadate' do
   pod 'react-native-maps', :path => rn_maps_path
   pod 'GoogleMaps'
 
+  # VideoSDK WebRTC pod - REQUIRED
+  pod 'react-native-webrtc', :path => '../node_modules/@videosdk.live/react-native-webrtc'
+
   use_react_native!(
     :path => config[:reactNativePath],
     # An absolute path to your application root.
@@ -35,5 +38,14 @@ target 'letsplanadate' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+    
+    # Set minimum deployment target for all pods
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |config|
+        if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 13.0
+          config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '13.0'
+        end
+      end
+    end
   end
 end
