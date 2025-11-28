@@ -318,6 +318,7 @@ class ChatSocket {
       }
     };
   }
+
 }
 
 // Export singleton instance

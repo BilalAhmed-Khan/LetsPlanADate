@@ -42,19 +42,70 @@ const ChatScreen = () => {
   React.useEffect(() => {
     if (!currentUserId) return;
 
-    const handleAnyMessage = (payload: any) => {
-      try { 
-        console.log('[ChatScreen] 📩 Received message event, refreshing list');
-        refetch(); 
-      } catch (e) {
-        console.log('[ChatScreen] Error refreshing on message:', e);
+    let cleanup: (() => void) | undefined;
+    let retryTimeout: NodeJS.Timeout | undefined;
+    const maxRetries = 10; // Maximum retry attempts
+    const retryCountRef = { current: 0 };
+
+    // Wait for socket to be connected before setting up listener
+    const setupMessageListener = () => {
+      if (!chatSocket.isSocketConnected()) {
+        retryCountRef.current++;
+        if (retryCountRef.current < maxRetries) {
+          // Retry after a short delay if socket is not connected yet
+          retryTimeout = setTimeout(setupMessageListener, 300);
+          return;
+        } else {
+          console.log('[ChatScreen] ⚠️ Socket not connected after max retries, listener not set up');
+          return;
+        }
       }
+
+      console.log('[ChatScreen] ✅ Socket connected, setting up message listener');
+
+      const handleAnyMessage = (payload: any) => {
+        try {
+          console.log('[ChatScreen] 📩 Received message event:', payload);
+          
+          // Only refresh if this message is not from the current user
+          // (to avoid unnecessary refreshes when we send our own messages)
+          const senderId = String(payload?.user_id || payload?.sender || payload?.senderId || '');
+          const currentUserIdStr = String(currentUserId);
+          
+          // If message is from another user, refresh the list
+          if (senderId && senderId !== currentUserIdStr) {
+            console.log('[ChatScreen] 📩 Message from another user, refreshing list');
+            // Add a small delay to ensure backend has processed the message
+            setTimeout(() => {
+              refetch();
+            }, 300);
+          } else if (!senderId) {
+            // If we can't determine sender, refresh anyway (better safe than sorry)
+            console.log('[ChatScreen] 📩 Message with unknown sender, refreshing list');
+            setTimeout(() => {
+              refetch();
+            }, 300);
+          } else {
+            console.log('[ChatScreen] 📩 Message from current user, skipping refresh');
+          }
+        } catch (e) {
+          console.log('[ChatScreen] Error refreshing on message:', e);
+        }
+      };
+
+      cleanup = chatSocket.onAnyMessageReceived(handleAnyMessage);
     };
 
-    const cleanup = chatSocket.onAnyMessageReceived(handleAnyMessage);
+    // Start setting up the listener - try immediately first, then retry if needed
+    setupMessageListener();
 
     return () => {
-      cleanup();
+      if (retryTimeout) {
+        clearTimeout(retryTimeout);
+      }
+      if (cleanup) {
+        cleanup();
+      }
     };
   }, [refetch, currentUserId]);
 

@@ -35,6 +35,7 @@ import YouTubeWebView from '../../AppScreens/Youtube';
 import ProfileStack from '../StackNavigation/ProfileStack';
 import ViewProfileStack from '../StackNavigation/ViewProfile';
 import StripeCheckout from '../../Components/StripeCheckout';
+import CallScreen from '../../AppScreens/CallScreen';
 
 const Stack = createStackNavigator<GeneralParamList>();
 
@@ -89,6 +90,11 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
       <Stack.Screen
         name="ChatDetails"
         component={ChatDetails}
+        options={{headerShown: false}}
+      />
+      <Stack.Screen
+        name="CallScreen"
+        component={CallScreen}
         options={{headerShown: false}}
       />
       <Stack.Screen

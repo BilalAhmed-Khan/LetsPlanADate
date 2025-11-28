@@ -601,7 +601,25 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
           </Row>
 
           <Row style={{ gap: widthPixel(12) }}>
-            <TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => {
+                // Find the other user's ID from messages
+                const apiMessages = chatData?.data ?? [];
+                const otherUser = apiMessages.find((m: any) => String(m.user_id) !== currentUserId);
+                const otherUserId = otherUser?.user_id || null;
+                
+                navigate('AppNavigation', {
+                  screen: 'CallScreen',
+                  params: {
+                    chatId: chatId,
+                    callType: 'audio',
+                    name: name,
+                    image: image,
+                    otherUserId: otherUserId,
+                  },
+                });
+              }}
+            >
               <Image
                 source={images.icons.cell}
                 style={{
@@ -611,7 +629,25 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
                 }}
               />
             </TouchableOpacity>
-            <TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => {
+                // Find the other user's ID from messages
+                const apiMessages = chatData?.data ?? [];
+                const otherUser = apiMessages.find((m: any) => String(m.user_id) !== currentUserId);
+                const otherUserId = otherUser?.user_id || null;
+                
+                navigate('AppNavigation', {
+                  screen: 'CallScreen',
+                  params: {
+                    chatId: chatId,
+                    callType: 'video',
+                    name: name,
+                    image: image,
+                    otherUserId: otherUserId,
+                  },
+                });
+              }}
+            >
               <Image
                 source={images.icons.record}
                 style={{
