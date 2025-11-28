@@ -663,7 +663,7 @@ const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh, ha
         status="warning"
         button={[
           {
-            text: 'Buy Subscription',
+            text: 'Purchase',
             onPress: () => {
               setIsSubscriptionModalVisible(false);
               navigate('AppNavigation', { screen: 'SubscrptionPlan' });

@@ -10,6 +10,7 @@ interface ImageGalleryProps {
   source: ImageSourcePropType[];
   samllIcon?: ImageSourcePropType;
   onDelete?: (index: number) => void;
+  onEdit?: () => void;
   showDeleteIcon?: boolean;
 }
 
@@ -18,6 +19,7 @@ const ImageGallery = ({
   source,
   samllIcon,
   onDelete,
+  onEdit,
   showDeleteIcon = true,
 }: ImageGalleryProps) => {
   return (
@@ -25,7 +27,10 @@ const ImageGallery = ({
       <Row>
         <Text style={styles.title}>{title}</Text>
         {samllIcon && (
-          <TouchableOpacity>
+          <TouchableOpacity onPress={() => {
+            // This will be handled by parent component
+            if (onEdit) onEdit();
+          }}>
             <Image source={samllIcon} style={styles.flagIcon} />
           </TouchableOpacity>
         )}

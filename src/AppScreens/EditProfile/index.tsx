@@ -29,7 +29,7 @@ import Dropdown from '../../Components/DropDown';
 import { DialogBox } from '../../Components/Popups/DialogBox';
 import { goBack, navigate } from '../../Utils/navigation';
 import { useRoute } from '@react-navigation/native';
-import { useUpdateProfileMutation, useGetUserProfileQuery } from '../../Redux/Apis/User';
+import { useUpdateProfileMutation, useGetUserProfileQuery, useUpdateProfileMediaMutation } from '../../Redux/Apis/User';
 import SafeImage from '../../Components/SafeImage';
 import TrackPlayer, { useProgress, usePlaybackState, Capability, State, Event } from 'react-native-track-player';
 import WaveformVisualizer from '../../Components/WaveformVisualizer';
@@ -38,6 +38,7 @@ import { FilterValueSelectionPopup } from '../../Components/Popups/FilterValueSe
 import { TextInputModal } from '../../Components/Popups/TextInputModal';
 import { LocationInputModal } from '../../Components/Popups/LocationInputModal';
 import { LanguageSelectionModal } from '../../Components/Popups/LanguageSelectionModal';
+import { HeightSliderModal } from '../../Components/Popups/HeightSliderModal';
 import {
   drinkingOptions,
   cigarettesSmokingOptions,
@@ -54,6 +55,114 @@ import {
   occupationOptions,
   hobbiesOptions,
 } from '../../Utils/data';
+
+// Relationship type options
+const relationshipTypeOptions = [
+  'Serious relationship',
+  'Marriage',
+  'Casual dating',
+  'Platonic friendships',
+  'Nothing serious',
+  'Monogamous',
+  'Open to anything',
+  'Non-monogamous',
+  'No strings attached',
+  'Other',
+];
+
+// Gender preference options (Who am I looking to plan date with)
+const genderPreferenceOptions = [
+  'Man',
+  'Woman',
+  'Non Binary',
+  'Gender fluid',
+  'Non binary men',
+  'Non binary women',
+  'Pansexual',
+];
+
+// Ethnicity options
+const ethnicityOptions = [
+  'Asian',
+  'Black/African Descent',
+  'Caribbean',
+  'Caucasian/White',
+  'East Indian',
+  'Hispanic/latino',
+  'Middle Eastern',
+  'Mixed race',
+  'Native American',
+  'Pacific Islander',
+  'South Asian',
+  'Other',
+];
+
+// Relationship status options
+const relationshipStatusOptions = [
+  'Married',
+  'Divorced',
+  'Widowed',
+  'Separated',
+  'Single',
+  'In a relationship',
+  'Prefer not to say',
+];
+
+// Body type options
+const bodyTypeOptions = [
+  'Slim',
+  'Athletic',
+  'Average',
+  'Curvy',
+  'Full figured',
+  'Petite',
+  'Heavy set',
+];
+
+// Helper to convert decimal height (e.g., 5.9) to feet and inches string (e.g., "5'9"")
+const decimalToFeetInches = (decimal: number | string): string => {
+  if (decimal == null) return 'N/A';
+  const numValue = typeof decimal === 'string' ? parseFloat(decimal) : decimal;
+  if (isNaN(numValue) || numValue <= 0) return 'N/A';
+  const feet = Math.floor(numValue);
+  const inches = Math.round((numValue - feet) * 12);
+  return `${feet}'${inches}"`;
+};
+
+// Helper to convert height input to decimal format
+// Accepts: "5'9"", "5'9", "5.75" (decimal feet), "69" (inches), etc.
+const parseHeightToDecimal = (heightInput: string): number | null => {
+  if (!heightInput || typeof heightInput !== 'string') return null;
+  
+  const cleaned = heightInput.trim();
+  
+  // Try to parse as a simple decimal number first (e.g., "5.75" or "5.9")
+  const decimalMatch = cleaned.match(/^(\d+\.?\d*)$/);
+  if (decimalMatch) {
+    const decimalValue = parseFloat(decimalMatch[1]);
+    // If it's a reasonable decimal (between 3 and 8 feet), treat as feet.decimal
+    if (!isNaN(decimalValue) && decimalValue >= 3 && decimalValue <= 8) {
+      return decimalValue;
+    }
+    // If it's a larger number (like 60-84), treat as inches
+    if (!isNaN(decimalValue) && decimalValue >= 36 && decimalValue <= 96) {
+      return decimalValue / 12;
+    }
+  }
+  
+  // Try to match feet'inches" format: "5'9"", "5'9", "5' 9", "5 9", etc.
+  const feetInchesMatch = cleaned.match(/(\d+)[\s']*(\d+)?/);
+  if (feetInchesMatch) {
+    const feet = parseInt(feetInchesMatch[1], 10);
+    const inches = feetInchesMatch[2] ? parseInt(feetInchesMatch[2], 10) : 0;
+    
+    if (!isNaN(feet) && !isNaN(inches) && feet >= 0 && inches >= 0 && inches < 12) {
+      return feet + inches / 12;
+    }
+  }
+  
+  return null;
+};
 
 // Language options for multi-select
 const LANGUAGE_OPTIONS = [
@@ -92,7 +201,67 @@ const EditProfile = () => {
   const profile = user?.profile ?? {};
   const preferences = user?.preferences ?? {};
   
+  // Helper function to parse and flatten language arrays
+  const parseLanguages = (langData: any): string[] => {
+    if (!langData) return [];
+    
+    // If it's already a simple array of strings, return it
+    if (Array.isArray(langData)) {
+      const flattened: string[] = [];
+      langData.forEach((item: any) => {
+        if (typeof item === 'string') {
+          // Try to parse as JSON first (handles cases like "["English","Chinese","Czech"]")
+          try {
+            const parsed = JSON.parse(item);
+            if (Array.isArray(parsed)) {
+              flattened.push(...parsed.filter((lang: any) => typeof lang === 'string' && lang.trim()));
+            } else if (typeof parsed === 'string' && parsed.trim()) {
+              flattened.push(parsed.trim());
+            }
+          } catch {
+            // Not JSON, treat as comma-separated string or single language
+            const trimmed = item.trim();
+            if (trimmed) {
+              // Check if it contains commas (comma-separated list)
+              if (trimmed.includes(',')) {
+                trimmed.split(',').forEach((lang: string) => {
+                  const cleanLang = lang.trim();
+                  if (cleanLang) flattened.push(cleanLang);
+                });
+              } else {
+                flattened.push(trimmed);
+              }
+            }
+          }
+        }
+      });
+      // Remove duplicates and return
+      return Array.from(new Set(flattened));
+    }
+    
+    // If it's a string, try to parse it
+    if (typeof langData === 'string') {
+      try {
+        const parsed = JSON.parse(langData);
+        if (Array.isArray(parsed)) {
+          return Array.from(new Set(parsed.filter((lang: any) => typeof lang === 'string' && lang.trim())));
+        }
+      } catch {
+        // Not JSON, treat as comma-separated string
+        return langData.split(',').map((lang: string) => lang.trim()).filter((lang: string) => lang);
+      }
+    }
+    
+    return [];
+  };
+
   const display = (v: any) => (v === null || v === undefined || v === '' ? 'N/A' : Array.isArray(v) ? (v.length ? v.join(', ') : 'N/A') : String(v));
+  
+  // Helper to get display value for language field (parses mixed format)
+  const getLanguageDisplay = (langData: any) => {
+    const parsed = parseLanguages(langData);
+    return parsed.length > 0 ? parsed.join(', ') : 'N/A';
+  };
   const [isDialogVisible, setDialogVisible] = useState(false);
   const [shouldNavigateOnClose, setShouldNavigateOnClose] = useState(false);
   const [isErrorDialogVisible, setErrorDialogVisible] = useState(false);
@@ -120,8 +289,18 @@ const EditProfile = () => {
   // Language modal states
   const [languageModalVisible, setLanguageModalVisible] = useState(false);
   
+  // Height modal states
+  const [heightModalVisible, setHeightModalVisible] = useState(false);
+  const [currentHeight, setCurrentHeight] = useState<number>(4.1);
+  
   // Profile image state
   const [profileImage, setProfileImage] = useState<any>(null);
+  
+  // Media upload states (pending until Update button is clicked)
+  const [pendingImages, setPendingImages] = useState<any[]>([]);
+  const [pendingVideos, setPendingVideos] = useState<any[]>([]);
+  const [deletedImageIds, setDeletedImageIds] = useState<string[]>([]);
+  const [deletedVideoIds, setDeletedVideoIds] = useState<string[]>([]);
 
   // Format time helper function
   const formatTime = (seconds: number) => {
@@ -306,19 +485,35 @@ const EditProfile = () => {
     return null;
   };
 
-  // Use useMemo to recalculate images when user data changes
+  // Use useMemo to recalculate images when user data changes, including pending images
   const image = useMemo(() => {
-    return (user?.images && user.images.length > 0)
-      ? user.images.map((img: any) => normalizeImageSource(img)).filter((img: any) => img !== null)
+    const userImages = (user?.images && user.images.length > 0)
+      ? user.images
+          .filter((img: any) => !deletedImageIds.includes(img?.id?.toString()))
+          .map((img: any) => normalizeImageSource(img))
+          .filter((img: any) => img !== null)
       : [];
-  }, [user?.images]);
+    
+    // Add pending images (newly selected but not yet uploaded)
+    const pendingImageSources = pendingImages.map((img: any) => ({ uri: img.uri }));
+    
+    return [...userImages, ...pendingImageSources];
+  }, [user?.images, pendingImages, deletedImageIds]);
 
-  // Extract video thumbnails and paths - use useMemo to recalculate when user data changes
+  // Extract video thumbnails and paths - use useMemo to recalculate when user data changes, including pending videos
   const videoThumbnails = useMemo(() => {
-    return (user?.videos && user.videos.length > 0)
-      ? user.videos.map((v: any) => normalizeImageSource(v)).filter((img: any) => img !== null)
+    const userVideos = (user?.videos && user.videos.length > 0)
+      ? user.videos
+          .filter((v: any, index: number) => !deletedVideoIds.includes(v?.id?.toString()))
+          .map((v: any) => normalizeImageSource(v))
+          .filter((img: any) => img !== null)
       : [];
-  }, [user?.videos]);
+    
+    // Add pending videos (newly selected but not yet uploaded)
+    const pendingVideoSources = pendingVideos.map((video: any) => ({ uri: video.uri }));
+    
+    return [...userVideos, ...pendingVideoSources];
+  }, [user?.videos, pendingVideos, deletedVideoIds]);
 
   type DropdownItem = {
     id: string | number;
@@ -328,6 +523,7 @@ const EditProfile = () => {
   
 
   const [updateProfile, { isLoading: isUpdating }] = useUpdateProfileMutation();
+  const [updateProfileMedia, { isLoading: isUploadingMedia }] = useUpdateProfileMediaMutation();
 
   // Track changed fields with their respective keys
   const [changedFields, setChangedFields] = useState<any>({});
@@ -371,7 +567,16 @@ const EditProfile = () => {
   // Handle language save
   const handleLanguageSave = async (languages: string[]) => {
     try {
-      await updateSingleField(currentLanguageField, languages);
+      // For 'language' field (preferences), API expects a comma-separated string
+      // For 'languages_spoken', API expects an array
+      if (currentLanguageField === 'language') {
+        // Convert array to comma-separated string for language preference
+        const languageValue = languages.length > 0 ? languages.join(', ') : '';
+        await updateSingleField(currentLanguageField, languageValue);
+      } else {
+        // languages_spoken is always an array
+        await updateSingleField(currentLanguageField, languages);
+      }
       setLanguageModalVisible(false);
     } catch (error) {
       // Error is already handled in updateSingleField
@@ -437,6 +642,9 @@ const EditProfile = () => {
           name: value.name || `profile_${Date.now()}.jpg`,
         } as any);
         payload = formData;
+      } else if (field === 'preferences' && typeof value === 'object' && value.preferences) {
+        // Handle preferences object (for gender field) - value is already { preferences: { gender: ... } }
+        payload = value;
       } else {
         // Use regular JSON for other fields
         const fieldPayload: any = {};
@@ -533,8 +741,11 @@ const EditProfile = () => {
 
   const handleprofile = async () => {
     try {
+      const hasProfileChanges = Object.keys(changedFields).length > 0;
+      const hasMediaChanges = pendingImages.length > 0 || pendingVideos.length > 0 || deletedImageIds.length > 0 || deletedVideoIds.length > 0;
+      
       // Only make API call if there are changes
-      if (Object.keys(changedFields).length === 0) {
+      if (!hasProfileChanges && !hasMediaChanges) {
         setDialogVisible(true);
         return;
       }
@@ -543,37 +754,90 @@ const EditProfile = () => {
       setIsUpdatingField(true);
       setUpdatingFieldName('Profile');
 
-      // Check if there's an image to upload
-      const hasImage = changedFields.image;
-      let payload: any;
+      // First, update profile fields (if any)
+      if (hasProfileChanges) {
+        // Check if there's an image to upload
+        const hasImage = changedFields.image;
+        let payload: any;
 
-      if (hasImage) {
-        // Use FormData when there's an image
-        const formData = new FormData();
-        Object.keys(changedFields).forEach((key) => {
-          if (key === 'image') {
-            formData.append('image', {
-              uri: changedFields.image.uri,
-              type: changedFields.image.type || 'image/jpeg',
-              name: changedFields.image.name || `profile_${Date.now()}.jpg`,
-            } as any);
-          } else {
-            const value = changedFields[key];
-            if (Array.isArray(value)) {
-              formData.append(key, JSON.stringify(value));
+        if (hasImage) {
+          // Use FormData when there's an image
+          const formData = new FormData();
+          Object.keys(changedFields).forEach((key) => {
+            if (key === 'image') {
+              formData.append('image', {
+                uri: changedFields.image.uri,
+                type: changedFields.image.type || 'image/jpeg',
+                name: changedFields.image.name || `profile_${Date.now()}.jpg`,
+              } as any);
             } else {
-              formData.append(key, String(value));
+              const value = changedFields[key];
+              if (Array.isArray(value)) {
+                formData.append(key, JSON.stringify(value));
+              } else {
+                formData.append(key, String(value));
+              }
             }
-          }
-        });
-        payload = formData;
-      } else {
-        // Use regular JSON for other fields
-        payload = changedFields;
-      }
+          });
+          payload = formData;
+        } else {
+          // Use regular JSON for other fields
+          payload = changedFields;
+        }
 
-      const response = await updateProfile(payload).unwrap();
-      console.log('Profile updated successfully:', response);
+        await updateProfile(payload).unwrap();
+      }
+      
+      // Then, handle media uploads/deletions if any
+      if (hasMediaChanges) {
+        const mediaFormData = new FormData();
+        
+        // Add new images
+        if (pendingImages.length > 0) {
+          pendingImages.forEach((img, index) => {
+            mediaFormData.append(`images[${index}][privacy_type]`, 'public');
+            mediaFormData.append(`images[${index}][index]`, String(index + 1));
+            mediaFormData.append(`images[${index}]`, {
+              uri: img.uri,
+              type: img.type || 'image/jpeg',
+              name: img.name || `image_${index}_${Date.now()}.jpg`,
+            } as any);
+          });
+        }
+        
+        // Add new videos
+        if (pendingVideos.length > 0) {
+          pendingVideos.forEach((video, index) => {
+            mediaFormData.append(`videos[${index}][privacy_type]`, 'public');
+            mediaFormData.append(`videos[${index}][index]`, String(index + 1));
+            mediaFormData.append(`videos[${index}]`, {
+              uri: video.uri,
+              type: video.type || 'video/mp4',
+              name: video.name || `video_${index}_${Date.now()}.mp4`,
+            } as any);
+          });
+        }
+        
+        // Add deleted image IDs
+        if (deletedImageIds.length > 0) {
+          mediaFormData.append('delete_image_ids', JSON.stringify(deletedImageIds));
+        }
+        
+        // Add deleted video IDs
+        if (deletedVideoIds.length > 0) {
+          mediaFormData.append('delete_video_ids', JSON.stringify(deletedVideoIds));
+        }
+        
+        await updateProfileMedia(mediaFormData).unwrap();
+        
+        // Clear pending media after successful upload
+        setPendingImages([]);
+        setPendingVideos([]);
+        setDeletedImageIds([]);
+        setDeletedVideoIds([]);
+      }
+      
+      console.log('Profile updated successfully');
       
       // Hide loader
       setIsUpdatingField(false);
@@ -585,16 +849,30 @@ const EditProfile = () => {
       // Navigate on close for batch updates from main Update button
       setShouldNavigateOnClose(true);
       setDialogVisible(true);
-    } catch (error) {
+    } catch (error: any) {
       // Hide loader on error
       setIsUpdatingField(false);
       setUpdatingFieldName('');
       console.error('Failed to update profile:', error);
-      Alert.alert('Error', 'Failed to update profile. Please try again.');
+      
+      // Extract error message
+      let errorMsg = 'Failed to update profile. Please try again.';
+      if (error?.data?.message) {
+        errorMsg = error.data.message;
+      } else if (error?.data?.errors) {
+        const errors = error.data.errors;
+        const firstErrorKey = Object.keys(errors)[0];
+        if (firstErrorKey && Array.isArray(errors[firstErrorKey]) && errors[firstErrorKey].length > 0) {
+          errorMsg = errors[firstErrorKey][0];
+        }
+      }
+      
+      setErrorMessage(errorMsg);
+      setErrorDialogVisible(true);
     }
   };
 
-  const profileQuestions = [
+  const profileQuestions = useMemo(() => [
     { id: '1', title: 'Do you drink?', answer: display(profile?.do_you_drink) },
     { id: '2', title: 'Do you smoke cigarettes?', answer: display(profile?.do_you_smoke_cigarettes) },
     { id: '3', title: 'Do you smoke weed?', answer: display(profile?.do_you_smoke_week) },
@@ -612,11 +890,10 @@ const EditProfile = () => {
     { id: '15', title: "What's your occupation?", answer: display(profile?.occupation) },
     { id: '16', title: 'Who I am looking to plan a date with?', answer: display(preferences?.gender) },
     { id: '17', title: "What's your ethnicity?", answer: display(profile?.ethnicity) },
-    { id: '18', title: 'What languages do you prefer?', answer: display(user?.language) },
     { id: '19', title: "What's your relationship status?", answer: display(profile?.relationship_status) },
     { id: '20', title: "What's your body type?", answer: display(profile?.body_type) },
-    { id: '21', title: "What's your height?", answer: display(profile?.height) },
-  ];
+    { id: '21', title: "What's your height?", answer: decimalToFeetInches(profile?.height ?? user?.height) },
+  ], [profile, user, preferences]);
 
   const renderQuestionItem = ({ item }: { item: any }) => {
     const getFilterOptions = (questionId: string) => {
@@ -630,17 +907,17 @@ const EditProfile = () => {
         case '7': return { options: communicationStyleOptions, field: 'communication_style', heading: "What's your communication style?", multiSelect: true, isText: false };
         case '8': return { options: educationOptions, field: 'education_level', heading: "What's your highest education level?", isText: false };
         case '9': return { field: 'languages_spoken', heading: 'What languages do you speak?', isLanguage: true };
-        case '10': return { field: 'type_of_relationship', heading: 'Who do you want to plan a date with?', isText: true };
+        case '10': return { options: relationshipTypeOptions, field: 'type_of_relationship', heading: 'Who do you want to plan a date with?', isText: false };
         case '11': return { options: zodiacSignOptions, field: 'zodiac_sign', heading: "What's your zodiac sign?", isText: false };
         case '12': return { options: childrenOptions, field: 'has_children', heading: 'Do you have children?', isText: false };
         case '13': return { options: religionOptions, field: 'religion', heading: "What's your religion?", isText: false };
         case '14': return { options: politicalViewsOptions, field: 'political_views', heading: 'What are your political views?', isText: false };
         case '15': return { options: occupationOptions, field: 'occupation', heading: "What's your occupation?", isText: false };
-        case '17': return { field: 'ethnicity', heading: "What's your ethnicity?", isText: true };
-        case '18': return { field: 'language', heading: 'What languages do you prefer?', isLanguage: true };
-        case '19': return { field: 'relationship_status', heading: "What's your relationship status?", isText: true };
-        case '20': return { field: 'body_type', heading: "What's your body type?", isText: true };
-        case '21': return { field: 'height', heading: "What's your height?", isText: true };
+        case '16': return { options: genderPreferenceOptions, field: 'gender', heading: 'Who I am looking to plan a date with?', isText: false, isPreference: true };
+        case '17': return { options: ethnicityOptions, field: 'ethnicity', heading: "What's your ethnicity?", isText: false };
+        case '19': return { options: relationshipStatusOptions, field: 'relationship_status', heading: "What's your relationship status?", isText: false };
+        case '20': return { options: bodyTypeOptions, field: 'body_type', heading: "What's your body type?", isText: false };
+        case '21': return { field: 'height', heading: "What's your height?", isHeight: true };
         default: return null;
       }
     };
@@ -662,6 +939,12 @@ const EditProfile = () => {
             <TouchableOpacity onPress={() => {
               if (filterConfig.isLanguage) {
                 handleLanguageEditPress(filterConfig.field);
+              } else if (filterConfig.isHeight) {
+                // Open height slider modal
+                const currentHeightValue = profile?.height || user?.height;
+                const heightValue = typeof currentHeightValue === 'number' ? currentHeightValue : 4.1;
+                setCurrentHeight(heightValue);
+                setHeightModalVisible(true);
               } else if (filterConfig.isText) {
                 handleTextEditPress(
                   filterConfig.field,
@@ -669,11 +952,18 @@ const EditProfile = () => {
                   profile?.[filterConfig.field] || user?.[filterConfig.field] || ''
                 );
               } else if (filterConfig.options) {
+                // Handle preferences field (gender)
+                let initialValue = null;
+                if (filterConfig.isPreference) {
+                  initialValue = preferences?.[filterConfig.field] || null;
+                } else {
+                  initialValue = profile?.[filterConfig.field] || user?.[filterConfig.field] || null;
+                }
                 handleEditPress(
                   filterConfig.field,
                   filterConfig.heading,
                   filterConfig.options,
-                  profile?.[filterConfig.field] || null
+                  initialValue
                 );
               }
             }}>
@@ -681,19 +971,15 @@ const EditProfile = () => {
             </TouchableOpacity>
           )}
         </Row>
-        {item.answer ? (
-          <Text family="PlusJakartaSans" style={styles.question}>
-            {filterConfig?.isLanguage && filterConfig.field === 'languages_spoken' && Array.isArray(user?.languages_spoken) && user.languages_spoken.length > 0
-              ? user.languages_spoken.join(', ')
-              : filterConfig?.isLanguage && filterConfig.field === 'language' 
-                ? (Array.isArray(user?.language) && user.language.length > 0
-                  ? user.language.join(', ')
-                  : typeof user?.language === 'string' && user.language
-                  ? user.language
-                  : item.answer)
-              : item.answer}
-          </Text>
-        ) : null}
+        <Text family="PlusJakartaSans" style={styles.question}>
+          {filterConfig?.isLanguage && filterConfig.field === 'languages_spoken' && Array.isArray(user?.languages_spoken) && user.languages_spoken.length > 0
+            ? user.languages_spoken.join(', ')
+            : filterConfig?.isLanguage && filterConfig.field === 'language' 
+              ? getLanguageDisplay(user?.language)
+            : filterConfig?.isHeight
+              ? decimalToFeetInches(profile?.height ?? user?.height)
+              : item.answer || 'N/A'}
+        </Text>
       </View>
     );
   };
@@ -809,20 +1095,143 @@ const EditProfile = () => {
     }
   };
 
+  // Handle multiple images selection (store in state, upload on Update)
+  const handleAddImages = async () => {
+    try {
+      const selectedImages = await ImagePicker.openPicker({
+        multiple: true,
+        mediaType: 'photo',
+        compressImageQuality: 0.8,
+      });
+      
+      if (selectedImages && selectedImages.length > 0) {
+        // Convert to file format and add to pending images
+        const newImages = selectedImages.map((img: any) => ({
+          uri: img.path,
+          type: img.mime || 'image/jpeg',
+          name: img.filename || `image_${Date.now()}.jpg`,
+          isNew: true,
+        }));
+        setPendingImages(prev => [...prev, ...newImages]);
+      }
+    } catch (error: any) {
+      if (error?.code !== 'E_PICKER_CANCELLED') {
+        console.log('Error selecting images:', error);
+      }
+    }
+  };
+
+  // Handle multiple videos selection (store in state, upload on Update)
+  const handleAddVideos = async () => {
+    try {
+      const selectedVideos = await ImagePicker.openPicker({
+        multiple: true,
+        mediaType: 'video',
+      });
+      
+      if (selectedVideos && selectedVideos.length > 0) {
+        // Convert to file format and add to pending videos
+        const newVideos = selectedVideos.map((video: any) => ({
+          uri: video.path,
+          type: video.mime || 'video/mp4',
+          name: video.filename || `video_${Date.now()}.mp4`,
+          isNew: true,
+        }));
+        setPendingVideos(prev => [...prev, ...newVideos]);
+      }
+    } catch (error: any) {
+      if (error?.code !== 'E_PICKER_CANCELLED') {
+        console.log('Error selecting videos:', error);
+      }
+    }
+  };
+
+  // Handle image delete
+  const handleDeleteImage = (index: number) => {
+    // Calculate which images are currently displayed (excluding deleted ones)
+    const currentUserImages = (user?.images || []).filter((img: any) => !deletedImageIds.includes(img?.id?.toString()));
+    const totalDisplayedImages = currentUserImages.length + pendingImages.length;
+    
+    if (index < currentUserImages.length) {
+      // It's an existing image from the API
+      const imageToDelete = currentUserImages[index];
+      // If it has an ID, add to deleted list
+      if (imageToDelete?.id) {
+        setDeletedImageIds(prev => {
+          // Avoid duplicates
+          if (prev.includes(imageToDelete.id.toString())) {
+            return prev;
+          }
+          return [...prev, imageToDelete.id.toString()];
+        });
+      }
+    } else if (index < totalDisplayedImages) {
+      // It's a pending image (newly selected but not yet uploaded)
+      const pendingIndex = index - currentUserImages.length;
+      setPendingImages(prev => prev.filter((_, i) => i !== pendingIndex));
+    }
+  };
+
+  // Handle video delete
+  const handleDeleteVideo = (index: number) => {
+    // Calculate which videos are currently displayed (excluding deleted ones)
+    const currentUserVideos = (user?.videos || []).filter((v: any) => !deletedVideoIds.includes(v?.id?.toString()));
+    const totalDisplayedVideos = currentUserVideos.length + pendingVideos.length;
+    
+    if (index < currentUserVideos.length) {
+      // It's an existing video from the API
+      const videoToDelete = currentUserVideos[index];
+      // If it has an ID, add to deleted list
+      if (videoToDelete?.id) {
+        setDeletedVideoIds(prev => {
+          // Avoid duplicates
+          if (prev.includes(videoToDelete.id.toString())) {
+            return prev;
+          }
+          return [...prev, videoToDelete.id.toString()];
+        });
+      }
+    } else if (index < totalDisplayedVideos) {
+      // It's a pending video (newly selected but not yet uploaded)
+      const pendingIndex = index - currentUserVideos.length;
+      setPendingVideos(prev => prev.filter((_, i) => i !== pendingIndex));
+    }
+  };
+
+
   // Handle filter modal for edit icons
   const handleEditPress = (field: string, heading: string, options: string[], initialValue?: any) => {
     setCurrentFilterField(field);
     setCurrentFilterHeading(heading);
     setCurrentFilterOptions(options);
-    setCurrentFilterInitialValue(initialValue || null);
+    
+    // For preferences field, get the value from preferences object
+    if (field === 'gender') {
+      setCurrentFilterInitialValue(preferences?.gender || initialValue || null);
+    } else {
+      setCurrentFilterInitialValue(initialValue || null);
+    }
     setFilterModalVisible(true);
   };
 
   const handleFilterSelect = async (selected: string | string[] | null) => {
     if (currentFilterField && selected !== null) {
       try {
-        // Call API immediately with just this field
-        await updateSingleField(currentFilterField, selected);
+        let valueToSend: any = selected;
+        
+        // Handle preferences field (gender) - needs to be wrapped in preferences object
+        if (currentFilterField === 'gender') {
+          // For gender, we need to send it as preferences object
+          const preferencesPayload = {
+            preferences: {
+              gender: selected,
+            },
+          };
+          await updateSingleField('preferences', preferencesPayload);
+        } else {
+          // Call API immediately with just this field
+          await updateSingleField(currentFilterField, valueToSend);
+        }
         setFilterModalVisible(false);
       } catch (error) {
         // Error is already handled in updateSingleField
@@ -855,6 +1264,16 @@ const EditProfile = () => {
       }
     } else {
       setTextInputModalVisible(false);
+    }
+  };
+  
+  // Handle height save from slider modal
+  const handleHeightSave = async (height: number) => {
+    try {
+      await updateSingleField('height', height);
+      setHeightModalVisible(false);
+    } catch (error) {
+      // Error is already handled in updateSingleField
     }
   };
 
@@ -1019,6 +1438,8 @@ const EditProfile = () => {
               source={image}
               samllIcon={images.icons.pen}
               showDeleteIcon
+              onDelete={handleDeleteImage}
+              onEdit={handleAddImages}
             />
             <View style={styles.divder}></View>
           </>
@@ -1028,9 +1449,15 @@ const EditProfile = () => {
               <Text family="PlusJakartaSans" style={styles.sectionHeader}>
                 Images
               </Text>
-              <Text family="PlusJakartaSans" style={styles.naMessage}>
-                No Images uploaded yet
-              </Text>
+              <TouchableOpacity 
+                onPress={handleAddImages}
+                style={styles.addMediaButton}
+                activeOpacity={0.7}>
+                <Image source={images.icons.plus} style={styles.addIcon} />
+                <Text family="PlusJakartaSans" style={styles.addMediaText}>
+                  Add Images
+                </Text>
+              </TouchableOpacity>
             </View>
             <View style={styles.divder}></View>
           </>
@@ -1043,6 +1470,8 @@ const EditProfile = () => {
             source={videoThumbnails}
             onPlayPress={index => console.log('Play video at index:', index)}
             showDelete
+            onDelete={handleDeleteVideo}
+            onEdit={handleAddVideos}
           />
         ) : (
           <>
@@ -1050,9 +1479,15 @@ const EditProfile = () => {
               <Text family="PlusJakartaSans" style={styles.sectionHeader}>
                 Videos
               </Text>
-              <Text family="PlusJakartaSans" style={styles.naMessage}>
-                No videos uploaded yet
-              </Text>
+              <TouchableOpacity 
+                onPress={handleAddVideos}
+                style={styles.addMediaButton}
+                activeOpacity={0.7}>
+                <Image source={images.icons.plus} style={styles.addIcon} />
+                <Text family="PlusJakartaSans" style={styles.addMediaText}>
+                  Add Videos
+                </Text>
+              </TouchableOpacity>
             </View>
           </>
         )}
@@ -1156,8 +1591,8 @@ const EditProfile = () => {
         heading={currentTextHeading}
         initialValue={currentTextInitialValue}
         onSave={handleTextSave}
-        multiline={true}
-        placeholder="Enter text..."
+        multiline={currentTextField === 'height' ? false : true}
+        placeholder={currentTextField === 'height' ? "Enter height (e.g., 5'9\", 5.75, or 69 inches)" : "Enter text..."}
       />
       
       <LocationInputModal
@@ -1175,9 +1610,17 @@ const EditProfile = () => {
         initialValue={
           currentLanguageField === 'languages_spoken'
             ? (Array.isArray(user?.languages_spoken) && user.languages_spoken.length > 0 ? user.languages_spoken : [])
-            : (Array.isArray(user?.language) && user.language.length > 0 ? user.language : (typeof user?.language === 'string' ? [user.language] : []))
+            : parseLanguages(user?.language)
         }
         onSave={handleLanguageSave}
+      />
+      
+      <HeightSliderModal
+        visible={heightModalVisible}
+        onClose={() => setHeightModalVisible(false)}
+        heading="What's your height?"
+        initialValue={currentHeight}
+        onSave={handleHeightSave}
       />
       
       {/* Midscreen Loader */}

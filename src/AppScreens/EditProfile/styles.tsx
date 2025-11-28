@@ -259,4 +259,28 @@ export const styles = StyleSheet.create({
     paddingHorizontal: '5%',
     marginBottom: heightPixel(10),
   },
+  addMediaButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primary || '#5494DA',
+    borderRadius: widthPixel(10),
+    paddingVertical: heightPixel(12),
+    paddingHorizontal: widthPixel(20),
+    marginTop: heightPixel(10),
+    borderWidth: 1,
+    borderColor: colors.borderCircle || '#e0e0e0',
+  },
+  addIcon: {
+    width: widthPixel(20),
+    height: heightPixel(20),
+    resizeMode: 'contain',
+    tintColor: 'white',
+    marginRight: widthPixel(8),
+  },
+  addMediaText: {
+    fontSize: 14,
+    color: 'white',
+    fontWeight: '600',
+  },
 });

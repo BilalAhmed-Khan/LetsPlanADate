@@ -3,12 +3,17 @@ import { View, Text, StyleSheet } from 'react-native';
 import RangeSlider from 'rn-range-slider';
 import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 
-const DistanceSlider = ({ distance: pDistance, setDistance: pSetDistance }) => {
+interface DistanceSliderProps {
+  distance?: number;
+  setDistance?: (value: number) => void;
+}
+
+const DistanceSlider = ({ distance: pDistance, setDistance: pSetDistance }: DistanceSliderProps) => {
   const [distance, setDistance] = useState(10);
 
   const handleValueChange = useCallback((low: number, high: number) => {
     pSetDistance ? pSetDistance(low) : setDistance(low);
-  }, []);
+  }, [pSetDistance]);
 
   const renderThumb = () => <View style={styles.thumb} />;
   const renderRail = () => <View style={styles.rail} />;
@@ -67,6 +72,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 20,
     width: widthPixel(318),
+    marginLeft: 6,
   },
   labelContainer: {
     width: widthPixel(101),
@@ -85,6 +91,7 @@ const styles = StyleSheet.create({
     width: '100%',
     position: 'relative',
     paddingBottom: 29,
+    // paddingHorizontal: widthPixel(10),
     alignSelf: 'center',
   },
   slider: {
@@ -93,17 +100,15 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   rail: {
-    width: widthPixel(330),
+    flex: 1,
     height: heightPixel(6.36),
     borderRadius: vh * 7,
     backgroundColor: '#98cff7',
-    alignSelf: 'center',
   },
   railSelected: {
     height: heightPixel(6.36),
     backgroundColor: '#307ECC',
     borderRadius: vh * 7,
-    alignSelf: 'center',
   },
   thumb: {
     width: widthPixel(19.08),
@@ -122,8 +127,8 @@ const styles = StyleSheet.create({
   scaleContainer: {
     position: 'absolute',
     bottom: -5,
-    left: 0,
-    right: 0,
+    left: -5,
+    right: 30,
     height: 30,
   },
   scaleItem: {

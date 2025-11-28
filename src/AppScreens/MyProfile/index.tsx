@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { Image, TouchableOpacity, View, FlatList, ActivityIndicator } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import { images } from '../../Assets/Images';
@@ -19,11 +20,20 @@ import WaveformVisualizer from '../../Components/WaveformVisualizer';
 import VideoPlayerModal from '../../Components/Popups/VideoPlayerModal';
 
 const MyProfile = () => {
-  const { data, isLoading, refetch } = useGetUserProfileQuery();
-  const { data: coinsRes, isLoading: coinsLoading, isError: coinsError, refetch: refetchCoins } = useGetCoinsBalanceQuery();
+  const { data, isLoading, refetch } = useGetUserProfileQuery(undefined, { refetchOnFocus: true });
+  const { data: coinsRes, isLoading: coinsLoading, isError: coinsError, refetch: refetchCoins } = useGetCoinsBalanceQuery(undefined, { refetchOnFocus: true });
   const user = data?.data; // API shape: { data: { ...user } }
   const profile = user?.profile ?? {};
   const preferences = user?.preferences ?? {};
+
+  // Refetch profile data when screen comes into focus (e.g., after login)
+  useFocusEffect(
+    React.useCallback(() => {
+      // Immediately refetch to get the latest user data
+      refetch();
+      refetchCoins();
+    }, [refetch, refetchCoins])
+  );
 
   // Audio player state
   const [hasEnded, setHasEnded] = useState(false);

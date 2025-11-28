@@ -535,7 +535,7 @@ const ViewProfile = ({ route }: { route: any }) => {
         status="warning"
         button={[
           {
-            text: 'Buy Subscription',
+            text: 'Purchase',
             onPress: () => {
               setIsSubscriptionModalVisible(false);
               navigate('AppNavigation', { screen: 'SubscrptionPlan' });

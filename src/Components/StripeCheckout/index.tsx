@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Alert, ActivityIndicator } from 'react-native';
+import { View, ActivityIndicator } from 'react-native';
 import { useStripe } from '@stripe/stripe-react-native';
 import { navigate, resetWithRoutes } from '../../Utils/navigation';
 import { colors } from '../../Utils/color';
@@ -33,6 +33,10 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
   const [paymentReady, setPaymentReady] = useState(false);
   const [paymentIntentId, setPaymentIntentId] = useState<string | null>(null);
   const [successVisible, setSuccessVisible] = useState(false);
+  const [errorVisible, setErrorVisible] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string>('');
+  const [errorTitle, setErrorTitle] = useState<string>('Error');
+  const [paymentIntentCreatedAt, setPaymentIntentCreatedAt] = useState<number | null>(null);
   
   const { initPaymentSheet, presentPaymentSheet } = useStripe();
   
@@ -43,42 +47,97 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
     return token;
   };
 
+  // Helper function to show error in DialogBox
+  const showError = (title: string, message: string) => {
+    setErrorTitle(title);
+    setErrorMessage(message);
+    setErrorVisible(true);
+    console.error(`[Stripe Error] ${title}: ${message}`);
+  };
+
+  // Check if payment intent has expired (Stripe payment intents expire after 24 hours)
+  const isPaymentIntentExpired = (): boolean => {
+    if (!paymentIntentCreatedAt) return false;
+    const now = Date.now();
+    const hoursSinceCreation = (now - paymentIntentCreatedAt) / (1000 * 60 * 60);
+    return hoursSinceCreation >= 24;
+  };
+
   // Initialize payment sheet when component mounts
   useEffect(() => {
     initializePaymentSheet();
   }, []);
 
-  const initializePaymentSheet = async () => {
+  const initializePaymentSheet = async (retryCount = 0) => {
     try {
       setLoading(true);
       
       if (!price) {
-        Alert.alert('Error', 'Missing pricing information');
+        showError('Missing Information', 'Pricing information is missing. Please go back and try again.');
         return;
+      }
+
+      // Check if payment intent expired
+      if (isPaymentIntentExpired() && paymentIntentId) {
+        console.warn('Payment intent expired, creating new one...');
+        setPaymentIntentId(null);
+        setPaymentReady(false);
       }
 
       console.log('Initializing payment sheet for plan:', planName, 'Amount:', price);
 
       // Step 1: Create payment intent and get client secret from your backend
-      const response = await fetch('https://custom-dev.onlinetestingserver.com/danty-backend/api/user/payment-intent', {
-        method: 'POST',
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${getAuthToken()}`,
-        },
-        body: JSON.stringify({
-          amount: parseFloat(price || '0'),
-          // Pass identifiers for backend reconciliation if needed
-          plan_id: isCoins ? undefined : planId,
-          plan_slug: isCoins ? 'coins' : planSlug,
-        }),
-      });
+      let response;
+      try {
+        response = await fetch('https://custom-dev.onlinetestingserver.com/danty-backend/api/user/payment-intent', {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${getAuthToken()}`,
+          },
+          body: JSON.stringify({
+            amount: parseFloat(price || '0'),
+            // Pass identifiers for backend reconciliation if needed
+            plan_id: isCoins ? undefined : planId,
+            plan_slug: isCoins ? 'coins' : planSlug,
+          }),
+        });
+      } catch (networkError: any) {
+        // Network error - could be timeout, no connection, etc.
+        if (retryCount < 2) {
+          console.log(`Network error, retrying... (${retryCount + 1}/2)`);
+          await new Promise(resolve => setTimeout(resolve, 1000 * (retryCount + 1))); // Exponential backoff
+          return initializePaymentSheet(retryCount + 1);
+        }
+        showError(
+          'Network Error',
+          'Unable to connect to payment server. Please check your internet connection and try again.'
+        );
+        return;
+      }
 
       if (!response.ok) {
-        const errorText = await response.text();
-        console.error('Payment intent error:', errorText);
-        throw new Error('Failed to create payment intent');
+        let errorMessage = 'Failed to create payment intent';
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData.message || errorData.error || errorMessage;
+          console.error('Payment intent API error:', errorData);
+        } catch {
+          const errorText = await response.text();
+          console.error('Payment intent error (text):', errorText);
+          errorMessage = errorText || errorMessage;
+        }
+        
+        // Retry on server errors (5xx)
+        if (response.status >= 500 && retryCount < 2) {
+          console.log(`Server error, retrying... (${retryCount + 1}/2)`);
+          await new Promise(resolve => setTimeout(resolve, 1000 * (retryCount + 1)));
+          return initializePaymentSheet(retryCount + 1);
+        }
+        
+        showError('Payment Setup Failed', errorMessage);
+        return;
       }
 
       const responseData = await response.json();
@@ -87,7 +146,8 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
       const { client_secret } = responseData;
 
       if (!client_secret) {
-        throw new Error('No client secret received');
+        showError('Invalid Response', 'No payment secret received from server. Please try again.');
+        return;
       }
 
       console.log('Payment intent created successfully');
@@ -96,6 +156,7 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
       // Extract payment intent ID from client secret
       const paymentIntentId = client_secret.split('_secret_')[0];
       setPaymentIntentId(paymentIntentId);
+      setPaymentIntentCreatedAt(Date.now()); // Track when payment intent was created
       
       console.log('🔍 DEBUG: Payment intent ID:', paymentIntentId);
       console.log('🔍 DEBUG: Check this ID in your Stripe dashboard!');
@@ -126,16 +187,21 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
         
         // Check for key mismatch
         if (error.code === 'Failed' && error.message?.includes('No such payment_intent')) {
-          Alert.alert(
+          showError(
             '⚠️ Configuration Error',
             'Stripe key mismatch detected!\n\n' +
             'Your backend Stripe secret key does not match your frontend publishable key.\n\n' +
-            'Please ensure your backend uses:\n' +
-            'sk_test_51SDjex0ldfFPVZfZk690VqERBFyo30sNkLoL0EgTZDENilwACEhAKZZpZE1h85Mm7mReXjgmB1wDBOnOrGlM17pe00EhdFX5BV',
-            [{ text: 'OK' }]
+            'Please contact support if this issue persists.'
           );
+        } else if (error.code === 'Failed' && error.message?.includes('expired')) {
+          showError(
+            'Payment Expired',
+            'The payment session has expired. Please try again.'
+          );
+          setPaymentIntentId(null);
+          setPaymentReady(false);
         } else {
-          Alert.alert('Error', error.message);
+          showError('Payment Setup Failed', error.message || 'Failed to initialize payment sheet. Please try again.');
         }
       } else {
         console.log('✅ Payment sheet initialized successfully');
@@ -144,7 +210,14 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
       }
     } catch (error: any) {
       console.error('Initialize payment sheet error:', error);
-      Alert.alert('Error', error.message || 'Failed to initialize payment');
+      const errorMsg = error.message || 'Failed to initialize payment';
+      
+      // Check for common error types
+      if (error.message?.includes('Network request failed') || error.message?.includes('timeout')) {
+        showError('Connection Error', 'Unable to connect to payment server. Please check your internet connection and try again.');
+      } else {
+        showError('Initialization Error', errorMsg);
+      }
     } finally {
       setLoading(false);
     }
@@ -152,6 +225,17 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
 
   const handlePayment = async () => {
     try {
+      // Check if payment intent expired before attempting payment
+      if (isPaymentIntentExpired()) {
+        showError(
+          'Payment Expired',
+          'The payment session has expired. Please set up a new payment.'
+        );
+        setPaymentIntentId(null);
+        setPaymentReady(false);
+        return;
+      }
+
       setLoading(true);
 
       console.log('Presenting payment sheet...');
@@ -161,7 +245,33 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
 
       if (error) {
         console.error('Payment sheet error:', error);
-        Alert.alert(`Error code: ${error.code}`, error.message);
+        console.error('Error code:', error.code);
+        console.error('Error type:', error.type);
+        
+        // Handle specific Stripe error codes
+        let errorTitle = 'Payment Failed';
+        let errorMessage = error.message || 'Payment could not be processed.';
+        
+        if (error.code === 'Canceled') {
+          errorTitle = 'Payment Canceled';
+          errorMessage = 'Payment was canceled. You can try again when ready.';
+        } else if (error.code === 'Failed' || error.type === 'Failed') {
+          errorTitle = 'Payment Failed';
+          if (error.message?.includes('card')) {
+            errorMessage = 'Your card was declined. Please check your card details or try a different payment method.';
+          } else if (error.message?.includes('insufficient')) {
+            errorMessage = 'Insufficient funds. Please use a different payment method.';
+          } else if (error.message?.includes('expired')) {
+            errorMessage = 'Your payment session has expired. Please try again.';
+          } else {
+            errorMessage = error.message || 'Payment could not be completed. Please try again.';
+          }
+        } else if (error.code === 'Unknown') {
+          errorTitle = 'Payment Error';
+          errorMessage = 'An unexpected error occurred. Please try again or contact support if the issue persists.';
+        }
+        
+        showError(errorTitle, errorMessage);
         return;
       }
 
@@ -170,14 +280,14 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
       // Post-payment handling
       if (!paymentIntentId) {
         console.error('No payment intent ID available');
-        Alert.alert('Error', 'Payment intent ID not found');
+        showError('Payment Error', 'Payment intent ID not found. Please try again.');
         return;
       }
 
       if (isCoins) {
         // For coins, call the purchase API after successful payment
         if (!coin_package_id) {
-          Alert.alert('Error', 'Coin package ID not found');
+          showError('Missing Information', 'Coin package ID not found. Please try again.');
           return;
         }
 
@@ -201,15 +311,28 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
           );
 
           if (!purchaseResponse.ok) {
-            const errorData = await purchaseResponse.json().catch(() => ({ message: 'Coin purchase failed' }));
-            throw new Error(errorData.message || errorData.error || 'Coin purchase failed');
+            let errorMessage = 'Coin purchase failed';
+            try {
+              const errorData = await purchaseResponse.json();
+              errorMessage = errorData.message || errorData.error || errorMessage;
+            } catch {
+              errorMessage = await purchaseResponse.text().catch(() => errorMessage);
+            }
+            throw new Error(errorMessage);
           }
 
           console.log('✅ Coin purchase successful');
           setSuccessVisible(true);
         } catch (purchaseError: any) {
           console.error('Coin purchase error:', purchaseError);
-          Alert.alert('Purchase failed', purchaseError?.message || 'Please try again');
+          const errorMsg = purchaseError?.message || 'Purchase failed. Please try again.';
+          
+          // Check if it's a network error
+          if (purchaseError?.message?.includes('Network') || purchaseError?.message?.includes('fetch')) {
+            showError('Connection Error', 'Unable to complete purchase. Please check your internet connection and try again.');
+          } else {
+            showError('Purchase Failed', errorMsg);
+          }
         }
         return;
       }
@@ -236,36 +359,52 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
           if (contentType.includes('application/json')) {
             const errJson = await subscriptionResponse.json();
             subscriptionErrorMessage = errJson?.message || errJson?.error || 'Subscription failed';
+            
+            // Check for specific error types
+            if (errJson?.errors?.payment_intent_id) {
+              subscriptionErrorMessage = 'Payment intent not found. The payment may have expired or been invalidated.';
+            } else if (errJson?.errors?.plan_id || errJson?.errors?.plan_slug) {
+              subscriptionErrorMessage = 'Invalid subscription plan. Please try selecting a plan again.';
+            }
           } else {
             subscriptionErrorMessage = await subscriptionResponse.text();
           }
           console.error('Subscription error:', subscriptionErrorMessage);
+          console.error('Subscription response status:', subscriptionResponse.status);
         } else {
           const subscriptionData = await subscriptionResponse.json();
           console.log('Subscription created:', subscriptionData);
           subscriptionSucceeded = true;
         }
-      } catch (subscriptionError) {
+      } catch (subscriptionError: any) {
         console.error('Subscription API error:', subscriptionError);
-        subscriptionErrorMessage = 'Subscription request failed';
+        
+        // Check for network errors
+        if (subscriptionError?.message?.includes('Network') || subscriptionError?.message?.includes('fetch')) {
+          subscriptionErrorMessage = 'Unable to connect to server. Your payment may have succeeded, but subscription setup failed. Please contact support.';
+        } else {
+          subscriptionErrorMessage = subscriptionError?.message || 'Subscription request failed. Please contact support.';
+        }
       }
 
       if (subscriptionSucceeded) {
         setSuccessVisible(true);
       } else {
-        Alert.alert(
-          'Subscription failed',
-          subscriptionErrorMessage || 'Unable to activate your subscription. Your payment may have succeeded, but subscription setup failed. Please contact support or try again.',
-          [
-            {
-              text: 'OK',
-            },
-          ]
+        showError(
+          'Subscription Failed',
+          subscriptionErrorMessage || 
+          'Unable to activate your subscription. Your payment may have succeeded, but subscription setup failed. Please contact support or try again.'
         );
       }
     } catch (error: any) {
       console.error('Payment error:', error);
-      Alert.alert('Error', error.message || 'Payment failed. Please try again.');
+      const errorMsg = error.message || 'Payment failed. Please try again.';
+      
+      if (error.message?.includes('Network') || error.message?.includes('fetch')) {
+        showError('Connection Error', 'Unable to process payment. Please check your internet connection and try again.');
+      } else {
+        showError('Payment Error', errorMsg);
+      }
     } finally {
       setLoading(false);
     }
@@ -420,6 +559,43 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
               }
             },
           },
+        ]}
+      />
+
+      <DialogBox
+        visible={errorVisible}
+        onClose={() => setErrorVisible(false)}
+        heading={errorTitle}
+        subheading={errorMessage}
+        status="warning"
+        button={[
+          {
+            text: 'OK',
+            onPress: () => {
+              setErrorVisible(false);
+            },
+          },
+          ...(errorTitle.includes('Expired') || errorTitle.includes('Connection Error') || errorTitle.includes('Network Error') ? [
+            {
+              text: 'Retry',
+              onPress: () => {
+                setErrorVisible(false);
+                if (errorTitle.includes('Expired')) {
+                  // Reset payment intent and reinitialize
+                  setPaymentIntentId(null);
+                  setPaymentReady(false);
+                  initializePaymentSheet();
+                } else {
+                  // Retry the current operation
+                  if (paymentReady) {
+                    handlePayment();
+                  } else {
+                    initializePaymentSheet();
+                  }
+                }
+              },
+            },
+          ] : []),
         ]}
       />
     </AppWrapper>

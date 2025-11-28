@@ -19,6 +19,7 @@ interface VideoGalleryProps {
   samllIcon?: ImageSourcePropType;
   onPlayPress?: (index: number) => void;
   onDelete?: (index: number) => void;
+  onEdit?: () => void;
   showDelete?: boolean;
 }
 
@@ -28,6 +29,7 @@ const VideoGallery = ({
   onPlayPress,
   samllIcon,
   onDelete,
+  onEdit,
   showDelete = false,
 }: VideoGalleryProps) => {
   return (
@@ -35,7 +37,10 @@ const VideoGallery = ({
       <Row>
         <Text style={styles.title}>{title}</Text>
         {samllIcon && (
-          <TouchableOpacity>
+          <TouchableOpacity onPress={() => {
+            // This will be handled by parent component
+            if (onEdit) onEdit();
+          }}>
             <Image source={samllIcon} style={styles.flagIcon} />
           </TouchableOpacity>
         )}

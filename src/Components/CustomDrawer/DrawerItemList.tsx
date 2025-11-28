@@ -6,6 +6,7 @@ import { useState } from "react";
 import { DialogBox } from "../Popups/DialogBox";
 import useAppDispatch from "../../Hooks/useAppDispatch";
 import { logOut } from "../../Redux/Slice/AuthSlice";
+import { useLogoutMutation } from "../../Redux/Apis/Auth";
 
 const DrawerItem = ({ label, onPress, isFocused }: any) => {
 
@@ -31,12 +32,20 @@ const DrawerItem = ({ label, onPress, isFocused }: any) => {
 const DrawerItemList = ({ opacity, state, descriptors, navigation }: any) => {
 
     const dispatch = useAppDispatch()
+    const [triggerLogout, { isLoading: isLoggingOut }] = useLogoutMutation();
 
     const [visible, setVisible] = useState(false)
 
-    const handlePress = () => {
-        setVisible(false)
-        dispatch(logOut())
+    const handlePress = async () => {
+        try {
+            await triggerLogout(undefined).unwrap();
+            setVisible(false);
+            dispatch(logOut());
+        } catch (error) {
+            // Even if API call fails, logout locally
+            setVisible(false);
+            dispatch(logOut());
+        }
     }
 
     return (
@@ -84,7 +93,7 @@ const DrawerItemList = ({ opacity, state, descriptors, navigation }: any) => {
                     Logout
                 </Text>
             </TouchableOpacity>
-            <DialogBox onClose={() => setVisible(false)} visible={visible} heading="Logout" subheading="Are you sure you want to logout?" status="warning" button={[{ text: "Yes", onPress: handlePress }, { text: "No", onPress: () => setVisible(false) }]} />
+            <DialogBox onClose={() => setVisible(false)} visible={visible} heading="Logout" subheading="Are you sure you want to logout?" status="warning" button={[{ text: "Yes", onPress: handlePress, isLoading: isLoggingOut }, { text: "No", onPress: () => setVisible(false) }]} />
         </View>
     )
 }

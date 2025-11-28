@@ -64,8 +64,8 @@ const Signup = () => {
     formData.append('dial_code', values.dialCode);
     formData.append('password', values.password);
     formData.append('password_confirmation', values.confirmPassword);
-    // formData.append('referralCode', values.referalcode);
-    // formData.append('affiliateCode', values.affiliateCode);
+    formData.append('referral_code', values.referalcode);
+    formData.append('affiliate_referrel_code', values.affiliateCode);
     formData.append('language', values.language?.title);
 
     if (values.image) {
