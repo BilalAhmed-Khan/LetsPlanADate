@@ -74,5 +74,14 @@ export const styles = StyleSheet.create({
   switch: {
     transform: [{ scaleX: 1 }, { scaleY: 1 }], // change scale if you want bigger
   },
+  buttonContainer: {
+    width: '100%',
+    marginTop: vh * 3,
+    alignItems: 'center',
+  },
+  doneButton: {
+    width: '60%',
+    height: heightPixel(50),
+  },
 
 });

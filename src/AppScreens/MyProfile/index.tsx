@@ -194,7 +194,7 @@ const MyProfile = () => {
 
   // Helper to safely normalize image sources
   const normalizeImageSource = (img: any) => {
-    if (!img) return images.icons.man2;
+    if (!img) return null;
     if (typeof img === 'string' && img.trim() !== '') {
       return { uri: img.trim() };
     }
@@ -204,17 +204,17 @@ const MyProfile = () => {
         return { uri: path.trim() };
       }
     }
-    return images.icons.man2;
+    return null;
   };
 
   const image = (user?.images && user.images.length > 0)
-    ? user.images.map((img: any) => normalizeImageSource(img))
-    : [images.icons.man2, images.icons.man2, images.icons.man2];
+    ? user.images.map((img: any) => normalizeImageSource(img)).filter((img: any) => img !== null)
+    : [];
 
   // Extract video thumbnails and paths
   const videoThumbnails = (user?.videos && user.videos.length > 0)
-    ? user.videos.map((v: any) => normalizeImageSource(v))
-    : [images.icons.man2, images.icons.man2, images.icons.man2];
+    ? user.videos.map((v: any) => normalizeImageSource(v)).filter((img: any) => img !== null)
+    : [];
 
   // Handle video play
   const handleVideoPlay = useCallback((index: number) => {
@@ -302,8 +302,8 @@ const MyProfile = () => {
         refetchCoins();
       }}>
       {(() => {
-        // Determine dynamic profile image with safe fallbacks
-        let profileImageSource: any = images.icons.man;
+        // Determine dynamic profile image
+        let profileImageSource: any = null;
         try {
           if (user?.image) {
             if (typeof user.image === 'string' && user.image.trim() !== '') {
@@ -317,14 +317,23 @@ const MyProfile = () => {
           } else if (Array.isArray(user?.images) && user!.images.length > 0) {
             const first = user!.images[0];
             const normalized = normalizeImageSource(first);
-            if (normalized && normalized !== images.icons.man2) {
+            if (normalized) {
               profileImageSource = normalized;
             }
           }
         } catch (e) {
-          // keep default icon on any error
+          // keep null on any error
         }
-        return <SafeImage source={profileImageSource} style={styles.image} />;
+        
+        if (profileImageSource) {
+          return <SafeImage source={profileImageSource} style={styles.image} />;
+        } else {
+          return (
+            <View style={[styles.image, styles.naContainer]}>
+              <Image source={images.icons.person} style={styles.personIcon} />
+            </View>
+          );
+        }
       })()}
       <Text
         size={14}
@@ -432,49 +441,81 @@ const MyProfile = () => {
 
         </View>
           <View style={styles.divder} />
-        <ImageGallery title="Images" source={image} showDeleteIcon={false} />
-        <View style={styles.divder}></View>
+        {image.length > 0 ? (
+          <>
+            <ImageGallery title="Images" source={image} showDeleteIcon={false} />
+            <View style={styles.divder}></View>
+          </>
+        ) : (
+          <>
+            <View style={styles.sectionContainer}>
+              <Text family="PlusJakartaSans" style={styles.sectionHeader}>
+                Images
+              </Text>
+              <Text family="PlusJakartaSans" style={styles.naMessage}>
+                No Images uploaded yet
+              </Text>
+            </View>
+            <View style={styles.divder}></View>
+          </>
+        )}
 
-        <VideoGallery
-          title="Videos"
-          source={videoThumbnails}
-          onPlayPress={handleVideoPlay}
-        />
+        {videoThumbnails.length > 0 ? (
+          <VideoGallery
+            title="Videos"
+            source={videoThumbnails}
+            onPlayPress={handleVideoPlay}
+          />
+        ) : (
+          <>
+            <View style={styles.sectionContainer}>
+              <Text family="PlusJakartaSans" style={styles.sectionHeader}>
+                Videos
+              </Text>
+              <Text family="PlusJakartaSans" style={styles.naMessage}>
+                No videos uploaded yet
+              </Text>
+            </View>
+          </>
+        )}
+        <View style={styles.divder}></View>
         <View style={{ paddingHorizontal: '5%' }}>
           <Text size={14} family="PlusJakartaSans" style={styles.label2}>
             Audio
           </Text>
-          <Row>
-            <View style={styles.buttoncontainer2}>
-              <View style={styles.audioWrapper}>
-                <TouchableOpacity onPress={handlePlayPause} disabled={!user?.audio?.path}>
-                  <View style={styles.circle}>
-                    <Image 
-                      source={isPlaying ? images.icons.pause : images.icons.play} 
-                      style={styles.play} 
-                    />
-                  </View>
-                </TouchableOpacity>
-                {user?.audio?.path ? (
+          {user?.audio?.path ? (
+            <Row>
+              <View style={styles.buttoncontainer2}>
+                <View style={styles.audioWrapper}>
+                  <TouchableOpacity onPress={handlePlayPause}>
+                    <View style={styles.circle}>
+                      <Image 
+                        source={isPlaying ? images.icons.pause : images.icons.play} 
+                        style={styles.play} 
+                      />
+                    </View>
+                  </TouchableOpacity>
                   <WaveformVisualizer
                     progress={progress}
                     isPlaying={isPlaying}
                     style={styles.waveformVisualizer}
                   />
-                ) : (
-                  <Image source={images.icons.sound} style={styles.sound} />
-                )}
+                </View>
+                <View style={styles.timestampRow}>
+                  <Text size={12} family="JosefinSans" weight="semibold">
+                    {formatTime(position || 0)}
+                  </Text>
+                  <Text size={12} family="JosefinSans" weight="semibold">
+                    {formatTime(duration || 0)}
+                  </Text>
+                </View>
               </View>
-              <View style={styles.timestampRow}>
-                <Text size={12} family="JosefinSans" weight="semibold">
-                  {user?.audio?.path ? formatTime(position || 0) : '00:00'}
-                </Text>
-                <Text size={12} family="JosefinSans" weight="semibold">
-                  {user?.audio?.path ? formatTime(duration || 0) : '00:00'}
-                </Text>
-              </View>
-            </View>
-          </Row>
+            </Row>
+          ) : (
+            <Text family="PlusJakartaSans" style={styles.naMessage}>
+              No audio uploaded yet
+            </Text>
+          )}
 
           <Row style={{ width: '100%' }} justify="space-between">
             <Button

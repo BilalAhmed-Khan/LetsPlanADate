@@ -10,11 +10,12 @@ import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 import { styles } from './styles';
 import ColorButton from '../../Components/ColorButtons';
-import { useGetUserProfileByIdQuery, useLikeUserQuery, usePassUserQuery } from '../../Redux/Apis/User';
+import { useGetUserProfileByIdQuery, useLikeUserQuery, usePassUserQuery, useGetSubscriptionLogsQuery } from '../../Redux/Apis/User';
 import { useState, useEffect } from 'react';
 import { colors } from '../../Utils/color';
 import Toast from 'react-native-toast-message';
 import { navigate, goBack } from '../../Utils/navigation';
+import { DialogBox } from '../../Components/Popups/DialogBox';
 
 interface ProfileQuestion {
   id: string;
@@ -28,6 +29,8 @@ const ViewProfile = ({ route }: { route: any }) => {
   // State for like/pass actions
   const [likeUserId, setLikeUserId] = useState<number | null>(null);
   const [passUserId, setPassUserId] = useState<number | null>(null);
+  const [hasSubscription, setHasSubscription] = useState<boolean | null>(null);
+  const [isSubscriptionModalVisible, setIsSubscriptionModalVisible] = useState(false);
   
   // API hook to fetch user profile
   const { data: profileData, isLoading, error } = useGetUserProfileByIdQuery(
@@ -35,9 +38,22 @@ const ViewProfile = ({ route }: { route: any }) => {
     { skip: !userId } // Skip query if no userId provided
   );
 
+  // API query to check subscription status
+  const { data: subscriptionLogsData } = useGetSubscriptionLogsQuery();
+
   // API queries for like/pass actions
   const { isLoading: isLiking } = useLikeUserQuery({ userId: likeUserId! }, { skip: !likeUserId });
   const { isLoading: isPassing } = usePassUserQuery({ userId: passUserId! }, { skip: !passUserId });
+
+  useEffect(() => {
+    // Check subscription status when subscription logs data is available
+    if (subscriptionLogsData) {
+      // Check for current_subscription flag in the response
+      const currentSubscription = subscriptionLogsData?.current_subscription;
+      // If current_subscription is null or undefined, user doesn't have subscription
+      setHasSubscription(currentSubscription !== null && currentSubscription !== undefined);
+    }
+  }, [subscriptionLogsData]);
 
   const userProfile = profileData?.data;
   
@@ -56,6 +72,12 @@ const ViewProfile = ({ route }: { route: any }) => {
 
   // Handle like action
   const handleLike = () => {
+    // Check subscription first
+    if (hasSubscription === false) {
+      setIsSubscriptionModalVisible(true);
+      return;
+    }
+
     if (userProfile?.id) {
       setLikeUserId(userProfile.id);
       
@@ -81,6 +103,12 @@ const ViewProfile = ({ route }: { route: any }) => {
 
   // Handle pass action
   const handlePass = () => {
+    // Check subscription first
+    if (hasSubscription === false) {
+      setIsSubscriptionModalVisible(true);
+      return;
+    }
+
     if (userProfile?.id) {
       setPassUserId(userProfile.id);
       
@@ -102,6 +130,16 @@ const ViewProfile = ({ route }: { route: any }) => {
         setPassUserId(null);
       }, 1500);
     }
+  };
+
+  // Handle star action
+  const handleStar = () => {
+    // Check subscription first
+    if (hasSubscription === false) {
+      setIsSubscriptionModalVisible(true);
+      return;
+    }
+    // Star action logic can be added here if needed
   };
 
   // Dynamic data from API
@@ -438,6 +476,7 @@ const ViewProfile = ({ route }: { route: any }) => {
             height: heightPixel(28),
             alignSelf: 'center',
           }}
+          onPress={handleStar}
         />
         <ColorButton
           source={images.icons.correct}
@@ -487,6 +526,29 @@ const ViewProfile = ({ route }: { route: any }) => {
           </View>
         </View>
       </Modal>
+      
+      <DialogBox
+        visible={isSubscriptionModalVisible}
+        onClose={() => setIsSubscriptionModalVisible(false)}
+        heading="Buy Subscription"
+        subheading="To like, pass, or star profiles, you need to purchase a subscription."
+        status="warning"
+        button={[
+          {
+            text: 'Buy Subscription',
+            onPress: () => {
+              setIsSubscriptionModalVisible(false);
+              navigate('AppNavigation', { screen: 'SubscrptionPlan' });
+            },
+          },
+          {
+            text: 'Cancel',
+            onPress: () => {
+              setIsSubscriptionModalVisible(false);
+            },
+          },
+        ]}
+      />
     </AppWrapper>
   );
 };

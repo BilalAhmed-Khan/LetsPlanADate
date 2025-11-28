@@ -105,6 +105,10 @@ export const userApi = createApi({
             query: () => 'user/subscription',
         }),
 
+        getSubscriptionLogs: builder.query<any, void>({
+            query: () => 'user/subscription/logs',
+        }),
+
         // Likes / views lists
         getLikesMe: builder.query<any, void>({
             query: () => 'user/likes-me',
@@ -232,6 +236,7 @@ export const {
     usePassUserQuery,
     useGetSubscriptionPlansQuery,
     useGetUserSubscriptionsQuery,
+    useGetSubscriptionLogsQuery,
     useGetUserProfileByIdQuery,
     useGetLikesMeQuery,
     useGetMyLikesQuery,

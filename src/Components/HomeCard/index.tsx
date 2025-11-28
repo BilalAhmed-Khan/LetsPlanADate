@@ -28,10 +28,12 @@ interface HomeCardProps {
   profile?: IProfile;
   onAction?: (action: 'like' | 'pass' | 'superlike') => void;
   onRefresh?: () => void;
+  hasSubscription?: boolean | null;
 }
 
-const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh }: HomeCardProps) => {
+const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh, hasSubscription }: HomeCardProps) => {
   const [isDialogVisible, setDialogVisible] = useState(false);
+  const [isSubscriptionModalVisible, setIsSubscriptionModalVisible] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [likeUserId, setLikeUserId] = useState<number | null>(null);
   const [passUserId, setPassUserId] = useState<number | null>(null);
@@ -142,6 +144,12 @@ const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh }: 
   };
 
   const handleLike = () => {
+    // Check subscription first
+    if (hasSubscription === false) {
+      setIsSubscriptionModalVisible(true);
+      return;
+    }
+
     if (profile?.id) {
       setLikeUserId(profile.id);
       
@@ -165,6 +173,12 @@ const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh }: 
   };
 
   const handlePass = () => {
+    // Check subscription first
+    if (hasSubscription === false) {
+      setIsSubscriptionModalVisible(true);
+      return;
+    }
+
     if (profile?.id) {
       setPassUserId(profile.id);
       
@@ -184,6 +198,20 @@ const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh }: 
         }
         setPassUserId(null);
       }, 500);
+    }
+  };
+
+  const handleStar = () => {
+    // Check subscription first
+    if (hasSubscription === false) {
+      setIsSubscriptionModalVisible(true);
+      return;
+    }
+
+    if (onAction) {
+      onAction('superlike');
+    } else {
+      handleDialog();
     }
   };
 
@@ -586,13 +614,7 @@ const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh }: 
           container={{
             backgroundColor: colors.purple,
           }}
-          onPress={() => {
-            if (onAction) {
-              onAction('superlike');
-            } else {
-              handleDialog();
-            }
-          }}
+          onPress={handleStar}
         />
         <ColorButton
           source={images.icons.correct}
@@ -629,6 +651,28 @@ const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh }: 
             text: 'Cancel',
             onPress: () => {
               setDialogVisible(false);
+            },
+          },
+        ]}
+      />
+      <DialogBox
+        visible={isSubscriptionModalVisible}
+        onClose={() => setIsSubscriptionModalVisible(false)}
+        heading="Buy Subscription"
+        subheading="To like, pass, or star profiles, you need to purchase a subscription."
+        status="warning"
+        button={[
+          {
+            text: 'Buy Subscription',
+            onPress: () => {
+              setIsSubscriptionModalVisible(false);
+              navigate('AppNavigation', { screen: 'SubscrptionPlan' });
+            },
+          },
+          {
+            text: 'Cancel',
+            onPress: () => {
+              setIsSubscriptionModalVisible(false);
             },
           },
         ]}

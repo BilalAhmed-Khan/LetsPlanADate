@@ -14,6 +14,7 @@ import { OptionSelection } from '../../LanguageSelection';
 import { childrenOptions } from '../../../Utils/data';
 import { OptionsSelectionFilter } from '../../OptionsSelectionFilter';
 import AppleToggle from '../../AppleToggle';
+import Button from '../../Button';
 
 export const FilterValueSelectionPopup: FC<IFilterValueSelectionPopup> = ({
     visible,
@@ -34,6 +35,13 @@ export const FilterValueSelectionPopup: FC<IFilterValueSelectionPopup> = ({
     useEffect(() => {
       setSelectedValues(initialValue || null);
     }, [initialValue, visible]);
+
+    const handleDone = () => {
+      if (onSelect) {
+        onSelect(selectedValues);
+      }
+      onClose();
+    };
 
     return (
         <Modal visible={visible} transparent animationType="fade" statusBarTranslucent>
@@ -80,11 +88,8 @@ export const FilterValueSelectionPopup: FC<IFilterValueSelectionPopup> = ({
                             multiSelect={heading?.includes('Communication Style') || heading?.includes('Hobbies And Interests') || heading?.includes('Hobbies and Interests')}
                             initialValue={initialValue}
                             onChange={(selected) => {
+                                // Only update local state, don't call onSelect yet
                                 setSelectedValues(selected);
-                                // Always call onSelect when selection changes, even if null/empty
-                                if (onSelect) {
-                                    onSelect(selected);
-                                }
                             }}
                         />
 
@@ -105,6 +110,15 @@ export const FilterValueSelectionPopup: FC<IFilterValueSelectionPopup> = ({
                                 Show Other People If I Run Out
                             </Text>
                         </View>
+                    </View>
+
+                    <View style={styles.buttonContainer}>
+                        <Button
+                            text="Done"
+                            onPress={handleDone}
+                            style={styles.doneButton}
+                            rightIcon={false}
+                        />
                     </View>
 
 

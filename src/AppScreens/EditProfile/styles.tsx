@@ -236,4 +236,27 @@ export const styles = StyleSheet.create({
     marginTop: heightPixel(10),
     marginRight: widthPixel(30),
   },
+  naContainer: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.secondary || '#f5f5f5',
+    borderWidth: 1,
+    borderColor: colors.borderCircle || '#e0e0e0',
+  },
+  personIcon: {
+    width: widthPixel(60),
+    height: heightPixel(60),
+    resizeMode: 'contain',
+    tintColor: '#666666',
+  },
+  naMessage: {
+    fontSize: 12,
+    color: '#666666',
+    marginTop: heightPixel(5),
+    marginBottom: heightPixel(10),
+  },
+  sectionContainer: {
+    paddingHorizontal: '5%',
+    marginBottom: heightPixel(10),
+  },
 });

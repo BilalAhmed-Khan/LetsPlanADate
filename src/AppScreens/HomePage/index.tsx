@@ -9,7 +9,7 @@ import { goBack, navigate } from '../../Utils/navigation';
 import { styles } from './styles';
 import { colors } from '../../Utils/color';
 import { FiltersPopup, FilterData } from '../../Components/Popups/FiltersPopup';
-import { useSearchProfilesMutation } from '../../Redux/Apis/User';
+import { useSearchProfilesMutation, useGetSubscriptionLogsQuery } from '../../Redux/Apis/User';
 import { IProfile } from '../../Interfaces';
 
 const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
@@ -21,12 +21,24 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
   const [hasMoreProfiles, setHasMoreProfiles] = useState(true)
   const [currentFilters, setCurrentFilters] = useState<FilterData>({})
   const [isRefreshing, setIsRefreshing] = useState(false)
+  const [hasSubscription, setHasSubscription] = useState<boolean | null>(null)
   
   const [searchProfiles, { isLoading, error }] = useSearchProfilesMutation()
+  const { data: subscriptionLogsData } = useGetSubscriptionLogsQuery()
 
   useEffect(() => {
     fetchProfiles()
   }, [])
+
+  useEffect(() => {
+    // Check subscription status when subscription logs data is available
+    if (subscriptionLogsData) {
+      // Check for current_subscription flag in the response
+      const currentSubscription = subscriptionLogsData?.current_subscription;
+      // If current_subscription is null or undefined, user doesn't have subscription
+      setHasSubscription(currentSubscription !== null && currentSubscription !== undefined);
+    }
+  }, [subscriptionLogsData])
 
   const fetchProfiles = async (page: number = 1, append: boolean = false, filters: FilterData = {}) => {
     try {
@@ -177,6 +189,7 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
             profile={currentProfile}
             onAction={handleProfileAction}
             onRefresh={refreshProfiles}
+            hasSubscription={hasSubscription}
           />
         ) : (
           <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', height: 400 }}>

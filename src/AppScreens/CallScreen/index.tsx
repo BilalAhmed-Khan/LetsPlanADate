@@ -10,8 +10,8 @@ import {
   Alert,
   PermissionsAndroid,
   SafeAreaView,
-  TextInput,
   Clipboard,
+  FlatList,
 } from 'react-native';
 import {useRoute, useFocusEffect, useNavigation} from '@react-navigation/native';
 import {
@@ -20,6 +20,7 @@ import {
   useParticipant,
   Constants,
   RTCView,
+  MediaStream,
 } from '@videosdk.live/react-native-sdk';
 import {getToken, createMeeting, validateMeeting} from '../../api/videosdk';
 import {goBack} from '../../Utils/navigation';
@@ -38,14 +39,15 @@ const CallScreen = () => {
     participantName: routeParticipantName,
   } = route.params || {};
 
-  const [meetingId, setMeetingId] = useState(routeMeetingId || '');
+  const [meetingId, setMeetingId] = useState(routeMeetingId || null);
   const [token, setToken] = useState('');
   const [participantName, setParticipantName] = useState(
     routeParticipantName || name || 'Guest',
   );
-  const [mode, setMode] = useState(Constants.modes.CONFERENCE);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [permissionsGranted, setPermissionsGranted] = useState(false);
+  const meetingCreationAttempted = useRef(false);
+  const [isScreenFocused, setIsScreenFocused] = useState(true);
 
   // Check if permissions are already granted
   const checkPermissions = async () => {
@@ -158,6 +160,7 @@ const CallScreen = () => {
     }
   };
 
+  // Initialize permissions
   useEffect(() => {
     const initPermissions = async () => {
       const hasPermissions = await checkPermissions();
@@ -170,18 +173,19 @@ const CallScreen = () => {
     initPermissions();
   }, []);
 
-  // Auto-join when meetingId is provided via route params
+  // Auto-create and join meeting when screen loads
   useEffect(() => {
-    const autoJoinIfMeetingIdProvided = async () => {
-      if (routeMeetingId && !token && permissionsGranted) {
-        console.log('🔄 Auto-joining meeting:', routeMeetingId);
+    const initializeMeeting = async () => {
+      if (!permissionsGranted) {
+        return;
+      }
 
-        try {
-          setLoading(true);
-          setMeetingId(routeMeetingId);
+      try {
+        setLoading(true);
 
-          await new Promise(resolve => setTimeout(resolve, 500));
-
+        // If meetingId is provided, validate and use it
+        if (routeMeetingId) {
+          console.log('🔄 Validating existing meeting:', routeMeetingId);
           const authToken = getToken();
           const isValid = await validateMeeting({
             meetingId: routeMeetingId,
@@ -194,618 +198,699 @@ const CallScreen = () => {
             return;
           }
 
+          setMeetingId(routeMeetingId);
           setToken(authToken);
           setLoading(false);
-          console.log('✅ Auto-joined meeting:', routeMeetingId);
-        } catch (error) {
-          console.error('Error auto-joining meeting:', error);
-          Alert.alert('Error', 'Failed to join meeting');
+          console.log('✅ Using existing meeting:', routeMeetingId);
+          return;
+        }
+
+        // Otherwise, create a new meeting
+        if (!meetingCreationAttempted.current) {
+          console.log('🚀 Creating new meeting...');
+          meetingCreationAttempted.current = true;
+
+          const authToken = getToken();
+          const newMeetingId = await createMeeting({token: authToken});
+
+          console.log('✅ Meeting created:', newMeetingId);
+
+          setMeetingId(newMeetingId);
+          setToken(authToken);
           setLoading(false);
         }
+      } catch (error) {
+        console.error('Error initializing meeting:', error);
+        Alert.alert('Error', 'Failed to initialize meeting');
+        setLoading(false);
+        meetingCreationAttempted.current = false;
       }
     };
 
-    if (permissionsGranted && routeMeetingId && !token) {
+    if (permissionsGranted) {
       const timer = setTimeout(() => {
-        autoJoinIfMeetingIdProvided();
+        initializeMeeting();
       }, 500);
       return () => clearTimeout(timer);
     }
-  }, [permissionsGranted, routeMeetingId, token]);
+  }, [permissionsGranted, routeMeetingId]);
 
-  const getMeetingAndToken = async () => {
-    try {
-      setLoading(true);
-
-      const hasPermissions = await checkPermissions();
-      if (!hasPermissions) {
-        const granted = await requestAllPermissions();
-        if (!granted) {
-          setLoading(false);
-          return;
-        }
-      } else if (!permissionsGranted) {
-        setPermissionsGranted(true);
-      }
-
-      await new Promise(resolve => setTimeout(resolve, 500));
-
-      const authToken = getToken();
-      const newMeetingId = await createMeeting({token: authToken});
-
-      console.log('✅ Meeting created:', newMeetingId);
-
-      setToken(authToken);
-      setMeetingId(newMeetingId);
-      setLoading(false);
-    } catch (error) {
-      console.error('Error creating meeting:', error);
-      Alert.alert('Error', 'Failed to create meeting');
-      setLoading(false);
-    }
-  };
-
-  const handleJoinMeeting = async () => {
-    if (!meetingId) {
-      Alert.alert('Error', 'Please enter a Meeting ID');
-      return;
-    }
-
-    try {
-      setLoading(true);
-
-      const hasPermissions = await checkPermissions();
-      if (!hasPermissions) {
-        const granted = await requestAllPermissions();
-        if (!granted) {
-          setLoading(false);
-          return;
-        }
-      } else if (!permissionsGranted) {
-        setPermissionsGranted(true);
-      }
-
-      await new Promise(resolve => setTimeout(resolve, 500));
-
-      const authToken = getToken();
-      const isValid = await validateMeeting({meetingId, token: authToken});
-
-      if (!isValid) {
-        Alert.alert('Error', 'Meeting ID is not valid');
-        setLoading(false);
-        return;
-      }
-
-      setToken(authToken);
-      setLoading(false);
-      console.log('✅ Joining meeting:', meetingId);
-    } catch (error) {
-      console.error('Error joining meeting:', error);
-      Alert.alert('Error', 'Failed to join meeting');
-      setLoading(false);
-    }
-  };
-
-  const [shouldRenderProvider, setShouldRenderProvider] = useState(true);
   const navigation = useNavigation();
   const meetingLeaveRef = useRef<(() => void) | null>(null);
 
   useFocusEffect(
     React.useCallback(() => {
+      setIsScreenFocused(true);
+      
       const unsubscribe = navigation.addListener('beforeRemove', (e) => {
         e.preventDefault();
+        setIsScreenFocused(false);
         
         if (meetingLeaveRef.current && token && meetingId) {
           console.log('🔙 Back button pressed - leaving meeting first');
-          try {
-            meetingLeaveRef.current();
-            setTimeout(() => {
-              navigation.dispatch(e.data.action);
-            }, 200);
-          } catch (error) {
-            console.warn('⚠️ Error leaving meeting on back press:', error);
-            navigation.dispatch(e.data.action);
-          }
+          // Navigate first
+          navigation.dispatch(e.data.action);
+          // Then leave (suppress errors)
+          setTimeout(() => {
+            try {
+              meetingLeaveRef.current?.();
+            } catch (error) {
+              // Suppress VideoProcessor cleanup errors
+              const errorMessage = error?.message || String(error);
+              if (
+                !errorMessage ||
+                (!errorMessage.includes("VideoProcessor") &&
+                  !errorMessage.includes("Cannot read property 'stop'"))
+              ) {
+                console.warn('⚠️ Error leaving meeting on back press:', error);
+              }
+            }
+          }, 100);
         } else {
           navigation.dispatch(e.data.action);
         }
       });
 
       return () => {
+        // When screen loses focus, leave meeting to stop telemetry
+        if (meetingLeaveRef.current && token && meetingId) {
+          console.log('📱 Screen lost focus - leaving meeting to stop telemetry');
+          try {
+            meetingLeaveRef.current();
+          } catch (error) {
+            // Suppress errors
+            const errorMessage = error?.message || String(error);
+            if (
+              !errorMessage ||
+              (!errorMessage.includes("VideoProcessor") &&
+                !errorMessage.includes("Cannot read property 'stop'"))
+            ) {
+              console.warn('⚠️ Error leaving meeting on blur:', error);
+            }
+          }
+        }
+        setIsScreenFocused(false);
         unsubscribe();
-        setShouldRenderProvider(false);
       };
     }, [navigation, token, meetingId]),
   );
 
-  if (!permissionsGranted) {
+  // Show loading screen while setting up
+  if (!permissionsGranted || loading || !token || !meetingId) {
     return (
       <SafeAreaView style={styles.container}>
-        <View style={styles.joinContainer}>
+        <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color="#1178F8" />
           <Text size={16} style={styles.loadingText}>
-            Requesting permissions...
+            {!permissionsGranted 
+              ? 'Requesting permissions...' 
+              : loading 
+              ? 'Setting up meeting...' 
+              : 'Preparing call...'}
           </Text>
         </View>
       </SafeAreaView>
     );
   }
 
-  return token && meetingId && shouldRenderProvider ? (
+  // Only render MeetingProvider when screen is focused to prevent telemetry calls when not on screen
+  if (!isScreenFocused) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#1178F8" />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // Render MeetingProvider with Container
+  return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" />
       <MeetingProvider
         config={{
           meetingId,
           micEnabled: true,
-          webcamEnabled: callType === 'video',
+          webcamEnabled: callType === 'video', // This should enable camera on join
           name: participantName,
-          mode: mode,
+          mode: Constants.modes.CONFERENCE,
         }}
-        token={token}>
-        <MeetingView 
-          callType={callType} 
+        token={token}
+        joinWithoutUserInteraction={true}>
+        <Container 
+          callType={callType}
           onLeaveRef={(leaveFn) => {
             meetingLeaveRef.current = leaveFn;
           }}
         />
       </MeetingProvider>
     </SafeAreaView>
-  ) : shouldRenderProvider ? (
-    <JoinScreen
-      meetingId={meetingId}
-      setMeetingId={setMeetingId}
-      getMeetingAndToken={getMeetingAndToken}
-      handleJoinMeeting={handleJoinMeeting}
-      loading={loading}
-      callType={callType}
-      name={name}
-      image={image}
-    />
-  ) : null;
+  );
 };
 
-// Join Screen Component
-function JoinScreen({
-  meetingId,
-  setMeetingId,
-  getMeetingAndToken,
-  handleJoinMeeting,
-  loading,
-  callType,
-  name,
-  image,
-}: any) {
-  return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.joinContainer}>
-        <Text size={32} weight="bold" style={styles.heading}>
-          VideoSDK {callType === 'video' ? 'Video' : 'Audio'} Call
-        </Text>
-
-        <Text size={16} style={styles.label}>
-          Meeting ID
-        </Text>
-        <TextInput
-          style={styles.input}
-          value={meetingId}
-          onChangeText={setMeetingId}
-          placeholder="Enter meeting ID or create new"
-          placeholderTextColor="#9CA3AF"
-          autoCapitalize="none"
-          autoCorrect={false}
-        />
-
-        {loading ? (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color="#1178F8" />
-            <Text size={14} style={styles.loadingText}>
-              Setting up meeting...
-            </Text>
-          </View>
-        ) : (
-          <View style={styles.buttonContainer}>
-            <TouchableOpacity
-              style={styles.button}
-              onPress={getMeetingAndToken}
-              disabled={loading}>
-              <Text size={16} weight="bold" style={styles.buttonText}>
-                Create Meeting
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[
-                styles.button,
-                styles.joinButton,
-                !meetingId && styles.buttonDisabled,
-              ]}
-              onPress={handleJoinMeeting}
-              disabled={loading || !meetingId}>
-              <Text size={16} weight="bold" style={styles.buttonText}>
-                Join Meeting
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.button, styles.backButton]}
-              onPress={goBack}>
-              <Text size={16} weight="bold" style={styles.buttonText}>
-                Go Back
-              </Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      </View>
-    </SafeAreaView>
-  );
-}
-
-// Meeting View Component
-function MeetingView({
+// Responsible for managing two view (Speaker & Viewer) based on provided mode
+function Container({
   callType,
   onLeaveRef,
 }: {
   callType: string;
   onLeaveRef?: (leaveFn: () => void) => void;
 }) {
-  const [joined, setJoined] = useState(false);
-  const [joinAttempted, setJoinAttempted] = useState(false);
-  const [isLeaving, setIsLeaving] = useState(false);
-  const leaveRef = useRef<(() => void) | null>(null);
-
-  const {
-    join,
-    leave,
-    toggleMic,
-    toggleWebcam,
-    changeCam,
-    meetingId,
-    localMicOn,
-    localWebcamOn,
-    localParticipant,
-    participants,
-  } = useMeeting({
+  const { join, leave, localParticipant, enableWebcam, enableMic } = useMeeting({
     onMeetingJoined: () => {
       console.log('✅ Meeting joined successfully');
-      setJoined(true);
+      // Explicitly enable camera and mic after joining
+      if (callType === 'video') {
+        setTimeout(() => {
+          try {
+            console.log('📷 Enabling webcam...');
+            enableWebcam();
+          } catch (error) {
+            console.error('Error enabling webcam:', error);
+          }
+        }, 300);
+      }
+      setTimeout(() => {
+        try {
+          console.log('🎤 Enabling mic...');
+          enableMic();
+        } catch (error) {
+          console.error('Error enabling mic:', error);
+        }
+      }, 400);
     },
     onMeetingLeft: () => {
-      console.log('👋 onMeetingLeft callback triggered');
-      setJoined(false);
-      setIsLeaving(false);
+      console.log('👋 Meeting left - navigating back');
       setTimeout(() => {
         goBack();
       }, 100);
     },
-    onParticipantJoined: participant => {
-      console.log('👤 Participant joined:', participant.id);
-    },
-    onError: error => {
+    onError: (error) => {
       const errorMessage = error?.message || String(error);
-      console.error('❌ Meeting error:', error);
-
+      // Suppress VideoProcessor cleanup errors
       if (
         errorMessage &&
-        (errorMessage.includes("Cannot read property 'stop'") ||
-          errorMessage.includes("Cannot read property 'VideoProcessor'") ||
-          errorMessage.includes('VideoProcessor'))
+        (errorMessage.includes("Cannot read property 'VideoProcessor'") ||
+          errorMessage.includes("VideoProcessor") ||
+          errorMessage.includes("Cannot read property 'stop'"))
       ) {
         console.warn('⚠️ VideoSDK cleanup error (suppressed):', errorMessage);
         return;
       }
-
-      if (
-        !joinAttempted &&
-        errorMessage &&
-        errorMessage.includes('init-config')
-      ) {
-        console.log('🔄 Retrying join after init-config error...');
-        setTimeout(() => {
-          try {
-            join();
-            setJoinAttempted(true);
-          } catch (retryError) {
-            console.error('❌ Retry failed:', retryError);
-          }
-        }, 1000);
-      }
+      console.error('Meeting error:', error);
     },
   });
 
   useEffect(() => {
-    leaveRef.current = leave;
     if (onLeaveRef) {
       onLeaveRef(leave);
     }
   }, [leave, onLeaveRef]);
 
+  // Auto-join when component mounts - immediately
   useEffect(() => {
-    const joinTimeout = setTimeout(() => {
-      try {
-        console.log('🚀 Attempting to join meeting...');
-        join();
-        setJoinAttempted(true);
-      } catch (error) {
-        console.error('❌ Error joining meeting:', error);
-        setTimeout(() => {
-          try {
-            console.log('🔄 Retrying join...');
-            join();
-            setJoinAttempted(true);
-          } catch (retryError) {
-            console.error('❌ Retry failed:', retryError);
-          }
-        }, 800);
-      }
-    }, 800);
-
-    return () => {
-      clearTimeout(joinTimeout);
-    };
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (leaveRef.current && !isLeaving) {
-        console.log('🧹 Cleaning up: Leaving meeting on unmount');
-        setIsLeaving(true);
+    if (!localParticipant) {
+      const joinTimeout = setTimeout(() => {
         try {
-          leaveRef.current();
+          console.log('🚀 Joining meeting...');
+          join();
         } catch (error) {
-          console.warn('⚠️ Error during cleanup leave:', error);
+          console.error('❌ Error joining meeting:', error);
+          // Retry after a short delay
+          setTimeout(() => {
+            try {
+              join();
+            } catch (retryError) {
+              console.error('❌ Retry failed:', retryError);
+            }
+          }, 1000);
         }
-      }
-    };
-  }, [isLeaving]);
+      }, 500);
 
-  const handleLeave = () => {
-    console.log('🔴 handleLeave called');
-    if (isLeaving) {
-      console.log('⚠️ Already leaving, ignoring duplicate call');
-      return;
+      return () => clearTimeout(joinTimeout);
     }
-    setIsLeaving(true);
-    try {
-      leave();
-    } catch (error) {
-      console.error('❌ Error leaving meeting:', error);
-      setIsLeaving(false);
-      setTimeout(() => {
-        goBack();
-      }, 100);
-    }
-  };
-
-  const participantsArray = useMemo(() => {
-    const allParticipants = [...participants.values()];
-    const remoteParticipants = allParticipants.filter(
-      participant => participant.id !== localParticipant?.id,
-    );
-    return remoteParticipants.slice(0, 1);
-  }, [participants, localParticipant]);
+  }, [join, localParticipant]);
 
   return (
-    <View style={styles.meetingContainer}>
-      {/* Header with Meeting ID */}
-      <View style={styles.header}>
-        <Text size={18} weight="bold" style={styles.meetingIdText}>
-          Meeting ID: {meetingId}
-        </Text>
-        <TouchableOpacity
-          style={styles.copyButton}
-          onPress={() => {
-            Clipboard.setString(meetingId);
-            Alert.alert('Success', 'Meeting ID copied to clipboard');
-          }}>
-          <Text size={12} weight="bold" style={styles.copyButtonText}>
-            Copy ID
+    <View style={{ flex: 1 }}>
+      {localParticipant?.mode == Constants.modes.CONFERENCE ? (
+        <SpeakerView callType={callType} />
+      ) : localParticipant?.mode == Constants.modes.VIEWER ? (
+        <ViewerView />
+      ) : (
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+            backgroundColor: '#1c1c1c',
+          }}
+        >
+          <ActivityIndicator size="large" color="#1178F8" />
+          <Text size={16} style={styles.loadingText}>
+            Joining meeting...
           </Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Video Container */}
-      <View style={styles.videoContainer}>
-        {localParticipant ? (
-          <>
-            {/* Remote Participant - Main view */}
-            {participantsArray.length > 0 ? (
-              <View style={styles.remoteVideoContainer}>
-                <RemoteParticipantView
-                  participantId={participantsArray[0].id}
-                />
-              </View>
-            ) : (
-              <View style={styles.waitingForOtherContainer}>
-                <View style={styles.avatar}>
-                  <Text size={36} weight="bold" style={styles.avatarText}>
-                    ?
-                  </Text>
-                </View>
-                <Text size={16} style={styles.waitingText}>
-                  Waiting for other participant...
-                </Text>
-              </View>
-            )}
-
-            {/* Local Participant Video - Small floating view */}
-            {callType === 'video' && (
-              <View style={styles.localParticipantsContainer}>
-                <LocalParticipantView participantId={localParticipant.id} />
-              </View>
-            )}
-
-            {/* Connection Status Badge */}
-            {!joined && (
-              <View style={styles.connectingBadge}>
-                <ActivityIndicator
-                  size="small"
-                  color="#fff"
-                  style={styles.connectingSpinner}
-                />
-                <Text size={14} weight="semibold" style={styles.connectingBadgeText}>
-                  Connecting...
-                </Text>
-              </View>
-            )}
-          </>
-        ) : (
-          <View style={styles.waitingContainer}>
-            <ActivityIndicator size="large" color="#1178F8" />
-            <Text size={16} style={styles.waitingText}>
-              Starting camera...
-            </Text>
-          </View>
-        )}
-      </View>
-
-      {/* Controls */}
-      <View style={styles.controls}>
-        <TouchableOpacity
-          style={[
-            styles.controlButton,
-            localMicOn
-              ? styles.controlButtonActive
-              : styles.controlButtonInactive,
-          ]}
-          onPress={() => toggleMic()}>
-          <Image
-            source={images.icons.sound}
-            style={styles.controlButtonImage}
-            resizeMode="contain"
-          />
-          <Text size={10} weight="semibold" style={styles.controlLabel}>
-            {localMicOn ? 'Mic On' : 'Mic Off'}
-          </Text>
-        </TouchableOpacity>
-
-        {callType === 'video' && (
-          <>
-            <TouchableOpacity
-              style={[
-                styles.controlButton,
-                localWebcamOn
-                  ? styles.controlButtonActive
-                  : styles.controlButtonInactive,
-              ]}
-              onPress={() => toggleWebcam()}>
-              <Image
-                source={images.icons.camera}
-                style={styles.controlButtonImage}
-                resizeMode="contain"
-              />
-              <Text size={10} weight="semibold" style={styles.controlLabel}>
-                {localWebcamOn ? 'Camera On' : 'Camera Off'}
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.controlButton, styles.switchCameraButton]}
-              onPress={() => {
-                try {
-                  changeCam();
-                  console.log('📷 Camera switched');
-                } catch (error) {
-                  console.error('❌ Error switching camera:', error);
-                }
-              }}>
-              <Image
-                source={images.icons.camera}
-                style={[styles.controlButtonImage, {transform: [{scaleX: -1}]}]}
-                resizeMode="contain"
-              />
-              <Text size={10} weight="semibold" style={styles.controlLabel}>
-                Switch
-              </Text>
-            </TouchableOpacity>
-          </>
-        )}
-
-        <TouchableOpacity
-          style={[styles.controlButton, styles.leaveButton]}
-          onPress={handleLeave}>
-          <Image
-            source={images.icons.cross}
-            style={styles.controlButtonImage}
-            resizeMode="contain"
-          />
-          <Text size={10} weight="semibold" style={styles.leaveButtonText}>
-            End Call
-          </Text>
-        </TouchableOpacity>
-      </View>
+          <TouchableOpacity
+            style={{
+              marginTop: 16,
+              backgroundColor: '#1178F8',
+              paddingHorizontal: 22,
+              padding: 12,
+              borderRadius: 8,
+            }}
+            onPress={() => {
+              join();
+            }}
+          >
+            <Text style={{ color: 'white', fontSize: 16 }}>Join Now</Text>
+          </TouchableOpacity>
+        </View>
+      )}
     </View>
   );
 }
 
-// Local Participant View Component
-function LocalParticipantView({participantId}: {participantId: string}) {
-  const {webcamStream, webcamOn, displayName, micOn} =
-    useParticipant(participantId);
+// Responsible for Speaker side view
+function SpeakerView({ callType }: { callType: string }) {
+  const { meetingId, participants, localParticipant, enableWebcam } = useMeeting({});
+
+  // For getting speaker participant, we will filter out `CONFERENCE` mode participant
+  const speakers = useMemo(() => {
+    const speakerParticipants = [...participants.values()].filter(
+      (participant) => {
+        return participant.mode == Constants.modes.CONFERENCE;
+      }
+    );
+    return speakerParticipants;
+  }, [participants]);
+
+  // Combine local and remote participants
+  const allParticipants = useMemo(() => {
+    const remoteParticipants = speakers.filter(p => p.id !== localParticipant?.id);
+    return remoteParticipants;
+  }, [speakers, localParticipant]);
+
+  // Force enable webcam if it's not on and it's a video call
+  useEffect(() => {
+    if (localParticipant && callType === 'video' && !localParticipant.webcamOn) {
+      const enableTimeout = setTimeout(() => {
+        try {
+          console.log('📷 Force enabling webcam...');
+          enableWebcam();
+        } catch (error) {
+          console.error('Error force enabling webcam:', error);
+        }
+      }, 1000);
+      return () => clearTimeout(enableTimeout);
+    }
+  }, [localParticipant, callType, enableWebcam]);
+
+  return (
+    <SafeAreaView style={{ backgroundColor: '#1c1c1c', flex: 1 }}>
+      {/* Render Header for copy meetingId and leave meeting*/}
+      <HeaderView />
+
+      {/* Show local participant video immediately - ALWAYS show for video calls */}
+      {localParticipant && callType === 'video' && (
+        <View style={styles.localVideoContainer}>
+          <LocalParticipantView participantId={localParticipant.id} />
+        </View>
+      )}
+
+      {/* Render Remote Participant List */}
+      {allParticipants.length > 0 ? (
+        <FlatList
+          data={allParticipants}
+          renderItem={({ item }) => {
+            return <ParticipantView participantId={item.id} callType={callType} />;
+          }}
+          keyExtractor={(item) => item.id}
+          style={{ flex: 1 }}
+        />
+      ) : (
+        <View style={styles.waitingContainer}>
+          <Text size={16} style={styles.waitingText}>
+            Waiting for other participant...
+          </Text>
+        </View>
+      )}
+
+      {/* Render Controls */}
+      <Controls callType={callType} />
+    </SafeAreaView>
+  );
+}
+
+// Local Participant View - Shows immediately
+function LocalParticipantView({ participantId }: { participantId: string }) {
+  const { webcamStream, webcamOn, displayName, micOn } = useParticipant(participantId);
+
+  const streamURL = useMemo(() => {
+    if (webcamStream?.track) {
+      try {
+        const mediaStream = new MediaStream([webcamStream.track]);
+        return mediaStream.toURL();
+      } catch (error) {
+        console.warn('Error creating local stream URL:', error);
+        return null;
+      }
+    }
+    return null;
+  }, [webcamStream]);
+
+  console.log('Local participant - webcamOn:', webcamOn, 'streamURL:', streamURL ? 'exists' : 'null');
 
   return (
     <View style={styles.localParticipantCard}>
-      {webcamOn && webcamStream ? (
+      {streamURL ? (
         <RTCView
-          streamURL={new MediaStream([webcamStream.track]).toURL()}
+          streamURL={streamURL}
           objectFit={'cover'}
-          style={styles.localParticipantVideo}
+          style={styles.localVideo}
           mirror={true}
           zOrder={0}
         />
       ) : (
-        <View style={styles.participantPlaceholder}>
-          <View style={styles.avatar}>
+        <View style={styles.localParticipantPlaceholder}>
+          <View style={styles.smallAvatar}>
             <Text size={18} weight="bold" style={styles.avatarText}>
               {displayName?.charAt(0)?.toUpperCase() || 'Y'}
             </Text>
           </View>
-          <Text size={12} weight="semibold" style={styles.participantNameText}>
-            {displayName || 'You'}
-          </Text>
+          {!webcamOn && (
+            <Text size={10} style={styles.loadingText}>
+              Starting camera...
+            </Text>
+          )}
         </View>
       )}
-
-      <View style={styles.participantInfo}>
-        <Text size={10} weight="semibold" style={styles.participantInfoText}>
-          You {!micOn && '🔇'}
+      <View style={styles.localParticipantInfo}>
+        <Text size={10} style={styles.localParticipantInfoText}>
+          You {!micOn && '🔇'} {!webcamOn && '📷'}
         </Text>
       </View>
     </View>
   );
 }
 
-// Remote Participant View Component
-function RemoteParticipantView({participantId}: {participantId: string}) {
-  const {webcamStream, webcamOn, displayName, micOn} =
-    useParticipant(participantId);
+// Responsible for managing participant video stream (Remote)
+function ParticipantView({
+  participantId,
+  callType,
+}: {
+  participantId: string;
+  callType: string;
+}) {
+  const { webcamStream, webcamOn, displayName, micOn } = useParticipant(participantId);
 
-  return (
-    <View style={styles.remoteParticipantCard}>
-      {webcamOn && webcamStream ? (
-        <RTCView
-          streamURL={new MediaStream([webcamStream.track]).toURL()}
-          objectFit={'cover'}
-          style={styles.remoteParticipantVideo}
-          mirror={false}
-          zOrder={0}
-        />
-      ) : (
-        <View style={styles.remoteParticipantPlaceholder}>
-          <View style={styles.remoteAvatar}>
-            <Text size={18} weight="bold" style={styles.remoteAvatarText}>
-              {displayName?.charAt(0)?.toUpperCase() || 'U'}
-            </Text>
-          </View>
-        </View>
-      )}
+  const streamURL = useMemo(() => {
+    if (webcamOn && webcamStream?.track) {
+      try {
+        return new MediaStream([webcamStream.track]).toURL();
+      } catch (error) {
+        console.warn('Error creating remote stream URL:', error);
+        return null;
+      }
+    }
+    return null;
+  }, [webcamOn, webcamStream]);
 
-      <View style={styles.remoteParticipantInfo}>
-        <Text size={12} weight="semibold" style={styles.remoteParticipantInfoText}>
+  return streamURL ? (
+    <View style={styles.participantContainer}>
+      <RTCView
+        streamURL={streamURL}
+        objectFit={'cover'}
+        style={styles.participantVideo}
+        mirror={false}
+        zOrder={0}
+      />
+      <View style={styles.participantInfo}>
+        <Text size={12} style={styles.participantInfoText}>
           {displayName || 'User'} {!micOn && '🔇'}
         </Text>
       </View>
     </View>
+  ) : (
+    <View style={styles.participantPlaceholder}>
+      <View style={styles.avatar}>
+        <Text size={24} weight="bold" style={styles.avatarText}>
+          {displayName?.charAt(0)?.toUpperCase() || 'U'}
+        </Text>
+      </View>
+      <Text size={14} style={styles.participantNameText}>
+        {displayName || 'User'} {!micOn && '🔇'}
+      </Text>
+    </View>
+  );
+}
+
+// Responsible for managing meeting controls
+function Controls({ callType }: { callType: string }) {
+  const { toggleWebcam, toggleMic, leave, localMicOn, localWebcamOn } = useMeeting({
+    onMeetingLeft: () => {
+      console.log('👋 Meeting left from controls');
+      goBack();
+    },
+    onError: (error) => {
+      const errorMessage = error?.message || String(error);
+      // Suppress VideoProcessor cleanup errors
+      if (
+        errorMessage &&
+        (errorMessage.includes("Cannot read property 'VideoProcessor'") ||
+          errorMessage.includes("VideoProcessor") ||
+          errorMessage.includes("Cannot read property 'stop'"))
+      ) {
+        console.warn('⚠️ VideoSDK cleanup error (suppressed):', errorMessage);
+        return;
+      }
+      console.error('Meeting error:', error);
+    },
+  });
+
+  const handleToggleMic = () => {
+    try {
+      console.log('🎤 Toggling mic...');
+      toggleMic();
+    } catch (error) {
+      console.error('Error toggling mic:', error);
+      Alert.alert('Error', 'Failed to toggle microphone');
+    }
+  };
+
+  const handleToggleWebcam = () => {
+    try {
+      console.log('📷 Toggling webcam...');
+      toggleWebcam();
+    } catch (error) {
+      console.error('Error toggling webcam:', error);
+      Alert.alert('Error', 'Failed to toggle camera');
+    }
+  };
+
+  const handleLeave = async () => {
+    try {
+      console.log('👋 Leaving meeting from controls...');
+      // Navigate first, then leave to avoid cleanup errors
+      setTimeout(() => {
+        goBack();
+      }, 100);
+      // Leave after navigation starts
+      setTimeout(() => {
+        try {
+          leave();
+        } catch (error) {
+          // Suppress cleanup errors
+          const errorMessage = error?.message || String(error);
+          if (
+            !errorMessage ||
+            (!errorMessage.includes("VideoProcessor") &&
+              !errorMessage.includes("Cannot read property 'stop'"))
+          ) {
+            console.error('Error leaving meeting:', error);
+          }
+        }
+      }, 200);
+    } catch (error) {
+      console.error('Error in handleLeave:', error);
+      goBack();
+    }
+  };
+
+  return (
+    <View style={styles.controls}>
+      {callType === 'video' && (
+        <TouchableOpacity
+          style={[
+            styles.controlButton,
+            localWebcamOn ? styles.controlButtonActive : styles.controlButtonInactive,
+          ]}
+          onPress={handleToggleWebcam}
+          activeOpacity={0.7}
+          disabled={false}
+        >
+          <Image
+            source={images.icons.camera}
+            style={styles.controlIcon}
+            resizeMode="contain"
+          />
+          <Text size={10} style={styles.controlLabel}>
+            {localWebcamOn ? 'Cam On' : 'Cam Off'}
+          </Text>
+        </TouchableOpacity>
+      )}
+
+      <TouchableOpacity
+        style={[
+          styles.controlButton,
+          localMicOn ? styles.controlButtonActive : styles.controlButtonInactive,
+        ]}
+        onPress={handleToggleMic}
+        activeOpacity={0.7}
+        disabled={false}
+      >
+        <Image
+          source={images.icons.sound}
+          style={styles.controlIcon}
+          resizeMode="contain"
+        />
+        <Text size={10} style={styles.controlLabel}>
+          {localMicOn ? 'Mic On' : 'Mic Off'}
+        </Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={[styles.controlButton, styles.leaveButton]}
+        onPress={handleLeave}
+        activeOpacity={0.7}
+        disabled={false}
+      >
+        <Image
+          source={images.icons.cross}
+          style={styles.controlIcon}
+          resizeMode="contain"
+        />
+        <Text size={10} style={styles.controlLabel}>
+          End Call
+        </Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+function HeaderView() {
+  const { meetingId, leave } = useMeeting({
+    onMeetingLeft: () => {
+      console.log('👋 Meeting left from header');
+      goBack();
+    },
+    onError: (error) => {
+      const errorMessage = error?.message || String(error);
+      // Suppress VideoProcessor cleanup errors
+      if (
+        errorMessage &&
+        (errorMessage.includes("Cannot read property 'VideoProcessor'") ||
+          errorMessage.includes("VideoProcessor") ||
+          errorMessage.includes("Cannot read property 'stop'"))
+      ) {
+        console.warn('⚠️ VideoSDK cleanup error (suppressed):', errorMessage);
+        return;
+      }
+      console.error('Meeting error:', error);
+    },
+  });
+  
+  const handleLeave = async () => {
+    try {
+      console.log('👋 Leaving meeting from header...');
+      // Navigate first, then leave to avoid cleanup errors
+      setTimeout(() => {
+        goBack();
+      }, 100);
+      // Leave after navigation starts
+      setTimeout(() => {
+        try {
+          leave();
+        } catch (error) {
+          // Suppress cleanup errors
+          const errorMessage = error?.message || String(error);
+          if (
+            !errorMessage ||
+            (!errorMessage.includes("VideoProcessor") &&
+              !errorMessage.includes("Cannot read property 'stop'"))
+          ) {
+            console.error('Error leaving meeting:', error);
+          }
+        }
+      }, 200);
+    } catch (error) {
+      console.error('Error in handleLeave:', error);
+      goBack();
+    }
+  };
+
+  return (
+    <View style={styles.header}>
+      <Text size={14} weight="bold" style={styles.meetingIdText}>
+        {meetingId?.substring(0, 12)}...
+      </Text>
+      <TouchableOpacity
+        style={styles.copyButton}
+        onPress={() => {
+          Clipboard.setString(meetingId);
+          Alert.alert('Success', 'Meeting ID copied');
+        }}
+        activeOpacity={0.7}
+      >
+        <Text size={12} style={styles.copyButtonText}>
+          Copy
+        </Text>
+      </TouchableOpacity>
+      <TouchableOpacity
+        style={[styles.leaveHeaderButton]}
+        onPress={handleLeave}
+        activeOpacity={0.7}
+      >
+        <Text size={12} style={styles.leaveHeaderText}>
+          Leave
+        </Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+// Responsible for Viewer side view
+function ViewerView() {
+  const { hlsState, hlsUrls } = useMeeting({});
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#1c1c1c' }}>
+      {hlsState == 'HLS_PLAYABLE' ? (
+        <>
+          <HeaderView />
+          <View style={styles.videoPlayerContainer}>
+            <Text size={16} style={styles.loadingText}>
+              HLS Player would go here
+            </Text>
+            <Text size={14} style={styles.loadingText}>
+              {hlsUrls?.playbackHlsUrl}
+            </Text>
+          </View>
+        </>
+      ) : (
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        >
+          <Text size={16} style={styles.loadingText}>
+            HLS is not started yet or is stopped
+          </Text>
+        </View>
+      )}
+    </SafeAreaView>
   );
 }
 
@@ -814,204 +899,152 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#1c1c1c',
   },
-  joinContainer: {
+  loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 20,
-  },
-  heading: {
-    color: '#fff',
-    marginBottom: 40,
-  },
-  label: {
-    color: '#fff',
-    alignSelf: 'flex-start',
-    marginBottom: 8,
-    marginLeft: 5,
-  },
-  input: {
-    width: '100%',
-    backgroundColor: '#2a2a2a',
-    borderRadius: 8,
-    padding: 15,
-    marginBottom: 20,
-    color: '#fff',
-    fontSize: 16,
-    borderWidth: 1,
-    borderColor: '#3a3a3a',
-  },
-  buttonContainer: {
-    width: '100%',
-    gap: 12,
-  },
-  button: {
-    backgroundColor: '#1178F8',
-    padding: 15,
-    borderRadius: 8,
-    alignItems: 'center',
-    width: '100%',
-  },
-  joinButton: {
-    backgroundColor: '#10B981',
-  },
-  backButton: {
-    backgroundColor: '#6B7280',
-  },
-  buttonDisabled: {
-    backgroundColor: '#4a4a4a',
-    opacity: 0.5,
-  },
-  buttonText: {
-    color: '#fff',
-  },
-  loadingContainer: {
-    alignItems: 'center',
-    marginTop: 20,
   },
   loadingText: {
     color: '#fff',
-    marginTop: 10,
-  },
-  meetingContainer: {
-    flex: 1,
-    backgroundColor: '#1c1c1c',
+    marginTop: 16,
   },
   header: {
-    padding: 16,
-    paddingTop: 10,
-    backgroundColor: '#2a2a2a',
+    flexDirection: 'row',
+    marginTop: 12,
+    marginHorizontal: 16,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingBottom: 12,
     borderBottomWidth: 1,
     borderBottomColor: '#3a3a3a',
-    alignItems: 'center',
   },
   meetingIdText: {
     color: '#fff',
-    marginBottom: 8,
+    flex: 1,
   },
   copyButton: {
     backgroundColor: '#1178F8',
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 5,
-    marginTop: 5,
+    borderRadius: 4,
+    marginHorizontal: 8,
   },
   copyButtonText: {
     color: '#fff',
   },
-  videoContainer: {
-    flex: 1,
-    backgroundColor: '#000',
-    position: 'relative',
+  leaveHeaderButton: {
+    backgroundColor: '#FF0000',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 4,
   },
-  remoteVideoContainer: {
-    flex: 1,
-    width: '100%',
-    height: '100%',
-    position: 'relative',
+  leaveHeaderText: {
+    color: '#fff',
   },
-  remoteParticipantCard: {
-    flex: 1,
-    width: '100%',
-    height: '100%',
-    backgroundColor: '#1a1a1a',
-    position: 'relative',
-  },
-  remoteParticipantVideo: {
-    flex: 1,
-    width: '100%',
-    height: '100%',
-  },
-  localParticipantsContainer: {
+  localVideoContainer: {
     position: 'absolute',
-    bottom: 120,
-    left: 10,
-    width: 100,
-    height: 150,
+    top: 60,
+    right: 16,
+    width: 120,
+    height: 160,
+    zIndex: 10,
   },
   localParticipantCard: {
-    width: 100,
-    height: 150,
+    width: 120,
+    height: 160,
     backgroundColor: '#2a2a2a',
     borderRadius: 8,
     overflow: 'hidden',
     position: 'relative',
   },
-  localParticipantVideo: {
+  localVideo: {
     width: '100%',
     height: '100%',
   },
-  remoteParticipantPlaceholder: {
+  localParticipantPlaceholder: {
     width: '100%',
     height: '100%',
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: '#2a2a2a',
   },
-  remoteAvatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+  smallAvatar: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
     backgroundColor: '#1178F8',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  remoteAvatarText: {
-    color: '#fff',
-  },
-  remoteParticipantInfo: {
+  localParticipantInfo: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: 'rgba(0,0,0,0.8)',
+    backgroundColor: 'rgba(0,0,0,0.7)',
     padding: 4,
   },
-  remoteParticipantInfoText: {
+  localParticipantInfoText: {
     color: '#fff',
   },
-  waitingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  waitingForOtherContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#1a1a1a',
-  },
-  waitingText: {
-    color: '#fff',
-    marginTop: 16,
-  },
-  participantPlaceholder: {
-    width: '100%',
-    height: '100%',
-    justifyContent: 'center',
-    alignItems: 'center',
+  participantContainer: {
+    height: 300,
+    marginVertical: 8,
+    marginHorizontal: 8,
+    borderRadius: 8,
+    overflow: 'hidden',
     backgroundColor: '#2a2a2a',
   },
-  participantNameText: {
-    color: '#fff',
-    marginTop: 8,
+  participantVideo: {
+    flex: 1,
+    width: '100%',
+    height: '100%',
+  },
+  participantPlaceholder: {
+    height: 300,
+    marginVertical: 8,
+    marginHorizontal: 8,
+    backgroundColor: '#2a2a2a',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 8,
   },
   participantInfo: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: 'rgba(0,0,0,0.7)',
+    backgroundColor: 'rgba(0,0,0,0.8)',
     padding: 8,
   },
   participantInfoText: {
     color: '#fff',
   },
+  participantNameText: {
+    color: '#fff',
+    marginTop: 12,
+  },
+  waitingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  avatar: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: '#1178F8',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  avatarText: {
+    color: '#fff',
+  },
   controls: {
+    padding: 24,
     flexDirection: 'row',
     justifyContent: 'space-around',
-    alignItems: 'center',
-    padding: 20,
     backgroundColor: '#2a2a2a',
     borderTopWidth: 1,
     borderTopColor: '#3a3a3a',
@@ -1030,7 +1063,7 @@ const styles = StyleSheet.create({
   controlButtonInactive: {
     backgroundColor: '#EF4444',
   },
-  controlButtonImage: {
+  controlIcon: {
     width: widthPixel(28),
     height: heightPixel(28),
     tintColor: '#fff',
@@ -1039,45 +1072,14 @@ const styles = StyleSheet.create({
     color: '#fff',
     marginTop: 4,
   },
-  switchCameraButton: {
-    backgroundColor: '#6B7280',
-  },
   leaveButton: {
     backgroundColor: '#EF4444',
   },
-  leaveButtonText: {
-    color: '#fff',
-    marginTop: 4,
-  },
-  connectingBadge: {
-    position: 'absolute',
-    top: 20,
-    left: '50%',
-    marginLeft: -80,
-    backgroundColor: 'rgba(17, 120, 248, 0.9)',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  connectingSpinner: {
-    marginRight: 8,
-  },
-  connectingBadgeText: {
-    color: '#fff',
-  },
-  avatar: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: '#1178F8',
+  videoPlayerContainer: {
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 12,
-  },
-  avatarText: {
-    color: '#fff',
+    backgroundColor: '#000',
   },
 });
 
