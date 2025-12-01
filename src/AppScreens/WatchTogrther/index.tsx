@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Keyboard,
+  ScrollView,
 } from 'react-native';
 import YoutubePlayer from 'react-native-youtube-iframe';
 import {images} from '../../Assets/Images';
@@ -688,187 +689,197 @@ const WatchTogether = () => {
     <AppWrapper scroll={false} contentContainerStyle={styles.appWrapperContent}>
       <KeyboardAvoidingView
         style={styles.container}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}>
-        {/* Header */}
-        <View style={styles.headerWrapper}>
-          <Header
-            heading="Watch together"
-            headingSize={20}
-            weight="bold"
-            family="PlusJakartaSans"
-            backIcon={true}
-            goBack={() => setShowWarning(true)}
-          />
-        </View>
-
-        {/* Room Info */}
-        <View style={styles.roomInfoContainer}>
-          <View style={styles.roomBadge}>
-            <Text size={12} weight="semibold" style={styles.roomBadgeText}>
-              Room: wt-{chatId}
-            </Text>
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
+        enabled={true}>
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollViewContent}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}>
+          {/* Header */}
+          <View style={styles.headerWrapper}>
+            <Header
+              heading="Watch together"
+              headingSize={20}
+              weight="bold"
+              family="PlusJakartaSans"
+              backIcon={true}
+              goBack={() => setShowWarning(true)}
+            />
           </View>
-          <View
-            style={[
-              styles.connectionStatus,
-              socketConnected
-                ? styles.connectionConnected
-                : styles.connectionDisconnected,
-            ]}>
+
+          {/* Room Info */}
+          <View style={styles.roomInfoContainer}>
+            <View style={styles.roomBadge}>
+              <Text size={12} weight="semibold" style={styles.roomBadgeText}>
+                Room: wt-{chatId}
+              </Text>
+            </View>
             <View
               style={[
-                styles.connectionDot,
-                socketConnected ? styles.dotConnected : styles.dotDisconnected,
-              ]}
-            />
-            <Text size={11} weight="medium" style={styles.connectionText}>
-              {socketConnected ? 'Connected' : 'Disconnected'}
-            </Text>
-          </View>
-          {roomUsers.length > 0 && (
-            <Text size={12} style={styles.usersCount}>
-              {roomUsers.length} user(s) in room
-            </Text>
-          )}
-        </View>
-
-        {/* YouTube Link Input */}
-        <View style={styles.urlInputContainer}>
-          <TextInput
-            placeholder="Paste YouTube video link here..."
-            style={styles.urlInput}
-            placeholderTextColor="#888"
-            value={youtubeUrl}
-            onChangeText={handleUrlChange}
-            onSubmitEditing={handleLoadVideo}
-            autoCapitalize="none"
-            autoCorrect={false}
-            editable={true}
-            returnKeyType="go"
-          />
-          <TouchableOpacity
-            style={[
-              styles.loadButton,
-              !youtubeUrl.trim() && styles.loadButtonDisabled,
-            ]}
-            onPress={handleLoadVideo}
-            disabled={!youtubeUrl.trim()}>
-            <Text size={14} weight="semibold" style={styles.loadButtonText}>
-              Load
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Video Player Container */}
-        <View style={styles.videoWrapper}>
-          <View style={styles.videoContainer}>
-            {displayVideoId ? (
-              <>
-                {(isLoading || isVideoLoading) && (
-                  <View style={styles.loadingContainer}>
-                    <ActivityIndicator size="large" color="#ff6b00" />
-                    <Text size={14} weight="medium" style={styles.loadingText}>
-                      {isVideoLoading ? 'Loading video...' : 'Preparing...'}
-                    </Text>
-                  </View>
-                )}
-                <YoutubePlayer
-                  ref={playerRef}
-                  height={heightPixel(195)}
-                  width={widthPixel(340)}
-                  videoId={displayVideoId}
-                  play={playing}
-                  onChangeState={onStateChange}
-                  onProgress={onProgress}
-                  forceAndroidAutoplay={true}
-                  initialPlayerParams={{
-                    preventFullScreen: false,
-                    controls: true,
-                    modestbranding: true,
-                    rel: false,
-                  }}
-                  onReady={() => {
-                    console.log('[WatchTogether] Player ready');
-                    setIsLoading(false);
-                    setIsVideoLoading(false);
-                    // Only auto-play if not manually controlled
-                    if (!isManualControlRef.current) {
-                      setPlaying(true);
-                      playingRef.current = true;
-                    }
-                  }}
-                  onError={(error: string) => {
-                    console.warn('[WatchTogether] YouTube player error:', error);
-                    setIsLoading(false);
-                    setIsVideoLoading(false);
-                  }}
-                  webViewStyle={styles.youtubePlayer}
-                  webViewProps={{
-                    allowsInlineMediaPlayback: true,
-                    mediaPlaybackRequiresUserAction: false,
-                  }}
-                />
-              </>
-            ) : (
-              <View style={styles.emptyContainer}>
-                <Text
-                  size={14}
-                  weight="medium"
-                  family="PlusJakartaSans"
-                  style={styles.emptyText}>
-                  Paste a YouTube link above to watch
-                </Text>
-              </View>
+                styles.connectionStatus,
+                socketConnected
+                  ? styles.connectionConnected
+                  : styles.connectionDisconnected,
+              ]}>
+              <View
+                style={[
+                  styles.connectionDot,
+                  socketConnected ? styles.dotConnected : styles.dotDisconnected,
+                ]}
+              />
+              <Text size={11} weight="medium" style={styles.connectionText}>
+                {socketConnected ? 'Connected' : 'Disconnected'}
+              </Text>
+            </View>
+            {roomUsers.length > 0 && (
+              <Text size={12} style={styles.usersCount}>
+                {roomUsers.length} user(s) in room
+              </Text>
             )}
           </View>
-        </View>
 
-        {/* Video Controls */}
-        {displayVideoId && (
-          <View style={styles.videoControls}>
+          {/* YouTube Link Input */}
+          <View style={styles.urlInputContainer}>
+            <TextInput
+              placeholder="Paste YouTube video link here..."
+              style={styles.urlInput}
+              placeholderTextColor="#888"
+              value={youtubeUrl}
+              onChangeText={handleUrlChange}
+              onSubmitEditing={handleLoadVideo}
+              autoCapitalize="none"
+              autoCorrect={false}
+              editable={true}
+              returnKeyType="go"
+            />
             <TouchableOpacity
               style={[
-                styles.playPauseButton,
-                (isLoading || isVideoLoading) && styles.playPauseButtonDisabled,
+                styles.loadButton,
+                !youtubeUrl.trim() && styles.loadButtonDisabled,
               ]}
-              onPress={handlePlayPause}
-              disabled={isLoading || isVideoLoading}>
-              <Text size={14} weight="semibold" style={styles.playPauseText}>
-                {playing ? 'Pause' : 'Play'}
+              onPress={handleLoadVideo}
+              disabled={!youtubeUrl.trim()}>
+              <Text size={14} weight="semibold" style={styles.loadButtonText}>
+                Load
               </Text>
             </TouchableOpacity>
-            <Text size={12} style={styles.currentTimeText}>
-              {formatTime(currentTime)}
-            </Text>
           </View>
-        )}
 
-        {/* Chat Section */}
-        <View style={styles.chatSection}>
-          <Text size={16} weight="semibold" style={styles.chatHeader}>
-            Chat
-          </Text>
-          <FlatList
-            ref={messagesEndRef}
-            data={messages}
-            keyExtractor={(item, index) => `${item.user_id}-${item.timestamp}-${index}`}
-            renderItem={renderMessage}
-            style={styles.messagesList}
-            contentContainerStyle={styles.messagesContent}
-            showsVerticalScrollIndicator={false}
-            onContentSizeChange={() => {
-              messagesEndRef.current?.scrollToEnd({animated: true});
-            }}
-            ListEmptyComponent={
-              <View style={styles.noMessages}>
-                <Text size={14} style={styles.noMessagesText}>
-                  No messages yet. Start the conversation!
+          {/* Video Player Container */}
+          <View style={styles.videoWrapper}>
+            <View style={styles.videoContainer}>
+              {displayVideoId ? (
+                <>
+                  {(isLoading || isVideoLoading) && (
+                    <View style={styles.loadingContainer}>
+                      <ActivityIndicator size="large" color="#ff6b00" />
+                      <Text size={14} weight="medium" style={styles.loadingText}>
+                        {isVideoLoading ? 'Loading video...' : 'Preparing...'}
+                      </Text>
+                    </View>
+                  )}
+                  <YoutubePlayer
+                    ref={playerRef}
+                    height={heightPixel(195)}
+                    width={widthPixel(340)}
+                    videoId={displayVideoId}
+                    play={playing}
+                    onChangeState={onStateChange}
+                    onProgress={onProgress}
+                    forceAndroidAutoplay={true}
+                    initialPlayerParams={{
+                      preventFullScreen: false,
+                      controls: true,
+                      modestbranding: true,
+                      rel: false,
+                    }}
+                    onReady={() => {
+                      console.log('[WatchTogether] Player ready');
+                      setIsLoading(false);
+                      setIsVideoLoading(false);
+                      // Only auto-play if not manually controlled
+                      if (!isManualControlRef.current) {
+                        setPlaying(true);
+                        playingRef.current = true;
+                      }
+                    }}
+                    onError={(error: string) => {
+                      console.warn('[WatchTogether] YouTube player error:', error);
+                      setIsLoading(false);
+                      setIsVideoLoading(false);
+                    }}
+                    webViewStyle={styles.youtubePlayer}
+                    webViewProps={{
+                      allowsInlineMediaPlayback: true,
+                      mediaPlaybackRequiresUserAction: false,
+                    }}
+                  />
+                </>
+              ) : (
+                <View style={styles.emptyContainer}>
+                  <Text
+                    size={14}
+                    weight="medium"
+                    family="PlusJakartaSans"
+                    style={styles.emptyText}>
+                    Paste a YouTube link above to watch
+                  </Text>
+                </View>
+              )}
+            </View>
+          </View>
+
+          {/* Video Controls */}
+          {displayVideoId && (
+            <View style={styles.videoControls}>
+              <TouchableOpacity
+                style={[
+                  styles.playPauseButton,
+                  (isLoading || isVideoLoading) && styles.playPauseButtonDisabled,
+                ]}
+                onPress={handlePlayPause}
+                disabled={isLoading || isVideoLoading}>
+                <Text size={14} weight="semibold" style={styles.playPauseText}>
+                  {playing ? 'Pause' : 'Play'}
                 </Text>
-              </View>
-            }
-          />
-        </View>
+              </TouchableOpacity>
+              <Text size={12} style={styles.currentTimeText}>
+                {formatTime(currentTime)}
+              </Text>
+            </View>
+          )}
+
+          {/* Chat Section */}
+          <View style={styles.chatSection}>
+            <Text size={16} weight="semibold" style={styles.chatHeader}>
+              Chat
+            </Text>
+            <FlatList
+              ref={messagesEndRef}
+              data={messages}
+              keyExtractor={(item, index) => `${item.user_id}-${item.timestamp}-${index}`}
+              renderItem={renderMessage}
+              style={styles.messagesList}
+              contentContainerStyle={styles.messagesContent}
+              showsVerticalScrollIndicator={false}
+              scrollEnabled={false}
+              nestedScrollEnabled={true}
+              removeClippedSubviews={false}
+              onContentSizeChange={() => {
+                messagesEndRef.current?.scrollToEnd({animated: true});
+              }}
+              ListEmptyComponent={
+                <View style={styles.noMessages}>
+                  <Text size={14} style={styles.noMessagesText}>
+                    No messages yet. Start the conversation!
+                  </Text>
+                </View>
+              }
+            />
+          </View>
+        </ScrollView>
 
         {/* Chat Footer */}
         <View style={styles.footer}>

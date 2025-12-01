@@ -12,6 +12,13 @@ export const styles = StyleSheet.create({
     alignItems: 'stretch',
     paddingBottom: heightPixel(10),
   },
+  scrollView: {
+    flex: 1,
+  },
+  scrollViewContent: {
+    flexGrow: 1,
+    paddingBottom: heightPixel(10),
+  },
   loaderContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -219,7 +226,7 @@ export const styles = StyleSheet.create({
 
   // Chat Section Styles
   chatSection: {
-    flex: 1,
+    minHeight: heightPixel(200),
     marginTop: heightPixel(16),
     backgroundColor: '#fff',
     borderRadius: widthPixel(16),
@@ -241,7 +248,7 @@ export const styles = StyleSheet.create({
     borderBottomColor: '#f0f0f0',
   },
   messagesList: {
-    flex: 1,
+    minHeight: heightPixel(225),
   },
   messagesContent: {
     paddingBottom: heightPixel(10),
