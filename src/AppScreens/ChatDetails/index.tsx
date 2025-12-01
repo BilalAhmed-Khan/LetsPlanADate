@@ -3,6 +3,7 @@ import { GiftedChat, Avatar, IMessage } from 'react-native-gifted-chat';
 import { Image, StatusBar, TouchableOpacity, View, ActivityIndicator } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import chatSocket from '../../Services/socket';
+import * as callService from '../../Services/callService';
 import {
   renderBubble,
   renderComposer,
@@ -19,6 +20,7 @@ import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import OptionsMenu from '../../Components/MenuPopup';
 import { DialogBox } from '../../Components/Popups/DialogBox';
 import { ReasonBox } from '../../Components/Popups/ReasonBox';
+import IncomingCallModal from '../../Components/IncomingCallModal';
 import { useGetChatQuery, useSendMessageMutation } from '../../Redux/Apis/Chat';
 import useAppSelector from '../../Hooks/useAppSelector';
 import { selectUser } from '../../Redux/Slice/AuthSlice';
@@ -44,6 +46,11 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
   const [reasonBoxVisible, setReasonBoxVisible] = useState(false);
   const [permissionDialogVisible, setPermissionDialogVisible] = useState(false);
   const dotsRef = React.useRef<View>(null);
+
+  // Call invitation state
+  const [incomingCall, setIncomingCall] = useState<any>(null);
+  const [isOutgoingCall, setIsOutgoingCall] = useState(false);
+  const [currentCallId, setCurrentCallId] = useState<string | null>(null);
 
   const { chatId, name, image } = route.params;
   const [sendMessage, { isLoading: isSending }] = useSendMessageMutation();
@@ -471,6 +478,71 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
     };
   }, [chatId, currentUserId, authToken]);
 
+  // Listen for incoming call invitations
+  useEffect(() => {
+    if (!currentUserId) return;
+
+    console.log('[ChatDetails] 📞 Setting up call invitation listeners for user:', currentUserId);
+
+    // Listen for incoming call invitations
+    const cleanupCallInvitation = callService.onCallInvitation(
+      String(currentUserId),
+      (data) => {
+        console.log('[ChatDetails] 📞 Incoming call invitation:', data);
+        setIncomingCall(data);
+      }
+    );
+
+    // Listen for call responses (when someone accepts/rejects your call)
+    const cleanupCallResponse = callService.onCallResponse(
+      String(currentUserId),
+      (data) => {
+        console.log('[ChatDetails] 📞 Call response received:', data);
+
+        if (data.response === 'accepted') {
+          // Other user accepted the call, navigate to CallScreen
+          console.log('[ChatDetails] ✅ Call accepted, navigating to CallScreen');
+          setIsOutgoingCall(false);
+          navigate('AppNavigation', {
+            screen: 'CallScreen',
+            params: {
+              chatId: chatId,
+              callType: data.callType || 'video',
+              name: name,
+              image: image,
+              otherUserId: data.userId,
+              callId: data.callId,
+            },
+          });
+        } else if (data.response === 'rejected') {
+          // Other user rejected the call
+          console.log('[ChatDetails] ❌ Call rejected');
+          setIsOutgoingCall(false);
+          setCurrentCallId(null);
+          // Optional: Show a toast or alert that the call was rejected
+        }
+      }
+    );
+
+    // Listen for call ended events
+    const cleanupCallEnded = callService.onCallEnded(
+      String(currentUserId),
+      (data) => {
+        console.log('[ChatDetails] 📞 Call ended:', data);
+        setIncomingCall(null);
+        setIsOutgoingCall(false);
+        setCurrentCallId(null);
+      }
+    );
+
+    return () => {
+      console.log('[ChatDetails] 🧹 Cleaning up call listeners');
+      cleanupCallInvitation();
+      cleanupCallResponse();
+      cleanupCallEnded();
+    };
+  }, [chatId, currentUserId, authToken]);
+
   const renderAvatar = (props: any) => (
     <Avatar
       {...props}
@@ -608,16 +680,41 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
                 const otherUser = apiMessages.find((m: any) => String(m.user_id) !== currentUserId);
                 const otherUserId = otherUser?.user_id || null;
 
-                navigate('AppNavigation', {
-                  screen: 'CallScreen',
-                  params: {
-                    chatId: chatId,
-                    callType: 'video',
-                    name: name,
-                    image: image,
-                    otherUserId: otherUserId,
-                  },
+                if (!otherUserId) {
+                  console.warn('[ChatDetails] Cannot initiate call: no other user found');
+                  return;
+                }
+
+                // Send call invitation via Socket.IO
+                const callId = callService.initiateCall({
+                  callType: 'audio',
+                  recipientUserId: String(otherUserId),
+                  callerUserId: currentUserId,
+                  callerName: currentUser?.name || currentUser?.user_name || 'User',
+                  callerImage: currentUser?.image || currentUser?.profile_image,
+                  chatId: String(chatId),
                 });
+
+                if (callId) {
+                  console.log('[ChatDetails] 📞 Audio call invitation sent:', callId);
+                  setCurrentCallId(callId);
+                  setIsOutgoingCall(true);
+
+                  // Navigate to CallScreen immediately (caller side)
+                  navigate('AppNavigation', {
+                    screen: 'CallScreen',
+                    params: {
+                      chatId: chatId,
+                      callType: 'audio',
+                      name: name,
+                      image: image,
+                      otherUserId: otherUserId,
+                      callId: callId,
+                    },
+                  });
+                } else {
+                  console.error('[ChatDetails] Failed to send call invitation');
+                }
               }}
             >
               <Image
@@ -636,16 +733,41 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
                 const otherUser = apiMessages.find((m: any) => String(m.user_id) !== currentUserId);
                 const otherUserId = otherUser?.user_id || null;
 
-                navigate('AppNavigation', {
-                  screen: 'CallScreen',
-                  params: {
-                    chatId: chatId,
-                    callType: 'video',
-                    name: name,
-                    image: image,
-                    otherUserId: otherUserId,
-                  },
+                if (!otherUserId) {
+                  console.warn('[ChatDetails] Cannot initiate call: no other user found');
+                  return;
+                }
+
+                // Send call invitation via Socket.IO
+                const callId = callService.initiateCall({
+                  callType: 'video',
+                  recipientUserId: String(otherUserId),
+                  callerUserId: currentUserId,
+                  callerName: currentUser?.name || currentUser?.user_name || 'User',
+                  callerImage: currentUser?.image || currentUser?.profile_image,
+                  chatId: String(chatId),
                 });
+
+                if (callId) {
+                  console.log('[ChatDetails] 📞 Video call invitation sent:', callId);
+                  setCurrentCallId(callId);
+                  setIsOutgoingCall(true);
+
+                  // Navigate to CallScreen immediately (caller side)
+                  navigate('AppNavigation', {
+                    screen: 'CallScreen',
+                    params: {
+                      chatId: chatId,
+                      callType: 'video',
+                      name: name,
+                      image: image,
+                      otherUserId: otherUserId,
+                      callId: callId,
+                    },
+                  });
+                } else {
+                  console.error('[ChatDetails] Failed to send call invitation');
+                }
               }}
             >
               <Image
@@ -993,6 +1115,48 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
             }
           },
         ]}
+      />
+      <IncomingCallModal
+        visible={!!incomingCall}
+        callerName={incomingCall?.callerName || 'Unknown'}
+        callerImage={incomingCall?.callerImage}
+        callType={incomingCall?.callType || 'video'}
+        onAccept={() => {
+          if (incomingCall) {
+            console.log('[ChatDetails] 📞 Accepting call:', incomingCall.callId);
+            callService.acceptCall({
+              callId: incomingCall.callId,
+              userId: currentUserId,
+              callerUserId: incomingCall.callerUserId,
+            });
+
+            // Navigate to CallScreen
+            navigate('AppNavigation', {
+              screen: 'CallScreen',
+              params: {
+                chatId: incomingCall.chatId,
+                callType: incomingCall.callType,
+                name: incomingCall.callerName,
+                image: incomingCall.callerImage,
+                otherUserId: incomingCall.callerUserId,
+                callId: incomingCall.callId,
+              },
+            });
+
+            setIncomingCall(null);
+          }
+        }}
+        onDecline={() => {
+          if (incomingCall) {
+            console.log('[ChatDetails] 📞 Declining call:', incomingCall.callId);
+            callService.rejectCall({
+              callId: incomingCall.callId,
+              userId: currentUserId,
+              callerUserId: incomingCall.callerUserId,
+            });
+            setIncomingCall(null);
+          }
+        }}
       />
     </>
   );

@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   SafeAreaView,
   StatusBar,
@@ -14,8 +14,11 @@ import AgoraUIKit, {
   ChannelProfileType,
   ClientRoleType,
 } from 'agora-rn-uikit';
-import {RouteProp, useNavigation, useRoute} from '@react-navigation/native';
-import {AGORA_APP_ID, AGORA_TOKEN_CHANNEL, AGORA_TEMP_TOKEN} from '../../config/agora';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { AGORA_APP_ID, AGORA_TOKEN_CHANNEL, AGORA_TEMP_TOKEN } from '../../config/agora';
+import * as callService from '../../Services/callService';
+import useAppSelector from '../../Hooks/useAppSelector';
+import { selectUser } from '../../Redux/Slice/AuthSlice';
 
 type CallScreenRouteParams = {
   CallScreen: {
@@ -24,6 +27,7 @@ type CallScreenRouteParams = {
     name?: string;
     image?: string;
     otherUserId?: string | number | null;
+    callId?: string;
   };
 };
 
@@ -39,7 +43,10 @@ const CallScreen = () => {
   const [callActive, setCallActive] = useState(true);
   const [isConnecting, setIsConnecting] = useState(true);
 
-  const {chatId, callType = 'video'} = route.params || ({} as any);
+  const currentUser = useAppSelector(selectUser) as any;
+  const currentUserId = String(currentUser?.id ?? currentUser?.user_id ?? 0);
+
+  const { chatId, callType = 'video', otherUserId, callId } = route.params || ({} as any);
 
   // For production with dynamic channels per chat:
   // - Set up a token server OR disable token auth in Agora Console
@@ -47,7 +54,7 @@ const CallScreen = () => {
   // 
   // For testing with a temp token:
   // - Use AGORA_TOKEN_CHANNEL (must match what token was generated for)
-  const channelName = AGORA_TEMP_TOKEN 
+  const channelName = AGORA_TEMP_TOKEN
     ? AGORA_TOKEN_CHANNEL  // Testing: use fixed channel that matches token
     : `chat_${chatId}`;    // Production: unique channel per conversation
 
@@ -103,10 +110,21 @@ const CallScreen = () => {
 
   const handleEndCall = useCallback(() => {
     setCallActive(false);
+
+    // Send call ended event if we have the necessary info
+    if (callId && otherUserId && currentUserId) {
+      console.log('[CallScreen] 📞 Sending call ended event');
+      callService.endCall({
+        callId: callId,
+        userId: currentUserId,
+        otherUserId: String(otherUserId),
+      });
+    }
+
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
-  }, [navigation]);
+  }, [navigation, callId, otherUserId, currentUserId]);
 
   const rtcCallbacks = useMemo(
     () => ({

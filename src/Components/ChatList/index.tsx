@@ -71,6 +71,7 @@ const ChatListComponent: React.FC<ChatListProps> = ({
       data={data}
       renderItem={renderItem}
       keyExtractor={item => item.id}
+      extraData={data}
     />
   );
 };

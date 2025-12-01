@@ -45,7 +45,7 @@ class ChatSocket {
         reconnectionDelayMax: 5000,
         timeout: 20000,
         forceNew: false,
-        query: { 
+        query: {
           userId: String(userId),
           ...(authToken && { token: authToken })
         },
@@ -83,7 +83,7 @@ class ChatSocket {
     this.socket.on('disconnect', (reason: string) => {
       this.isConnected = false;
       console.log('[Socket] ❌ Disconnected:', reason);
-      
+
       if (reason === 'io server disconnect') {
         console.log('[Socket] 🔄 Server disconnected, reconnecting...');
         this.socket.connect();
@@ -190,7 +190,7 @@ class ChatSocket {
   onMessageReceived(chatId: string, callback: (data: any) => void) {
     if (!this.socket) {
       console.error('[Socket] ❌ Socket not initialized');
-      return () => {};
+      return () => { };
     }
 
     const wrappedCallback = (data: any) => {
@@ -222,7 +222,7 @@ class ChatSocket {
   onAnyMessageReceived(callback: (data: any) => void) {
     if (!this.socket) {
       console.error('[Socket] ❌ Socket not initialized');
-      return () => {};
+      return () => { };
     }
 
     const wrappedCallback = (data: any) => {
@@ -299,7 +299,7 @@ class ChatSocket {
   onWatchTogetherEvent(chatId: string, callback: (data: { chat_id: number; tm: string }) => void) {
     if (!this.socket) {
       console.error('[Socket] ❌ Socket not initialized');
-      return () => {};
+      return () => { };
     }
 
     const eventName = `wt-${chatId}`;
@@ -309,6 +309,189 @@ class ChatSocket {
     };
 
     // Backend emits to: wt-{chat_id} event
+    this.socket.on(eventName, wrappedCallback);
+
+    // Return cleanup function
+    return () => {
+      if (this.socket) {
+        this.socket.off(eventName, wrappedCallback);
+      }
+    };
+  }
+
+  /**
+   * Send a call invitation to another user
+   * @param {object} payload - Call invitation data
+   * @param {string} payload.callId - Unique call identifier
+   * @param {string} payload.callType - 'video' or 'audio'
+   * @param {string} payload.recipientUserId - User ID of the recipient
+   * @param {string} payload.callerUserId - User ID of the caller
+   * @param {string} payload.callerName - Name of the caller
+   * @param {string} payload.callerImage - Profile image URL of the caller
+   * @param {string} payload.chatId - Chat ID
+   * @param {string} payload.channelName - Agora channel name
+   * @returns {boolean} Success status
+   */
+  sendCallInvitation(payload: {
+    callId: string;
+    callType: 'video' | 'audio';
+    recipientUserId: string;
+    callerUserId: string;
+    callerName: string;
+    callerImage?: string;
+    chatId: string;
+    channelName: string;
+  }) {
+    if (!this.socket || !this.isConnected) {
+      console.error('[Socket] ❌ Cannot send call invitation: not connected');
+      return false;
+    }
+
+    console.log('[Socket] 📞 Sending call invitation:', payload);
+    try {
+      this.socket.emit('callInvitation', payload);
+      console.log('[Socket] ✅ Call invitation sent');
+      return true;
+    } catch (error) {
+      console.error('[Socket] ❌ Error sending call invitation:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Listen for incoming call invitations
+   * @param {string} userId - Current user ID to listen for calls
+   * @param {Function} callback - Callback function with call invitation data
+   * @returns {Function} cleanup function
+   */
+  onCallInvitation(userId: string, callback: (data: any) => void) {
+    if (!this.socket) {
+      console.error('[Socket] ❌ Socket not initialized');
+      return () => { };
+    }
+
+    const eventName = `callInvitation-${userId}`;
+    const wrappedCallback = (data: any) => {
+      console.log('[Socket] 📞 Call invitation received for user:', userId, data);
+      callback(data);
+    };
+
+    this.socket.on(eventName, wrappedCallback);
+
+    // Return cleanup function
+    return () => {
+      if (this.socket) {
+        this.socket.off(eventName, wrappedCallback);
+      }
+    };
+  }
+
+  /**
+   * Send call response (accept or reject)
+   * @param {object} payload - Call response data
+   * @param {string} payload.callId - Call identifier
+   * @param {string} payload.response - 'accepted' or 'rejected'
+   * @param {string} payload.userId - User ID responding to the call
+   * @param {string} payload.callerUserId - Original caller's user ID
+   * @returns {boolean} Success status
+   */
+  sendCallResponse(payload: {
+    callId: string;
+    response: 'accepted' | 'rejected';
+    userId: string;
+    callerUserId: string;
+  }) {
+    if (!this.socket || !this.isConnected) {
+      console.error('[Socket] ❌ Cannot send call response: not connected');
+      return false;
+    }
+
+    console.log('[Socket] 📞 Sending call response:', payload);
+    try {
+      this.socket.emit('callResponse', payload);
+      console.log('[Socket] ✅ Call response sent');
+      return true;
+    } catch (error) {
+      console.error('[Socket] ❌ Error sending call response:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Listen for call responses (when someone accepts/rejects your call)
+   * @param {string} userId - Current user ID (caller)
+   * @param {Function} callback - Callback function with response data
+   * @returns {Function} cleanup function
+   */
+  onCallResponse(userId: string, callback: (data: any) => void) {
+    if (!this.socket) {
+      console.error('[Socket] ❌ Socket not initialized');
+      return () => { };
+    }
+
+    const eventName = `callResponse-${userId}`;
+    const wrappedCallback = (data: any) => {
+      console.log('[Socket] 📞 Call response received for user:', userId, data);
+      callback(data);
+    };
+
+    this.socket.on(eventName, wrappedCallback);
+
+    // Return cleanup function
+    return () => {
+      if (this.socket) {
+        this.socket.off(eventName, wrappedCallback);
+      }
+    };
+  }
+
+  /**
+   * Send call ended event
+   * @param {object} payload - Call end data
+   * @param {string} payload.callId - Call identifier
+   * @param {string} payload.userId - User ID who ended the call
+   * @param {string} payload.otherUserId - Other participant's user ID
+   * @returns {boolean} Success status
+   */
+  sendCallEnded(payload: {
+    callId: string;
+    userId: string;
+    otherUserId: string;
+  }) {
+    if (!this.socket || !this.isConnected) {
+      console.error('[Socket] ❌ Cannot send call ended: not connected');
+      return false;
+    }
+
+    console.log('[Socket] 📞 Sending call ended:', payload);
+    try {
+      this.socket.emit('callEnded', payload);
+      console.log('[Socket] ✅ Call ended event sent');
+      return true;
+    } catch (error) {
+      console.error('[Socket] ❌ Error sending call ended:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Listen for call ended events
+   * @param {string} userId - Current user ID
+   * @param {Function} callback - Callback function with call end data
+   * @returns {Function} cleanup function
+   */
+  onCallEnded(userId: string, callback: (data: any) => void) {
+    if (!this.socket) {
+      console.error('[Socket] ❌ Socket not initialized');
+      return () => { };
+    }
+
+    const eventName = `callEnded-${userId}`;
+    const wrappedCallback = (data: any) => {
+      console.log('[Socket] 📞 Call ended received for user:', userId, data);
+      callback(data);
+    };
+
     this.socket.on(eventName, wrappedCallback);
 
     // Return cleanup function

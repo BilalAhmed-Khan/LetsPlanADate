@@ -66,12 +66,12 @@ const ChatScreen = () => {
       const handleAnyMessage = (payload: any) => {
         try {
           console.log('[ChatScreen] 📩 Received message event:', payload);
-          
+
           // Only refresh if this message is not from the current user
           // (to avoid unnecessary refreshes when we send our own messages)
           const senderId = String(payload?.user_id || payload?.sender || payload?.senderId || '');
           const currentUserIdStr = String(currentUserId);
-          
+
           // If message is from another user, refresh the list
           if (senderId && senderId !== currentUserIdStr) {
             console.log('[ChatScreen] 📩 Message from another user, refreshing list');
@@ -109,24 +109,41 @@ const ChatScreen = () => {
     };
   }, [refetch, currentUserId]);
 
+  // Polling: refresh chat list every 5 seconds as a fallback
+  // This ensures chat list updates even if socket events don't trigger
+  React.useEffect(() => {
+    console.log('[ChatScreen] ⏰ Setting up 5-second polling for chat list updates');
+
+    const pollingInterval = setInterval(() => {
+      console.log('[ChatScreen] 🔄 Polling: refreshing chat list');
+      refetch();
+    }, 5000); // Poll every 5 seconds
+
+    return () => {
+      console.log('[ChatScreen] 🧹 Cleaning up polling interval');
+      clearInterval(pollingInterval);
+    };
+  }, [refetch]);
+
+
   // Helper function to construct image URL from filename
   // React Native Image component requires a full URL - cannot use just filenames
   const getImageSource = (image: string | null | undefined) => {
     if (!image || typeof image !== 'string' || image.trim() === '') {
       return images.icons.woman; // Fallback to default
     }
-    
+
     const trimmedImage = image.trim();
-    
+
     // If already a full URL (starts with http:// or https://), use it directly
     if (/^https?:\/\//.test(trimmedImage)) {
       return { uri: trimmedImage };
     }
-    
+
     // Otherwise, construct the full URL from the base API URL
     // Try common Laravel storage paths
     const baseUrl = 'https://custom-dev.onlinetestingserver.com/danty-backend';
-    
+
     // Common patterns (try the most common one first):
     // 1. /storage/ (Laravel's public storage symlink)
     // 2. /public/storage/
@@ -180,28 +197,28 @@ const ChatScreen = () => {
           <>
             <View />
             <AppWrapper>
-            <Image source={images.icons.doublechat} style={styles.dummy} />
-            <Text
-              family="JosefinSans"
-              size={20}
-              weight="bold"
-              style={{ marginTop: heightPixel(30) }}>
-              Find your conversations here
-            </Text>
-            <Text
-              style={styles.chattext}
-              size={15}
-              family="PlusJakartaSans"
-              weight="medium">
-              When someone likes your profile as well, you will be able to chat
-              with them here.
-            </Text>
-            <Button
-              text="Back To Swiping"
-              onPress={() => {
-                navigate('HomeStack');
-              }}
-            />
+              <Image source={images.icons.doublechat} style={styles.dummy} />
+              <Text
+                family="JosefinSans"
+                size={20}
+                weight="bold"
+                style={{ marginTop: heightPixel(30) }}>
+                Find your conversations here
+              </Text>
+              <Text
+                style={styles.chattext}
+                size={15}
+                family="PlusJakartaSans"
+                weight="medium">
+                When someone likes your profile as well, you will be able to chat
+                with them here.
+              </Text>
+              <Button
+                text="Back To Swiping"
+                onPress={() => {
+                  navigate('HomeStack');
+                }}
+              />
             </AppWrapper>
           </>
         ) : (

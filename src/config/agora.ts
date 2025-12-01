@@ -18,3 +18,6 @@ export const AGORA_TOKEN_CHANNEL = 'dante';
 
 // Temp token from Agora Console (regenerate if expired)
 export const AGORA_TEMP_TOKEN = '007eJxTYFi4TSliybML/nrOb0Tnz9ezd2M95XlgVcFpo2WsZkzmE+0VGIwtLBONTUzNjdISU02SzBItEg0sLJMMjIwszBMtDZLMYpfrZjYEMjI01nmyMDJAIIjPypCSmFeSysAAAMHfHPo=';
+
+// Call invitation timeout (in seconds)
+export const CALL_TIMEOUT_SECONDS = 30;
