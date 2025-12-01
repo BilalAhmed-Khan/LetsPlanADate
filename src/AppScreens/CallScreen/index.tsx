@@ -39,11 +39,17 @@ const CallScreen = () => {
   const [callActive, setCallActive] = useState(true);
   const [isConnecting, setIsConnecting] = useState(true);
 
-  const {callType = 'video'} = route.params || ({} as any);
+  const {chatId, callType = 'video'} = route.params || ({} as any);
 
-  // IMPORTANT: When using a temp token, use the same channel name the token was generated for.
-  // If you have a token server, you can use dynamic channel names.
-  const channelName = AGORA_TOKEN_CHANNEL || 'test';
+  // For production with dynamic channels per chat:
+  // - Set up a token server OR disable token auth in Agora Console
+  // - Use: `chat_${chatId}` as the channel name
+  // 
+  // For testing with a temp token:
+  // - Use AGORA_TOKEN_CHANNEL (must match what token was generated for)
+  const channelName = AGORA_TEMP_TOKEN 
+    ? AGORA_TOKEN_CHANNEL  // Testing: use fixed channel that matches token
+    : `chat_${chatId}`;    // Production: unique channel per conversation
 
   const connectionData = useMemo(
     () => ({
