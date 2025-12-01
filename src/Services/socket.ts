@@ -263,7 +263,181 @@ class ChatSocket {
   }
 
   /**
-   * Send watch together event (time sync)
+   * Join a watch together room
+   * @param {string} chatId - Chat ID
+   * @param {string} userId - User ID
+   * @param {string} userName - User name
+   * @param {string} userImage - User image URL
+   */
+  joinWatchRoom(chatId: string, userId?: string, userName?: string, userImage?: string) {
+    if (!this.socket || !this.isConnected) {
+      console.error('[Socket] ❌ Cannot join watch room: not connected');
+      return false;
+    }
+
+    const payload: any = {
+      chat_id: String(chatId),
+      action: 'user_joined',
+    };
+
+    if (userId) payload.user_id = String(userId);
+    if (userName) payload.user_name = userName;
+    if (userImage) payload.user_image = userImage;
+
+    console.log('[Socket] 📺 Joining watch room:', payload);
+    try {
+      this.socket.emit('joinWatchRoom', payload);
+      // Also join the regular room for the chat
+      this.joinRoom(chatId);
+      return true;
+    } catch (error) {
+      console.error('[Socket] ❌ Error joining watch room:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Leave a watch together room
+   * @param {string} chatId - Chat ID
+   * @param {string} userId - User ID
+   * @param {string} userName - User name
+   */
+  leaveWatchRoom(chatId: string, userId?: string, userName?: string) {
+    if (!this.socket || !this.isConnected) {
+      console.error('[Socket] ❌ Cannot leave watch room: not connected');
+      return false;
+    }
+
+    const payload: any = {
+      chat_id: String(chatId),
+      action: 'user_left',
+    };
+
+    if (userId) payload.user_id = String(userId);
+    if (userName) payload.user_name = userName;
+
+    console.log('[Socket] 📺 Leaving watch room:', payload);
+    try {
+      this.socket.emit('leaveWatchRoom', payload);
+      return true;
+    } catch (error) {
+      console.error('[Socket] ❌ Error leaving watch room:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Sync video state with other users
+   * @param {string} chatId - Chat ID
+   * @param {object} state - Video state
+   */
+  syncVideoState(chatId: string, state: {
+    is_playing: boolean;
+    current_time: number;
+    video_id: string;
+    user_id?: string;
+  }) {
+    if (!this.socket || !this.isConnected) {
+      console.error('[Socket] ❌ Cannot sync video state: not connected');
+      return false;
+    }
+
+    const payload = {
+      chat_id: String(chatId),
+      action: 'sync',
+      is_playing: state.is_playing,
+      current_time: state.current_time,
+      video_id: state.video_id,
+      user_id: state.user_id,
+      // Also include tm for backwards compatibility
+      tm: this.formatTimeForSync(state.current_time),
+    };
+
+    console.log('[Socket] 📺 Syncing video state:', payload);
+    try {
+      this.socket.emit('watchTogetherEvent', payload);
+      return true;
+    } catch (error) {
+      console.error('[Socket] ❌ Error syncing video state:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Format time in seconds to "M:SS" format
+   */
+  private formatTimeForSync(seconds: number): string {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  }
+
+  /**
+   * Change video for all users in the room
+   * @param {string} chatId - Chat ID
+   * @param {string} videoId - YouTube video ID
+   * @param {string} userId - User ID who changed the video
+   */
+  changeVideo(chatId: string, videoId: string, userId?: string) {
+    if (!this.socket || !this.isConnected) {
+      console.error('[Socket] ❌ Cannot change video: not connected');
+      return false;
+    }
+
+    const payload = {
+      chat_id: String(chatId),
+      action: 'change_video',
+      video_id: videoId,
+      user_id: userId,
+    };
+
+    console.log('[Socket] 📺 Changing video:', payload);
+    try {
+      this.socket.emit('watchTogetherEvent', payload);
+      return true;
+    } catch (error) {
+      console.error('[Socket] ❌ Error changing video:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Send a chat message in watch together room
+   * @param {string} chatId - Chat ID
+   * @param {string} message - Message text
+   * @param {string} userId - User ID
+   * @param {string} userName - User name
+   * @param {string} userImage - User image URL
+   */
+  sendWatchMessage(chatId: string, message: string, userId?: string, userName?: string, userImage?: string) {
+    if (!this.socket || !this.isConnected) {
+      console.error('[Socket] ❌ Cannot send watch message: not connected');
+      return false;
+    }
+
+    const payload: any = {
+      chat_id: String(chatId),
+      action: 'message',
+      message: message,
+      timestamp: new Date().toISOString(),
+    };
+
+    if (userId) payload.user_id = String(userId);
+    if (userName) payload.user_name = userName;
+    if (userImage) payload.user_image = userImage;
+
+    console.log('[Socket] 📺 Sending watch message:', payload);
+    try {
+      this.socket.emit('watchTogetherEvent', payload);
+      return true;
+    } catch (error) {
+      console.error('[Socket] ❌ Error sending watch message:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Send watch together event (time sync) - Legacy method for backwards compatibility
    * Backend expects: { chat_id, tm } where tm is time in format "M:SS" or "MM:SS"
    * @param {string} chatId - Chat ID
    * @param {string} time - Time in format "M:SS" or "MM:SS" (e.g., "1:28", "2:45")
@@ -292,11 +466,12 @@ class ChatSocket {
   /**
    * Listen for watch together events from a specific chat
    * Backend emits to: wt-{chat_id} event
+   * Handles: sync, change_video, message, user_joined, user_left actions
    * @param {string} chatId - Chat ID to listen for
-   * @param {Function} callback - Callback function with payload { chat_id, tm }
+   * @param {Function} callback - Callback function with event data
    * @returns {Function} cleanup function
    */
-  onWatchTogetherEvent(chatId: string, callback: (data: { chat_id: number; tm: string }) => void) {
+  onWatchTogetherEvent(chatId: string, callback: (data: any) => void) {
     if (!this.socket) {
       console.error('[Socket] ❌ Socket not initialized');
       return () => { };
@@ -315,6 +490,31 @@ class ChatSocket {
     return () => {
       if (this.socket) {
         this.socket.off(eventName, wrappedCallback);
+      }
+    };
+  }
+
+  /**
+   * Listen for global watchTogetherEvent events
+   * @param {Function} callback - Callback function with event data
+   * @returns {Function} cleanup function
+   */
+  onGlobalWatchTogetherEvent(callback: (data: any) => void) {
+    if (!this.socket) {
+      console.error('[Socket] ❌ Socket not initialized');
+      return () => { };
+    }
+
+    const wrappedCallback = (data: any) => {
+      console.log('[Socket] 📺 Global watch together event received:', data);
+      callback(data);
+    };
+
+    this.socket.on('watchTogetherEvent', wrappedCallback);
+
+    return () => {
+      if (this.socket) {
+        this.socket.off('watchTogetherEvent', wrappedCallback);
       }
     };
   }

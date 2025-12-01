@@ -10,13 +10,372 @@ export const styles = StyleSheet.create({
   appWrapperContent: {
     flex: 1,
     alignItems: 'stretch',
-    paddingBottom: heightPixel(30),
+    paddingBottom: heightPixel(10),
   },
   loaderContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
+  headerWrapper: {
+    width: '100%',
+    marginBottom: heightPixel(8),
+    paddingTop: 20,
+  },
+
+  // Room Info Styles
+  roomInfoContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: widthPixel(10),
+    marginBottom: heightPixel(12),
+    paddingHorizontal: widthPixel(4),
+  },
+  roomBadge: {
+    backgroundColor: '#ff6b00',
+    paddingHorizontal: widthPixel(12),
+    paddingVertical: heightPixel(4),
+    borderRadius: widthPixel(15),
+  },
+  roomBadgeText: {
+    color: '#fff',
+  },
+  connectionStatus: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: widthPixel(10),
+    paddingVertical: heightPixel(4),
+    borderRadius: widthPixel(15),
+  },
+  connectionConnected: {
+    backgroundColor: 'rgba(76, 175, 80, 0.1)',
+  },
+  connectionDisconnected: {
+    backgroundColor: 'rgba(244, 67, 54, 0.1)',
+  },
+  connectionDot: {
+    width: widthPixel(8),
+    height: widthPixel(8),
+    borderRadius: widthPixel(4),
+    marginRight: widthPixel(6),
+  },
+  dotConnected: {
+    backgroundColor: '#4CAF50',
+  },
+  dotDisconnected: {
+    backgroundColor: '#f44336',
+  },
+  connectionText: {
+    color: '#666',
+  },
+  usersCount: {
+    color: '#666',
+  },
+
+  // URL Input Styles
+  urlInputContainer: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: widthPixel(10),
+    marginTop: heightPixel(8),
+  },
+  urlInput: {
+    flex: 1,
+    height: heightPixel(46),
+    backgroundColor: '#fff',
+    borderRadius: widthPixel(12),
+    paddingHorizontal: widthPixel(16),
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+    fontSize: 14,
+    fontFamily: 'PlusJakartaSans-Regular',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 1,
+    },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  loadButton: {
+    backgroundColor: '#ff6b00',
+    paddingHorizontal: widthPixel(20),
+    paddingVertical: heightPixel(12),
+    borderRadius: widthPixel(12),
+    shadowColor: '#ff6b00',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 4,
+  },
+  loadButtonDisabled: {
+    backgroundColor: '#ccc',
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+  loadButtonText: {
+    color: '#fff',
+  },
+
+  // Video Wrapper Styles
+  videoWrapper: {
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    marginTop: heightPixel(10),
+  },
+  videoContainer: {
+    width: widthPixel(340),
+    height: heightPixel(195),
+    borderRadius: widthPixel(12),
+    overflow: 'hidden',
+    backgroundColor: '#000',
+    position: 'relative',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  youtubePlayer: {
+    backgroundColor: 'transparent',
+    borderRadius: widthPixel(12),
+    width: '100%',
+    height: '100%',
+  },
+  loadingContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    zIndex: 10,
+  },
+  loadingText: {
+    color: '#fff',
+    marginTop: heightPixel(12),
+    textAlign: 'center',
+  },
+  emptyContainer: {
+    width: '100%',
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#1a1a1a',
+    borderRadius: widthPixel(12),
+  },
+  emptyText: {
+    color: '#888',
+    textAlign: 'center',
+    paddingHorizontal: widthPixel(20),
+  },
+
+  // Video Controls
+  videoControls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: heightPixel(12),
+    gap: widthPixel(16),
+  },
+  playPauseButton: {
+    backgroundColor: '#5494DA',
+    paddingHorizontal: widthPixel(24),
+    paddingVertical: heightPixel(10),
+    borderRadius: widthPixel(20),
+    shadowColor: '#5494DA',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 4,
+  },
+  playPauseButtonDisabled: {
+    backgroundColor: '#ccc',
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+  playPauseText: {
+    color: '#fff',
+  },
+  currentTimeText: {
+    color: '#666',
+    fontFamily: 'PlusJakartaSans-Medium',
+  },
+
+  // Chat Section Styles
+  chatSection: {
+    flex: 1,
+    marginTop: heightPixel(16),
+    backgroundColor: '#fff',
+    borderRadius: widthPixel(16),
+    padding: widthPixel(12),
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  chatHeader: {
+    color: '#333',
+    marginBottom: heightPixel(10),
+    paddingBottom: heightPixel(10),
+    borderBottomWidth: 1,
+    borderBottomColor: '#f0f0f0',
+  },
+  messagesList: {
+    flex: 1,
+  },
+  messagesContent: {
+    paddingBottom: heightPixel(10),
+  },
+  noMessages: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: heightPixel(40),
+  },
+  noMessagesText: {
+    color: '#999',
+    textAlign: 'center',
+  },
+
+  // Message Item Styles
+  messageItem: {
+    flexDirection: 'row',
+    marginBottom: heightPixel(12),
+    alignItems: 'flex-start',
+  },
+  ownMessageItem: {
+    flexDirection: 'row-reverse',
+  },
+  messageAvatar: {
+    width: widthPixel(36),
+    height: widthPixel(36),
+    borderRadius: widthPixel(18),
+    overflow: 'hidden',
+    backgroundColor: '#f0f0f0',
+    marginRight: widthPixel(10),
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
+  },
+  avatarPlaceholder: {
+    width: '100%',
+    height: '100%',
+    backgroundColor: '#5494DA',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  avatarText: {
+    color: '#fff',
+  },
+  messageContent: {
+    flex: 1,
+    backgroundColor: '#f5f5f5',
+    borderRadius: widthPixel(12),
+    padding: widthPixel(10),
+    maxWidth: '80%',
+  },
+  ownMessageContent: {
+    backgroundColor: '#ff6b00',
+    marginRight: 0,
+    marginLeft: widthPixel(10),
+  },
+  messageHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: heightPixel(4),
+  },
+  messageName: {
+    color: '#333',
+  },
+  ownMessageName: {
+    color: '#fff',
+  },
+  messageTime: {
+    color: '#999',
+    marginLeft: widthPixel(8),
+  },
+  messageText: {
+    color: '#333',
+    lineHeight: 20,
+  },
+
+  // Footer / Chat Input Styles
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: heightPixel(10),
+    marginTop: heightPixel(8),
+  },
+  input: {
+    flex: 1,
+    height: heightPixel(46),
+    backgroundColor: '#fff',
+    borderRadius: widthPixel(12),
+    paddingHorizontal: widthPixel(12),
+    marginRight: widthPixel(8),
+    fontSize: 14,
+    fontFamily: 'PlusJakartaSans-Regular',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 1,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  sendButton: {
+    width: widthPixel(46),
+    height: heightPixel(46),
+    backgroundColor: '#ff6b00',
+    borderRadius: widthPixel(23),
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#ff6b00',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 4,
+  },
+  sendButtonDisabled: {
+    backgroundColor: '#ccc',
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+  icons: {
+    width: widthPixel(14),
+    height: heightPixel(14),
+    resizeMode: 'contain',
+  },
+
+  // Legacy styles kept for compatibility
   title: {
     textAlign: 'left',
     alignSelf: 'flex-start',
@@ -33,7 +392,6 @@ export const styles = StyleSheet.create({
     marginLeft: vw * 2,
     color: '#242E49',
     textDecorationLine: 'underline',
-    // fontSize: 16,
   },
   assetStyle: {
     flexDirection: 'row',
@@ -54,13 +412,11 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-
   camera: {
     width: widthPixel(30),
     height: heightPixel(29),
     resizeMode: 'contain',
   },
-
   image: {
     width: widthPixel(120),
     height: heightPixel(120),
@@ -69,7 +425,6 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: vh * 2,
   },
-
   divder: {
     height: 1,
     backgroundColor: 'rgba(51, 51, 51, 0.3)',
@@ -82,9 +437,7 @@ export const styles = StyleSheet.create({
     marginBottom: vh,
     alignSelf: 'flex-start',
     textAlign: 'left',
-    // backgroundColor: 'red',
   },
-
   question: {
     fontSize: 12,
     marginBottom: vh * 2,
@@ -98,9 +451,6 @@ export const styles = StyleSheet.create({
     alignSelf: 'center',
     marginTop: vh * 5,
   },
-  //   text: {
-  //     color: colors.borderCircle,
-  //   },
   buttoncontainer2: {
     width: widthPixel(341.94),
     height: heightPixel(81.68),
@@ -147,11 +497,9 @@ export const styles = StyleSheet.create({
   dummy: {
     width: widthPixel(175),
     height: heightPixel(156),
-    // borderRadius: widthPixel(30),
     resizeMode: 'contain',
     alignItems: 'center',
     marginTop: heightPixel(30),
-    // backgroundColor: 'red',
   },
   name: {
     textAlign: 'left',
@@ -186,11 +534,6 @@ export const styles = StyleSheet.create({
     marginLeft: heightPixel(10),
     marginBottom: heightPixel(10),
   },
-  headerWrapper: {
-    width: '100%',
-    marginBottom: heightPixel(16),
-    paddingTop: 20,
-  },
   headerContainer: {
     width: '100%',
     flexDirection: 'row',
@@ -215,29 +558,6 @@ export const styles = StyleSheet.create({
     textAlign: 'center',
     color: '#333333',
   },
-  urlInputContainer: {
-    width: '100%',
-    marginTop: heightPixel(16),
-  },
-  urlInput: {
-    width: '100%',
-    height: heightPixel(50),
-    backgroundColor: '#fff',
-    borderRadius: widthPixel(12),
-    paddingHorizontal: widthPixel(16),
-    borderWidth: 1,
-    borderColor: '#e0e0e0',
-    fontSize: 14,
-    fontFamily: 'PlusJakartaSans-Regular',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 1,
-    },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 2,
-  },
   urlInputDisabled: {
     backgroundColor: '#f5f5f5',
     opacity: 0.7,
@@ -247,64 +567,11 @@ export const styles = StyleSheet.create({
     color: '#666',
     textAlign: 'center',
   },
-  videoWrapper: {
-    width: '100%',
-    alignItems: 'center',
-    justifyContent: 'flex-start',
-    marginTop: heightPixel(10),
-  },
-  videoContainer: {
-    width: widthPixel(340),
-    height: heightPixel(195),
-    borderRadius: widthPixel(12),
-    marginTop: heightPixel(26),
-    overflow: 'hidden',
-    backgroundColor: '#000',
-    position: 'relative',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
-  },
   webView: {
     width: '100%',
     height: '100%',
     backgroundColor: '#000',
     borderRadius: widthPixel(12),
-  },
-  youtubePlayer: {
-    backgroundColor: 'transparent',
-    borderRadius: widthPixel(12),
-    width: '100%',
-    height: '100%',
-  },
-  loadingContainer: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    zIndex: 1,
-  },
-  emptyContainer: {
-    width: widthPixel(340),
-    height: heightPixel(222),
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#f5f5f5',
-    borderRadius: widthPixel(12),
-  },
-  emptyText: {
-    color: '#888',
-    textAlign: 'center',
-    paddingHorizontal: widthPixel(20),
   },
   leaveButton: {
     position: 'absolute',
@@ -346,18 +613,6 @@ export const styles = StyleSheet.create({
     marginTop: vh * 28,
     alignSelf: 'center',
   },
-  footer: {
-    position: 'absolute',
-    bottom: heightPixel(40),
-    left: 7,
-    right: -6,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: widthPixel(16),
-    paddingBottom: heightPixel(10),
-  },
-
   plusButton: {
     width: widthPixel(46),
     height: heightPixel(46),
@@ -374,46 +629,5 @@ export const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 2,
     elevation: 2,
-  },
-
-  input: {
-    flex: 1,
-    height: heightPixel(46),
-    backgroundColor: '#fff',
-    borderRadius: widthPixel(12),
-    paddingHorizontal: widthPixel(12),
-    marginRight: widthPixel(8),
-    fontSize: 14,
-    fontFamily: 'PlusJakartaSans-Regular',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 1,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-
-  sendButton: {
-    width: widthPixel(46),
-    height: heightPixel(46),
-    backgroundColor: '#ff6b00',
-    borderRadius: widthPixel(23),
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#ff6b00',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 4,
-  },
-  icons: {
-    width: widthPixel(14),
-    height: heightPixel(14),
-    resizeMode: 'contain',
   },
 });

@@ -17,7 +17,7 @@ import { selectUser } from '../../Redux/Slice/AuthSlice';
 import Button from '../../Components/Button';
 const ChatScreen = () => {
   const authToken = useAppSelector((state: any) => state.auth?.token);
-  const { data, isLoading, isError, refetch } = useGetChatListQuery({}, { refetchOnFocus: true, refetchOnReconnect: true });
+  const { data, isLoading, isError, refetch } = useGetChatListQuery({}, { refetchOnReconnect: true });
 
   const currentUser = useAppSelector(selectUser) as any;
   const currentUserId = currentUser?.id ?? currentUser?.user_id ?? 0;
@@ -111,19 +111,22 @@ const ChatScreen = () => {
 
   // Polling: refresh chat list every 5 seconds as a fallback
   // This ensures chat list updates even if socket events don't trigger
-  React.useEffect(() => {
-    console.log('[ChatScreen] ⏰ Setting up 5-second polling for chat list updates');
+  // Using useFocusEffect to only poll when screen is actively focused
+  useFocusEffect(
+    React.useCallback(() => {
+      console.log('[ChatScreen] ⏰ Setting up 5-second polling for chat list updates');
 
-    const pollingInterval = setInterval(() => {
-      console.log('[ChatScreen] 🔄 Polling: refreshing chat list');
-      refetch();
-    }, 5000); // Poll every 5 seconds
+      const pollingInterval = setInterval(() => {
+        console.log('[ChatScreen] 🔄 Polling: refreshing chat list');
+        refetch();
+      }, 4000); // Poll every 5 seconds
 
-    return () => {
-      console.log('[ChatScreen] 🧹 Cleaning up polling interval');
-      clearInterval(pollingInterval);
-    };
-  }, [refetch]);
+      return () => {
+        console.log('[ChatScreen] 🧹 Cleaning up polling interval');
+        clearInterval(pollingInterval);
+      };
+    }, [refetch])
+  );
 
 
   // Helper function to construct image URL from filename
