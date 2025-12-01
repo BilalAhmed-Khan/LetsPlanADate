@@ -21,9 +21,6 @@ target 'letsplanadate' do
   pod 'react-native-maps', :path => rn_maps_path
   pod 'GoogleMaps'
 
-  # VideoSDK WebRTC pod - REQUIRED
-  pod 'react-native-webrtc', :path => '../node_modules/@videosdk.live/react-native-webrtc'
-
   use_react_native!(
     :path => config[:reactNativePath],
     # An absolute path to your application root.

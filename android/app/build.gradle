@@ -101,6 +101,14 @@ android {
         }
     }
     }
+    packagingOptions {
+        jniLibs {
+            pickFirsts += [
+                "lib/**/libaosl.so",
+            ]
+        }
+    }
+
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
@@ -138,5 +146,4 @@ dependencies {
     }
     
     // VideoSDK WebRTC dependency - REQUIRED
-    implementation project(':rnwebrtc')
 }
