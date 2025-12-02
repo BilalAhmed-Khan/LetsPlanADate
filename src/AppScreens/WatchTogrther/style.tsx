@@ -223,6 +223,17 @@ export const styles = StyleSheet.create({
     color: '#666',
     fontFamily: 'PlusJakartaSans-Medium',
   },
+  guestControls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: heightPixel(12),
+    gap: widthPixel(16),
+  },
+  guestText: {
+    color: '#666',
+    fontFamily: 'PlusJakartaSans-Medium',
+  },
 
   // Chat Section Styles
   chatSection: {

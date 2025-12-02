@@ -52,6 +52,8 @@ const WatchTogether = () => {
   const [playing, setPlaying] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
   const [socketConnected, setSocketConnected] = useState(false);
+  const [isHost, setIsHost] = useState(false); // Track if current user is the host
+  const hasDeterminedHostRef = useRef(false); // Track if we've already determined host status
 
   // Video States
   const [videoId, setVideoId] = useState<string | null>(null);
@@ -73,8 +75,8 @@ const WatchTogether = () => {
   const timeUpdateIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const syncTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const messagesEndRef = useRef<FlatList>(null);
-  const isManualControlRef = useRef(false); // Track when we're manually controlling playback
   const playingRef = useRef(false); // Keep playing state in sync
+  const playerReadyRef = useRef(false); // Track if YouTube player is ready
 
   // Keep refs in sync with state
   useEffect(() => {
@@ -84,6 +86,16 @@ const WatchTogether = () => {
   useEffect(() => {
     playingRef.current = playing;
   }, [playing]);
+
+  // Determine host status based on room users
+  useEffect(() => {
+    if (!hasDeterminedHostRef.current && socketConnected && roomUsers.length > 0) {
+      // If we see other users in the room, we're a guest
+      console.log('[WatchTogether] 🎭 You are a guest (other users detected in room)');
+      setIsHost(false);
+      hasDeterminedHostRef.current = true;
+    }
+  }, [roomUsers, socketConnected]);
 
   // Extract YouTube video ID from various URL formats
   const extractVideoId = (url: string): string | null => {
@@ -166,6 +178,9 @@ const WatchTogether = () => {
       console.log('[WatchTogether] ✅ Socket connected, setting up watch together listeners');
       setSocketConnected(true);
 
+      // If we're the first to connect and no users are in room yet, we'll become host
+      // This will be determined by the user_joined events or the fallback timeout
+
       // Join watch room
       chatSocket.joinWatchRoom(
         String(chatId),
@@ -173,6 +188,21 @@ const WatchTogether = () => {
         user?.full_name || user?.username || 'User',
         user?.image
       );
+
+      // Determine host status after joining - fallback mechanism
+      setTimeout(() => {
+        if (!hasDeterminedHostRef.current) {
+          // If we haven't determined host status yet, check room users
+          if (roomUsers.length === 0) {
+            console.log('[WatchTogether] 🎭 You are the host (no other users in room)');
+            setIsHost(true);
+          } else {
+            console.log('[WatchTogether] 🎭 You are a guest (other users present)');
+            setIsHost(false);
+          }
+          hasDeterminedHostRef.current = true;
+        }
+      }, 2000);
 
       // Handle watch together events
       const handleWatchTogetherEvent = (data: any) => {
@@ -212,13 +242,16 @@ const WatchTogether = () => {
       };
 
       const handleVideoSync = (data: any, isOwnEvent: boolean) => {
-        console.log('[WatchTogether] 🎬 Video sync:', data);
+        console.log('[WatchTogether] 🎬 Video sync received:', data);
+        console.log('[WatchTogether] 🎬 isOwnEvent:', isOwnEvent);
 
-        if (isOwnEvent && data.video_id === videoIdRef.current) {
+        // Ignore our own sync events to prevent echo loops
+        if (isOwnEvent) {
           console.log('[WatchTogether] ⚠️ Ignoring own video sync event');
           return;
         }
 
+        console.log('[WatchTogether] ✅ Processing sync from other user');
         setIsSyncing(true);
         isReceivingSyncRef.current = true;
 
@@ -246,9 +279,11 @@ const WatchTogether = () => {
           }
         }
 
-        // Update play state
+        // Update play state - this is the key for play/pause sync
         if (data.is_playing !== undefined) {
+          console.log('[WatchTogether] 🎮 Updating play state to:', data.is_playing);
           setPlaying(data.is_playing);
+          playingRef.current = data.is_playing;
         }
 
         setTimeout(() => {
@@ -327,17 +362,37 @@ const WatchTogether = () => {
       const handleUserJoined = (data: any) => {
         console.log('[WatchTogether] 👋 User joined:', data);
         setRoomUsers(prev => {
-          if (!prev.find(u => u.user_id === data.user_id)) {
-            return [
-              ...prev,
-              {
-                user_id: data.user_id,
-                user_name: data.user_name || 'User',
-                user_image: data.user_image,
-              },
-            ];
+          const newUsers = !prev.find(u => u.user_id === data.user_id)
+            ? [
+                ...prev,
+                {
+                  user_id: data.user_id,
+                  user_name: data.user_name || 'User',
+                  user_image: data.user_image,
+                },
+              ]
+            : prev;
+
+          // Determine host status based on who joined first
+          if (!hasDeterminedHostRef.current) {
+            const currentUserId = String(user?.id || route.params?.currentUserId);
+            const isOwnJoin = String(data.user_id) === currentUserId;
+
+            // If this is our own join and we're the only user, become host
+            if (isOwnJoin && newUsers.length === 1) {
+              console.log('[WatchTogether] 🎭 You are the host (first user in room)');
+              setIsHost(true);
+              hasDeterminedHostRef.current = true;
+            }
+            // If someone else joined before us, we're a guest
+            else if (!isOwnJoin) {
+              console.log('[WatchTogether] 🎭 You are a guest (other users present)');
+              setIsHost(false);
+              hasDeterminedHostRef.current = true;
+            }
           }
-          return prev;
+
+          return newUsers;
         });
       };
 
@@ -443,6 +498,8 @@ const WatchTogether = () => {
     videoIdRef.current = extractedId;
     setIsLoading(true);
     setPlaying(false);
+    playingRef.current = false;
+    playerReadyRef.current = false; // Reset player ready state for new video
     currentTimeRef.current = 0;
     setCurrentTime(0);
     lastSentTimeRef.current = '';
@@ -467,11 +524,12 @@ const WatchTogether = () => {
     [videoId, youtubeUrl]
   );
 
-  // Handle player state change
+  // Handle player state change - This handles YouTube's native play/pause controls
   const onStateChange = useCallback(
     (state: string) => {
       console.log('[WatchTogether] Player state changed:', state);
-      console.log('[WatchTogether] isManualControl:', isManualControlRef.current);
+      console.log('[WatchTogether] isReceivingSync:', isReceivingSyncRef.current);
+      console.log('[WatchTogether] isSyncing:', isSyncing);
 
       // Always clear loading state
       if (state === 'playing' || state === 'paused') {
@@ -479,47 +537,48 @@ const WatchTogether = () => {
         setIsVideoLoading(false);
       }
 
-      // If we're manually controlling, don't let player state override our control
-      // But still update our state to match what the player is doing
+      // Handle play state - sync to other users via YouTube's native controls
       if (state === 'playing') {
-        if (!isManualControlRef.current) {
-          setPlaying(true);
-          playingRef.current = true;
-        }
+        // Update local state
+        setPlaying(true);
+        playingRef.current = true;
 
-        // Sync play state if not receiving sync and not manual control
-        if (!isReceivingSyncRef.current && !isSyncing && !isManualControlRef.current && chatId && videoIdRef.current) {
+        // Sync play state to other user if this is a user-initiated action (not receiving sync)
+        // Both host AND guest can control playback via YouTube's native controls
+        if (!isReceivingSyncRef.current && !isSyncing && chatId && videoIdRef.current) {
           if (syncTimeoutRef.current) {
             clearTimeout(syncTimeoutRef.current);
           }
           syncTimeoutRef.current = setTimeout(() => {
+            console.log('[WatchTogether] 📤 Syncing PLAY state from YouTube native controls');
             chatSocket.syncVideoState(String(chatId), {
               is_playing: true,
               current_time: currentTimeRef.current,
               video_id: videoIdRef.current!,
               user_id: String(user?.id || currentUserId),
             });
-          }, 500);
+          }, 300);
         }
       } else if (state === 'paused') {
-        if (!isManualControlRef.current) {
-          setPlaying(false);
-          playingRef.current = false;
-        }
+        // Update local state
+        setPlaying(false);
+        playingRef.current = false;
 
-        // Sync pause state if not receiving sync and not manual control
-        if (!isReceivingSyncRef.current && !isSyncing && !isManualControlRef.current && chatId && videoIdRef.current) {
+        // Sync pause state to other user if this is a user-initiated action (not receiving sync)
+        // Both host AND guest can control playback via YouTube's native controls
+        if (!isReceivingSyncRef.current && !isSyncing && chatId && videoIdRef.current) {
           if (syncTimeoutRef.current) {
             clearTimeout(syncTimeoutRef.current);
           }
           syncTimeoutRef.current = setTimeout(() => {
+            console.log('[WatchTogether] 📤 Syncing PAUSE state from YouTube native controls');
             chatSocket.syncVideoState(String(chatId), {
               is_playing: false,
               current_time: currentTimeRef.current,
               video_id: videoIdRef.current!,
               user_id: String(user?.id || currentUserId),
             });
-          }, 500);
+          }, 300);
         }
       } else if (state === 'ended') {
         setPlaying(false);
@@ -537,42 +596,21 @@ const WatchTogether = () => {
     }
   }, []);
 
-  // Handle play/pause button press
-  const handlePlayPause = useCallback(async () => {
-    if (!displayVideoId || isLoading || isVideoLoading) return;
+  // Handle play/pause button press (custom button - fallback control)
+  // Note: Primary sync happens through YouTube's native controls via onStateChange
+  const handlePlayPause = useCallback(() => {
+    if (!displayVideoId || isLoading || isVideoLoading || !playerReadyRef.current || !playerRef.current) return;
 
     const newPlayingState = !playingRef.current;
-    console.log('[WatchTogether] 🎮 Play/Pause button pressed');
+    console.log('[WatchTogether] 🎮 Custom Play/Pause button pressed');
     console.log('[WatchTogether] 🎮 Current playing state:', playingRef.current);
     console.log('[WatchTogether] 🎮 New playing state:', newPlayingState);
-    
-    // Set flag to indicate manual control - prevents onChangeState from interfering
-    isManualControlRef.current = true;
-    
+
     // Update the playing state - this controls the player via the play prop
+    // The onStateChange handler will take care of syncing to other users
     setPlaying(newPlayingState);
     playingRef.current = newPlayingState;
-
-    // Clear the manual control flag after a delay
-    setTimeout(() => {
-      isManualControlRef.current = false;
-    }, 1000);
-
-    // Sync the play/pause state to other users
-    if (chatId && videoIdRef.current) {
-      if (syncTimeoutRef.current) {
-        clearTimeout(syncTimeoutRef.current);
-      }
-      syncTimeoutRef.current = setTimeout(() => {
-        chatSocket.syncVideoState(String(chatId), {
-          is_playing: newPlayingState,
-          current_time: currentTimeRef.current,
-          video_id: videoIdRef.current!,
-          user_id: String(user?.id || currentUserId),
-        });
-      }, 300);
-    }
-  }, [displayVideoId, isLoading, isVideoLoading, chatId, user, currentUserId]);
+  }, [displayVideoId, isLoading, isVideoLoading]);
 
   // Handle sending message
   const handleSendMessage = useCallback(() => {
@@ -740,27 +778,27 @@ const WatchTogether = () => {
             )}
           </View>
 
-          {/* YouTube Link Input */}
+          {/* YouTube Link Input - Only enabled for host */}
           <View style={styles.urlInputContainer}>
             <TextInput
-              placeholder="Paste YouTube video link here..."
-              style={styles.urlInput}
-              placeholderTextColor="#888"
+              placeholder={isHost ? "Paste YouTube video link here..." : "Only host can change videos"}
+              style={[styles.urlInput, !isHost && styles.urlInputDisabled]}
+              placeholderTextColor={isHost ? "#888" : "#ccc"}
               value={youtubeUrl}
-              onChangeText={handleUrlChange}
-              onSubmitEditing={handleLoadVideo}
+              onChangeText={isHost ? handleUrlChange : undefined}
+              onSubmitEditing={isHost ? handleLoadVideo : undefined}
               autoCapitalize="none"
               autoCorrect={false}
-              editable={true}
+              editable={isHost}
               returnKeyType="go"
             />
             <TouchableOpacity
               style={[
                 styles.loadButton,
-                !youtubeUrl.trim() && styles.loadButtonDisabled,
+                (!youtubeUrl.trim() || !isHost) && styles.loadButtonDisabled,
               ]}
-              onPress={handleLoadVideo}
-              disabled={!youtubeUrl.trim()}>
+              onPress={isHost ? handleLoadVideo : undefined}
+              disabled={!youtubeUrl.trim() || !isHost}>
               <Text size={14} weight="semibold" style={styles.loadButtonText}>
                 Load
               </Text>
@@ -788,7 +826,6 @@ const WatchTogether = () => {
                     play={playing}
                     onChangeState={onStateChange}
                     onProgress={onProgress}
-                    forceAndroidAutoplay={true}
                     initialPlayerParams={{
                       preventFullScreen: false,
                       controls: true,
@@ -799,11 +836,9 @@ const WatchTogether = () => {
                       console.log('[WatchTogether] Player ready');
                       setIsLoading(false);
                       setIsVideoLoading(false);
-                      // Only auto-play if not manually controlled
-                      if (!isManualControlRef.current) {
-                        setPlaying(true);
-                        playingRef.current = true;
-                      }
+                      playerReadyRef.current = true;
+                      // Don't auto-play on ready - let user control playback
+                      // This prevents conflicts with manual control
                     }}
                     onError={(error: string) => {
                       console.warn('[WatchTogether] YouTube player error:', error);
@@ -831,8 +866,8 @@ const WatchTogether = () => {
             </View>
           </View>
 
-          {/* Video Controls */}
-          {displayVideoId && (
+          {/* Video Controls - Only show for host */}
+          {displayVideoId && isHost && (
             <View style={styles.videoControls}>
               <TouchableOpacity
                 style={[
@@ -845,6 +880,18 @@ const WatchTogether = () => {
                   {playing ? 'Pause' : 'Play'}
                 </Text>
               </TouchableOpacity>
+              <Text size={12} style={styles.currentTimeText}>
+                {formatTime(currentTime)}
+              </Text>
+            </View>
+          )}
+
+          {/* Guest Status Indicator */}
+          {displayVideoId && !isHost && (
+            <View style={styles.guestControls}>
+              <Text size={12} style={styles.guestText}>
+                Following host's playback
+              </Text>
               <Text size={12} style={styles.currentTimeText}>
                 {formatTime(currentTime)}
               </Text>
