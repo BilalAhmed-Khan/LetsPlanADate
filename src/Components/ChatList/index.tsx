@@ -10,6 +10,7 @@ interface ChatItem {
   time: string;
   message: string;
   unreadCount?: number;
+  user_id?: number | string;
 }
 
 interface ChatListProps {

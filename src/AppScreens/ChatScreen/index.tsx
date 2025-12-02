@@ -175,6 +175,7 @@ const ChatScreen = () => {
       chatId: item.id,
       name: item.name,
       image: item.image,
+      user_id: item.user_id,
     });
   };
   return (

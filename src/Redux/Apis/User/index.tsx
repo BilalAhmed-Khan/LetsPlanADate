@@ -122,6 +122,11 @@ export const userApi = createApi({
             query: () => 'user/viewed-me',
         }),
 
+        // Blocked users list
+        getBlockedUsers: builder.query<any, void>({
+            query: () => 'user/blocked-users',
+        }),
+
         // Get user profile by ID
         getUserProfileById: builder.query<any, { userId: number }>({
             query: ({ userId }) => `user/profile/${userId}`,
@@ -224,6 +229,28 @@ export const userApi = createApi({
         applyForAffiliate: builder.query<any, void>({
             query: () => 'user/apply-for-affiliate',
         }),
+
+        // Block user
+        blockUser: builder.mutation<any, { user_id: number | string }>({
+            query: ({ user_id }) => {
+                const formData = new FormData();
+                formData.append('user_id', String(user_id));
+                return {
+                    url: 'user/block-user',
+                    method: 'POST',
+                    body: formData,
+                    formData: true,
+                } as any;
+            },
+        }),
+
+        // Unmatch user
+        unmatchUser: builder.query<any, { user_id: number | string }>({
+            query: ({ user_id }) => ({
+                url: `user/unmatch/${user_id}`,
+                method: 'GET',
+            }),
+        }),
     }),
 });
 
@@ -241,6 +268,7 @@ export const {
     useGetLikesMeQuery,
     useGetMyLikesQuery,
     useGetViewedMeQuery,
+    useGetBlockedUsersQuery,
     useGetRemindersQuery,
     useGetVirtualGiftsQuery,
     useGetGreetingCardsQuery,
@@ -248,6 +276,8 @@ export const {
     useGetMyGreetingCardsQuery,
     useGetCoinPackagesQuery,
     useGetCoinsBalanceQuery,
+    useUnmatchUserQuery,
+    useLazyUnmatchUserQuery,
 
     // Post ---------------------------------------------------------------------------------------------------------------------------------------------
     useChangePasswordMutation,
@@ -262,4 +292,5 @@ export const {
     useBuyGiftMutation,
     useApplyForAffiliateQuery,
     useLazyApplyForAffiliateQuery,
+    useBlockUserMutation,
 } = userApi;

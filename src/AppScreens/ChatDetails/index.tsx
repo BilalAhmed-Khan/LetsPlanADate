@@ -22,6 +22,7 @@ import { DialogBox } from '../../Components/Popups/DialogBox';
 import { ReasonBox } from '../../Components/Popups/ReasonBox';
 import IncomingCallModal from '../../Components/IncomingCallModal';
 import { useGetChatQuery, useSendMessageMutation } from '../../Redux/Apis/Chat';
+import { useBlockUserMutation, useLazyUnmatchUserQuery } from '../../Redux/Apis/User';
 import useAppSelector from '../../Hooks/useAppSelector';
 import { selectUser } from '../../Redux/Slice/AuthSlice';
 
@@ -39,12 +40,19 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
   const [watchSuccessDialogVisible, setWatchSuccessDialogVisible] = useState(false);
   const [unmatchDialogVisible, setUnmatchDialogVisible] = useState(false);
   const [unmatchSuccessDialogVisible, setUnmatchSuccessDialogVisible] = useState(false);
+  const [unmatchErrorDialogVisible, setUnmatchErrorDialogVisible] = useState(false);
+  const [unmatchErrorMessage, setUnmatchErrorMessage] = useState('');
+  const [unmatchSuccessMessage, setUnmatchSuccessMessage] = useState('');
   const [reportSuccessVisible, setReportSuccessVisible] = useState(false);
   const [privateContentDialogVisible, setPrivateContentDialogVisible] = useState(false);
   const [removeAccessDialogVisible, setRemoveAccessDialogVisible] = useState(false);
   const [removeAccessSuccessDialogVisible, setRemoveAccessSuccessDialogVisible] = useState(false);
   const [reasonBoxVisible, setReasonBoxVisible] = useState(false);
   const [permissionDialogVisible, setPermissionDialogVisible] = useState(false);
+  const [blockErrorDialogVisible, setBlockErrorDialogVisible] = useState(false);
+  const [blockErrorMessage, setBlockErrorMessage] = useState('');
+  const [blockSuccessMessage, setBlockSuccessMessage] = useState('');
+  const [isBlocked, setIsBlocked] = useState(false);
   const dotsRef = React.useRef<View>(null);
 
   // Call invitation state
@@ -52,8 +60,10 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
   const [isOutgoingCall, setIsOutgoingCall] = useState(false);
   const [currentCallId, setCurrentCallId] = useState<string | null>(null);
 
-  const { chatId, name, image } = route.params;
+  const { chatId, name, image, user_id } = route.params;
   const [sendMessage, { isLoading: isSending }] = useSendMessageMutation();
+  const [blockUser, { isLoading: isBlocking }] = useBlockUserMutation();
+  const [unmatchUser, { isLoading: isUnmatching }] = useLazyUnmatchUserQuery();
   const currentUser = useAppSelector(selectUser) as any;
   const authToken = useAppSelector((state: any) => state.auth?.token);
   // Normalize to string for consistent comparison with GiftedChat
@@ -160,6 +170,10 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
   }, [chatData, initialLoadDone, currentUserId]);
 
   const onSend = async (newMessages: IMessage[] = []) => {
+    if (isBlocked) {
+      console.warn('[ChatDetails] Cannot send message: user is blocked');
+      return;
+    }
     const latest = newMessages[0];
     if (!latest?.text || !latest.text.trim()) {
       console.warn('[ChatDetails] ⚠️ Cannot send empty message');
@@ -667,7 +681,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
                 family="PlusJakartaSans"
                 weight="medium"
                 style={{ color: '#838383' }}>
-                Online 24 mins ago
+                {isBlocked ? 'User is blocked' : 'Online 24 mins ago'}
               </Text>
             </View>
           </Row>
@@ -807,6 +821,18 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         </View>
 
         <View style={{ flex: 1 }}>
+          {isBlocked && (
+            <View style={{ paddingVertical: heightPixel(10), alignItems: 'center' }}>
+              <Text
+                size={12}
+                family="PlusJakartaSans"
+                weight="medium"
+                style={{ color: '#838383', textAlign: 'center' }}
+              >
+                You have blocked this user. You can no longer send messages in this chat.
+              </Text>
+            </View>
+          )}
           <GiftedChat
             text={text}
             onInputTextChanged={setText}
@@ -822,7 +848,9 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
             //   </View>
             // )}
             renderInputToolbar={props =>
-              renderInputToolbar(props, text, setText, onSend, currentUserId, currentUser?.name)
+              isBlocked
+                ? null
+                : renderInputToolbar(props, text, setText, onSend, currentUserId, currentUser?.name)
             }
             renderSend={() => <View style={{ display: 'none' }}></View>}
             renderBubble={renderBubble}
@@ -836,7 +864,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
           />
         </View>
       </AppWrapper>
-      {(isLoading || isSending) && (
+      {(isLoading || isSending || isBlocking || isUnmatching) && (
         <View
           style={{
             position: 'absolute',
@@ -856,6 +884,19 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         visible={menuVisible}
         onClose={() => setMenuVisible(false)}
         onSelect={handleMenuSelect}
+      />
+      <DialogBox
+        visible={blockErrorDialogVisible}
+        heading='Block Failed'
+        status="warning"
+        subheading={blockErrorMessage}
+        onClose={() => setBlockErrorDialogVisible(false)}
+        button={[
+          {
+            text: 'Ok',
+            onPress: () => setBlockErrorDialogVisible(false),
+          },
+        ]}
       />
       <DialogBox
         visible={reportDialogVisible}
@@ -888,12 +929,37 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         button={[
           {
             text: 'Yes',
-            onPress: () => {
-              setBlockDialogVisible(false)
-              setTimeout(() => {
-                setBlockSuccessDialogVisible(true)
-              }, 500)
-            }
+            onPress: async () => {
+              setBlockDialogVisible(false);
+
+              try {
+                if (!user_id) {
+                  setBlockErrorMessage('User ID is missing. Cannot block user.');
+                  setBlockErrorDialogVisible(true);
+                  return;
+                }
+                const response = await blockUser({ user_id: user_id }).unwrap();
+                const successMessage =
+                  response?.data?.message ||
+                  response?.message ||
+                  `${name} has been blocked successfully!`;
+
+                // Mark this chat as blocked locally so user cannot send more messages
+                setIsBlocked(true);
+
+                // Store API success message for dialog (e.g. "User already blocked")
+                setBlockSuccessMessage(successMessage);
+                setBlockSuccessDialogVisible(true);
+              } catch (error: any) {
+                const apiMessage =
+                  error?.data?.message ||
+                  error?.data?.error ||
+                  error?.message ||
+                  'Failed to block user. Please try again.';
+                setBlockErrorMessage(apiMessage);
+                setBlockErrorDialogVisible(true);
+              }
+            },
           },
           {
             text: 'No',
@@ -905,7 +971,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         visible={blockSuccessDialogVisible}
         status="correct"
         heading="Successful"
-        subheading={`${name} has been blocked successfully!`}
+        subheading={blockSuccessMessage || `${name} has been blocked successfully!`}
         onClose={() => setBlockSuccessDialogVisible(false)}
         button={[
           {
@@ -964,10 +1030,38 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         button={[
           {
             text: 'Yes',
-            onPress: () => {
+            onPress: async () => {
               setUnmatchDialogVisible(false);
-              setUnmatchSuccessDialogVisible(true);
-            }
+
+              try {
+                if (!user_id) {
+                  setUnmatchErrorMessage('User ID is missing. Cannot unmatch user.');
+                  setUnmatchErrorDialogVisible(true);
+                  return;
+                }
+                const result = await unmatchUser({ user_id: user_id });
+                if (result.error) {
+                  throw result.error;
+                }
+                const response = result.data;
+                const successMessage =
+                  response?.data?.message ||
+                  response?.message ||
+                  `${name} has been unmatched successfully!`;
+
+                // Store API success message for dialog
+                setUnmatchSuccessMessage(successMessage);
+                setUnmatchSuccessDialogVisible(true);
+              } catch (error: any) {
+                const apiMessage =
+                  error?.data?.message ||
+                  error?.data?.error ||
+                  error?.message ||
+                  'Failed to unmatch user. Please try again.';
+                setUnmatchErrorMessage(apiMessage);
+                setUnmatchErrorDialogVisible(true);
+              }
+            },
           },
           {
             text: 'No',
@@ -979,7 +1073,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         visible={unmatchSuccessDialogVisible}
         status="correct"
         heading="Successful"
-        subheading={`${name} has been unmatched successfully!`}
+        subheading={unmatchSuccessMessage || `${name} has been unmatched successfully!`}
         onClose={() => setUnmatchSuccessDialogVisible(false)}
         button={[
           {
@@ -987,7 +1081,21 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
             onPress: () => {
               setUnmatchSuccessDialogVisible(false);
               setUnmatchDialogVisible(false);
+              goBack();
             }
+          },
+        ]}
+      />
+      <DialogBox
+        visible={unmatchErrorDialogVisible}
+        heading='Unmatch Failed'
+        status="warning"
+        subheading={unmatchErrorMessage}
+        onClose={() => setUnmatchErrorDialogVisible(false)}
+        button={[
+          {
+            text: 'Ok',
+            onPress: () => setUnmatchErrorDialogVisible(false),
           },
         ]}
       />
