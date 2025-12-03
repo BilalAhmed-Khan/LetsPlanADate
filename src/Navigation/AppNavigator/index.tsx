@@ -38,6 +38,7 @@ import StripeCheckout from '../../Components/StripeCheckout';
 import CallScreen from '../../AppScreens/CallScreen';
 import VoiceRecorder from '../../AuthScreens/VoiceRecorder';
 import IntroductionPlayer from '../../AuthScreens/IntroductionPlayer';
+import Unity from '../../AppScreens/Unity/Unity';
 
 const Stack = createStackNavigator<GeneralParamList>();
 
@@ -54,6 +55,11 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
         component={ViewProfile}
         options={StackOptions}
       /> */}
+      <Stack.Screen
+        name="Unity"
+        component={Unity}
+        options={{headerShown: false}}
+      />
       <Stack.Screen
         name="SubscrptionPlan"
         component={Subscriptionplan}
@@ -192,7 +198,7 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
         options={StackOptions}
       />
       <Stack.Screen
-            name="ViewProfileStack"
+        name="ViewProfileStack"
         component={ViewProfileStack}
         // options={StackOptions}
         options={{headerShown: false}}

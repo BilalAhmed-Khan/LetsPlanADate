@@ -4,7 +4,6 @@ buildscript {
         minSdkVersion = 24
         compileSdkVersion = 35
         targetSdkVersion = 35
-        // ndkVersion = "27.1.12297006"
         ndkVersion = "26.1.10909125"
 
         kotlinVersion = "2.0.21"
@@ -12,6 +11,9 @@ buildscript {
     repositories {
         google()
         mavenCentral()
+         flatDir {
+        dirs "${project(':unityLibrary').projectDir}/libs"
+    }
     }
     dependencies {
         classpath("com.android.tools.build:gradle")

@@ -1,7 +1,13 @@
-import React, { useState, useEffect, FC } from 'react';
-import { GiftedChat, Avatar, IMessage } from 'react-native-gifted-chat';
-import { Image, StatusBar, TouchableOpacity, View, ActivityIndicator } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
+import React, {useState, useEffect, FC} from 'react';
+import {GiftedChat, Avatar, IMessage} from 'react-native-gifted-chat';
+import {
+  Image,
+  StatusBar,
+  TouchableOpacity,
+  View,
+  ActivityIndicator,
+} from 'react-native';
+import {useFocusEffect} from '@react-navigation/native';
 import chatSocket from '../../Services/socket';
 import * as callService from '../../Services/callService';
 import {
@@ -11,22 +17,25 @@ import {
   // renderSend,
   renderMessageText,
 } from './tools';
-import { images } from '../../Assets/Images';
-import { goBack, navigate } from '../../Utils/navigation';
-import { heightPixel, vh, vw, widthPixel } from '../../Utils/helpers';
+import {images} from '../../Assets/Images';
+import {goBack, navigate} from '../../Utils/navigation';
+import {heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
 import Row from '../../Components/Row';
 import Text from '../../Components/Text';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import OptionsMenu from '../../Components/MenuPopup';
-import { DialogBox } from '../../Components/Popups/DialogBox';
-import { ReasonBox } from '../../Components/Popups/ReasonBox';
+import {DialogBox} from '../../Components/Popups/DialogBox';
+import {ReasonBox} from '../../Components/Popups/ReasonBox';
 import IncomingCallModal from '../../Components/IncomingCallModal';
-import { useGetChatQuery, useSendMessageMutation } from '../../Redux/Apis/Chat';
-import { useBlockUserMutation, useLazyUnmatchUserQuery } from '../../Redux/Apis/User';
+import {useGetChatQuery, useSendMessageMutation} from '../../Redux/Apis/Chat';
+import {
+  useBlockUserMutation,
+  useLazyUnmatchUserQuery,
+} from '../../Redux/Apis/User';
 import useAppSelector from '../../Hooks/useAppSelector';
-import { selectUser } from '../../Redux/Slice/AuthSlice';
+import {selectUser} from '../../Redux/Slice/AuthSlice';
 
-const ChatDetails: FC<{ navigation: any; route: any }> = ({
+const ChatDetails: FC<{navigation: any; route: any}> = ({
   navigation,
   route,
 }) => {
@@ -35,18 +44,28 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
   const [menuVisible, setMenuVisible] = useState(false);
   const [reportDialogVisible, setReportDialogVisible] = useState(false);
   const [blockDialogVisible, setBlockDialogVisible] = useState(false);
-  const [blockSuccessDialogVisible, setBlockSuccessDialogVisible] = useState(false);
-  const [watchTogetherDialogVisible, setWatchTogetherDialogVisible] = useState(false);
-  const [watchSuccessDialogVisible, setWatchSuccessDialogVisible] = useState(false);
+  const [blockSuccessDialogVisible, setBlockSuccessDialogVisible] =
+    useState(false);
+  const [watchTogetherDialogVisible, setWatchTogetherDialogVisible] =
+    useState(false);
+  const [watchSuccessDialogVisible, setWatchSuccessDialogVisible] =
+    useState(false);
   const [unmatchDialogVisible, setUnmatchDialogVisible] = useState(false);
-  const [unmatchSuccessDialogVisible, setUnmatchSuccessDialogVisible] = useState(false);
-  const [unmatchErrorDialogVisible, setUnmatchErrorDialogVisible] = useState(false);
+  const [unmatchSuccessDialogVisible, setUnmatchSuccessDialogVisible] =
+    useState(false);
+  const [unmatchErrorDialogVisible, setUnmatchErrorDialogVisible] =
+    useState(false);
   const [unmatchErrorMessage, setUnmatchErrorMessage] = useState('');
   const [unmatchSuccessMessage, setUnmatchSuccessMessage] = useState('');
   const [reportSuccessVisible, setReportSuccessVisible] = useState(false);
-  const [privateContentDialogVisible, setPrivateContentDialogVisible] = useState(false);
-  const [removeAccessDialogVisible, setRemoveAccessDialogVisible] = useState(false);
-  const [removeAccessSuccessDialogVisible, setRemoveAccessSuccessDialogVisible] = useState(false);
+  const [privateContentDialogVisible, setPrivateContentDialogVisible] =
+    useState(false);
+  const [removeAccessDialogVisible, setRemoveAccessDialogVisible] =
+    useState(false);
+  const [
+    removeAccessSuccessDialogVisible,
+    setRemoveAccessSuccessDialogVisible,
+  ] = useState(false);
   const [reasonBoxVisible, setReasonBoxVisible] = useState(false);
   const [permissionDialogVisible, setPermissionDialogVisible] = useState(false);
   const [blockErrorDialogVisible, setBlockErrorDialogVisible] = useState(false);
@@ -60,17 +79,21 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
   const [isOutgoingCall, setIsOutgoingCall] = useState(false);
   const [currentCallId, setCurrentCallId] = useState<string | null>(null);
 
-  const { chatId, name, image, user_id } = route.params;
-  const [sendMessage, { isLoading: isSending }] = useSendMessageMutation();
-  const [blockUser, { isLoading: isBlocking }] = useBlockUserMutation();
-  const [unmatchUser, { isLoading: isUnmatching }] = useLazyUnmatchUserQuery();
+  const {chatId, name, image, user_id} = route.params;
+  const [sendMessage, {isLoading: isSending}] = useSendMessageMutation();
+  const [blockUser, {isLoading: isBlocking}] = useBlockUserMutation();
+  const [unmatchUser, {isLoading: isUnmatching}] = useLazyUnmatchUserQuery();
   const currentUser = useAppSelector(selectUser) as any;
   const authToken = useAppSelector((state: any) => state.auth?.token);
   // Normalize to string for consistent comparison with GiftedChat
   const currentUserId = String(currentUser?.id ?? currentUser?.user_id ?? 0);
-  const { data: chatData, isLoading, refetch } = useGetChatQuery(
-    { chat_id: String(chatId) },
-    { refetchOnFocus: true, refetchOnReconnect: true }
+  const {
+    data: chatData,
+    isLoading,
+    refetch,
+  } = useGetChatQuery(
+    {chat_id: String(chatId)},
+    {refetchOnFocus: true, refetchOnReconnect: true},
   );
   const [initialLoadDone, setInitialLoadDone] = React.useState(false);
   // Track recent message IDs and hashes to prevent duplicates
@@ -79,7 +102,10 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
 
   // Reset initialLoadDone when chatId changes
   useEffect(() => {
-    if (previousChatIdRef.current !== null && previousChatIdRef.current !== String(chatId)) {
+    if (
+      previousChatIdRef.current !== null &&
+      previousChatIdRef.current !== String(chatId)
+    ) {
       console.log('[ChatDetails] Chat ID changed, resetting messages');
       setInitialLoadDone(false);
       setMessages([]);
@@ -95,7 +121,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
       refetch();
       // Reset to allow fresh load from API
       setInitialLoadDone(false);
-    }, [refetch])
+    }, [refetch]),
   );
 
   // Load messages from API - this is the source of truth
@@ -119,13 +145,18 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
     });
 
     // GiftedChat expects newest first
-    mapped.sort((a: any, b: any) => (b.createdAt as any) - (a.createdAt as any));
+    mapped.sort(
+      (a: any, b: any) => (b.createdAt as any) - (a.createdAt as any),
+    );
 
     // Always use API messages as source of truth
     // This ensures persisted messages are always shown correctly
     console.log('[ChatDetails] Loading messages from API:', mapped.length);
     console.log('[ChatDetails] Current User ID:', currentUserId);
-    console.log('[ChatDetails] Message user IDs:', mapped.map((m: IMessage) => m.user._id));
+    console.log(
+      '[ChatDetails] Message user IDs:',
+      mapped.map((m: IMessage) => m.user._id),
+    );
 
     if (!initialLoadDone) {
       // Initial load: set messages directly
@@ -141,12 +172,15 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         const optimisticMessages = prev.filter((msg: IMessage) => {
           const msgTime = new Date(msg.createdAt).getTime();
           const isRecent = now - msgTime < 3000; // Less than 3 seconds old
-          const isFromCurrentUser = String(msg.user._id) === String(currentUserId);
+          const isFromCurrentUser =
+            String(msg.user._id) === String(currentUserId);
           // Check if this message already exists in API response
           const existsInApi = mapped.some((apiMsg: IMessage) => {
             // Match by text and user (in case ID hasn't been assigned yet)
-            return apiMsg.text.trim() === msg.text.trim() &&
-              String(apiMsg.user._id) === String(msg.user._id);
+            return (
+              apiMsg.text.trim() === msg.text.trim() &&
+              String(apiMsg.user._id) === String(msg.user._id)
+            );
           });
           return isRecent && isFromCurrentUser && !existsInApi;
         });
@@ -163,7 +197,9 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         });
         const final = Array.from(uniqueById.values());
         // Sort by date (newest first)
-        final.sort((a: any, b: any) => (b.createdAt as any) - (a.createdAt as any));
+        final.sort(
+          (a: any, b: any) => (b.createdAt as any) - (a.createdAt as any),
+        );
         return final;
       });
     }
@@ -185,7 +221,9 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
     console.log('[ChatDetails] 📤 Sending message:', messageText);
 
     // Add message hash to recent messages to prevent socket echo duplicates
-    const messageHash = `${String(currentUserId)}_${messageText.toLowerCase()}_${Date.now()}`;
+    const messageHash = `${String(
+      currentUserId,
+    )}_${messageText.toLowerCase()}_${Date.now()}`;
     recentMessagesRef.current.add(messageHash);
 
     // Clean up old hashes (keep only last 50)
@@ -205,7 +243,9 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         name: currentUser?.name ?? 'You',
       },
     };
-    setMessages(previousMessages => GiftedChat.append(previousMessages, [optimisticMessage]));
+    setMessages(previousMessages =>
+      GiftedChat.append(previousMessages, [optimisticMessage]),
+    );
 
     // Step 1: Save message via API first (to persist in database)
     const form = new FormData();
@@ -216,16 +256,26 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
       console.log('[ChatDetails] 💾 Saving message to API...');
 
       const response = await sendMessage(form).unwrap();
-      console.log('[ChatDetails] ✅ Message saved via API successfully:', response);
+      console.log(
+        '[ChatDetails] ✅ Message saved via API successfully:',
+        response,
+      );
 
       // Step 2: Send via socket for real-time delivery to other users
       // The API save ensures persistence, socket ensures real-time delivery
       if (chatSocket.isSocketConnected()) {
         const deviceToken = undefined; // You can get this from your app state if needed
-        chatSocket.sendMessage(messageText, String(chatId), currentUserId, deviceToken);
+        chatSocket.sendMessage(
+          messageText,
+          String(chatId),
+          currentUserId,
+          deviceToken,
+        );
         console.log('[ChatDetails] 📡 Message broadcasted via socket');
       } else {
-        console.warn('[ChatDetails] ⚠️ Socket not connected, message saved but not broadcasted');
+        console.warn(
+          '[ChatDetails] ⚠️ Socket not connected, message saved but not broadcasted',
+        );
       }
 
       // Step 3: Refetch after a short delay to get the server version with proper ID
@@ -238,7 +288,6 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
       setTimeout(() => {
         recentMessagesRef.current.delete(messageHash);
       }, 5000);
-
     } catch (error: any) {
       console.error('[ChatDetails] ❌ Failed to save message via API:', error);
       console.error('[ChatDetails] Error details:', {
@@ -248,7 +297,9 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
       });
 
       // Remove optimistic message on error
-      setMessages(prev => prev.filter(m => String(m._id) !== String(tempMessageId)));
+      setMessages(prev =>
+        prev.filter(m => String(m._id) !== String(tempMessageId)),
+      );
 
       // Remove hash on error
       recentMessagesRef.current.delete(messageHash);
@@ -261,12 +312,19 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
   // Socket connection and real-time message handling
   useEffect(() => {
     if (!chatId || !currentUserId) {
-      console.warn('[ChatDetails] ⚠️ Missing chatId or userId, skipping socket connection');
+      console.warn(
+        '[ChatDetails] ⚠️ Missing chatId or userId, skipping socket connection',
+      );
       return;
     }
 
     // Connect to socket server
-    console.log('[ChatDetails] 🔌 Setting up socket for chat:', chatId, 'user:', currentUserId);
+    console.log(
+      '[ChatDetails] 🔌 Setting up socket for chat:',
+      chatId,
+      'user:',
+      currentUserId,
+    );
     chatSocket.connect(String(currentUserId), authToken || undefined);
 
     // Wait for connection before joining room
@@ -292,16 +350,23 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         return;
       }
 
-      console.log('[ChatDetails] 📩 Processing incoming socket message:', JSON.stringify(data, null, 2));
+      console.log(
+        '[ChatDetails] 📩 Processing incoming socket message:',
+        JSON.stringify(data, null, 2),
+      );
 
       // Extract message data - handle the exact payload structure from backend
       // Payload structure: { id, chat_id, user_id, user_name, image, message, read_at, date, time, file }
       const messageId = data.id || data._id;
       const messageText = data.message || data.content || data.text || '';
       // Normalize sender ID to string for consistent comparison
-      const senderId = String(data.user_id || data.sender || data.senderId || '');
-      const senderName = data.user_name || data.sender_name || data.username || 'User';
-      const messageChatId = data.chat_id || data.room || data.roomId || data.chatId;
+      const senderId = String(
+        data.user_id || data.sender || data.senderId || '',
+      );
+      const senderName =
+        data.user_name || data.sender_name || data.username || 'User';
+      const messageChatId =
+        data.chat_id || data.room || data.roomId || data.chatId;
       // currentUserId is already normalized to string
       const currentUserIdStr = currentUserId;
 
@@ -314,26 +379,40 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
 
       // IMPORTANT: Ignore messages from current user - we already added them optimistically
       // The socket broadcast is only for the other user to receive the message
-      if (senderId === currentUserIdStr || senderId === String(currentUserIdStr)) {
-        console.log('[ChatDetails] ⚠️ Ignoring message from current user (already added optimistically):', {
-          senderId,
-          currentUserId: currentUserIdStr,
-          messageText: messageText.substring(0, 30),
-        });
+      if (
+        senderId === currentUserIdStr ||
+        senderId === String(currentUserIdStr)
+      ) {
+        console.log(
+          '[ChatDetails] ⚠️ Ignoring message from current user (already added optimistically):',
+          {
+            senderId,
+            currentUserId: currentUserIdStr,
+            messageText: messageText.substring(0, 30),
+          },
+        );
         return;
       }
 
       // Additional check: If we recently sent a message with the same text, ignore it
       // This catches cases where user_id might not match exactly or socket echoes
       const trimmedText = messageText.trim().toLowerCase();
-      const recentSentMessage = Array.from(recentMessagesRef.current).some(hash => {
-        // Check if hash contains our user ID and the message text
-        const hashLower = hash.toLowerCase();
-        return hashLower.includes(currentUserIdStr) && hashLower.includes(trimmedText);
-      });
+      const recentSentMessage = Array.from(recentMessagesRef.current).some(
+        hash => {
+          // Check if hash contains our user ID and the message text
+          const hashLower = hash.toLowerCase();
+          return (
+            hashLower.includes(currentUserIdStr) &&
+            hashLower.includes(trimmedText)
+          );
+        },
+      );
 
       if (recentSentMessage) {
-        console.log('[ChatDetails] ⚠️ Ignoring message - matches recently sent message (socket echo):', trimmedText);
+        console.log(
+          '[ChatDetails] ⚠️ Ignoring message - matches recently sent message (socket echo):',
+          trimmedText,
+        );
         return;
       }
 
@@ -346,7 +425,10 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
       });
 
       if (messageExists) {
-        console.log('[ChatDetails] ⚠️ Ignoring message - already exists in messages list:', trimmedText);
+        console.log(
+          '[ChatDetails] ⚠️ Ignoring message - already exists in messages list:',
+          trimmedText,
+        );
         return;
       }
 
@@ -362,7 +444,12 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
 
       // Check if message belongs to this chat
       if (String(messageChatId) !== String(chatId)) {
-        console.log('[ChatDetails] ⚠️ Message for different chat, ignoring:', messageChatId, 'vs', chatId);
+        console.log(
+          '[ChatDetails] ⚠️ Message for different chat, ignoring:',
+          messageChatId,
+          'vs',
+          chatId,
+        );
         return;
       }
 
@@ -372,18 +459,22 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         // Backend sends: date: "2024-11-29", time: "07:40"
         timestamp = new Date(`${data.date} ${data.time}`);
       } else if (data.created_at) {
-        timestamp = typeof data.created_at === 'number'
-          ? new Date(data.created_at)
-          : new Date(data.created_at);
+        timestamp =
+          typeof data.created_at === 'number'
+            ? new Date(data.created_at)
+            : new Date(data.created_at);
       } else if (data.timestamp) {
-        timestamp = typeof data.timestamp === 'number'
-          ? new Date(data.timestamp)
-          : new Date(data.timestamp);
+        timestamp =
+          typeof data.timestamp === 'number'
+            ? new Date(data.timestamp)
+            : new Date(data.timestamp);
       } else {
         timestamp = new Date();
       }
 
-      console.log('[ChatDetails] ✅ Message validation passed, adding to UI...');
+      console.log(
+        '[ChatDetails] ✅ Message validation passed, adding to UI...',
+      );
 
       // Create a unique hash for this message to track duplicates
       // Round timestamp to nearest second to catch duplicates even with slight time differences
@@ -392,7 +483,10 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
 
       // Check if we've recently processed this exact message
       if (recentMessagesRef.current.has(messageHash)) {
-        console.log('[ChatDetails] ⚠️ Duplicate message detected (recent hash), skipping:', messageHash);
+        console.log(
+          '[ChatDetails] ⚠️ Duplicate message detected (recent hash), skipping:',
+          messageHash,
+        );
         return;
       }
 
@@ -401,22 +495,34 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
       setMessages(prev => {
         // Check for duplicates by ID first (most reliable)
         if (messageId) {
-          const existsById = prev.some(msg => String(msg._id) === String(messageId));
+          const existsById = prev.some(
+            msg => String(msg._id) === String(messageId),
+          );
           if (existsById) {
-            console.log('[ChatDetails] ⚠️ Message already exists (by ID), skipping:', messageId);
+            console.log(
+              '[ChatDetails] ⚠️ Message already exists (by ID), skipping:',
+              messageId,
+            );
             return prev;
           }
         }
 
         // Check if this message matches a recently sent message (socket echo prevention)
         const trimmedText = messageText.trim().toLowerCase();
-        const isRecentSent = Array.from(recentMessagesRef.current).some(hash => {
-          const hashLower = hash.toLowerCase();
-          return hashLower.includes(currentUserIdStr) && hashLower.includes(trimmedText);
-        });
+        const isRecentSent = Array.from(recentMessagesRef.current).some(
+          hash => {
+            const hashLower = hash.toLowerCase();
+            return (
+              hashLower.includes(currentUserIdStr) &&
+              hashLower.includes(trimmedText)
+            );
+          },
+        );
 
         if (isRecentSent) {
-          console.log('[ChatDetails] ⚠️ Message matches recently sent message (socket echo), skipping');
+          console.log(
+            '[ChatDetails] ⚠️ Message matches recently sent message (socket echo), skipping',
+          );
           return prev;
         }
 
@@ -427,14 +533,19 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
           const sameText = msg.text.trim().toLowerCase() === trimmedText;
 
           if (sameSender && sameText) {
-            const timeDiff = Math.abs(new Date(msg.createdAt).getTime() - timestamp.getTime());
+            const timeDiff = Math.abs(
+              new Date(msg.createdAt).getTime() - timestamp.getTime(),
+            );
             // If same text, same sender, and within 5 seconds, it's a duplicate
             if (timeDiff < 5000) {
-              console.log('[ChatDetails] ⚠️ Duplicate message detected (same text/sender/time):', {
-                existingId: msg._id,
-                newId: messageId,
-                timeDiff: timeDiff + 'ms'
-              });
+              console.log(
+                '[ChatDetails] ⚠️ Duplicate message detected (same text/sender/time):',
+                {
+                  existingId: msg._id,
+                  newId: messageId,
+                  timeDiff: timeDiff + 'ms',
+                },
+              );
               return true;
             }
           }
@@ -472,18 +583,30 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
           },
         };
 
-        console.log('[ChatDetails] ✅✅ Adding new message from socket to UI:', messageToAdd);
+        console.log(
+          '[ChatDetails] ✅✅ Adding new message from socket to UI:',
+          messageToAdd,
+        );
         return GiftedChat.append(prev, [messageToAdd]);
       });
     };
 
     // Register event listener and get cleanup function
-    console.log('[ChatDetails] 👂 Registering socket event listeners for chat:', chatId);
-    const cleanupMessage = chatSocket.onMessageReceived(String(chatId), handleIncomingMessage);
+    console.log(
+      '[ChatDetails] 👂 Registering socket event listeners for chat:',
+      chatId,
+    );
+    const cleanupMessage = chatSocket.onMessageReceived(
+      String(chatId),
+      handleIncomingMessage,
+    );
 
     // Cleanup on unmount
     return () => {
-      console.log('[ChatDetails] 🧹 Cleaning up socket listeners for chat:', chatId);
+      console.log(
+        '[ChatDetails] 🧹 Cleaning up socket listeners for chat:',
+        chatId,
+      );
       if (setupTimeout) {
         clearTimeout(setupTimeout);
       }
@@ -496,26 +619,31 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
   useEffect(() => {
     if (!currentUserId) return;
 
-    console.log('[ChatDetails] 📞 Setting up call invitation listeners for user:', currentUserId);
+    console.log(
+      '[ChatDetails] 📞 Setting up call invitation listeners for user:',
+      currentUserId,
+    );
 
     // Listen for incoming call invitations
     const cleanupCallInvitation = callService.onCallInvitation(
       String(currentUserId),
-      (data) => {
+      data => {
         console.log('[ChatDetails] 📞 Incoming call invitation:', data);
         setIncomingCall(data);
-      }
+      },
     );
 
     // Listen for call responses (when someone accepts/rejects your call)
     const cleanupCallResponse = callService.onCallResponse(
       String(currentUserId),
-      (data) => {
+      data => {
         console.log('[ChatDetails] 📞 Call response received:', data);
 
         if (data.response === 'accepted') {
           // Other user accepted the call, navigate to CallScreen
-          console.log('[ChatDetails] ✅ Call accepted, navigating to CallScreen');
+          console.log(
+            '[ChatDetails] ✅ Call accepted, navigating to CallScreen',
+          );
           setIsOutgoingCall(false);
           navigate('AppNavigation', {
             screen: 'CallScreen',
@@ -535,18 +663,18 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
           setCurrentCallId(null);
           // Optional: Show a toast or alert that the call was rejected
         }
-      }
+      },
     );
 
     // Listen for call ended events
     const cleanupCallEnded = callService.onCallEnded(
       String(currentUserId),
-      (data) => {
+      data => {
         console.log('[ChatDetails] 📞 Call ended:', data);
         setIncomingCall(null);
         setIsOutgoingCall(false);
         setCurrentCallId(null);
-      }
+      },
     );
 
     return () => {
@@ -589,11 +717,12 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
     setMenuVisible(false);
     if (option === 'Block') {
       setBlockDialogVisible(true);
-
     } else if (option === 'Watch together') {
       // Find the other user's ID from messages
       const apiMessages = chatData?.data ?? [];
-      const otherUser = apiMessages.find((m: any) => m.user_id !== currentUserId);
+      const otherUser = apiMessages.find(
+        (m: any) => m.user_id !== currentUserId,
+      );
       const otherUserId = otherUser?.user_id || null;
 
       navigate('AppNavigation', {
@@ -602,25 +731,36 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
           chatId: chatId,
           otherUserId: otherUserId,
           currentUserId: currentUserId,
-        }
+        },
       });
     } else if (option === 'Un match') {
       setUnmatchDialogVisible(true);
-    }
-    else if (option === 'Reminders') {
-      navigate('AppNavigation', { screen: 'ReminderScreen' })
-    }
-    else if (option === 'Greeting cards') {
-      navigate('AppNavigation', { screen: 'MyPurchase', params: { type: 'Greeting Card' } })
-    }
-    else if (option === 'Report user') {
+    } else if (option === 'Play game') {
+      // Navigate to Unity game screen - uses @azesmway/react-native-unity
+      const apiMessages = chatData?.data ?? [];
+      const otherUser = apiMessages.find(
+        (m: any) => m.user_id !== currentUserId,
+      );
+      const otherUserId = otherUser?.user_id || null;
+
+      navigate('Unity', {
+        chatId: chatId,
+        otherUserId,
+        currentUserId,
+      });
+    } else if (option === 'Reminders') {
+      navigate('AppNavigation', {screen: 'ReminderScreen'});
+    } else if (option === 'Greeting cards') {
+      navigate('AppNavigation', {
+        screen: 'MyPurchase',
+        params: {type: 'Greeting Card'},
+      });
+    } else if (option === 'Report user') {
       setReportDialogVisible(true);
-    }
-    else if (option === 'Send request for the private content') {
+    } else if (option === 'Send request for the private content') {
       setPrivateContentDialogVisible(true);
       setMenuVisible(false);
-    }
-    else if (option === 'Add/Remove private content access') {
+    } else if (option === 'Add/Remove private content access') {
       setRemoveAccessDialogVisible(true);
       setMenuVisible(false);
     }
@@ -634,7 +774,12 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
 
   return (
     <>
-      <AppWrapper scroll={false} contentContainerStyle={{ alignItems: 'stretch', paddingBottom: heightPixel(30) }}>
+      <AppWrapper
+        scroll={false}
+        contentContainerStyle={{
+          alignItems: 'stretch',
+          paddingBottom: heightPixel(30),
+        }}>
         <StatusBar
           translucent
           backgroundColor={'transparent'}
@@ -658,9 +803,13 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
             />
           </TouchableOpacity>
 
-          <Row style={{ flex: 1, marginLeft: widthPixel(10) }}>
+          <Row style={{flex: 1, marginLeft: widthPixel(10)}}>
             <Image
-              source={typeof image === 'string' && /^https?:\/\//.test(image) ? { uri: image } : images.icons.woman}
+              source={
+                typeof image === 'string' && /^https?:\/\//.test(image)
+                  ? {uri: image}
+                  : images.icons.woman
+              }
               style={{
                 width: widthPixel(40),
                 height: heightPixel(40),
@@ -673,29 +822,33 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
                 size={15}
                 family="PlusJakartaSans"
                 weight="semibold"
-                style={{ fontWeight: '700' }}>
+                style={{fontWeight: '700'}}>
                 {name}
               </Text>
               <Text
                 size={10}
                 family="PlusJakartaSans"
                 weight="medium"
-                style={{ color: '#838383' }}>
+                style={{color: '#838383'}}>
                 {isBlocked ? 'User is blocked' : 'Online 24 mins ago'}
               </Text>
             </View>
           </Row>
 
-          <Row style={{ gap: widthPixel(12) }}>
+          <Row style={{gap: widthPixel(12)}}>
             <TouchableOpacity
               onPress={() => {
                 // Find the other user's ID from messages
                 const apiMessages = chatData?.data ?? [];
-                const otherUser = apiMessages.find((m: any) => String(m.user_id) !== currentUserId);
+                const otherUser = apiMessages.find(
+                  (m: any) => String(m.user_id) !== currentUserId,
+                );
                 const otherUserId = otherUser?.user_id || null;
 
                 if (!otherUserId) {
-                  console.warn('[ChatDetails] Cannot initiate call: no other user found');
+                  console.warn(
+                    '[ChatDetails] Cannot initiate call: no other user found',
+                  );
                   return;
                 }
 
@@ -704,13 +857,17 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
                   callType: 'audio',
                   recipientUserId: String(otherUserId),
                   callerUserId: currentUserId,
-                  callerName: currentUser?.name || currentUser?.user_name || 'User',
+                  callerName:
+                    currentUser?.name || currentUser?.user_name || 'User',
                   callerImage: currentUser?.image || currentUser?.profile_image,
                   chatId: String(chatId),
                 });
 
                 if (callId) {
-                  console.log('[ChatDetails] 📞 Audio call invitation sent:', callId);
+                  console.log(
+                    '[ChatDetails] 📞 Audio call invitation sent:',
+                    callId,
+                  );
                   setCurrentCallId(callId);
                   setIsOutgoingCall(true);
 
@@ -729,8 +886,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
                 } else {
                   console.error('[ChatDetails] Failed to send call invitation');
                 }
-              }}
-            >
+              }}>
               <Image
                 source={images.icons.cell}
                 style={{
@@ -744,11 +900,15 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
               onPress={() => {
                 // Find the other user's ID from messages
                 const apiMessages = chatData?.data ?? [];
-                const otherUser = apiMessages.find((m: any) => String(m.user_id) !== currentUserId);
+                const otherUser = apiMessages.find(
+                  (m: any) => String(m.user_id) !== currentUserId,
+                );
                 const otherUserId = otherUser?.user_id || null;
 
                 if (!otherUserId) {
-                  console.warn('[ChatDetails] Cannot initiate call: no other user found');
+                  console.warn(
+                    '[ChatDetails] Cannot initiate call: no other user found',
+                  );
                   return;
                 }
 
@@ -757,13 +917,17 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
                   callType: 'video',
                   recipientUserId: String(otherUserId),
                   callerUserId: currentUserId,
-                  callerName: currentUser?.name || currentUser?.user_name || 'User',
+                  callerName:
+                    currentUser?.name || currentUser?.user_name || 'User',
                   callerImage: currentUser?.image || currentUser?.profile_image,
                   chatId: String(chatId),
                 });
 
                 if (callId) {
-                  console.log('[ChatDetails] 📞 Video call invitation sent:', callId);
+                  console.log(
+                    '[ChatDetails] 📞 Video call invitation sent:',
+                    callId,
+                  );
                   setCurrentCallId(callId);
                   setIsOutgoingCall(true);
 
@@ -782,8 +946,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
                 } else {
                   console.error('[ChatDetails] Failed to send call invitation');
                 }
-              }}
-            >
+              }}>
               <Image
                 source={images.icons.record}
                 style={{
@@ -793,7 +956,8 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
                 }}
               />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => navigate('AppNavigation', { screen: 'MyPurchase' })}>
+            <TouchableOpacity
+              onPress={() => navigate('AppNavigation', {screen: 'MyPurchase'})}>
               <Image
                 source={images.icons.gift}
                 style={{
@@ -809,27 +973,48 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
                   width: widthPixel(20),
                   height: heightPixel(20),
                 }}
-                align='center'
-                justify='space-evenly'
-              >
-                <View style={{ height: heightPixel(4), width: heightPixel(4), borderRadius: heightPixel(2), backgroundColor: 'black' }} />
-                <View style={{ height: heightPixel(4), width: heightPixel(4), borderRadius: heightPixel(2), backgroundColor: 'black' }} />
-                <View style={{ height: heightPixel(4), width: heightPixel(4), borderRadius: heightPixel(2), backgroundColor: 'black' }} />
+                align="center"
+                justify="space-evenly">
+                <View
+                  style={{
+                    height: heightPixel(4),
+                    width: heightPixel(4),
+                    borderRadius: heightPixel(2),
+                    backgroundColor: 'black',
+                  }}
+                />
+                <View
+                  style={{
+                    height: heightPixel(4),
+                    width: heightPixel(4),
+                    borderRadius: heightPixel(2),
+                    backgroundColor: 'black',
+                  }}
+                />
+                <View
+                  style={{
+                    height: heightPixel(4),
+                    width: heightPixel(4),
+                    borderRadius: heightPixel(2),
+                    backgroundColor: 'black',
+                  }}
+                />
               </Row>
             </TouchableOpacity>
           </Row>
         </View>
 
-        <View style={{ flex: 1 }}>
+        <View style={{flex: 1}}>
           {isBlocked && (
-            <View style={{ paddingVertical: heightPixel(10), alignItems: 'center' }}>
+            <View
+              style={{paddingVertical: heightPixel(10), alignItems: 'center'}}>
               <Text
                 size={12}
                 family="PlusJakartaSans"
                 weight="medium"
-                style={{ color: '#838383', textAlign: 'center' }}
-              >
-                You have blocked this user. You can no longer send messages in this chat.
+                style={{color: '#838383', textAlign: 'center'}}>
+                You have blocked this user. You can no longer send messages in
+                this chat.
               </Text>
             </View>
           )}
@@ -850,9 +1035,16 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
             renderInputToolbar={props =>
               isBlocked
                 ? null
-                : renderInputToolbar(props, text, setText, onSend, currentUserId, currentUser?.name)
+                : renderInputToolbar(
+                    props,
+                    text,
+                    setText,
+                    onSend,
+                    currentUserId,
+                    currentUser?.name,
+                  )
             }
-            renderSend={() => <View style={{ display: 'none' }}></View>}
+            renderSend={() => <View style={{display: 'none'}}></View>}
             renderBubble={renderBubble}
             // renderAvatar={renderAvatar}
             renderComposer={renderComposer}
@@ -875,8 +1067,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
             backgroundColor: 'rgba(0,0,0,0.2)',
             justifyContent: 'center',
             alignItems: 'center',
-          }}
-        >
+          }}>
           <ActivityIndicator size="large" color={'#000'} />
         </View>
       )}
@@ -887,7 +1078,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
       />
       <DialogBox
         visible={blockErrorDialogVisible}
-        heading='Block Failed'
+        heading="Block Failed"
         status="warning"
         subheading={blockErrorMessage}
         onClose={() => setBlockErrorDialogVisible(false)}
@@ -900,7 +1091,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
       />
       <DialogBox
         visible={reportDialogVisible}
-        heading='Report User'
+        heading="Report User"
         status="warning"
         subheading={`Are you sure you want to report ${name}?`}
         onClose={() => setReportDialogVisible(false)}
@@ -908,10 +1099,10 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
           {
             text: 'Yes',
             onPress: () => {
-              setReportDialogVisible(false)
+              setReportDialogVisible(false);
               setTimeout(() => {
                 setReasonBoxVisible(true);
-              }, 500)
+              }, 500);
             },
           },
           {
@@ -922,7 +1113,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
       />
       <DialogBox
         visible={blockDialogVisible}
-        heading='Block User'
+        heading="Block User"
         status="warning"
         subheading={`Are you sure you want to block ${name}?`}
         onClose={() => setBlockDialogVisible(false)}
@@ -934,11 +1125,13 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
 
               try {
                 if (!user_id) {
-                  setBlockErrorMessage('User ID is missing. Cannot block user.');
+                  setBlockErrorMessage(
+                    'User ID is missing. Cannot block user.',
+                  );
                   setBlockErrorDialogVisible(true);
                   return;
                 }
-                const response = await blockUser({ user_id: user_id }).unwrap();
+                const response = await blockUser({user_id: user_id}).unwrap();
                 const successMessage =
                   response?.data?.message ||
                   response?.message ||
@@ -971,7 +1164,9 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         visible={blockSuccessDialogVisible}
         status="correct"
         heading="Successful"
-        subheading={blockSuccessMessage || `${name} has been blocked successfully!`}
+        subheading={
+          blockSuccessMessage || `${name} has been blocked successfully!`
+        }
         onClose={() => setBlockSuccessDialogVisible(false)}
         button={[
           {
@@ -979,14 +1174,14 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
             onPress: () => {
               setBlockSuccessDialogVisible(false);
               setBlockDialogVisible(false);
-              navigate("DrawerNavigation", { screen: "BlockStack" })
-            }
+              navigate('DrawerNavigation', {screen: 'BlockStack'});
+            },
           },
         ]}
       />
       <DialogBox
         visible={watchTogetherDialogVisible}
-        heading='Accept Request'
+        heading="Accept Request"
         status="warning"
         subheading={`There is a request to watch together from ${name}. Do you want to accept?`}
         onClose={() => setWatchTogetherDialogVisible(false)}
@@ -996,7 +1191,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
             onPress: () => {
               setWatchTogetherDialogVisible(false);
               setWatchSuccessDialogVisible(true);
-            }
+            },
           },
           {
             text: 'No',
@@ -1016,14 +1211,14 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
             onPress: () => {
               setWatchSuccessDialogVisible(false);
               setWatchTogetherDialogVisible(false);
-              navigate("AppNavigation", { screen: "WorkTogther" })
-            }
+              navigate('AppNavigation', {screen: 'WorkTogther'});
+            },
           },
         ]}
       />
       <DialogBox
         visible={unmatchDialogVisible}
-        heading='Unmatch User'
+        heading="Unmatch User"
         status="warning"
         subheading={`Are you sure you want to unmatch ${name}?`}
         onClose={() => setUnmatchDialogVisible(false)}
@@ -1035,11 +1230,13 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
 
               try {
                 if (!user_id) {
-                  setUnmatchErrorMessage('User ID is missing. Cannot unmatch user.');
+                  setUnmatchErrorMessage(
+                    'User ID is missing. Cannot unmatch user.',
+                  );
                   setUnmatchErrorDialogVisible(true);
                   return;
                 }
-                const result = await unmatchUser({ user_id: user_id });
+                const result = await unmatchUser({user_id: user_id});
                 if (result.error) {
                   throw result.error;
                 }
@@ -1073,7 +1270,9 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         visible={unmatchSuccessDialogVisible}
         status="correct"
         heading="Successful"
-        subheading={unmatchSuccessMessage || `${name} has been unmatched successfully!`}
+        subheading={
+          unmatchSuccessMessage || `${name} has been unmatched successfully!`
+        }
         onClose={() => setUnmatchSuccessDialogVisible(false)}
         button={[
           {
@@ -1082,13 +1281,13 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
               setUnmatchSuccessDialogVisible(false);
               setUnmatchDialogVisible(false);
               goBack();
-            }
+            },
           },
         ]}
       />
       <DialogBox
         visible={unmatchErrorDialogVisible}
-        heading='Unmatch Failed'
+        heading="Unmatch Failed"
         status="warning"
         subheading={unmatchErrorMessage}
         onClose={() => setUnmatchErrorDialogVisible(false)}
@@ -1101,7 +1300,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
       />
       <DialogBox
         visible={privateContentDialogVisible}
-        heading='Give Permission'
+        heading="Give Permission"
         status="warning"
         subheading={`Do you want to give ${name} access to your private content?`}
         onClose={() => {
@@ -1113,20 +1312,19 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
             onPress: () => {
               setPrivateContentDialogVisible(false);
               setTimeout(() => {
-                setPermissionDialogVisible(true)
-              }, 500)
-            }
+                setPermissionDialogVisible(true);
+              }, 500);
+            },
           },
           {
             text: 'No',
             onPress: () => setPrivateContentDialogVisible(false),
           },
         ]}
-
       />
       <DialogBox
         visible={removeAccessDialogVisible}
-        heading='Remove Access'
+        heading="Remove Access"
         status="warning"
         subheading={`You want to remove the access of ${name} from your private content?`}
         onClose={() => setRemoveAccessDialogVisible(false)}
@@ -1134,9 +1332,9 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
           {
             text: 'Yes',
             onPress: () => {
-              setRemoveAccessSuccessDialogVisible(true)
+              setRemoveAccessSuccessDialogVisible(true);
               setRemoveAccessDialogVisible(false);
-            }
+            },
           },
           {
             text: 'No',
@@ -1156,8 +1354,8 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
           setReasonBoxVisible(false);
           setPrivateContentDialogVisible(false);
           setTimeout(() => {
-            setReportSuccessVisible(true)
-          }, 500)
+            setReportSuccessVisible(true);
+          }, 500);
         }}
         button={[
           {
@@ -1176,7 +1374,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
       />
       <DialogBox
         visible={permissionDialogVisible}
-        heading='Successful'
+        heading="Successful"
         status="correct"
         subheading={`${name} permission was granted successfully!`}
         onClose={() => setPermissionDialogVisible(false)}
@@ -1186,13 +1384,13 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
             onPress: () => {
               setPermissionDialogVisible(false);
               setPrivateContentDialogVisible(false);
-            }
+            },
           },
         ]}
       />
       <DialogBox
         visible={removeAccessSuccessDialogVisible}
-        heading='Successful'
+        heading="Successful"
         status="correct"
         subheading={`${name} access removed successfully!`}
         onClose={() => setRemoveAccessSuccessDialogVisible(false)}
@@ -1202,7 +1400,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
             onPress: () => {
               setRemoveAccessSuccessDialogVisible(false);
               setReasonBoxVisible(false);
-            }
+            },
           },
         ]}
       />
@@ -1216,11 +1414,11 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
           {
             text: 'Ok',
             onPress: () => {
-              setReportSuccessVisible(false)
+              setReportSuccessVisible(false);
               // setBlockSuccessDialogVisible(false);
               // setBlockDialogVisible(false);
               // navigate("DrawerNavigation", { screen: "BlockStack" })
-            }
+            },
           },
         ]}
       />
@@ -1231,7 +1429,10 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         callType={incomingCall?.callType || 'video'}
         onAccept={() => {
           if (incomingCall) {
-            console.log('[ChatDetails] 📞 Accepting call:', incomingCall.callId);
+            console.log(
+              '[ChatDetails] 📞 Accepting call:',
+              incomingCall.callId,
+            );
             callService.acceptCall({
               callId: incomingCall.callId,
               userId: currentUserId,
@@ -1256,7 +1457,10 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
         }}
         onDecline={() => {
           if (incomingCall) {
-            console.log('[ChatDetails] 📞 Declining call:', incomingCall.callId);
+            console.log(
+              '[ChatDetails] 📞 Declining call:',
+              incomingCall.callId,
+            );
             callService.rejectCall({
               callId: incomingCall.callId,
               userId: currentUserId,
