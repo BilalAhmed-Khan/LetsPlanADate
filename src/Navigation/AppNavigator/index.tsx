@@ -9,6 +9,7 @@ import PaymentDetails from '../../AppScreens/PaymentDetails';
 import PaymentMethods from '../../AppScreens/PaymentMethods';
 import CoinPaymentDetails from '../../AppScreens/CoinPaymentDetails';
 import WorkTogther from '../../AppScreens/WatchTogrther';
+import UnityGame from '../../AppScreens/UnityGame';
 import ReminderScreen from '../../AppScreens/ReminderScreen';
 import AutoReply from '../../AppScreens/AutoReply';
 import MyPurchase from '../../AppScreens/MyPurchase';
@@ -102,6 +103,11 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
       <Stack.Screen
         name="WorkTogther"
         component={WorkTogther}
+        options={{headerShown: false}}
+      />
+      <Stack.Screen
+        name="UnityGame"
+        component={UnityGame}
         options={{headerShown: false}}
       />
       <Stack.Screen

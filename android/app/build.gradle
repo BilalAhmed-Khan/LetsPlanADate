@@ -146,4 +146,5 @@ dependencies {
     }
     
     // VideoSDK WebRTC dependency - REQUIRED
+    implementation project(':unityLibrary')
 }

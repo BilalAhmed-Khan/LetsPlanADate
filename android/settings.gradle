@@ -3,4 +3,7 @@ plugins { id("com.facebook.react.settings") }
 extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -> ex.autolinkLibrariesFromCommand() }
 rootProject.name = 'letsplanadate'
 include ':app'
+include ':unityLibrary'
+// Point the unityLibrary module to the exported Unity Android library
+project(':unityLibrary').projectDir = new File(rootProject.projectDir, '../unity/builds/android/unityLibrary')
 includeBuild('../node_modules/@react-native/gradle-plugin')

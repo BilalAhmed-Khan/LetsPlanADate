@@ -319,6 +319,13 @@ export type GeneralParamList = {
   ChatScreen: undefined;
   ChatDetails: undefined;
   WorkTogther: undefined;
+  UnityGame:
+    | {
+        chatId?: string | number;
+        otherUserId?: string | number;
+        currentUserId?: string | number;
+      }
+    | undefined;
   ChangePassword: undefined;
   BlockedUser: undefined;
   ReminderScreen: undefined;

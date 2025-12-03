@@ -517,16 +517,13 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
           // Other user accepted the call, navigate to CallScreen
           console.log('[ChatDetails] ✅ Call accepted, navigating to CallScreen');
           setIsOutgoingCall(false);
-          navigate('AppNavigation', {
-            screen: 'CallScreen',
-            params: {
-              chatId: chatId,
-              callType: data.callType || 'video',
-              name: name,
-              image: image,
-              otherUserId: data.userId,
-              callId: data.callId,
-            },
+          navigate('CallScreen', {
+            chatId: chatId,
+            callType: data.callType || 'video',
+            name: name,
+            image: image,
+            otherUserId: data.userId,
+            callId: data.callId,
           });
         } else if (data.response === 'rejected') {
           // Other user rejected the call
@@ -596,22 +593,30 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
       const otherUser = apiMessages.find((m: any) => m.user_id !== currentUserId);
       const otherUserId = otherUser?.user_id || null;
 
-      navigate('AppNavigation', {
-        screen: 'WorkTogther',
-        params: {
-          chatId: chatId,
-          otherUserId: otherUserId,
-          currentUserId: currentUserId,
-        }
+      navigate('WorkTogther', {
+        chatId: chatId,
+        otherUserId: otherUserId,
+        currentUserId: currentUserId,
       });
+    } else if (option === 'Play game') {
+      // Navigate to Unity game screen - uses @azesmway/react-native-unity
+      const apiMessages = chatData?.data ?? [];
+      const otherUser = apiMessages.find((m: any) => m.user_id !== currentUserId);
+      const otherUserId = otherUser?.user_id || null;
+
+      // navigate('UnityGame', {
+      //   chatId: chatId,
+      //   otherUserId,
+      //   currentUserId,
+      // });
     } else if (option === 'Un match') {
       setUnmatchDialogVisible(true);
     }
     else if (option === 'Reminders') {
-      navigate('AppNavigation', { screen: 'ReminderScreen' })
+      navigate('ReminderScreen');
     }
     else if (option === 'Greeting cards') {
-      navigate('AppNavigation', { screen: 'MyPurchase', params: { type: 'Greeting Card' } })
+      navigate('MyPurchase', { type: 'Greeting Card' });
     }
     else if (option === 'Report user') {
       setReportDialogVisible(true);
@@ -715,16 +720,13 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
                   setIsOutgoingCall(true);
 
                   // Navigate to CallScreen immediately (caller side)
-                  navigate('AppNavigation', {
-                    screen: 'CallScreen',
-                    params: {
-                      chatId: chatId,
-                      callType: 'audio',
-                      name: name,
-                      image: image,
-                      otherUserId: otherUserId,
-                      callId: callId,
-                    },
+                  navigate('CallScreen', {
+                    chatId: chatId,
+                    callType: 'audio',
+                    name: name,
+                    image: image,
+                    otherUserId: otherUserId,
+                    callId: callId,
                   });
                 } else {
                   console.error('[ChatDetails] Failed to send call invitation');
@@ -768,16 +770,13 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
                   setIsOutgoingCall(true);
 
                   // Navigate to CallScreen immediately (caller side)
-                  navigate('AppNavigation', {
-                    screen: 'CallScreen',
-                    params: {
-                      chatId: chatId,
-                      callType: 'video',
-                      name: name,
-                      image: image,
-                      otherUserId: otherUserId,
-                      callId: callId,
-                    },
+                  navigate('CallScreen', {
+                    chatId: chatId,
+                    callType: 'video',
+                    name: name,
+                    image: image,
+                    otherUserId: otherUserId,
+                    callId: callId,
                   });
                 } else {
                   console.error('[ChatDetails] Failed to send call invitation');
@@ -793,7 +792,7 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
                 }}
               />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => navigate('AppNavigation', { screen: 'MyPurchase' })}>
+            <TouchableOpacity onPress={() => navigate('MyPurchase')}>
               <Image
                 source={images.icons.gift}
                 style={{
@@ -1239,16 +1238,13 @@ const ChatDetails: FC<{ navigation: any; route: any }> = ({
             });
 
             // Navigate to CallScreen
-            navigate('AppNavigation', {
-              screen: 'CallScreen',
-              params: {
-                chatId: incomingCall.chatId,
-                callType: incomingCall.callType,
-                name: incomingCall.callerName,
-                image: incomingCall.callerImage,
-                otherUserId: incomingCall.callerUserId,
-                callId: incomingCall.callId,
-              },
+            navigate('CallScreen', {
+              chatId: incomingCall.chatId,
+              callType: incomingCall.callType,
+              name: incomingCall.callerName,
+              image: incomingCall.callerImage,
+              otherUserId: incomingCall.callerUserId,
+              callId: incomingCall.callId,
             });
 
             setIncomingCall(null);

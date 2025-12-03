@@ -1,0 +1,207 @@
+apply plugin: 'com.android.library'
+
+
+dependencies {
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+
+}
+
+android {
+    // NDK path removed - will use NDK from Android SDK configured in local.properties
+    // ndkPath "C:/Program Files/Unity/Hub/Editor/2022.3.23f1/Editor/Data/PlaybackEngines/AndroidPlayer/NDK"
+
+    compileSdkVersion 34
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    defaultConfig {
+        minSdkVersion 22
+        targetSdkVersion 34
+        ndkVersion "26.1.10909125"
+        ndk {
+            abiFilters 'armeabi-v7a', 'arm64-v8a'
+        }
+        versionCode 1
+        versionName '1.0'
+        consumerProguardFiles 'proguard-unity.txt'
+    }
+
+    lintOptions {
+        abortOnError false
+    }
+
+    aaptOptions {
+        noCompress = ['.unity3d', '.ress', '.resource', '.obb', '.bundle', '.unityexp'] + unityStreamingAssets.tokenize(', ')
+        ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:!CVS:!thumbs.db:!picasa.ini:!*~"
+    }
+
+    packagingOptions {
+        doNotStrip '*/armeabi-v7a/*.so'
+        doNotStrip '*/arm64-v8a/*.so'
+    }
+}
+
+ext.getSdkDir = {
+    Properties local = new Properties()
+    local.load(new FileInputStream("${rootDir}/local.properties"))
+    return local.getProperty('sdk.dir')
+}
+
+ext.BuildIl2Cpp = { workingDir, configuration, architecture, abi, staticLibraries ->
+    def commandLineArgs = []
+    commandLineArgs.add("--compile-cpp")
+    commandLineArgs.add("--platform=Android")
+    commandLineArgs.add("--architecture=" + architecture)
+    commandLineArgs.add("--outputpath=" + workingDir + "/src/main/jniLibs/" + abi + "/libil2cpp.so")
+    commandLineArgs.add("--baselib-directory=" + workingDir + "/src/main/jniStaticLibs/" + abi)
+    commandLineArgs.add("--incremental-g-c-time-slice=3")
+    commandLineArgs.add("--configuration=" + configuration)
+    commandLineArgs.add("--dotnetprofile=unityaot-linux")
+    commandLineArgs.add("--profiler-report")
+    commandLineArgs.add("--profiler-output-file=" + workingDir + "/build/il2cpp_"+ abi + "_" + configuration + "/il2cpp_conv.traceevents")
+    commandLineArgs.add("--print-command-line")
+    commandLineArgs.add("--data-folder=" + workingDir + "/src/main/Il2CppOutputProject/Source/il2cppOutput/data")
+    commandLineArgs.add("--generatedcppdir=" + workingDir + "/src/main/Il2CppOutputProject/Source/il2cppOutput")
+    commandLineArgs.add("--cachedirectory=" + workingDir + "/build/il2cpp_"+ abi + "_" + configuration + "/il2cpp_cache")
+    commandLineArgs.add("--tool-chain-path=" + android.ndkDirectory)
+    staticLibraries.eachWithIndex {fileName, i->
+        commandLineArgs.add("--additional-libraries=" + workingDir + "/src/main/jniStaticLibs/" + abi + "/" + fileName)
+    }
+    
+    def deployDir = workingDir + "/src/main/Il2CppOutputProject/IL2CPP/build/deploy"
+    def il2cppPath = deployDir + "/il2cpp"
+    def il2cppExePath = deployDir + "/il2cpp.exe"
+    def il2cppDllPath = deployDir + "/il2cpp.dll"
+    
+    def exePath = ""
+    def isWindows = org.gradle.internal.os.OperatingSystem.current().isWindows()
+    
+    // Determine the executable to use
+    if (isWindows) {
+        exePath = il2cppExePath
+        commandLineArgs = commandLineArgs*.replace('\"', '\\\"')
+    } else {
+        // On Linux/Mac, check if native il2cpp exists, otherwise try to use dotnet with il2cpp.dll
+        def il2cppFile = new File(il2cppPath)
+        def il2cppExeFile = new File(il2cppExePath)
+        def il2cppDllFile = new File(il2cppDllPath)
+        
+        if (il2cppFile.exists()) {
+            exePath = il2cppPath
+        } else if (il2cppExeFile.exists() && il2cppDllFile.exists()) {
+            // Windows build on Linux - try to use dotnet
+            def dotnetPath = ""
+            // Check if dotnet is in PATH
+            def dotnetCheck = ["which", "dotnet"].execute().text.trim()
+            if (dotnetCheck && !dotnetCheck.isEmpty()) {
+                dotnetPath = dotnetCheck
+            } else {
+                // Try common installation locations
+                def homeDir = System.getProperty("user.home")
+                def possiblePaths = [
+                    "${homeDir}/.dotnet/dotnet",
+                    "/usr/bin/dotnet",
+                    "/usr/local/bin/dotnet"
+                ]
+                for (path in possiblePaths) {
+                    def dotnetFile = new File(path)
+                    if (dotnetFile.exists() && dotnetFile.canExecute()) {
+                        dotnetPath = path
+                        break
+                    }
+                }
+            }
+            if (dotnetPath && !dotnetPath.isEmpty()) {
+                exePath = dotnetPath
+                commandLineArgs.add(0, il2cppDllPath)
+                
+                // Fix il2cpp.runtimeconfig.json for Linux execution
+                def runtimeConfigPath = deployDir + "/il2cpp.runtimeconfig.json"
+                def runtimeConfigFile = new File(runtimeConfigPath)
+                if (runtimeConfigFile.exists()) {
+                    def jsonContent = runtimeConfigFile.text
+                    if (jsonContent.contains('"includedFrameworks"')) {
+                        // Replace includedFrameworks with framework to force using system installed .NET
+                        jsonContent = jsonContent.replace('"includedFrameworks": [', '"framework":')
+                        jsonContent = jsonContent.replaceFirst('\\{', '') // Remove first { of the array object
+                        jsonContent = jsonContent.replaceFirst('\\}', '') // Remove last } of the array object
+                        jsonContent = jsonContent.replaceFirst('\\]', '') // Remove ] of the array
+                        
+                        // Or simpler: just construct a valid config
+                        def newConfig = """{
+  "runtimeOptions": {
+    "tfm": "net6.0",
+    "framework": {
+      "name": "Microsoft.NETCore.App",
+      "version": "6.0.0"
+    },
+    "configProperties": {
+      "System.GC.Server": true,
+      "System.Globalization.Invariant": true,
+      "System.Globalization.PredefinedCulturesOnly": true,
+      "System.Reflection.Metadata.MetadataUpdater.IsSupported": false,
+      "System.Runtime.TieredCompilation.QuickJit": false
+    }
+  }
+}"""
+                        runtimeConfigFile.text = newConfig
+                        println "Updated il2cpp.runtimeconfig.json to use system .NET runtime"
+                    }
+                }
+            } else {
+                throw new GradleException("""
+                    ERROR: Unity build was exported from Windows but .NET SDK is not installed.
+                    
+                    The il2cpp executable is only available as a Windows .exe file, but you're building on Linux.
+                    
+                    To fix this, you have two options:
+                    
+                    1. Install .NET 6.0 SDK:
+                       - Visit https://dotnet.microsoft.com/download/dotnet/6.0
+                       - Or run: wget https://dotnet.microsoft.com/download/dotnet/scripts/v1/dotnet-install.sh && chmod +x dotnet-install.sh && ./dotnet-install.sh --version 6.0.18
+                    
+                    2. Re-export the Unity build from a Linux machine with Unity installed.
+                    
+                    Current il2cpp location: ${deployDir}
+                """.stripIndent())
+            }
+        } else {
+            throw new GradleException("il2cpp executable not found in ${deployDir}")
+        }
+    }
+    
+    exec {
+        executable exePath
+        args commandLineArgs
+        environment "ANDROID_SDK_ROOT", getSdkDir()
+    }
+    delete workingDir + "/src/main/jniLibs/" + abi + "/libil2cpp.sym.so"
+    ant.move(file: workingDir + "/src/main/jniLibs/" + abi + "/libil2cpp.dbg.so", tofile: workingDir + "/symbols/" + abi + "/libil2cpp.so")
+}
+
+android {
+    task BuildIl2CppTask {
+        doLast {
+              project.BuildIl2Cpp(projectDir.toString().replaceAll('\\\\', '/'), 'Release', 'armv7', 'armeabi-v7a', [  ] as String[]);
+              project.BuildIl2Cpp(projectDir.toString().replaceAll('\\\\', '/'), 'Release', 'arm64', 'arm64-v8a', [  ] as String[]);
+        }
+    }
+    afterEvaluate {
+        // IL2CPP build disabled because Windows export is incompatible with Linux environment
+        // if (project(':unityLibrary').tasks.findByName('mergeDebugJniLibFolders'))
+        //    project(':unityLibrary').mergeDebugJniLibFolders.dependsOn BuildIl2CppTask
+        // if (project(':unityLibrary').tasks.findByName('mergeReleaseJniLibFolders'))
+        //    project(':unityLibrary').mergeReleaseJniLibFolders.dependsOn BuildIl2CppTask
+    }
+    sourceSets {
+        main {
+            jni.srcDirs = ["src/main/Il2CppOutputProject"]
+        }
+    }
+}
+
+
+

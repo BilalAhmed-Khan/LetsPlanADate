@@ -867,7 +867,7 @@ const WatchTogether = () => {
           </View>
 
           {/* Video Controls - Only show for host */}
-          {displayVideoId && isHost && (
+          {/* {displayVideoId && isHost && (
             <View style={styles.videoControls}>
               <TouchableOpacity
                 style={[
@@ -884,7 +884,7 @@ const WatchTogether = () => {
                 {formatTime(currentTime)}
               </Text>
             </View>
-          )}
+          )} */}
 
           {/* Guest Status Indicator */}
           {displayVideoId && !isHost && (
