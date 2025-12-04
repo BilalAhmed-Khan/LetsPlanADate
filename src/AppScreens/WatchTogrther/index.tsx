@@ -307,6 +307,11 @@ const WatchTogether = () => {
             setIsVideoLoading(true);
             setIsLoading(true);
           }
+          
+          // Reset playing state for new video
+          setPlaying(false);
+          playingRef.current = false;
+          
           setVideoId(data.video_id);
           videoIdRef.current = data.video_id;
           setYoutubeUrl(`https://www.youtube.com/watch?v=${data.video_id}`);
@@ -512,7 +517,7 @@ const WatchTogether = () => {
         extractedId,
         String(user?.id || currentUserId)
       );
-      setTimeout(() => setIsSyncing(false), 1000);
+      setTimeout(() => setIsSyncing(false), 500);
     }
 
     Keyboard.dismiss();
@@ -867,7 +872,7 @@ const WatchTogether = () => {
           </View>
 
           {/* Video Controls - Only show for host */}
-          {displayVideoId && isHost && (
+          {/* {displayVideoId && isHost && (
             <View style={styles.videoControls}>
               <TouchableOpacity
                 style={[
@@ -884,7 +889,7 @@ const WatchTogether = () => {
                 {formatTime(currentTime)}
               </Text>
             </View>
-          )}
+          )} */}
 
           {/* Guest Status Indicator */}
           {displayVideoId && !isHost && (
