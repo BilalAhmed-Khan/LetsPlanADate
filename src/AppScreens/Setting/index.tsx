@@ -165,16 +165,16 @@ const Setting = () => {
             onPress: async () => {
               try {
                 const response: any = await triggerApplyAffiliate().unwrap();
-                const statusFromApi = response?.data?.status ?? '';
-                const messageFromApi = response?.data?.message ?? null;
-                setAffiliateStatus(statusFromApi);
+                // Extract message from data.message (handles both response.data.message and response.data.data.message)
+                const messageFromApi = response?.data?.message || response?.data?.data?.message || response?.message || null;
+                setAffiliateStatus(response?.data?.status || '');
                 setAffiliateMessage(messageFromApi);
                 setVisibleModal('affiliateSuccess');
               } catch (e) {
                 setAffiliateStatus('failed');
                 // Try to extract message from error response shape
                 const err: any = e as any;
-                const messageFromError = err?.data?.data?.message || err?.data?.message || 'Request failed';
+                const messageFromError = err?.data?.data?.message || err?.data?.message || err?.message || 'Request failed';
                 setAffiliateMessage(messageFromError);
                 setVisibleModal('affiliateSuccess');
               }
