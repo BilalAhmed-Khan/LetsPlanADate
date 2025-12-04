@@ -9,7 +9,6 @@ import { AddMore } from '../../Components/AddMore';
 import Button from '../../Components/Button';
 import { navigate } from '../../Utils/navigation';
 import { useUpdateProfileMediaMutation } from '../../Redux/Apis/User';
-import Toast from 'react-native-toast-message';
 
 interface VideoItem {
   id: string;
@@ -83,22 +82,22 @@ const AddVideos = () => {
   };
 
   const handleNext = async () => {
-    // Ensure at least one video is added before proceeding
-    if (getSelectedCount() === 0) {
-      Toast.show({
-        text2: 'Please add at least one video to proceed!',
-        type: 'info',
-      });
-      return;
-    }
+    const selectedCount = getSelectedCount();
+    const hasDeletions = deletedVideoIds.length > 0;
 
-    const fd = formatDataForBackend();
-    console.log('FormData parts:', (fd as any)._parts);
+    // Only call API if there are videos to upload or deletions to process
+    if (selectedCount > 0 || hasDeletions) {
+      const fd = formatDataForBackend();
+      console.log('FormData parts:', (fd as any)._parts);
 
-    const response = await updateProfileMedia(fd).unwrap();
-    console.log('Update Profile Media Response:', response);
+      const response = await updateProfileMedia(fd).unwrap();
+      console.log('Update Profile Media Response:', response);
 
-    if (response?.data?.status) {
+      if (response?.data?.status) {
+        navigate('VoiceRecorder');
+      }
+    } else {
+      // No videos to upload, proceed directly to next screen
       navigate('VoiceRecorder');
     }
   };

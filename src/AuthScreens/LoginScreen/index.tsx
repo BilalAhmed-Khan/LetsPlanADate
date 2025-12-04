@@ -157,7 +157,7 @@ const LoginScreen = () => {
             {/* <TouchableOpacity
               disabled={isLoading}
               onPress={() => {
-                navigate('DistancePrefernce');
+                navigate('AddVideos');
               }}
               style={{
                 marginTop: heightPixel(20),
