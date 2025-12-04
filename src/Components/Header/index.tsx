@@ -35,7 +35,7 @@ const Header = ({
 }: HeaderProps) => {
   return (
     <>
-      <View style={{ width: '100%', marginLeft: widthPixel(3) }}>
+      <View style={{ width: '100%', marginLeft: widthPixel(3), marginTop: heightPixel(10) }}>
         {backIcon ? (
           <Row align="center" style={{ marginBottom: 0, marginVertical: 0 }}>
             <TouchableOpacity onPress={() => (goBack || navigationGoBack)()}>

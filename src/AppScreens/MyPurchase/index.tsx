@@ -427,7 +427,7 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
             },
             {
               text: 'No',
-              onPress: () => setDialogState('cancel-warning'),
+              onPress: () => setDialogState(null),
               isLoading: false,
             },
           ]}

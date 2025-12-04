@@ -1,7 +1,7 @@
 import React, {useRef, useEffect} from 'react';
 import UnityView from '@azesmway/react-native-unity';
 import {View} from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import {useIsFocused, useNavigation} from '@react-navigation/native';
 
 interface IMessage {
   gameObject: string;
@@ -12,6 +12,7 @@ interface IMessage {
 const Unity = () => {
   const unityRef = useRef<UnityView>(null);
   const navigation = useNavigation();
+  const isFocused = useIsFocused();
 
   useEffect(() => {
     if (unityRef?.current) {
@@ -28,21 +29,26 @@ const Unity = () => {
     }
   }, []);
 
+  useEffect(() => {
+    if (unityRef?.current) {
+      unityRef?.current?.windowFocusChanged(isFocused);
+    }
+  }, [isFocused, unityRef]);
+
   return (
     <View style={{flex: 1}}>
-      <UnityView
-        ref={unityRef}
-        style={{flex: 1}}
-        // onUnityMessage={result => {
-        //   console.log('onUnityMessage', result.nativeEvent.message);
-        // }}
-        onUnityMessage={(result: {nativeEvent: {message: any}}) => {
-          console.log('onUnityMessage', result.nativeEvent.message);
-          if (result.nativeEvent.message === 'GoBack') {
-            navigation.goBack();
-          }
-        }}
-      />
+      {isFocused && (
+        <UnityView
+          ref={unityRef}
+          style={{flex: 1}}
+          onUnityMessage={(result: {nativeEvent: {message: any}}) => {
+            console.log('onUnityMessage', result.nativeEvent.message);
+            if (result.nativeEvent.message === 'GoBack') {
+              navigation.goBack();
+            }
+          }}
+        />
+      )}
     </View>
   );
 };

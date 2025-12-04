@@ -15,7 +15,7 @@ const VerifyYourProfile = () => {
   const [modalVisible, setModalVisible] = useState(false);
   return (
     <AppWrapper contentContainerStyle={{ paddingTop: '10%' }}>
-      <View>
+ 
         <Header
           heading="Verify Your Profile"
           headingSize={20}
@@ -23,7 +23,7 @@ const VerifyYourProfile = () => {
           backIcon={true}
           goBack={goBack}
         />
-      </View>
+   
       <View style={styles.container}>
         <Text family="PlusJakartaSans" size={14} style={styles.para1}>
           Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean
