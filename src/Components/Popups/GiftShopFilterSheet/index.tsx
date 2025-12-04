@@ -27,6 +27,7 @@ interface GiftShopFilterSheetProps {
   visible: boolean;
   onClose: () => void;
   onApply?: (filters: {priceRange: string; order: string}) => void;
+  onActionStart?: () => void;
 }
 
 const priceRangeOptions: DropdownItem[] = [
@@ -43,6 +44,7 @@ export const GiftShopFilterSheet: FC<GiftShopFilterSheetProps> = ({
   visible,
   onClose,
   onApply,
+  onActionStart,
 }) => {
   const [priceRange, setPriceRange] = useState<DropdownItem | null>(
     priceRangeOptions[0],
@@ -68,6 +70,9 @@ export const GiftShopFilterSheet: FC<GiftShopFilterSheetProps> = ({
   }, [visible]);
 
   const handleApply = () => {
+    if (onActionStart) {
+      onActionStart();
+    }
     if (onApply && priceRange && order) {
       onApply({
         priceRange: priceRange.title,
@@ -78,6 +83,9 @@ export const GiftShopFilterSheet: FC<GiftShopFilterSheetProps> = ({
   };
 
   const handleClear = () => {
+    if (onActionStart) {
+      onActionStart();
+    }
     setPriceRange(priceRangeOptions[0]);
     setOrder(orderOptions[0]);
     if (onApply) {

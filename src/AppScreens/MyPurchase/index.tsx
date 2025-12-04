@@ -55,6 +55,8 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
     Items[0],
   );
   const [activeTab, setActiveTab] = useState<string>('featured');
+  const [searchText, setSearchText] = useState<string>('');
+  const [isFilterLoading, setIsFilterLoading] = useState<boolean>(false);
   type DialogType = 'confirm' | 'success' | 'cancel-warning' | null;
   const [dialogState, setDialogState] = useState<DialogType>(null);
   const [selectedGiftId, setSelectedGiftId] = useState<number | null>(null);
@@ -235,11 +237,32 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
   const buy_data = sortData(buy_data_raw);
   const my_data = sortData(my_data_raw);
 
+  // Apply text filtering on top of sorting
+  const normalizedSearch = searchText.trim().toLowerCase();
+  const filtered_buy_data = normalizedSearch
+    ? buy_data.filter(item =>
+        (item.title || '').toLowerCase().includes(normalizedSearch),
+      )
+    : buy_data;
+
+  const filtered_my_data = normalizedSearch
+    ? my_data.filter(item =>
+        (item.title || '').toLowerCase().includes(normalizedSearch),
+      )
+    : my_data;
+
   const handleApplyFilters = (newFilters: {
     priceRange: string;
     order: string;
   }) => {
     setFilters(newFilters);
+  };
+
+  const handleFilterActionStart = () => {
+    setIsFilterLoading(true);
+    setTimeout(() => {
+      setIsFilterLoading(false);
+    }, 1500);
   };
 
   return (
@@ -296,6 +319,8 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
             style={styles.input}
             placeholder="Search Gift"
             placeholderTextColor="#999"
+            value={searchText}
+            onChangeText={setSearchText}
           />
           <TouchableOpacity style={styles.iconWrapper}>
             <Image
@@ -354,7 +379,7 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
         </View>
       ) : (
         <FlatList
-          data={activeTab === 'featured' ? buy_data : my_data}
+          data={activeTab === 'featured' ? filtered_buy_data : filtered_my_data}
           keyExtractor={item => item.id.toString()}
           style={{width: '100%'}}
           contentContainerStyle={{paddingBottom: heightPixel(100)}}
@@ -447,7 +472,24 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
         visible={filterSheetVisible}
         onClose={() => setFilterSheetVisible(false)}
         onApply={handleApplyFilters}
+        onActionStart={handleFilterActionStart}
       />
+
+      {isFilterLoading && (
+        <View
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            justifyContent: 'center',
+            alignItems: 'center',
+            backgroundColor: 'rgba(0,0,0,0.2)',
+          }}>
+          <ActivityIndicator size="large" color={colors.orange} />
+        </View>
+      )}
     </AppWrapper>
   );
 };

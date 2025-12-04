@@ -310,6 +310,7 @@ const EditProfile = () => {
   const [pendingVideos, setPendingVideos] = useState<any[]>([]);
   const [deletedImageIds, setDeletedImageIds] = useState<string[]>([]);
   const [deletedVideoIds, setDeletedVideoIds] = useState<string[]>([]);
+  const [isAudioDeleted, setIsAudioDeleted] = useState<boolean>(false);
   
   // Image viewer state
   const [selectedImageUri, setSelectedImageUri] = useState<string | null>(null);
@@ -1414,6 +1415,34 @@ const EditProfile = () => {
     }
   };
 
+  // Handle audio delete - remove current audio so user can upload again
+  const handleDeleteAudio = async () => {
+    try {
+      // Optimistically hide audio in UI
+      setIsAudioDeleted(true);
+
+      // Attempt to notify backend to remove audio (if supported)
+      const mediaFormData = new FormData();
+      mediaFormData.append('delete_audio', '1');
+
+      await updateProfileMedia(mediaFormData).unwrap();
+
+      // Reset audio player state locally
+      await TrackPlayer.reset();
+      trackIdRef.current = null;
+      audioUrlRef.current = null;
+      setIsAudioLoaded(false);
+      setHasEnded(false);
+
+      // Refetch profile to sync latest data
+      await refetchProfile();
+    } catch (error) {
+      console.error('Failed to delete audio:', error);
+      // If API call fails, revert local deletion flag so existing audio stays visible
+      setIsAudioDeleted(false);
+    }
+  };
+
   return (
     <AppWrapper
       scroll
@@ -1637,13 +1666,19 @@ const EditProfile = () => {
           <Text family="PlusJakartaSans" size={14} style={styles.title1}>
             Audio
           </Text>
+         
           <TouchableOpacity onPress={() => {
             navigate('VoiceRecorder', { returnTo: 'EditProfile' });
           }}>
             <Image source={images.icons.pen} style={styles.flagIcon} />
           </TouchableOpacity>
+          {user?.audio?.path && !isAudioDeleted && (
+            <TouchableOpacity onPress={handleDeleteAudio}>
+              <Image source={images.icons.redbin} style={styles.flagIcon} />
+            </TouchableOpacity>
+          )}
         </Row>
-        {user?.audio?.path ? (
+        {user?.audio?.path && !isAudioDeleted ? (
           <Row style={{ paddingHorizontal: '5%' }}>
             <View style={styles.buttoncontainer2}>
               <View style={styles.audioWrapper}>

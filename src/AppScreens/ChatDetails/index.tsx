@@ -58,6 +58,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
   const [unmatchErrorMessage, setUnmatchErrorMessage] = useState('');
   const [unmatchSuccessMessage, setUnmatchSuccessMessage] = useState('');
   const [reportSuccessVisible, setReportSuccessVisible] = useState(false);
+  const [isReporting, setIsReporting] = useState(false);
   const [privateContentDialogVisible, setPrivateContentDialogVisible] =
     useState(false);
   const [removeAccessDialogVisible, setRemoveAccessDialogVisible] =
@@ -1094,20 +1095,33 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
         heading="Report User"
         status="warning"
         subheading={`Are you sure you want to report ${name}?`}
-        onClose={() => setReportDialogVisible(false)}
+        onClose={() => {
+          if (!isReporting) {
+            setReportDialogVisible(false);
+          }
+        }}
         button={[
           {
             text: 'Yes',
+            isLoading: isReporting,
             onPress: () => {
-              setReportDialogVisible(false);
+              setIsReporting(true);
               setTimeout(() => {
-                setReasonBoxVisible(true);
-              }, 500);
+                setIsReporting(false);
+                setReportDialogVisible(false);
+                setTimeout(() => {
+                  setReportSuccessVisible(true);
+                }, 500);
+              }, 2000);
             },
           },
           {
             text: 'No',
-            onPress: () => setReportDialogVisible(false),
+            onPress: () => {
+              if (!isReporting) {
+                setReportDialogVisible(false);
+              }
+            },
           },
         ]}
       />

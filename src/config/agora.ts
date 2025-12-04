@@ -1,4 +1,4 @@
-export const AGORA_APP_ID = '389a34572fae4b6a8a089b02287a90b6';
+export const AGORA_APP_ID = '202b3fa92dbf44dc84f2925c9c6aee69';
 
 /**
  * IMPORTANT: Agora tokens are channel-specific!
@@ -14,10 +14,10 @@ export const AGORA_APP_ID = '389a34572fae4b6a8a089b02287a90b6';
  */
 
 // The channel name the token was generated for (MUST match exactly)
-export const AGORA_TOKEN_CHANNEL = 'dante';
+export const AGORA_TOKEN_CHANNEL = '';
 
 // Temp token from Agora Console (regenerate if expired)
-export const AGORA_TEMP_TOKEN = '007eJxTYFi4TSliybML/nrOb0Tnz9ezd2M95XlgVcFpo2WsZkzmE+0VGIwtLBONTUzNjdISU02SzBItEg0sLJMMjIwszBMtDZLMYpfrZjYEMjI01nmyMDJAIIjPypCSmFeSysAAAMHfHPo=';
+export const AGORA_TEMP_TOKEN = '';
 
 // Call invitation timeout (in seconds)
 export const CALL_TIMEOUT_SECONDS = 30;

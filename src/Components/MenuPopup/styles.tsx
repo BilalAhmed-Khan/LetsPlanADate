@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
     borderRadius: widthPixel(10),
     padding: widthPixel(10),
     minWidth: widthPixel(110),
-    marginTop: heightPixel(70),
+    marginTop: heightPixel(30),
     marginRight: widthPixel(20),
     maxHeight: heightPixel(280),
   },
