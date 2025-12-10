@@ -43,40 +43,10 @@ android {
     }
 }
 
-/**
- * Get Android SDK directory.
- * Attempts in order:
- *  1) rootDir/local.properties with sdk.dir
- *  2) ANDROID_SDK_ROOT environment variable
- *  3) ANDROID_HOME environment variable
- * Throws a clear GradleException if none are present.
- */
 def getSdkDir() {
-    def localFile = file("${rootDir}/local.properties")
-    if (localFile.exists()) {
-        Properties local = new Properties()
-        localFile.withInputStream { stream ->
-            local.load(stream)
-        }
-        def sdk = local.getProperty('sdk.dir') ?: local.getProperty('sdk.dir'.toString())
-        if (sdk && sdk.trim()) {
-            return sdk.trim()
-        }
-    }
-
-    def envSdkRoot = System.getenv("ANDROID_SDK_ROOT")
-    if (envSdkRoot && envSdkRoot.trim()) {
-        return envSdkRoot.trim()
-    }
-
-    def envAndroidHome = System.getenv("ANDROID_HOME")
-    if (envAndroidHome && envAndroidHome.trim()) {
-        return envAndroidHome.trim()
-    }
-
-    throw new GradleException("Android SDK location not found. Please either:\n" +
-            "  • create a local.properties file at project root with a line: sdk.dir=Path\\to\\Android\\Sdk\n" +
-            "  • or set the ANDROID_SDK_ROOT (or ANDROID_HOME) environment variable.")
+    Properties local = new Properties()
+    local.load(new FileInputStream("${rootDir}/local.properties"))
+    return local.getProperty('sdk.dir')
 }
 
 def BuildIl2Cpp(String workingDir, String configuration, String architecture, String abi, String[] staticLibraries) {
@@ -116,8 +86,8 @@ def BuildIl2Cpp(String workingDir, String configuration, String architecture, St
 android {
     task BuildIl2CppTask {
         doLast {
-//              BuildIl2Cpp(projectDir.toString().replaceAll('\\\\', '/'), 'Release', 'armv7', 'armeabi-v7a', [  ] as String[]);
-//              BuildIl2Cpp(projectDir.toString().replaceAll('\\\\', '/'), 'Release', 'arm64', 'arm64-v8a', [  ] as String[]);
+              BuildIl2Cpp(projectDir.toString().replaceAll('\\\\', '/'), 'Release', 'armv7', 'armeabi-v7a', [  ] as String[]);
+              BuildIl2Cpp(projectDir.toString().replaceAll('\\\\', '/'), 'Release', 'arm64', 'arm64-v8a', [  ] as String[]);
         }
     }
     afterEvaluate {
@@ -132,3 +102,6 @@ android {
         }
     }
 }
+
+
+
