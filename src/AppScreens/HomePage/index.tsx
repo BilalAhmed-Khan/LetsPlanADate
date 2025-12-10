@@ -1,5 +1,6 @@
-import React, { FC, useLayoutEffect, useState, useEffect } from 'react';
+import React, { FC, useLayoutEffect, useState, useEffect, useCallback } from 'react';
 import { Image, TouchableOpacity, View, ActivityIndicator } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { images } from '../../Assets/Images';
 import HomeCard from '../../Components/HomeCard';
 import Row from '../../Components/Row';
@@ -24,7 +25,15 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
   const [hasSubscription, setHasSubscription] = useState<boolean | null>(null)
   
   const [searchProfiles, { isLoading, error }] = useSearchProfilesMutation()
-  const { data: subscriptionLogsData } = useGetSubscriptionLogsQuery()
+  const { data: subscriptionLogsData, refetch: refetchSubscriptionLogs } = useGetSubscriptionLogsQuery()
+
+  // Refetch subscription logs when user arrives on the home screen
+  useFocusEffect(
+    useCallback(() => {
+      // Refetch subscription logs to check if user has purchased a subscription
+      refetchSubscriptionLogs();
+    }, [refetchSubscriptionLogs])
+  );
 
   useEffect(() => {
     fetchProfiles()
@@ -34,9 +43,12 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
     // Check subscription status when subscription logs data is available
     if (subscriptionLogsData) {
       // Check for current_subscription flag in the response
+      // If current_subscription is null or undefined, user doesn't have an active subscription
       const currentSubscription = subscriptionLogsData?.current_subscription;
-      // If current_subscription is null or undefined, user doesn't have subscription
-      setHasSubscription(currentSubscription !== null && currentSubscription !== undefined);
+      // User has subscription if current_subscription is not null and not undefined
+      const hasActiveSubscription = currentSubscription !== null && currentSubscription !== undefined;
+      setHasSubscription(hasActiveSubscription);
+      console.log('Subscription status checked:', { currentSubscription, hasActiveSubscription });
     }
   }, [subscriptionLogsData])
 

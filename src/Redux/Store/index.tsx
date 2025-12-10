@@ -9,16 +9,74 @@ import { chatApi } from '../Apis/Chat';
 import { generalContentApi } from '../Apis/GeneralContent';
 
 const apiErrorHandler = (store: any) => (next: any) => (action: any) => {
-    if (
-        action.type.endsWith('/rejected')
-    ) {
-        console.log('Rejected action:', action);
-        const errorMessage = action?.payload?.data?.message || action?.payload?.data?.data?.message;
-        Toast.show({
-            text1: 'Error',
-            text2: errorMessage,
-            type: 'error',
-        });
+    if (action.type.endsWith('/rejected')) {
+        console.log('Rejected action:', JSON.stringify(action, null, 2));
+        
+        let errorMessage = '';
+        const payload = action?.payload;
+        
+        // Handle different error structures from RTK Query
+        if (payload) {
+            // Network errors (FETCH_ERROR) - no internet or server unreachable
+            if (payload.status === 'FETCH_ERROR') {
+                errorMessage = payload.error || 'Network error. Please check your internet connection.';
+            }
+            // HTTP errors with data
+            else if (payload.data) {
+                // Try various common error message paths
+                errorMessage = 
+                    payload.data.message || 
+                    payload.data.error || 
+                    payload.data.data?.message ||
+                    payload.data.data?.error ||
+                    payload.data.errors?.message ||
+                    (typeof payload.data === 'string' ? payload.data : '');
+                
+                // If still no message but we have a status, provide a generic message
+                if (!errorMessage && payload.status) {
+                    if (payload.status === 401) {
+                        errorMessage = 'Unauthorized. Please login again.';
+                    } else if (payload.status === 403) {
+                        errorMessage = 'Access forbidden.';
+                    } else if (payload.status === 404) {
+                        errorMessage = 'Resource not found.';
+                    } else if (payload.status >= 500) {
+                        errorMessage = 'Server error. Please try again later.';
+                    } else if (payload.status >= 400) {
+                        errorMessage = 'Request failed. Please check your input.';
+                    }
+                }
+            }
+            // Serialization/Parsing errors
+            else if (payload.status === 'PARSING_ERROR') {
+                errorMessage = payload.error || 'Failed to parse server response.';
+            }
+            // Custom error format
+            else if (payload.error) {
+                errorMessage = payload.error;
+            }
+            // Fallback for unknown error structure
+            else if (payload.message) {
+                errorMessage = payload.message;
+            }
+        }
+        
+        // Only show toast if we have a meaningful error message
+        if (errorMessage && errorMessage.trim()) {
+            Toast.show({
+                text1: 'Error',
+                text2: errorMessage,
+                type: 'error',
+            });
+        } else {
+            console.warn('API error occurred but no error message could be extracted. Full payload:', payload);
+            // Show a generic error if we can't extract a message
+            Toast.show({
+                text1: 'Error',
+                text2: 'An unexpected error occurred. Please try again.',
+                type: 'error',
+            });
+        }
     }
     return next(action);
 };

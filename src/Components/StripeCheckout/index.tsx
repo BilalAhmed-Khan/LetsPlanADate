@@ -185,8 +185,16 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
         console.error('Error code:', error.code);
         console.error('Error message:', error.message);
         
-        // Check for key mismatch
-        if (error.code === 'Failed' && error.message?.includes('No such payment_intent')) {
+        // Check for network/DNS errors
+        if (error.message?.includes('Unable to resolve host') || 
+            error.message?.includes('No address associated with hostname') ||
+            error.message?.includes('IOException') ||
+            error.message?.includes('Network request failed')) {
+          showError(
+            'Connection Error',
+            'Unable to connect to payment service. Please check your internet connection and try again.'
+          );
+        } else if (error.code === 'Failed' && error.message?.includes('No such payment_intent')) {
           showError(
             '⚠️ Configuration Error',
             'Stripe key mismatch detected!\n\n' +
@@ -252,7 +260,14 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
         let errorTitle = 'Payment Failed';
         let errorMessage = error.message || 'Payment could not be processed.';
         
-        if (error.code === 'Canceled') {
+        // Check for network/DNS errors
+        if (error.message?.includes('Unable to resolve host') || 
+            error.message?.includes('No address associated with hostname') ||
+            error.message?.includes('IOException') ||
+            error.message?.includes('Network request failed')) {
+          errorTitle = 'Connection Error';
+          errorMessage = 'Unable to connect to payment service. Please check your internet connection and try again.';
+        } else if (error.code === 'Canceled') {
           errorTitle = 'Payment Canceled';
           errorMessage = 'Payment was canceled. You can try again when ready.';
         } else if (error.code === 'Failed' || error.type === 'Failed') {
