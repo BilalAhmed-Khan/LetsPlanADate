@@ -20,9 +20,13 @@ const PeopleComponent = ({source, text, day}: PeopleComponentProps) => {
           paddingHorizontal: widthPixel(12),
           width: '100%',
         }}>
-        <Row style={{alignItems: 'center', flexShrink: 1}}>
+        <Row style={{alignItems: 'center', flex: 1, marginRight: widthPixel(8)}}>
           <Image source={source} style={styles.icon} />
-          <Text size={16} family="PlusJakartaSans" style={styles.text}>
+          <Text
+            size={16}
+            family="PlusJakartaSans"
+            style={[styles.text, {flex: 1}]}
+            lines={1}>
             {text}
           </Text>
         </Row>
@@ -30,7 +34,7 @@ const PeopleComponent = ({source, text, day}: PeopleComponentProps) => {
         <Text
           size={10}
           family="PlusJakartaSans"
-          style={[styles.text2, {marginLeft: widthPixel(190)}]}>
+          style={styles.text2}>
           {day}
         </Text>
       </Row>

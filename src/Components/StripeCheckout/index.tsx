@@ -299,6 +299,10 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
         return;
       }
 
+      // Wait a moment for the charge to be fully processed (especially important for first-time subscriptions)
+      console.log('Waiting for charge to be processed...');
+      await new Promise(resolve => setTimeout(resolve, 1500));
+
       if (isCoins) {
         // For coins, call the purchase API after successful payment
         if (!coin_package_id) {
@@ -352,62 +356,93 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
         return;
       }
 
-      let subscriptionSucceeded = false;
-      let subscriptionErrorMessage: string | undefined;
-      try {
-        const subscriptionResponse = await fetch('https://custom-dev.onlinetestingserver.com/danty-backend/api/user/subscribe', {
-          method: 'POST',
-          headers: {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${getAuthToken()}`,
-          },
-          body: JSON.stringify({
-            plan_slug: planSlug || getPlanSlug(planName || ''),
-            plan_id: planId,
-            payment_intent_id: paymentIntentId,
-          }),
-        });
+      // Helper function to create subscription with retry logic
+      const createSubscriptionWithRetry = async (retryCount = 0): Promise<{ success: boolean; errorMessage?: string }> => {
+        const maxRetries = 3;
+        const baseDelay = 1000; // Start with 1 second delay
 
-        if (!subscriptionResponse.ok) {
-          const contentType = subscriptionResponse.headers.get('Content-Type') || '';
-          if (contentType.includes('application/json')) {
-            const errJson = await subscriptionResponse.json();
-            subscriptionErrorMessage = errJson?.message || errJson?.error || 'Subscription failed';
+        try {
+          const subscriptionResponse = await fetch('https://custom-dev.onlinetestingserver.com/danty-backend/api/user/subscribe', {
+            method: 'POST',
+            headers: {
+              'Accept': 'application/json',
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${getAuthToken()}`,
+            },
+            body: JSON.stringify({
+              plan_slug: planSlug || getPlanSlug(planName || ''),
+              plan_id: planId,
+              payment_intent_id: paymentIntentId,
+            }),
+          });
+
+          if (!subscriptionResponse.ok) {
+            const contentType = subscriptionResponse.headers.get('Content-Type') || '';
+            let errorMessage = 'Subscription failed';
             
-            // Check for specific error types
-            if (errJson?.errors?.payment_intent_id) {
-              subscriptionErrorMessage = 'Payment intent not found. The payment may have expired or been invalidated.';
-            } else if (errJson?.errors?.plan_id || errJson?.errors?.plan_slug) {
-              subscriptionErrorMessage = 'Invalid subscription plan. Please try selecting a plan again.';
-            }
-          } else {
-            subscriptionErrorMessage = await subscriptionResponse.text();
-          }
-          console.error('Subscription error:', subscriptionErrorMessage);
-          console.error('Subscription response status:', subscriptionResponse.status);
-        } else {
-          const subscriptionData = await subscriptionResponse.json();
-          console.log('Subscription created:', subscriptionData);
-          subscriptionSucceeded = true;
-        }
-      } catch (subscriptionError: any) {
-        console.error('Subscription API error:', subscriptionError);
-        
-        // Check for network errors
-        if (subscriptionError?.message?.includes('Network') || subscriptionError?.message?.includes('fetch')) {
-          subscriptionErrorMessage = 'Unable to connect to server. Your payment may have succeeded, but subscription setup failed. Please contact support.';
-        } else {
-          subscriptionErrorMessage = subscriptionError?.message || 'Subscription request failed. Please contact support.';
-        }
-      }
+            if (contentType.includes('application/json')) {
+              const errJson = await subscriptionResponse.json();
+              errorMessage = errJson?.message || errJson?.error || 'Subscription failed';
+              
+              // Check for the specific "Unable to get card details from charge" error
+              // This happens when the charge isn't fully processed yet (common on first subscription)
+              const isCardDetailsError = 
+                errorMessage.toLowerCase().includes('unable to get card details') ||
+                errorMessage.toLowerCase().includes('card details from charge') ||
+                (subscriptionResponse.status === 422 && errorMessage.toLowerCase().includes('card'));
 
-      if (subscriptionSucceeded) {
+              if (isCardDetailsError && retryCount < maxRetries) {
+                // Wait with exponential backoff before retrying
+                const delay = baseDelay * Math.pow(2, retryCount);
+                console.log(`Card details not ready yet, retrying in ${delay}ms... (attempt ${retryCount + 1}/${maxRetries})`);
+                await new Promise(resolve => setTimeout(resolve, delay));
+                return createSubscriptionWithRetry(retryCount + 1);
+              }
+              
+              // Check for other specific error types
+              if (errJson?.errors?.payment_intent_id) {
+                errorMessage = 'Payment intent not found. The payment may have expired or been invalidated.';
+              } else if (errJson?.errors?.plan_id || errJson?.errors?.plan_slug) {
+                errorMessage = 'Invalid subscription plan. Please try selecting a plan again.';
+              }
+            } else {
+              errorMessage = await subscriptionResponse.text();
+            }
+            
+            console.error('Subscription error:', errorMessage);
+            console.error('Subscription response status:', subscriptionResponse.status);
+            return { success: false, errorMessage };
+          } else {
+            const subscriptionData = await subscriptionResponse.json();
+            console.log('Subscription created:', subscriptionData);
+            return { success: true };
+          }
+        } catch (subscriptionError: any) {
+          console.error('Subscription API error:', subscriptionError);
+          
+          // Check for network errors
+          if (subscriptionError?.message?.includes('Network') || subscriptionError?.message?.includes('fetch')) {
+            return { 
+              success: false, 
+              errorMessage: 'Unable to connect to server. Your payment may have succeeded, but subscription setup failed. Please contact support.' 
+            };
+          } else {
+            return { 
+              success: false, 
+              errorMessage: subscriptionError?.message || 'Subscription request failed. Please contact support.' 
+            };
+          }
+        }
+      };
+
+      const subscriptionResult = await createSubscriptionWithRetry();
+
+      if (subscriptionResult.success) {
         setSuccessVisible(true);
       } else {
         showError(
           'Subscription Failed',
-          subscriptionErrorMessage || 
+          subscriptionResult.errorMessage || 
           'Unable to activate your subscription. Your payment may have succeeded, but subscription setup failed. Please contact support or try again.'
         );
       }

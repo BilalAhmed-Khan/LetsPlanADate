@@ -12,9 +12,11 @@ const Text: FC<IText> = ({
   weight = 'regular',
   lines,
   size = 14,
+  ...rest
 }) => {
   return (
     <RNText
+      {...rest}
       numberOfLines={lines}
       allowFontScaling={false}
       adjustsFontSizeToFit={false}

@@ -10,6 +10,11 @@ import { generalContentApi } from '../Apis/GeneralContent';
 
 const apiErrorHandler = (store: any) => (next: any) => (action: any) => {
     if (action.type.endsWith('/rejected')) {
+        // Skip showing toast error for login actions
+        if (action.type.includes('login')) {
+            return next(action);
+        }
+        
         console.log('Rejected action:', JSON.stringify(action, null, 2));
         
         let errorMessage = '';
