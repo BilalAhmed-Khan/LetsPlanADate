@@ -9,7 +9,6 @@ dependencies {
 android {
 
     compileSdkVersion 34
-    buildToolsVersion '32.0.0'
     ndkVersion = "26.1.10909125"
 
     compileOptions {
@@ -50,11 +49,40 @@ def getSdkDir() {
 }
 
 def BuildIl2Cpp(String workingDir, String configuration, String architecture, String abi, String[] staticLibraries) {
+    def outputPath = workingDir + "/src/main/jniLibs/" + abi + "/libil2cpp.so"
+    def outputFile = new File(outputPath)
+    
+    // Skip build if output already exists
+    if (outputFile.exists()) {
+        println "Skipping IL2CPP build for ${abi}: ${outputPath} already exists"
+        return
+    }
+    
+    def executableExtension = ""
+    if (org.gradle.internal.os.OperatingSystem.current().isWindows()) {
+        executableExtension = ".exe"
+    }
+    
+    def il2cppExecutable = new File(workingDir + "/src/main/Il2CppOutputProject/IL2CPP/build/deploy/il2cpp" + executableExtension)
+    
+    // Check if il2cpp executable exists and is compatible with current OS
+    if (!il2cppExecutable.exists()) {
+        throw new GradleException("IL2CPP executable not found at: ${il2cppExecutable.absolutePath}")
+    }
+    
+    // On Linux, check if we have a Windows executable (which won't work)
+    if (!org.gradle.internal.os.OperatingSystem.current().isWindows() && executableExtension == "") {
+        def windowsExe = new File(workingDir + "/src/main/Il2CppOutputProject/IL2CPP/build/deploy/il2cpp.exe")
+        if (windowsExe.exists() && !il2cppExecutable.exists()) {
+            throw new GradleException("IL2CPP Windows executable found but Linux executable not available. Please export Unity build on Linux or use pre-built libraries.")
+        }
+    }
+    
     def commandLineArgs = []
     commandLineArgs.add("--compile-cpp")
     commandLineArgs.add("--platform=Android")
     commandLineArgs.add("--architecture=" + architecture)
-    commandLineArgs.add("--outputpath=" + workingDir + "/src/main/jniLibs/" + abi + "/libil2cpp.so")
+    commandLineArgs.add("--outputpath=" + outputPath)
     commandLineArgs.add("--baselib-directory=" + workingDir + "/src/main/jniStaticLibs/" + abi)
     commandLineArgs.add("--incremental-g-c-time-slice=3")
     commandLineArgs.add("--configuration=" + configuration)
@@ -69,13 +97,13 @@ def BuildIl2Cpp(String workingDir, String configuration, String architecture, St
     staticLibraries.eachWithIndex {fileName, i->
         commandLineArgs.add("--additional-libraries=" + workingDir + "/src/main/jniStaticLibs/" + abi + "/" + fileName)
     }
-    def executableExtension = ""
+    
     if (org.gradle.internal.os.OperatingSystem.current().isWindows()) {
-        executableExtension = ".exe"
         commandLineArgs = commandLineArgs*.replace('\"', '\\\"')
     }
+    
     exec {
-        executable workingDir + "/src/main/Il2CppOutputProject/IL2CPP/build/deploy/il2cpp" + executableExtension
+        executable il2cppExecutable.absolutePath
         args commandLineArgs
         environment "ANDROID_SDK_ROOT", getSdkDir()
     }
