@@ -71,7 +71,6 @@ export const renderInputToolbar = (
           textInputStyle={{
             color: colors.black,
             fontSize: 14,
-            paddingVertical: Platform.OS === 'ios' ? vh * 1.4 : vh,
           }}
         />
       </View>

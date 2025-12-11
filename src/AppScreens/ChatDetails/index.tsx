@@ -6,6 +6,8 @@ import {
   TouchableOpacity,
   View,
   ActivityIndicator,
+  Platform,
+  SafeAreaView,
 } from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import chatSocket from '../../Services/socket';
@@ -34,6 +36,7 @@ import {
 } from '../../Redux/Apis/User';
 import useAppSelector from '../../Hooks/useAppSelector';
 import {selectUser} from '../../Redux/Slice/AuthSlice';
+import { colors } from '../../Utils/color';
 
 const ChatDetails: FC<{navigation: any; route: any}> = ({
   navigation,
@@ -779,7 +782,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
         scroll={false}
         contentContainerStyle={{
           alignItems: 'stretch',
-          paddingBottom: heightPixel(30),
+          // paddingBottom: heightPixel(30),
         }}>
         <StatusBar
           translucent
@@ -790,7 +793,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
           style={{
             flexDirection: 'row',
             alignItems: 'center',
-            paddingTop: heightPixel(5),
+            paddingTop: heightPixel(20),
             justifyContent: 'space-between',
           }}>
           <TouchableOpacity onPress={goBack}>

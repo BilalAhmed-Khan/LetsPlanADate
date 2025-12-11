@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { heightPixel, widthPixel } from '../../Utils/helpers';
 import { fonts } from '../../Assets/Fonts';
 import { colors } from '../../Utils/color';
@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
     borderRadius: widthPixel(10),
     padding: widthPixel(10),
     minWidth: widthPixel(110),
-    marginTop: heightPixel(30),
+    marginTop: Platform.OS === 'ios' ? heightPixel(80) : heightPixel(30),
     marginRight: widthPixel(20),
     maxHeight: heightPixel(280),
   },
