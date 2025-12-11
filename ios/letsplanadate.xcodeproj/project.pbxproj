@@ -10,9 +10,9 @@
 		043CE1BC2E12EE86003726FA /* splash.png in Resources */ = {isa = PBXBuildFile; fileRef = 043CE1BB2E12EE86003726FA /* splash.png */; };
 		043CE1BE2E12EFF6003726FA /* splash (2).png in Resources */ = {isa = PBXBuildFile; fileRef = 043CE1BD2E12EFF6003726FA /* splash (2).png */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
+		1ADD27034DC26FC86ECA664C /* libPods-letsplanadate.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 6DC06C7C1169AF382E3AF059 /* libPods-letsplanadate.a */; };
 		1B48EC68CD0D47379404CC3C /* index.ts in Resources */ = {isa = PBXBuildFile; fileRef = ABA0591B09644EB09478F7C5 /* index.ts */; };
 		3712A23D44C7499AA07D7237 /* PlusJakartaSans-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0D81C5B3E68A41559734DC7F /* PlusJakartaSans-Medium.ttf */; };
-		39C29A7DDACE67FF95876E13 /* libPods-letsplanadate.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 7C06D1DFEFE11665701211E0 /* libPods-letsplanadate.a */; };
 		6238F8461F334F8DA7188E0D /* PlusJakartaSans-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7318F16C99D84DC4956B417C /* PlusJakartaSans-SemiBold.ttf */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		7835FE5A696CBEC9905A28DF /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
@@ -27,21 +27,21 @@
 		043CE1BB2E12EE86003726FA /* splash.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = splash.png; sourceTree = "<group>"; };
 		043CE1BD2E12EFF6003726FA /* splash (2).png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "splash (2).png"; sourceTree = "<group>"; };
 		0D81C5B3E68A41559734DC7F /* PlusJakartaSans-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "PlusJakartaSans-Medium.ttf"; path = "../src/Assets/Fonts/PlusJakartaSans-Medium.ttf"; sourceTree = "<group>"; };
-		10124176384E68FA46ACAE8B /* Pods-letsplanadate.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-letsplanadate.debug.xcconfig"; path = "Target Support Files/Pods-letsplanadate/Pods-letsplanadate.debug.xcconfig"; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* letsplanadate.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = letsplanadate.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = letsplanadate/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = letsplanadate/Info.plist; sourceTree = "<group>"; };
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = letsplanadate/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		3E598E35EF85450AAD53AEE6 /* JosefinSans-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "JosefinSans-SemiBold.ttf"; path = "../src/Assets/Fonts/JosefinSans-SemiBold.ttf"; sourceTree = "<group>"; };
 		4EAF951DFA2D401CB747DE76 /* JosefinSans-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "JosefinSans-Medium.ttf"; path = "../src/Assets/Fonts/JosefinSans-Medium.ttf"; sourceTree = "<group>"; };
+		6DC06C7C1169AF382E3AF059 /* libPods-letsplanadate.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-letsplanadate.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		7318F16C99D84DC4956B417C /* PlusJakartaSans-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "PlusJakartaSans-SemiBold.ttf"; path = "../src/Assets/Fonts/PlusJakartaSans-SemiBold.ttf"; sourceTree = "<group>"; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = letsplanadate/AppDelegate.swift; sourceTree = "<group>"; };
-		7C06D1DFEFE11665701211E0 /* libPods-letsplanadate.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-letsplanadate.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		7E47CD15162D92571E7B1CF9 /* Pods-letsplanadate.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-letsplanadate.release.xcconfig"; path = "Target Support Files/Pods-letsplanadate/Pods-letsplanadate.release.xcconfig"; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = letsplanadate/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		940CE01E2FAD459FAA51DE1E /* JosefinSans-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "JosefinSans-Bold.ttf"; path = "../src/Assets/Fonts/JosefinSans-Bold.ttf"; sourceTree = "<group>"; };
 		ABA0591B09644EB09478F7C5 /* index.ts */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = index.ts; path = ../src/Assets/Fonts/index.ts; sourceTree = "<group>"; };
 		B28EB853BFB945F4BD7F6B6C /* JosefinSans-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "JosefinSans-Regular.ttf"; path = "../src/Assets/Fonts/JosefinSans-Regular.ttf"; sourceTree = "<group>"; };
-		C7869F8CFFBCF5EEE6873E88 /* Pods-letsplanadate.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-letsplanadate.release.xcconfig"; path = "Target Support Files/Pods-letsplanadate/Pods-letsplanadate.release.xcconfig"; sourceTree = "<group>"; };
+		BF496ABF627AE1A13D971E8F /* Pods-letsplanadate.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-letsplanadate.debug.xcconfig"; path = "Target Support Files/Pods-letsplanadate/Pods-letsplanadate.debug.xcconfig"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -50,7 +50,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				39C29A7DDACE67FF95876E13 /* libPods-letsplanadate.a in Frameworks */,
+				1ADD27034DC26FC86ECA664C /* libPods-letsplanadate.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -75,7 +75,7 @@
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				7C06D1DFEFE11665701211E0 /* libPods-letsplanadate.a */,
+				6DC06C7C1169AF382E3AF059 /* libPods-letsplanadate.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -127,8 +127,8 @@
 		BBD78D7AC51CEA395F1C20DB /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				10124176384E68FA46ACAE8B /* Pods-letsplanadate.debug.xcconfig */,
-				C7869F8CFFBCF5EEE6873E88 /* Pods-letsplanadate.release.xcconfig */,
+				BF496ABF627AE1A13D971E8F /* Pods-letsplanadate.debug.xcconfig */,
+				7E47CD15162D92571E7B1CF9 /* Pods-letsplanadate.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -140,13 +140,14 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "letsplanadate" */;
 			buildPhases = (
-				0A8DDBA274BF422420687787 /* [CP] Check Pods Manifest.lock */,
+				E5D9129A45DC080EFDB82E4E /* [CP] Check Pods Manifest.lock */,
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
-				BB8A1E53212ECCC519D78534 /* [CP] Embed Pods Frameworks */,
-				C6049AF6673434EC06C0FEE3 /* [CP] Copy Pods Resources */,
+				E7D526CFC4714CAC9993C4C9098A27BA /* Strip Bitcode from Frameworks */,
+				7D1CECBA51DD1AA65DE3E8E4 /* [CP] Embed Pods Frameworks */,
+				C359B56C24726702F1BE818F /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -227,7 +228,41 @@
 			shellPath = /bin/sh;
 			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"$REACT_NATIVE_PATH/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"$REACT_NATIVE_PATH/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
 		};
-		0A8DDBA274BF422420687787 /* [CP] Check Pods Manifest.lock */ = {
+		7D1CECBA51DD1AA65DE3E8E4 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-letsplanadate/Pods-letsplanadate-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-letsplanadate/Pods-letsplanadate-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-letsplanadate/Pods-letsplanadate-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		C359B56C24726702F1BE818F /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-letsplanadate/Pods-letsplanadate-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-letsplanadate/Pods-letsplanadate-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-letsplanadate/Pods-letsplanadate-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		E5D9129A45DC080EFDB82E4E /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -249,38 +284,23 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		BB8A1E53212ECCC519D78534 /* [CP] Embed Pods Frameworks */ = {
+		E7D526CFC4714CAC9993C4C9098A27BA /* Strip Bitcode from Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-letsplanadate/Pods-letsplanadate-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			name = "[CP] Embed Pods Frameworks";
+			inputPaths = (
+			);
+			name = "Strip Bitcode from Frameworks";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-letsplanadate/Pods-letsplanadate-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-letsplanadate/Pods-letsplanadate-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		C6049AF6673434EC06C0FEE3 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-letsplanadate/Pods-letsplanadate-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-letsplanadate/Pods-letsplanadate-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-letsplanadate/Pods-letsplanadate-resources.sh\"\n";
+			shellScript = "# Strip bitcode from embedded frameworks to fix App Store validation\n# This is necessary because some frameworks (like AgoraRtmKit) contain bitcode\n# even when bitcode is disabled in build settings\n\nFRAMEWORKS_DIR=\"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}\"\n\nif [ -d \"$FRAMEWORKS_DIR\" ]; then\n    echo \"Stripping bitcode from frameworks in $FRAMEWORKS_DIR\"\n    \n    find \"$FRAMEWORKS_DIR\" -name \"*.framework\" -type d | while read framework_path; do\n        framework_name=$(basename \"$framework_path\" .framework)\n        binary_path=\"$framework_path/$framework_name\"\n        \n        if [ -f \"$binary_path\" ]; then\n            # Check if binary contains bitcode\n            if otool -l \"$binary_path\" 2>/dev/null | grep -q \"__LLVM\"; then\n                echo \"Stripping bitcode from $framework_name...\"\n                \n                # Check if it's a universal binary (fat binary)\n                archs=$(lipo -info \"$binary_path\" 2>/dev/null | cut -d: -f3)\n                \n                if [ -n \"$archs\" ] && [ \"$(echo $archs | wc -w)\" -gt 1 ]; then\n                    # Universal binary - strip bitcode from each architecture\n                    echo \"  Universal binary detected with architectures: $archs\"\n                    temp_dir=$(mktemp -d)\n                    arch_list=\"\"\n                    \n                    for arch in $archs; do\n                        arch=$(echo $arch | xargs) # trim whitespace\n                        thin_binary=\"$temp_dir/$framework_name-$arch\"\n                        \n                        # Extract architecture\n                        if lipo -extract \"$arch\" \"$binary_path\" -output \"$thin_binary\" 2>/dev/null; then\n                            # Strip bitcode from this architecture\n                            if xcrun bitcode_strip -r -m \"$thin_binary\" -o \"$thin_binary.stripped\" 2>/dev/null; then\n                                mv \"$thin_binary.stripped\" \"$thin_binary\"\n                                arch_list=\"$arch_list $thin_binary\"\n                            else\n                                arch_list=\"$arch_list $thin_binary\"\n                            fi\n                        fi\n                    done\n                    \n                    # Recreate universal binary\n                    if [ -n \"$arch_list\" ]; then\n                        lipo -create $arch_list -output \"$binary_path.tmp\" 2>/dev/null\n                        if [ $? -eq 0 ]; then\n                            mv \"$binary_path.tmp\" \"$binary_path\"\n                            echo \"✓ Successfully stripped bitcode from $framework_name (universal binary)\"\n                        fi\n                    fi\n                    \n                    rm -rf \"$temp_dir\"\n                else\n                    # Single architecture binary\n                    if xcrun bitcode_strip -r -m \"$binary_path\" -o \"$binary_path.tmp\" 2>/dev/null; then\n                        mv \"$binary_path.tmp\" \"$binary_path\"\n                        echo \"✓ Successfully stripped bitcode from $framework_name\"\n                    else\n                        rm -f \"$binary_path.tmp\"\n                        # Try alternative method\n                        if xcrun strip -r \"$binary_path\" 2>/dev/null; then\n                            echo \"✓ Successfully stripped bitcode from $framework_name using strip\"\n                        else\n                            echo \"⚠ Warning: Failed to strip bitcode from $framework_name\"\n                        fi\n                    fi\n                fi\n            fi\n        fi\n    done\n    \n    echo \"Bitcode stripping complete\"\nelse\n    echo \"Frameworks directory not found: $FRAMEWORKS_DIR\"\nfi\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
@@ -299,11 +319,11 @@
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 10124176384E68FA46ACAE8B /* Pods-letsplanadate.debug.xcconfig */;
+			baseConfigurationReference = BF496ABF627AE1A13D971E8F /* Pods-letsplanadate.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 18;
 				DEVELOPMENT_TEAM = 3YP4TQ9R94;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = letsplanadate/Info.plist;
@@ -312,7 +332,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.7;
+				MARKETING_VERSION = 0.1.8;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -333,19 +353,20 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = C7869F8CFFBCF5EEE6873E88 /* Pods-letsplanadate.release.xcconfig */;
+			baseConfigurationReference = 7E47CD15162D92571E7B1CF9 /* Pods-letsplanadate.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 18;
 				DEVELOPMENT_TEAM = 3YP4TQ9R94;
+				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = letsplanadate/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.7;
+				MARKETING_VERSION = 0.1.8;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
