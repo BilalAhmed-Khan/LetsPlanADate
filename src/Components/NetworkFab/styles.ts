@@ -44,6 +44,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 16,
     paddingTop: 10,
+    marginTop: 50,
   },
   closeButton: {
     width: 40,
