@@ -28,12 +28,12 @@ const styles = StyleSheet.create({
   // },
   activeText: {
     color: 'white',
-    marginTop: Platform.OS === 'ios' ? 0 : heightPixel(7)
+    marginTop: Platform.OS === 'ios' ? heightPixel(12) : heightPixel(7)
     // textTransform: 'uppercase',
   },
   inactiveText: {
     color: colors.orange,
-    marginTop: Platform.OS === 'ios' ? 0 : heightPixel(7)
+    marginTop: Platform.OS === 'ios' ? heightPixel(12) : heightPixel(7)
   },
 });
 export default styles;
