@@ -4,7 +4,7 @@ import PaymentCard from '../../Components/Paymentcard';
 import {DeleteModal} from '../../Components/Popups/DeleteModal';
 import {DialogBox} from '../../Components/Popups/DialogBox';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
-import {widthPixel} from '../../Utils/helpers';
+import {widthPixel, vh} from '../../Utils/helpers';
 import {navigate} from '../../Utils/navigation';
 import {useLazyApplyForAffiliateQuery} from '../../Redux/Apis/User';
 import useAppDispatch from '../../Hooks/useAppDispatch';
@@ -112,6 +112,7 @@ const Setting = () => {
         heading="Deactivate Account"
         subheading="Deactivating your account will remove it from being visible to other users, but your profile and all other information will still be saved. You can just log back into the account when you are ready to reactivate it again. Are you sure you want to deactivate your account?"
         onClose={() => setVisibleModal(null)}
+        containerStyle={{height: vh * 65}}
         button={[
           {
             text: 'Yes',

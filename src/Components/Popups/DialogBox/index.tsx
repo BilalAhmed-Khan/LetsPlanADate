@@ -18,6 +18,7 @@ export const DialogBox: FC<IDialoxgBox> = ({
   heading,
   subheading,
   status = 'correct',
+  containerStyle,
 }) => {
   return (
     <Modal
@@ -35,7 +36,7 @@ export const DialogBox: FC<IDialoxgBox> = ({
         <View style={styles.dialogBorder}>
           <LinearGradient
             colors={['#FFF', '#C3E8FF']}
-            style={styles.dialogContainer}>
+            style={[styles.dialogContainer, containerStyle]}>
             <TouchableOpacity onPress={onClose} style={styles.crossContainer}>
               <Image
                 source={images.icons.cross}

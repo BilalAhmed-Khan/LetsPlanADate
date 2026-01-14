@@ -112,6 +112,7 @@ export interface IDialoxgBox {
   heading?: string;
   subheading: string;
   status?: 'correct' | 'upload' | 'warning';
+  containerStyle?: any;
 }
 
 export interface IFiltersPopup {
