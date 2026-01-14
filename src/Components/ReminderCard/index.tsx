@@ -13,6 +13,7 @@ type ReminderCardProps = {
   time: string;
   read: boolean;
   onDelete?: () => void;
+  onPress?: () => void;
 };
 
 const ReminderCard = ({
@@ -22,10 +23,14 @@ const ReminderCard = ({
   time,
   read,
   onDelete,
+  onPress,
 }: ReminderCardProps) => {
   //   const [read, setread] = useState();
   return (
-    <View style={styles.container}>
+    <TouchableOpacity 
+      style={styles.container}
+      onPress={onPress}
+      activeOpacity={0.7}>
       <Text
         family="PlusJakartaSans"
         weight="semibold"
@@ -52,10 +57,14 @@ const ReminderCard = ({
               alignItems: 'center',
               marginRight: widthPixel(12),
             }}>
-            <TouchableOpacity onPress={onDelete}>
+            {/* <TouchableOpacity 
+              onPress={() => {
+                onDelete?.();
+              }}
+              activeOpacity={0.7}>
               <Image source={images.icons.blackminus} style={styles.icon} />
-            </TouchableOpacity>
-            {!read && (
+            </TouchableOpacity> */}
+            {/* {!read && (
               <TouchableOpacity>
                 <Image source={images.icons.blackbell} style={styles.icon2} />
               </TouchableOpacity>
@@ -64,7 +73,7 @@ const ReminderCard = ({
               <TouchableOpacity>
                 <Image source={images.icons.orangebell} style={styles.icon2} />
               </TouchableOpacity>
-            )}
+            )} */}
           </View>
         </Row>
       </View>
@@ -88,7 +97,7 @@ const ReminderCard = ({
           </Text>
         </Row>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 export default ReminderCard;

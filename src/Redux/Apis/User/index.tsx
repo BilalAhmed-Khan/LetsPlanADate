@@ -138,16 +138,23 @@ export const userApi = createApi({
             description: string;
             reminder_date: string;
             reminder_time: string;
+            chat_id: number;
         }>({
             query: (body) => ({
-                url: 'user/reminders',
+                url: 'user/chats/reminders',
                 method: 'POST',
                 body: body,
             }),
         }),
 
-        getReminders: builder.query<any, void>({
-            query: () => 'user/reminders',
+        // Get upcoming reminders for a specific chat
+        getReminders: builder.query<any, { chat_id: number }>({
+            query: ({ chat_id }) => `user/chats/${chat_id}/reminders/upcoming`,
+        }),
+
+        // Get single reminder by ID
+        getReminderById: builder.query<any, { id: number }>({
+            query: ({ id }) => `user/chats/reminders/${id}`,
         }),
 
         updateReminder: builder.mutation<any, {
@@ -270,6 +277,7 @@ export const {
     useGetViewedMeQuery,
     useGetBlockedUsersQuery,
     useGetRemindersQuery,
+    useGetReminderByIdQuery,
     useGetVirtualGiftsQuery,
     useGetGreetingCardsQuery,
     useGetMyVirtualGiftsQuery,

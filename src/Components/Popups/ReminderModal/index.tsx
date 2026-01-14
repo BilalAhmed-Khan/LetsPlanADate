@@ -2,6 +2,7 @@ import React, {FC, useState} from 'react';
 import {Image, Modal, TouchableOpacity, View, Platform} from 'react-native';
 import {BlurView} from '@react-native-community/blur';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
+import Toast from 'react-native-toast-message';
 import {images} from '../../../Assets/Images';
 import {heightPixel, widthPixel} from '../../../Utils/helpers';
 import {colors} from '../../../Utils/color';
@@ -29,27 +30,141 @@ const ReminderModal: FC<{
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerMode, setPickerMode] = useState<'date' | 'time'>('date');
   const [pickerValue, setPickerValue] = useState(new Date());
+  const [minimumDate, setMinimumDate] = useState(new Date());
+
+  // Get today's date at midnight for date comparison
+  const getTodayAtMidnight = () => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return today;
+  };
 
   const handleDatePick = () => {
     setPickerMode('date');
-    setPickerValue(date ? new Date(date) : new Date());
+    const today = getTodayAtMidnight();
+    setMinimumDate(today);
+    // If date is already selected and it's valid, use it; otherwise use today
+    const initialDate = date ? new Date(date) : new Date();
+    // Ensure initial date is not in the past
+    const validDate = initialDate < today ? new Date() : initialDate;
+    setPickerValue(validDate);
     setPickerOpen(true);
   };
   
   const handleTimePick = () => {
     setPickerMode('time');
-    setPickerValue(new Date());
+    const now = new Date();
+    const today = getTodayAtMidnight();
+    
+    // If date is selected, check if it's today
+    if (date) {
+      const selectedDate = new Date(date);
+      selectedDate.setHours(0, 0, 0, 0);
+      
+      // If selected date is today, minimum time should be current time
+      if (selectedDate.getTime() === today.getTime()) {
+        setMinimumDate(now);
+        // If time is already selected and it's in the past, use current time + 1 minute
+        if (time) {
+          const [hours, minutes] = time.split(':').map(Number);
+          const selectedTime = new Date();
+          selectedTime.setHours(hours, minutes, 0, 0);
+          setPickerValue(selectedTime < now ? new Date(now.getTime() + 60000) : selectedTime);
+        } else {
+          // Set to current time + 1 minute to ensure it's in the future
+          setPickerValue(new Date(now.getTime() + 60000));
+        }
+      } else {
+        // Future date, allow any time
+        setMinimumDate(today);
+        if (time) {
+          const [hours, minutes] = time.split(':').map(Number);
+          const timeDate = new Date(selectedDate);
+          timeDate.setHours(hours, minutes, 0, 0);
+          setPickerValue(timeDate);
+        } else {
+          setPickerValue(new Date());
+        }
+      }
+    } else {
+      // No date selected, require future time (current time + 1 minute)
+      setMinimumDate(now);
+      setPickerValue(new Date(now.getTime() + 60000));
+    }
     setPickerOpen(true);
   };
 
   const handlePickerConfirm = (selected: Date) => {
     setPickerOpen(false);
+    const now = new Date();
+    const today = getTodayAtMidnight();
+    
     if (pickerMode === 'date') {
-      const d = selected;
+      const selectedDate = new Date(selected);
+      selectedDate.setHours(0, 0, 0, 0);
+      
+      // Ensure selected date is not in the past
+      if (selectedDate < today) {
+        Toast.show({
+          text1: 'Invalid Date',
+          text2: 'Please select today or a future date',
+          type: 'error',
+        });
+        return;
+      }
+      
       // Format as YYYY-MM-DD for API
-      const formatted = `${d.getFullYear()}-${(d.getMonth() + 1).toString().padStart(2, '0')}-${d.getDate().toString().padStart(2, '0')}`;
+      const formatted = `${selected.getFullYear()}-${(selected.getMonth() + 1).toString().padStart(2, '0')}-${selected.getDate().toString().padStart(2, '0')}`;
       setDate(formatted);
+      
+      // If the selected date is today and time is already set, validate the time
+      if (selectedDate.getTime() === today.getTime() && time) {
+        const [hours, minutes] = time.split(':').map(Number);
+        const selectedDateTime = new Date(selected);
+        selectedDateTime.setHours(hours, minutes, 0, 0);
+        
+        if (selectedDateTime <= now) {
+          // Clear time if it's in the past for today's date
+          setTime('');
+          Toast.show({
+            text1: 'Invalid Time',
+            text2: 'Please select a future time for today',
+            type: 'error',
+          });
+        }
+      }
     } else {
+      // Time picker
+      const selectedDateTime = new Date(selected);
+      
+      // If date is selected, check if it's today
+      if (date) {
+        const selectedDate = new Date(date);
+        selectedDate.setHours(0, 0, 0, 0);
+        
+        if (selectedDate.getTime() === today.getTime()) {
+          // Date is today, ensure time is in the future
+          if (selectedDateTime <= now) {
+            Toast.show({
+              text1: 'Invalid Time',
+              text2: 'Please select a future time',
+              type: 'error',
+            });
+            return;
+          }
+        }
+      } else {
+        // No date selected, ensure time is in the future
+        if (selectedDateTime <= now) {
+          Toast.show({
+            text1: 'Invalid Time',
+            text2: 'Please select a future time',
+            type: 'error',
+          });
+          return;
+        }
+      }
+      
       // Format as HH:MM for API
       const formatted = `${selected.getHours().toString().padStart(2, '0')}:${selected.getMinutes().toString().padStart(2, '0')}`;
       setTime(formatted);
@@ -202,6 +317,7 @@ const ReminderModal: FC<{
           open={pickerOpen}
           date={pickerValue}
           mode={pickerMode}
+          minimumDate={minimumDate}
           onConfirm={handlePickerConfirm}
           onCancel={() => setPickerOpen(false)}
         />

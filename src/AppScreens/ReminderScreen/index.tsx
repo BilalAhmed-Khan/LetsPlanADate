@@ -1,4 +1,5 @@
 import { Image, View, ActivityIndicator, Modal } from 'react-native';
+import { useRoute } from '@react-navigation/native';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import Header from '../../Components/Header';
 import { images } from '../../Assets/Images';
@@ -11,6 +12,7 @@ import ReminderCard from '../../Components/ReminderCard';
 import { FlatList } from 'react-native-gesture-handler';
 import React, { useState, useEffect } from 'react';
 import ReminderModal from '../../Components/Popups/ReminderModal';
+import ReminderDetailsModal from '../../Components/Popups/ReminderDetailsModal';
 import { 
   useCreateReminderMutation, 
   useGetRemindersQuery,
@@ -18,12 +20,20 @@ import {
 } from '../../Redux/Apis/User';
 import Toast from 'react-native-toast-message';
 import { colors } from '../../Utils/color';
+import { DialogBox } from '../../Components/Popups/DialogBox';
 
 const ReminderScreen = () => {
+  const route = useRoute();
   const [modalVisible, setModalVisible] = useState(false);
+  const [successModalVisible, setSuccessModalVisible] = useState(false);
+  const [detailsModalVisible, setDetailsModalVisible] = useState(false);
+  const [selectedReminderId, setSelectedReminderId] = useState<number | null>(null);
+  
+  // Get chat_id from route params, default to 1 if not provided
+  const chatId = (route.params as any)?.chat_id || 1;
   
   // API hooks
-  const { data: remindersData, isLoading, refetch } = useGetRemindersQuery();
+  const { data: remindersData, isLoading, refetch } = useGetRemindersQuery({ chat_id: chatId });
   const [createReminder, { isLoading: isCreating }] = useCreateReminderMutation();
   const [deleteReminder] = useDeleteReminderMutation();
 
@@ -34,13 +44,11 @@ const ReminderScreen = () => {
         description: data.description,
         reminder_date: data.date,
         reminder_time: data.time,
+        chat_id: chatId,
       }).unwrap();
       
-      Toast.show({
-        text1: 'Success',
-        text2: 'Reminder created successfully!',
-        type: 'success',
-      });
+      // Show success modal
+      setSuccessModalVisible(true);
       
       refetch(); // Refresh the reminders list
     } catch (error) {
@@ -114,7 +122,11 @@ const ReminderScreen = () => {
               rdate={item.reminder_date}
               time={item.reminder_time}
               read={item.is_read || false}
-              onDelete={() => {}}
+              onPress={() => {
+                setSelectedReminderId(item.id);
+                setDetailsModalVisible(true);
+              }}
+              onDelete={() => handleDeleteReminder(item.id)}
             />
           )}
           keyExtractor={(item) => item.id.toString()}
@@ -130,6 +142,32 @@ const ReminderScreen = () => {
         onClose={() => setModalVisible(false)}
         onSave={handleAddReminder}
         isLoading={isCreating}
+      />
+      
+      {/* Success Modal */}
+      <DialogBox
+        visible={successModalVisible}
+        onClose={() => setSuccessModalVisible(false)}
+        heading="Successful"
+        subheading="Reminder created successfully!"
+        status="correct"
+        button={[
+          {
+            text: 'Ok',
+            onPress: () => setSuccessModalVisible(false),
+            isLoading: false,
+          },
+        ]}
+      />
+      
+      {/* Reminder Details Modal */}
+      <ReminderDetailsModal
+        visible={detailsModalVisible}
+        onClose={() => {
+          setDetailsModalVisible(false);
+          setSelectedReminderId(null);
+        }}
+        reminderId={selectedReminderId}
       />
       
       {/* Midscreen Loader */}
