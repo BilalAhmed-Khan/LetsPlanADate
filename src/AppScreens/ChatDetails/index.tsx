@@ -837,12 +837,8 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
           <Row style={{gap: widthPixel(12)}}>
             <TouchableOpacity
               onPress={() => {
-                // Find the other user's ID from messages
-                const apiMessages = chatData?.data ?? [];
-                const otherUser = apiMessages.find(
-                  (m: any) => String(m.user_id) !== currentUserId,
-                );
-                const otherUserId = otherUser?.user_id || null;
+                // Use user_id from route params (the other user's ID)
+                const otherUserId = user_id;
 
                 if (!otherUserId) {
                   console.warn(
@@ -897,12 +893,8 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => {
-                // Find the other user's ID from messages
-                const apiMessages = chatData?.data ?? [];
-                const otherUser = apiMessages.find(
-                  (m: any) => String(m.user_id) !== currentUserId,
-                );
-                const otherUserId = otherUser?.user_id || null;
+                // Use user_id from route params (the other user's ID)
+                const otherUserId = user_id;
 
                 if (!otherUserId) {
                   console.warn(
