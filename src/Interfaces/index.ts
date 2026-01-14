@@ -98,6 +98,11 @@ export interface IFilterValueSelectionPopup {
   onNext?: () => void;
   onSelect?: (selected: string | string[] | null) => void;
   initialValue?: string | string[] | null;
+  /**
+   * When true, renders the popup content directly instead of using a native Modal.
+   * Useful when this popup is used inside another Modal (e.g. iOS, where nested Modals can be problematic).
+   */
+  withinParentModal?: boolean;
 }
 
 export interface IDialoxgBox {

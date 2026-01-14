@@ -367,7 +367,8 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
         visible={visible}
         transparent
         animationType="fade"
-        statusBarTranslucent>
+        statusBarTranslucent
+        presentationStyle="overFullScreen">
         <BlurView
           style={styles.absoluteStyle}
           blurType="light"
@@ -620,33 +621,34 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
               </>
             )}
           </LinearGradient>
+          {/* Render value-selection popup as an overlay positioned over the whole filters modal */}
+          <FilterValueSelectionPopup
+            visible={selectedFilter}
+            status="correct"
+            heading={selectedFilterValue}
+            subheading="Select your preferences"
+            onClose={() => setSelectedFilter(false)}
+            options={optionsss || []}
+            onSelect={handleFilterSelect}
+            withinParentModal
+            initialValue={
+              selectedFilterValue === "What's Their Highest Education Level?" ? selectedEducation :
+              selectedFilterValue === "What's Their Occupation?" ? selectedOccupation :
+              selectedFilterValue === "What's Their Religion?" ? selectedReligion :
+              selectedFilterValue === 'What Are Their Political Views?' ? selectedPoliticalViews :
+              selectedFilterValue === 'Do They Drink?' ? selectedDrinking :
+              selectedFilterValue === 'Do They Smoke Cigarettes?' ? selectedSmoking :
+              selectedFilterValue === 'Do They Smoke Weed?' ? selectedWeed :
+              selectedFilterValue === 'Do They Exercise?' ? selectedExercise :
+              selectedFilterValue === 'Do They Have Any Pets?' ? selectedPets :
+              selectedFilterValue === 'Their Hobbies And Interests?' ? selectedHobbies :
+              selectedFilterValue === "What's Their Communication Style?" ? selectedCommunicationStyle :
+              selectedFilterValue === 'Do They Have Children?' ? selectedChildren :
+              null
+            }
+          />
         </View>
       </Modal>
-
-      <FilterValueSelectionPopup
-        visible={selectedFilter}
-        status="correct"
-        heading={selectedFilterValue}
-        subheading="Select your preferences"
-        onClose={() => setSelectedFilter(false)}
-        options={optionsss || []}
-        onSelect={handleFilterSelect}
-        initialValue={
-          selectedFilterValue === "What's Their Highest Education Level?" ? selectedEducation :
-          selectedFilterValue === "What's Their Occupation?" ? selectedOccupation :
-          selectedFilterValue === "What's Their Religion?" ? selectedReligion :
-          selectedFilterValue === 'What Are Their Political Views?' ? selectedPoliticalViews :
-          selectedFilterValue === 'Do They Drink?' ? selectedDrinking :
-          selectedFilterValue === 'Do They Smoke Cigarettes?' ? selectedSmoking :
-          selectedFilterValue === 'Do They Smoke Weed?' ? selectedWeed :
-          selectedFilterValue === 'Do They Exercise?' ? selectedExercise :
-          selectedFilterValue === 'Do They Have Any Pets?' ? selectedPets :
-          selectedFilterValue === 'Their Hobbies And Interests?' ? selectedHobbies :
-          selectedFilterValue === "What's Their Communication Style?" ? selectedCommunicationStyle :
-          selectedFilterValue === 'Do They Have Children?' ? selectedChildren :
-          null
-        }
-      />
     </>
   );
 };

@@ -9,6 +9,9 @@ export const styles = StyleSheet.create({
     bottom: 0,
     right: 0,
     left: 0,
+    // Make sure this overlay always sits on top when rendered within another modal
+    zIndex: 9999,
+    elevation: 9999,
   },
   modalContainer: {
     flex: 1,
