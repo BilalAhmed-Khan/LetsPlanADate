@@ -1,6 +1,7 @@
 import React, {FC, useState} from 'react';
 import {Image, Modal, TouchableOpacity, View, Platform} from 'react-native';
 import {BlurView} from '@react-native-community/blur';
+import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import {images} from '../../../Assets/Images';
 import {heightPixel, widthPixel} from '../../../Utils/helpers';
 import {colors} from '../../../Utils/color';
@@ -82,110 +83,119 @@ const ReminderModal: FC<{
       />
       <View style={styles.modalContainer}>
         <View style={styles.dialogContainer}>
-          <View style={styles.headerRow}>
-            <View
-              style={{
-                flex: 1,
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginLeft: widthPixel(20),
-              }}>
-              <Text
-                size={24}
-                weight="regular"
-                family="JosefinSans"
-                style={styles.title}>
-                Create New Reminder
-              </Text>
-            </View>
-            <TouchableOpacity onPress={onClose} style={styles.crossContainer}>
-              <Image
-                source={images.icons.cross}
+          <KeyboardAwareScrollView
+            enableOnAndroid={true}
+            enableAutomaticScroll={true}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{flexGrow: 1}}>
+            <View style={styles.headerRow}>
+              <View
                 style={{
-                  width: widthPixel(15),
-                  height: heightPixel(15),
-                  resizeMode: 'contain',
-                }}
+                  flex: 1,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginLeft: widthPixel(20),
+                }}>
+                <Text
+                  size={24}
+                  weight="regular"
+                  family="JosefinSans"
+                  style={styles.title}>
+                  Create New Reminder
+                </Text>
+              </View>
+              <TouchableOpacity onPress={onClose} style={styles.crossContainer}>
+                <Image
+                  source={images.icons.cross}
+                  style={{
+                    width: widthPixel(15),
+                    height: heightPixel(15),
+                    resizeMode: 'contain',
+                  }}
+                />
+              </TouchableOpacity>
+            </View>
+
+            <Text
+              size={14}
+              weight="bold"
+              family="JosefinSans"
+              style={styles.label}>
+              Title
+            </Text>
+            <InputField
+              placeholder="Enter title"
+              value={title}
+              onChangeText={setTitle}
+              containerStyle={styles.inputContainer}
+              style={styles.inputText}
+              returnKeyType="done"
+            />
+
+            <Text
+              size={14}
+              weight="bold"
+              family="JosefinSans"
+              style={styles.label}>
+              Description
+            </Text>
+            <InputField
+              placeholder="Enter description"
+              value={description}
+              onChangeText={setDescription}
+              containerStyle={styles.inputContainer}
+              style={styles.inputText}
+              returnKeyType="done"
+            />
+
+            <TouchableOpacity onPress={handleDatePick} activeOpacity={0.8} style={{width: '100%'}}>
+              <InputField
+                label="Select Date"
+                placeholder="yyyy-mm-dd"
+                value={date}
+                onChangeText={() => {}}
+                containerStyle={styles.inputContainer}
+                style={styles.inputText}
+                returnKeyType="done"
+                editable={false}
+                rightIcon={images.icons.bcalander}
+                rightIconStyle={{tintColor:'#242E49'}}
+                onPressRightIcon={handleDatePick}
               />
             </TouchableOpacity>
-          </View>
+            
+            <TouchableOpacity onPress={handleTimePick} activeOpacity={0.8} style={{width: '100%'}}>
+              <InputField
+                label="Select Time"
+                placeholder="hh:mm"
+                value={time}
+                onChangeText={() => {}}
+                containerStyle={styles.inputContainer}
+                style={styles.inputText}
+                returnKeyType="done"
+                editable={false}
+                rightIcon={images.icons.bclock}
+                rightIconStyle={{tintColor:'#242E49'}}
+                onPressRightIcon={handleTimePick}
+              />
+            </TouchableOpacity>
 
-          <Text
-            size={14}
-            weight="bold"
-            family="JosefinSans"
-            style={styles.label}>
-            Title
-          </Text>
-          <InputField
-            placeholder="Enter title"
-            value={title}
-            onChangeText={setTitle}
-            containerStyle={styles.inputContainer}
-            style={styles.inputText}
-            returnKeyType="done"
-          />
-
-          <Text
-            size={14}
-            weight="bold"
-            family="JosefinSans"
-            style={styles.label}>
-            Description
-          </Text>
-          <InputField
-            placeholder="Enter description"
-            value={description}
-            onChangeText={setDescription}
-            containerStyle={styles.inputContainer}
-            style={styles.inputText}
-            returnKeyType="done"
-          />
-
-          <TouchableOpacity onPress={handleDatePick} activeOpacity={0.8}>
-            <InputField
-              label="Select Date"
-              placeholder="yyyy-mm-dd"
-              value={date}
-              onChangeText={() => {}}
-              containerStyle={styles.inputContainer}
-              style={styles.inputText}
-              returnKeyType="done"
-              editable={false}
-              rightIcon={images.icons.bcalander}
-              rightIconStyle={{tintColor:'#242E49'}}
+            <Button
+              text={isLoading ? "Saving..." : "Save"}
+              onPress={handleSave}
+              size={18}
+              weight="bold"
+              style={{
+                width: widthPixel(140),
+                alignSelf: 'center',
+                marginTop: heightPixel(10),
+                borderRadius: heightPixel(44 / 2),
+              }}
+              rightIcon
+              disabled={isLoading}
             />
-          </TouchableOpacity>
-          
-          <TouchableOpacity onPress={handleTimePick} activeOpacity={0.8}>
-            <InputField
-              label="Select Time"
-              placeholder="hh:mm"
-              value={time}
-              onChangeText={() => {}}
-              containerStyle={styles.inputContainer}
-              style={styles.inputText}
-              returnKeyType="done"
-              editable={false}
-              rightIcon={images.icons.bclock}
-              rightIconStyle={{tintColor:'#242E49'}}
-            />
-          </TouchableOpacity>
-
-          <Button
-            text={isLoading ? "Saving..." : "Save"}
-            onPress={handleSave}
-            size={18}
-            weight="bold"
-            style={{
-              width: widthPixel(140),
-              alignSelf: 'center',
-              marginTop: heightPixel(10),
-              borderRadius: heightPixel(44 / 2),
-            }}
-            rightIcon
-            disabled={isLoading}
-          />
+          </KeyboardAwareScrollView>
         </View>
         <DatePicker
           modal

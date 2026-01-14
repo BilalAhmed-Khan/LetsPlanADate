@@ -84,7 +84,7 @@ const ReminderScreen = () => {
           justifyContent: "space-between",
         }}>
         <Text size={21} style={{ width: '40%', marginLeft: widthPixel(13) }}>
-          Upcoming Reminders
+          Upcoming Dates
         </Text>
         <View style={{ width: "60%", justifyContent: "flex-end"}}>
           <Button

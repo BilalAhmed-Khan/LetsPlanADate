@@ -52,9 +52,13 @@ const InputField = React.forwardRef<Ref, IInputField>(
     const [showPassword, setShowPassword] = useState(secureTextEntry);
     const [focused, setFocused] = useState(false);
 
+    // Extract editable from props if it exists, otherwise default to true (unless disabled)
+    const editableFromProps = (props as any).editable;
+    const isEditable = !disabled && editableFromProps !== false;
+    
     const inputProps = {
-      editable: !disabled,
       ...props,
+      editable: isEditable,
       ref,
       placeholderTextColor: placeholderTextColor
         ? placeholderTextColor
@@ -81,6 +85,7 @@ const InputField = React.forwardRef<Ref, IInputField>(
       onFocus: () => setFocused(true),
       onBlur: () => setFocused(false),
       ...(multiline ? { height: '100%', textAlignVertical: 'top' as const } : {}),
+      ...(!isEditable ? { pointerEvents: 'none' as const } : {}),
     };
 
     const errorName =

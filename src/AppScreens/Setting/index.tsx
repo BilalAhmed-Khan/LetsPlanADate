@@ -214,7 +214,7 @@ const Setting = () => {
           {
             text: 'Yes',
             onPress: () => {
-              // setVisibleModal('BoostSuccess')
+              setVisibleModal(null);
               navigate('PaymentDetails', {boost: true});
             },
             // setVisibleModal('BoostSuccess'),
