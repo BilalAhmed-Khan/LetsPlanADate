@@ -139,7 +139,17 @@ const ViewProfile = ({ route }: { route: any }) => {
       setIsSubscriptionModalVisible(true);
       return;
     }
-    // Star action logic can be added here if needed
+    
+    // Show message when subscription is purchased
+    if (hasSubscription === true) {
+      Toast.show({
+        type: 'info',
+        text1: 'Added to Favorites ⭐',
+        text2: 'This user will be added to your favorites',
+        position: 'top',
+        visibilityTime: 2000,
+      });
+    }
   };
 
   // Dynamic data from API

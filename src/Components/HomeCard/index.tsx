@@ -208,6 +208,17 @@ const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh, ha
       return;
     }
 
+    // Show message when subscription is purchased
+    if (hasSubscription === true) {
+      Toast.show({
+        type: 'info',
+        text1: 'Added to Favorites ⭐',
+        text2: 'This user will be added to your favorites',
+        position: 'top',
+        visibilityTime: 2000,
+      });
+    }
+
     if (onAction) {
       onAction('superlike');
     } else {

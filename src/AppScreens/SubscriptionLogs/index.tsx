@@ -15,6 +15,7 @@ interface Subscription {
   trial_ends_at?: string | null;
   ends_at?: string | null;
   next_billing_date?: string;
+  price_paid?: string;
 }
 
 const SubscriptionLogs = () => {
@@ -48,6 +49,8 @@ const SubscriptionLogs = () => {
   const currentSubscriptions = subscription && subscription.status === 'active' ? [subscription] : [];
   const pastSubscriptions = subscription && subscription.status !== 'active' ? [subscription] : [];
 
+  console.log('currentSubscriptions', currentSubscriptions);
+
   return (
     <AppWrapper scroll contentContainerStyle={{ paddingTop: 0 }}>
       <Text size={22} style={[styles.headers, { marginTop: 0 }]}>
@@ -62,7 +65,7 @@ const SubscriptionLogs = () => {
             subscriptionType={subscription.product_name || 'Subscription'}
             subscribedOn="Active"
             expiresOn={subscription.next_billing_date || 'N/A'}
-            pricePaid=""
+            pricePaid={subscription.price_paid || 'N/A'}
             discount=""
           />
         ))
