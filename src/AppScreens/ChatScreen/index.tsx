@@ -15,9 +15,11 @@ import chatSocket from '../../Services/socket';
 import useAppSelector from '../../Hooks/useAppSelector';
 import { selectUser } from '../../Redux/Slice/AuthSlice';
 import Button from '../../Components/Button';
+import { useGetSubscriptionLogsQuery } from '../../Redux/Apis/User';
 const ChatScreen = () => {
   const authToken = useAppSelector((state: any) => state.auth?.token);
   const { data, isLoading, isError, refetch } = useGetChatListQuery({}, { refetchOnReconnect: true });
+  const { data: subscriptionLogsData } = useGetSubscriptionLogsQuery();
 
   const currentUser = useAppSelector(selectUser) as any;
   const currentUserId = currentUser?.id ?? currentUser?.user_id ?? 0;
@@ -163,6 +165,17 @@ const ChatScreen = () => {
       user_id: item.user_id,
     });
   };
+
+  // Check if user has premium subscription
+  const hasPremiumSubscription = React.useMemo(() => {
+    if (!subscriptionLogsData?.current_subscription) {
+      return false;
+    }
+    const subscription = subscriptionLogsData.current_subscription;
+    const subscriptionName = subscription?.subscription_name || '';
+    return subscriptionName.toLowerCase().includes('premium');
+  }, [subscriptionLogsData]);
+
   return (
     <AppWrapper scroll >
       <View style={{ width: '100%' }}>
@@ -172,11 +185,13 @@ const ChatScreen = () => {
           <Text size={16} weight="semibold">
             {new Date().toLocaleDateString()}
           </Text>
-          <TouchableOpacity onPress={() => navigate('AppNavigation', { screen: 'AutoReply' })}>
-            <Text size={14} weight="semibold" style={styles.auto}>
-              Auto Reply
-            </Text>
-          </TouchableOpacity>
+          {hasPremiumSubscription && (
+            <TouchableOpacity onPress={() => navigate('AppNavigation', { screen: 'AutoReply' })}>
+              <Text size={14} weight="semibold" style={styles.auto}>
+                Auto Reply
+              </Text>
+            </TouchableOpacity>
+          )}
         </Row>
         {isLoading ? (
           <Text size={14} weight="medium">Loading...</Text>

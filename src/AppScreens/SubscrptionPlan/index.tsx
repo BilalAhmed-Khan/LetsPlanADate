@@ -97,22 +97,21 @@ const Subscriptionplan = () => {
       />
 
       {/* Basic Subscription Plan */}
-      <Text
+       <Text
         size={20}
         family="JosefinSans"
         weight="semibold"
         style={{ marginBottom: heightPixel(5), width: '100%', alignSelf: 'center', textAlign: 'center' }}>
         Basic Subscription Plan
-      </Text>
+      </Text> 
       <View style={{ width: "95%" }}>
         <Row style={{ gap: widthPixel(10) }}>
           <View style={{ height: heightPixel(6), width: heightPixel(6), borderRadius: heightPixel(4), backgroundColor: colors.black }} />
           <Text family="PlusJakartaSans" size={14}>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean
-            euismod.
+          Only able to create profile, view other profiles
           </Text>
         </Row>
-        <Row style={{ gap: widthPixel(10) }}>
+        {/* <Row style={{ gap: widthPixel(10) }}>
           <View style={{ height: heightPixel(6), width: heightPixel(6), borderRadius: heightPixel(4), backgroundColor: colors.black }} />
           <Text family="PlusJakartaSans" size={14}>
             Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean
@@ -125,20 +124,20 @@ const Subscriptionplan = () => {
             Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean
             euismod.
           </Text>
-        </Row>
+        </Row> */}
       </View>
-      <SubscriptionOptions plan={basicPlans} onPlanSelect={handleBasicPlanSelect} />
+      {/* <SubscriptionOptions plan={basicPlans} onPlanSelect={handleBasicPlanSelect} />
       <Button
         text="Choose Plan"
         onPress={() => handleChoosePlan(selectedBasicPlan, 'Basic')}
-      />
+      />  */}
 
       {/* Standard Subscription Plan */}
       <Text
         size={20}
         family="JosefinSans"
         weight="semibold"
-        style={{ marginBottom: vh * 3, width: '100%', alignSelf: 'center', textAlign: 'center' }}>
+        style={{ marginBottom: vh * 1, width: '100%', alignSelf: 'center', textAlign: 'center', marginTop: heightPixel(20) }}>
         Standard Subscription Plan
       </Text>
 
@@ -146,22 +145,23 @@ const Subscriptionplan = () => {
         family="PlusJakartaSans"
         size={14}
         style={{ marginTop: vh, width: '95%' }}>
-        • Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean
-        euismod.
+       • Can favorite other profiles &
+       Send and receive messages
       </Text>
       <Text
         family="PlusJakartaSans"
         size={14}
         style={{ marginTop: vh, width: '95%' }}>
-        • Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean
-        euismod.
+        • Play all games
+        Virtual date (Watch together)
       </Text>
       <Text
         family="PlusJakartaSans"
         size={14}
         style={{ marginTop: vh, marginBottom: vh * 2, width: '95%' }}>
-        • Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean
-        euismod.
+        • Purchase coins to send gifts and greeting cards
+See who viewed them
+See who favorited them
       </Text>
 
       <SubscriptionOptions plan={standardPlans} onPlanSelect={handleStandardPlanSelect} />
@@ -171,11 +171,11 @@ const Subscriptionplan = () => {
       />
 
       {/* Premium Subscription Plan */}
-      {/* <Text
+      <Text
         size={20}
         family="JosefinSans"
         weight="semibold"
-        style={{ marginBottom: vh * 3, width: '100%', alignSelf: 'center', textAlign: 'center' }}>
+        style={{ marginBottom: vh * 3, marginTop: vh * 3, width: '100%', alignSelf: 'center', textAlign: 'center' }}>
         Premium Subscription Plan
       </Text>
 
@@ -183,29 +183,33 @@ const Subscriptionplan = () => {
         family="PlusJakartaSans"
         size={14}
         style={{ marginTop: vh, width: '95%' }}>
-        • Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean
-        euismod.
+        • Get all features of the Standard membership plus
+        Can choose to go in incognito mode and browse profiles anonymously without other users knowing that they viewed their profile
       </Text>
       <Text
         family="PlusJakartaSans"
         size={14}
         style={{ marginTop: vh, width: '95%' }}>
-        • Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean
-        euismod.
+        • Can set up auto-reply messaging so they can stay connected while away from the app
+
+Will have a premium badge on their profile so it stands out like a status symbol
       </Text>
       <Text
         family="PlusJakartaSans"
         size={14}
         style={{ marginTop: vh, marginBottom: vh * 2, width: '95%' }}>
-        • Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean
-        euismod.
+        • Can choose who sees them so they're able to manage their profile's visibility (they can select to only be seen by those that they like first)
+
+Can set it up to where they only receive messages from those they message first (control who message them first)
+
+Profile appears at the top of searches
       </Text>
 
       <SubscriptionOptions plan={premiumPlans} onPlanSelect={handlePremiumPlanSelect} />
       <Button
         text="Choose Plan"
         onPress={() => handleChoosePlan(selectedPremiumPlan, 'Premium')}
-      /> */}
+      />
 
       {plans.length === 0 && (
         <View style={{ justifyContent: 'center', alignItems: 'center', flex: 1, paddingTop: vh * 10 }}>
