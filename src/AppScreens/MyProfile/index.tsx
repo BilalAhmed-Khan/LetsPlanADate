@@ -12,20 +12,37 @@ import VideoGallery from '../../Components/VideoGallery';
 import Button from '../../Components/Button';
 import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 import { navigate } from '../../Utils/navigation';
-import { useGetUserProfileQuery, useGetCoinsBalanceQuery } from '../../Redux/Apis/User';
+import { useGetUserProfileQuery, useGetCoinsBalanceQuery, useGetSubscriptionLogsQuery } from '../../Redux/Apis/User';
 import { colors } from '../../Utils/color';
 import SafeImage from '../../Components/SafeImage';
 import TrackPlayer, { useProgress, usePlaybackState, Capability, State, Event } from 'react-native-track-player';
 import WaveformVisualizer from '../../Components/WaveformVisualizer';
 import VideoPlayerModal from '../../Components/Popups/VideoPlayerModal';
 import ImageViewerModal from '../../Components/Popups/ImageViewerModal';
+import MyFavoritesModal from '../../Components/Popups/MyFavoritesModal';
+import FavouritedMeModal from '../../Components/Popups/FavouritedMeModal';
 
 const MyProfile = () => {
   const { data, isLoading, refetch } = useGetUserProfileQuery(undefined, { refetchOnFocus: true });
   const { data: coinsRes, isLoading: coinsLoading, isError: coinsError, refetch: refetchCoins } = useGetCoinsBalanceQuery(undefined, { refetchOnFocus: true });
+  const { data: subscriptionLogsData } = useGetSubscriptionLogsQuery();
   const user = data?.data; // API shape: { data: { ...user } }
   const profile = user?.profile ?? {};
   const preferences = user?.preferences ?? {};
+
+  // Check if user has premium subscription
+  const hasPremiumSubscription = useMemo(() => {
+    if (!subscriptionLogsData?.current_subscription) {
+      return false;
+    }
+    const subscription = subscriptionLogsData.current_subscription;
+    const subscriptionName = subscription?.subscription_name || '';
+    return subscriptionName.toLowerCase().includes('premium');
+  }, [subscriptionLogsData]);
+
+  // Modal states
+  const [isMyFavoritesModalVisible, setIsMyFavoritesModalVisible] = useState(false);
+  const [isFavouritedMeModalVisible, setIsFavouritedMeModalVisible] = useState(false);
 
   // Refetch profile data when screen comes into focus (e.g., after login)
   useFocusEffect(
@@ -645,6 +662,36 @@ const MyProfile = () => {
               navigate('SubscriptionFeature');
             }}
           />
+
+          {hasPremiumSubscription && (
+            <Row style={{gap: widthPixel(10)}}>
+              <Button
+                text="My Favorites"
+                style={{
+                  width: '50%',
+                  height: heightPixel(49),
+                  marginTop: heightPixel(12),
+                }}
+                rightIcon={false}
+                onPress={() => {
+                  setIsMyFavoritesModalVisible(true);
+                }}
+              />
+              <Button
+                text="Favourited Me"
+                style={{
+                  width: '50%',
+                  height: heightPixel(49),
+                  marginTop: heightPixel(12),
+                }}
+                rightIcon={false}
+                onPress={() => {
+                  setIsFavouritedMeModalVisible(true);
+                }}
+                secondary
+              />
+            </Row>
+          )}
         </View>
       </View>
 
@@ -659,6 +706,18 @@ const MyProfile = () => {
         visible={isImageModalVisible}
         imageUri={selectedImageUri}
         onClose={handleCloseImageModal}
+      />
+
+      {/* My Favorites Modal */}
+      <MyFavoritesModal
+        visible={isMyFavoritesModalVisible}
+        onClose={() => setIsMyFavoritesModalVisible(false)}
+      />
+
+      {/* Favourited Me Modal */}
+      <FavouritedMeModal
+        visible={isFavouritedMeModalVisible}
+        onClose={() => setIsFavouritedMeModalVisible(false)}
       />
     </AppWrapper>
   );
