@@ -322,7 +322,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
       return;
     }
 
-    // Connect to socket server
+    // Connect to socket server (single attempt, no manual retry loop)
     console.log(
       '[ChatDetails] 🔌 Setting up socket for chat:',
       chatId,
@@ -331,21 +331,18 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
     );
     chatSocket.connect(String(currentUserId), authToken || undefined);
 
-    // Wait for connection before joining room
-    let setupTimeout: NodeJS.Timeout | null = null;
-    const setupSocket = () => {
+    // Join the chat room once after a short delay to give the socket time to connect.
+    // If it isn't connected yet, we simply log and skip instead of endlessly retrying.
+    const joinTimeout: NodeJS.Timeout = setTimeout(() => {
       if (chatSocket.isSocketConnected()) {
-        // Join the chat room
         console.log('[ChatDetails] 🚪 Joining chat room:', chatId);
         chatSocket.joinRoom(String(chatId));
       } else {
-        // Retry after a short delay
-        setupTimeout = setTimeout(setupSocket, 200);
+        console.log(
+          '[ChatDetails] ⚠️ Socket not connected when attempting to join room; skipping join (no retries)',
+        );
       }
-    };
-
-    // Start setup after a short delay to ensure socket is ready
-    setupTimeout = setTimeout(setupSocket, 300);
+    }, 300);
 
     // Handle incoming messages from socket
     const handleIncomingMessage = (data: any) => {
@@ -611,9 +608,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
         '[ChatDetails] 🧹 Cleaning up socket listeners for chat:',
         chatId,
       );
-      if (setupTimeout) {
-        clearTimeout(setupTimeout);
-      }
+      clearTimeout(joinTimeout);
       cleanupMessage();
       chatSocket.leaveRoom(String(chatId));
     };

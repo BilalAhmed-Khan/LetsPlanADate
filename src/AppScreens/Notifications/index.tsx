@@ -9,6 +9,9 @@ import { heightPixel, widthPixel } from '../../Utils/helpers';
 import { styles } from './styles';
 import NotificationCard from '../../Components/NotificationCard';
 import { useGetNotificationsQuery } from '../../Redux/Apis/User';
+import { useNavigation } from '@react-navigation/native';
+import { Image } from 'react-native';
+import { images } from '../../Assets/Images';
 
 type DropdownItem = {
   id: string | number;
@@ -23,6 +26,7 @@ const dropdownItems: DropdownItem[] = [
 ];
 
 const Notifications = () => {
+  const navigation = useNavigation();
   const [selectedItem, setSelectedItem] = useState<DropdownItem | null>(
     dropdownItems[0],
   );
@@ -75,7 +79,7 @@ const Notifications = () => {
   );
 
   return (
-    <AppWrapper contentContainerStyle={{ paddingTop: 0 }} scroll>
+    <AppWrapper contentContainerStyle={{ paddingTop: 50 }} scroll>
 
 
       <Row
@@ -83,9 +87,14 @@ const Notifications = () => {
           marginBottom: 20,
         }}>
         <View style={{ flex: 1 }}>
-          <Text size={14} weight="medium" style={{ marginBottom: 0 }}>
-            Showing
-          </Text>
+          <Row style={{ alignItems: 'center', marginBottom: -5 }}>
+            <TouchableOpacity onPress={() => navigation.goBack()}>
+              <Image source={images.icons.back2} style={{ width: 20, height: 20 }} />
+            </TouchableOpacity>
+            <Text size={14} weight="medium" style={{ marginBottom: 0, marginLeft: 10 }}>
+              Notfications
+            </Text>
+          </Row>
           <Dropdown
             items={dropdownItems}
             selectedItem={selectedItem}

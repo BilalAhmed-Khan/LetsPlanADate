@@ -4,12 +4,14 @@
  */
 import io from 'socket.io-client';
 
-const SOCKET_URL = 'https://custom-dev.onlinetestingserver.com:9997/';
+// const SOCKET_URL = 'https://custom-dev.onlinetestingserver.com:9997/';
+const SOCKET_URL = 'https://custom-dev.onlinetestingserver.com:2160/';
 
 class ChatSocket {
   socket: any = null;
   isConnected: boolean = false;
   userId: string | null = null;
+  private lastNonPollingErrorAt: number | null = null;
 
   /**
    * Connect to the socket server
@@ -33,30 +35,32 @@ class ChatSocket {
 
     console.log('[Socket] 🔌 Connecting to:', SOCKET_URL);
     console.log('[Socket] 🔌 User ID:', userId);
+    if (!authToken) {
+      console.log('[Socket] ⚠️ No auth token provided, attempting unauthenticated socket connection');
+    }
 
     try {
-      // Create socket connection - use polling first (more reliable for React Native)
+      // Create socket connection - mirror simple working pattern from BroadcastMessages
       this.socket = io(SOCKET_URL, {
-        transports: ['polling', 'websocket'], // Start with polling, upgrade to websocket
-        upgrade: true,
+        transports: ['websocket', 'polling'], // Websocket first, polling as fallback
         reconnection: true,
-        reconnectionAttempts: Infinity,
+        reconnectionAttempts: 10,
         reconnectionDelay: 1000,
         reconnectionDelayMax: 5000,
         timeout: 20000,
-        forceNew: false,
-        query: {
-          userId: String(userId),
-          ...(authToken && { token: authToken })
-        },
-        path: '/socket.io/',
+        // Pass token using both query and auth (common socket.io patterns)
+        ...(authToken && {
+          query: {
+            token: authToken,
+          },
+          auth: {
+            token: authToken,
+          },
+        }),
       });
 
       // Setup connection event listeners
       this.setupConnectionListeners();
-
-      // Connect the socket
-      this.socket.connect();
 
       // Log all events for debugging
       this.socket.onAny((eventName: string, ...args: any[]) => {
@@ -91,7 +95,28 @@ class ChatSocket {
     });
 
     this.socket.on('connect_error', (error: any) => {
-      console.error('[Socket] ❌ Connection error:', error.message);
+      // Socket.IO often reports transient "xhr poll error" while upgrading transports.
+      // This is noisy in React Native dev (red error screens) even though the socket
+      // can still successfully connect or reconnect over websocket.
+      if (error?.message === 'xhr poll error') {
+        console.log(
+          '[Socket] ⚠️ Polling transport error (non-fatal, ignoring):',
+          error.message,
+        );
+        return;
+      }
+
+      // Throttle logging of other connection errors to avoid noisy spam
+      const now = Date.now();
+      if (!this.lastNonPollingErrorAt || now - this.lastNonPollingErrorAt > 5000) {
+        this.lastNonPollingErrorAt = now;
+        console.error('[Socket] ❌ Connection error:', error.message);
+      } else {
+        console.log(
+          '[Socket] ⚠️ Suppressed repeated connection error:',
+          error.message,
+        );
+      }
     });
 
     this.socket.on('reconnect_attempt', (attemptNumber: number) => {

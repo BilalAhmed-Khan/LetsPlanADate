@@ -1,6 +1,6 @@
 import { BlurView } from '@react-native-community/blur';
 import React, { FC, useState, useEffect } from 'react';
-import { Image, Modal, Switch, TouchableOpacity, View } from 'react-native';
+import { Image, Modal, Switch, TouchableOpacity, View, Platform } from 'react-native';
 import { images } from '../../../Assets/Images';
 import { IDialoxgBox, IFilterValueSelectionPopup } from '../../../Interfaces';
 import { colors } from '../../../Utils/color';
@@ -44,13 +44,27 @@ export const FilterValueSelectionPopup: FC<IFilterValueSelectionPopup> = ({
     };
 
     return (
-        <Modal visible={visible} transparent animationType="fade" statusBarTranslucent>
-            <BlurView
-                style={styles.absoluteStyle}
-                blurType="light"
-                blurAmount={10}
-                reducedTransparencyFallbackColor="white"
-            />
+        <Modal
+            visible={visible}
+            transparent
+            animationType="fade"
+            statusBarTranslucent
+            presentationStyle="overFullScreen">
+            {Platform.OS === 'ios' ? (
+                <View
+                    style={[
+                        styles.absoluteStyle,
+                        { backgroundColor: 'rgba(0,0,0,0.4)' },
+                    ]}
+                />
+            ) : (
+                <BlurView
+                    style={styles.absoluteStyle}
+                    blurType="light"
+                    blurAmount={10}
+                    reducedTransparencyFallbackColor="white"
+                />
+            )}
             <View style={styles.modalContainer}>
                 <LinearGradient colors={['#FFF', '#C3E8FF']} style={styles.dialogContainer}>
                     <View style={styles.firstContainer}>
