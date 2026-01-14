@@ -158,7 +158,8 @@ const ViewProfile = ({ route }: { route: any }) => {
   const userLocation = userProfile?.country_code ? `${userProfile.country_code}` : 'Unknown';
   const userAbout = userProfile?.about || 'No description available';
   const userAboutMatch = userProfile?.about_match || 'No match description available';
-  const isVerified = userProfile?.email_verified_at ? true : false;
+  // Show verified badge only if email_verified_at is a non-null string
+  const isVerified = userProfile?.email_verified_at && typeof userProfile.email_verified_at === 'string' && userProfile.email_verified_at.trim() !== '';
   
   // Process images array - extract path property and convert to { uri: string } format
   const rawImages = userProfile?.images || [];

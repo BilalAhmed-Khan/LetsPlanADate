@@ -59,7 +59,8 @@ const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh, ha
   const profileName = profile?.full_name || profile?.username || 'Alfonso Gouse';
   const profileAge = profile?.date_of_birth ? calculateAge(profile.date_of_birth) : 23;
   const profileLocation = profile?.country_code ? `${profile.country_code} (16.8 km away)` : 'California (16.8 km away)';
-  const isVerified = profile?.email_verified_at ? true : false;
+  // Show verified badge only if email_verified_at is a non-null string
+  const isVerified = profile?.email_verified_at && typeof profile.email_verified_at === 'string' && profile.email_verified_at.trim() !== '';
   
   // Process profile images - profile.image FIRST, then profile.images array
   const profileImagesList: Array<string | { uri: string } | number> = [];
