@@ -11,11 +11,13 @@ import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 import { styles } from './styles';
 import ColorButton from '../../Components/ColorButtons';
 import { useGetUserProfileByIdQuery, useLikeUserQuery, usePassUserQuery, useGetSubscriptionLogsQuery, useFavoriteUserMutation } from '../../Redux/Apis/User';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { colors } from '../../Utils/color';
 import Toast from 'react-native-toast-message';
 import { navigate, goBack } from '../../Utils/navigation';
 import { DialogBox } from '../../Components/Popups/DialogBox';
+import TrackPlayer, { useProgress, usePlaybackState, Capability, State, Event } from 'react-native-track-player';
+import WaveformVisualizer from '../../Components/WaveformVisualizer';
 
 interface ProfileQuestion {
   id: string;
@@ -31,6 +33,13 @@ const ViewProfile = ({ route }: { route: any }) => {
   const [passUserId, setPassUserId] = useState<number | null>(null);
   const [hasSubscription, setHasSubscription] = useState<boolean | null>(null);
   const [isSubscriptionModalVisible, setIsSubscriptionModalVisible] = useState(false);
+  
+  // Audio player state
+  const [hasEnded, setHasEnded] = useState(false);
+  const [isAudioLoaded, setIsAudioLoaded] = useState(false);
+  const trackIdRef = useRef<string | null>(null);
+  const { position, duration } = useProgress();
+  const playbackState = usePlaybackState();
   
   // API hook to fetch user profile
   const { data: profileData, isLoading, error } = useGetUserProfileByIdQuery(
@@ -55,6 +64,168 @@ const ViewProfile = ({ route }: { route: any }) => {
       setHasSubscription(currentSubscription !== null && currentSubscription !== undefined);
     }
   }, [subscriptionLogsData]);
+
+  // Initialize TrackPlayer
+  useEffect(() => {
+    const setupPlayer = async () => {
+      try {
+        // If already initialized, this will succeed
+        await TrackPlayer.getCurrentTrack();
+      } catch {
+        // Not initialized ? perform setup
+        try {
+          await TrackPlayer.setupPlayer();
+        } catch (e: any) {
+          // Suppress double-initialization error
+          const msg = String(e?.message || e);
+          if (!msg.includes('already been initialized')) {
+            throw e;
+          }
+        }
+      }
+
+      // Update capabilities
+      await TrackPlayer.updateOptions({
+        capabilities: [Capability.Play, Capability.Pause, Capability.Stop],
+      });
+    };
+    setupPlayer();
+
+    // Listen for playback end
+    const playbackTrackChanged = TrackPlayer.addEventListener(
+      Event.PlaybackTrackChanged,
+      async (data) => {
+        if (data.nextTrack == null) {
+          // Playback ended
+          setHasEnded(true);
+        }
+      }
+    );
+
+    const playbackStateListener = TrackPlayer.addEventListener(
+      Event.PlaybackState,
+      ({ state: tpState }) => {
+        if (tpState === State.Ended) {
+          setHasEnded(true);
+        } else if (tpState === State.Playing) {
+          setHasEnded(false);
+        }
+      }
+    );
+
+    return () => {
+      playbackTrackChanged.remove();
+      playbackStateListener.remove();
+      TrackPlayer.reset().catch(() => {});
+    };
+  }, []);
+
+  // Reset audio state when user changes
+  useEffect(() => {
+    return () => {
+      // Reset when user changes
+      trackIdRef.current = null;
+      setIsAudioLoaded(false);
+      setHasEnded(false);
+    };
+  }, [userProfile?.id]);
+
+  // Helper to get audio URL (handles both string and object formats)
+  const getAudioUrl = useCallback(() => {
+    if (!userProfile?.audio) return null;
+    // If audio is a string, return it directly
+    if (typeof userProfile.audio === 'string') {
+      return userProfile.audio;
+    }
+    // If audio is an object with path property
+    return userProfile.audio?.path || null;
+  }, [userProfile?.audio]);
+
+  // Load audio track when user audio is available
+  useEffect(() => {
+    const loadAudioTrack = async () => {
+      const audioUrl = getAudioUrl();
+      if (!audioUrl || trackIdRef.current) return;
+
+      try {
+        const trackId = `profile-audio-${userProfile.id}`;
+        
+        await TrackPlayer.reset();
+        await TrackPlayer.add({
+          id: trackId,
+          url: audioUrl,
+          title: 'Profile Audio',
+          artist: userProfile?.full_name || userProfile?.username || 'User',
+        });
+
+        trackIdRef.current = trackId;
+        setIsAudioLoaded(true);
+      } catch (error) {
+        console.error('Failed to load audio track:', error);
+      }
+    };
+
+    loadAudioTrack();
+  }, [getAudioUrl, userProfile?.id]);
+
+  // Handle play/pause using TrackPlayer
+  const handlePlayPause = useCallback(async () => {
+    const audioUrl = getAudioUrl();
+    if (!audioUrl) return;
+
+    try {
+      if (!isAudioLoaded || !trackIdRef.current) {
+        // Load track first
+        const trackId = `profile-audio-${userProfile.id}`;
+        
+        await TrackPlayer.reset();
+        await TrackPlayer.add({
+          id: trackId,
+          url: audioUrl,
+          title: 'Profile Audio',
+          artist: userProfile?.full_name || userProfile?.username || 'User',
+        });
+
+        trackIdRef.current = trackId;
+        setIsAudioLoaded(true);
+        setHasEnded(false);
+        await TrackPlayer.play();
+      } else {
+        // Check if audio has ended - if so, restart from beginning
+        if (hasEnded || (duration > 0 && position >= duration - 0.5)) {
+          await TrackPlayer.seekTo(0);
+          setHasEnded(false);
+          await TrackPlayer.play();
+        } else {
+          // Toggle play/pause
+          const state = await TrackPlayer.getState();
+          if (state === State.Playing) {
+            await TrackPlayer.pause();
+          } else {
+            await TrackPlayer.play();
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Failed to play/pause audio:', error);
+    }
+  }, [getAudioUrl, userProfile?.id, isAudioLoaded, hasEnded, position, duration]);
+
+  // Check if audio is currently playing
+  const isPlaying = playbackState.state === State.Playing;
+
+  // Calculate progress percentage (0-1)
+  const progress = useMemo(() => {
+    if (!duration || duration === 0) return 0;
+    return Math.min(position / duration, 1);
+  }, [position, duration]);
+
+  // Format time helper function
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
+  };
 
   const userProfile = profileData?.data;
   
@@ -453,7 +624,7 @@ const ViewProfile = ({ route }: { route: any }) => {
           />
         </>
       )}
-      {userAudio && (
+      {getAudioUrl() && (
         <>
           <Text family="PlusJakartaSans" size={14} style={styles.title1}>
             Audio
@@ -461,19 +632,26 @@ const ViewProfile = ({ route }: { route: any }) => {
           <Row>
             <View style={styles.buttoncontainer2}>
               <View style={styles.audioWrapper}>
-                <TouchableOpacity>
+                <TouchableOpacity onPress={handlePlayPause}>
                   <View style={styles.circle}>
-                    <Image source={images.icons.play} style={styles.play} />
+                    <Image 
+                      source={isPlaying ? images.icons.pause : images.icons.play} 
+                      style={styles.play} 
+                    />
                   </View>
                 </TouchableOpacity>
-                <Image source={images.icons.sound} style={styles.sound} />
+                <WaveformVisualizer
+                  progress={progress}
+                  isPlaying={isPlaying}
+                  style={styles.sound}
+                />
               </View>
               <View style={styles.timestampRow}>
                 <Text size={12} family="JosefinSans" weight="semibold">
-                  00:09
+                  {formatTime(position || 0)}
                 </Text>
                 <Text size={12} family="JosefinSans" weight="semibold">
-                  00:30
+                  {formatTime(duration || 0)}
                 </Text>
               </View>
             </View>
