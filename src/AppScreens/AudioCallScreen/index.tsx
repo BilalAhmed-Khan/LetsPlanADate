@@ -720,6 +720,7 @@ import {
   View,
   ActivityIndicator,
   Image,
+  TouchableOpacity,
 } from 'react-native';
 import {
   ChannelProfileType,
@@ -737,7 +738,6 @@ import { AGORA_APP_ID, AGORA_TOKEN_CHANNEL, AGORA_TEMP_TOKEN } from '../../confi
 import * as callService from '../../Services/callService';
 import useAppSelector from '../../Hooks/useAppSelector';
 import { selectUser } from '../../Redux/Slice/AuthSlice';
-import LocalAudioMute from 'agora-rn-uikit/src/Controls/Local/LocalAudioMute';
 
 
 type AudioCallScreenRouteParams = {
@@ -805,6 +805,44 @@ const VideoDisabler: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   return <>{children}</>;
 };
 
+// Custom Audio Mute Button Component
+const AudioMuteButton: React.FC = () => {
+  const rtcContext = useContext(RtcContext);
+  const [isMuted, setIsMuted] = useState(false);
+
+  const toggleMute = useCallback(async () => {
+    if (!rtcContext?.RtcEngine) {
+      console.warn('[AudioMuteButton] RTC Engine not available');
+      return;
+    }
+
+    try {
+      const newMutedState = !isMuted;
+      await rtcContext.RtcEngine.muteLocalAudioStream(newMutedState);
+      setIsMuted(newMutedState);
+      console.log(`[AudioMuteButton] Audio ${newMutedState ? 'muted' : 'unmuted'}`);
+    } catch (error: any) {
+      console.error('[AudioMuteButton] Failed to toggle mute:', error);
+    }
+  }, [rtcContext?.RtcEngine, isMuted]);
+
+  return (
+    <View style={styles.controlButtonContainer}>
+      <TouchableOpacity
+        style={[styles.controlButton, isMuted && styles.controlButtonMuted]}
+        onPress={toggleMute}
+        activeOpacity={0.7}
+      >
+        <Text style={styles.controlButtonText}>
+          {isMuted ? '🔇' : '🎤'}
+        </Text>
+      </TouchableOpacity>
+      <Text style={styles.controlButtonLabel}>
+        {isMuted ? 'Unmute' : 'Mute'}
+      </Text>
+    </View>
+  );
+};
 
 const AudioCallScreen = () => {
   const route = useRoute<AudioCallScreenRouteProp>();
@@ -999,7 +1037,7 @@ const AudioCallScreen = () => {
 
             {/* Bottom Controls */}
             <View style={styles.controls}>
-              <LocalAudioMute />
+              <AudioMuteButton />
               <EndCall />
             </View>
           </VideoDisabler>
@@ -1087,6 +1125,33 @@ const styles = StyleSheet.create({
     justifyContent: 'space-evenly',
     alignItems: 'center',
     paddingHorizontal: 20,
+  },
+  controlButtonContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  controlButton: {
+    width: 50,
+    height: 50,
+    borderRadius: 30,
+    backgroundColor: '#333',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#555',
+  },
+  controlButtonMuted: {
+    backgroundColor: '#d32f2f',
+    borderColor: '#f44336',
+  },
+  controlButtonText: {
+    fontSize: 24,
+  },
+  controlButtonLabel: {
+    color: '#fff',
+    fontSize: 12,
+    marginTop: 8,
+    textAlign: 'center',
   },
 });
 
