@@ -10,9 +10,9 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import AgoraUIKit, {
-  Layout,
   ChannelProfileType,
   ClientRoleType,
+  Layout,
 } from 'agora-rn-uikit';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { AGORA_APP_ID, AGORA_TOKEN_CHANNEL, AGORA_TEMP_TOKEN } from '../../config/agora';
@@ -68,7 +68,7 @@ const CallScreen = () => {
     () => ({
       appId: AGORA_APP_ID,
       channel: channelName,
-      rtcToken: AGORA_TEMP_TOKEN || null,
+      rtcToken: AGORA_TEMP_TOKEN ? AGORA_TEMP_TOKEN : undefined,
     }),
     [channelName],
   );
@@ -142,6 +142,8 @@ const CallScreen = () => {
     }),
     [handleEndCall, channelName],
   );
+
+  
 
   if (!hasPermission && Platform.OS === 'android') {
     return (

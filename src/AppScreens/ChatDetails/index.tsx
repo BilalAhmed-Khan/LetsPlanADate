@@ -871,13 +871,15 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
 
                   // Navigate to AudioCallScreen immediately (caller side)
                   navigate('AppNavigation', {
-                    screen: 'AudioCallScreen',
+                    screen: 'CallScreen',
                     params: {
                       chatId: chatId,
                       name: name,
                       image: image,
                       otherUserId: otherUserId,
                       callId: callId,
+                      callType: 'audio',
+                      disableCameraOnJoin: true,
                     },
                   });
                 } else {
