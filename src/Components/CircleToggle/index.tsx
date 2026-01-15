@@ -5,13 +5,24 @@ import {images} from '../../Assets/Images';
 import styles from './styles';
 import {heightPixel} from '../../Utils/helpers';
 
-type CircleToggleProps = {};
+type CircleToggleProps = {
+  selected?: boolean;
+  onToggle?: () => void;
+};
 
-const CircleToggle = ({}: CircleToggleProps) => {
-  const [selected, setSelected] = useState(false);
+const CircleToggle = ({ selected: controlledSelected, onToggle }: CircleToggleProps) => {
+  const [internalSelected, setInternalSelected] = useState(false);
+  
+  // Use controlled state if provided, otherwise use internal state
+  const isControlled = controlledSelected !== undefined;
+  const selected = isControlled ? controlledSelected : internalSelected;
 
   const handleToggle = () => {
-    setSelected(prev => !prev);
+    if (isControlled && onToggle) {
+      onToggle();
+    } else {
+      setInternalSelected(prev => !prev);
+    }
   };
 
   return (

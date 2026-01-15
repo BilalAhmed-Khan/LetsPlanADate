@@ -280,6 +280,37 @@ export const userApi = createApi({
         getFavoritedMe: builder.query<any, void>({
             query: () => 'user/favorites/of-me',
         }),
+
+        // Auto reply
+        getAutoReplies: builder.query<any, void>({
+            query: () => 'user/auto-reply',
+        }),
+
+        setAutoReply: builder.mutation<any, { message: string }>({
+            query: ({ message }) => {
+                const formData = new FormData();
+                formData.append('message', message);
+                return {
+                    url: 'user/auto-reply',
+                    method: 'POST',
+                    body: formData,
+                    formData: true,
+                } as any;
+            },
+        }),
+
+        toggleAutoReply: builder.mutation<any, { id: number | string }>({
+            query: ({ id }) => {
+                const formData = new FormData();
+                formData.append('id', String(id));
+                return {
+                    url: 'user/auto-reply/toggle',
+                    method: 'POST',
+                    body: formData,
+                    formData: true,
+                } as any;
+            },
+        }),
     }),
 });
 
@@ -329,4 +360,7 @@ export const {
     useBlockUserMutation,
     useGetMyFavoritesQuery,
     useGetFavoritedMeQuery,
+    useGetAutoRepliesQuery,
+    useSetAutoReplyMutation,
+    useToggleAutoReplyMutation,
 } = userApi;

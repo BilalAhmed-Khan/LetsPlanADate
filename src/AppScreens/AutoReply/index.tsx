@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { View, Modal, ActivityIndicator } from 'react-native';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import InputField from '../../Components/InputField';
 import { colors } from '../../Utils/color';
@@ -10,22 +10,72 @@ import { styles } from './styles';
 import Button from '../../Components/Button';
 import { DialogBox } from '../../Components/Popups/DialogBox';
 import React, { useState } from 'react';
+import { useSetAutoReplyMutation, useGetAutoRepliesQuery, useToggleAutoReplyMutation } from '../../Redux/Apis/User';
+
+interface AutoReplyItem {
+  id: number;
+  user_id: number;
+  message: string;
+  is_active: number;
+  created_at: string;
+  updated_at: string;
+}
 
 const AutoReply = () => {
   const [isDialogVisible, setDialogVisible] = useState(false);
-  const handleApply = () => {
-    setDialogVisible(true);
+  const [message, setMessage] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [selectedReplyId, setSelectedReplyId] = useState<number | null>(null);
+  const [setAutoReply] = useSetAutoReplyMutation();
+  const [toggleAutoReply] = useToggleAutoReplyMutation();
+  const { data: autoRepliesData, refetch: refetchAutoReplies, isLoading: isLoadingReplies } = useGetAutoRepliesQuery();
+
+  const autoReplies: AutoReplyItem[] = autoRepliesData?.data || [];
+
+  const handleSave = async () => {
+    setIsLoading(true);
+    try {
+      // If a reply is selected, call toggle API with the ID
+      if (selectedReplyId !== null) {
+        await toggleAutoReply({ id: selectedReplyId }).unwrap();
+        setSelectedReplyId(null); // Clear the selection
+      } else if (message.trim()) {
+        // Otherwise, create a new auto reply with custom message
+        await setAutoReply({ message: message.trim() }).unwrap();
+        setMessage(''); // Clear the input
+      } else {
+        // Neither selected nor custom message provided
+        setIsLoading(false);
+        // You might want to show an error here if neither is selected/entered
+        return;
+      }
+
+      setIsLoading(false);
+      setDialogVisible(true);
+      // Refetch auto replies to show the updated list
+      refetchAutoReplies();
+    } catch (error) {
+      console.error('Error saving auto reply:', error);
+      setIsLoading(false);
+      // You might want to show an error modal here
+    }
   };
+
+  const handleToggleReply = (replyId: number) => {
+    setSelectedReplyId(selectedReplyId === replyId ? null : replyId);
+  };
+
   return (
     <AppWrapper contentContainerStyle={{ paddingTop: heightPixel(10) }} scroll>
 
       <InputField
         returnKeyType="next"
-        name="reply"
         label="Create Your Own Reply :"
         placeholder="Write here"
         placeholderTextColor={colors.darkBlue}
         multiline
+        value={message}
+        onChangeText={setMessage}
         containerStyle={{ marginTop: 0 }}
         textInputContainerStyle={{
           height: heightPixel(105),
@@ -38,47 +88,97 @@ const AutoReply = () => {
           Choose Auto reply:
         </Text>
 
-        <Row style={{}}>
-          <CircleToggle />
-          <View style={[styles.whitecontainer]}>
-            <Text size={11} style={styles.border} weight="semibold">
-              Hi! Thanks for accepting my request..
+        {isLoadingReplies ? (
+          <View style={{ marginTop: heightPixel(20), alignItems: 'center' }}>
+            <ActivityIndicator size="small" color={colors.orange} />
+            <Text size={14} style={{ marginTop: heightPixel(10) }}>
+              Loading auto replies...
             </Text>
           </View>
-        </Row>
+        ) : autoReplies.length > 0 ? (
+          autoReplies.map((reply) => (
+            <Row key={reply.id} style={{ marginTop: heightPixel(10) }}>
+              <CircleToggle
+                selected={selectedReplyId === reply.id}
+                onToggle={() => handleToggleReply(reply.id)}
+              />
+              <View style={styles.whitecontainer}>
+                <Text size={11} style={styles.border} weight="semibold">
+                  {reply.message}
+                </Text>
+              </View>
+            </Row>
+          ))
+        ) : (
+          <View style={{ marginTop: heightPixel(20) }}>
+            <Text size={14} style={{ textAlign: 'center', color: colors.darkBlue }}>
+              No auto replies found. Create one above!
+            </Text>
+          </View>
+        )}
 
-        <Row>
-          <CircleToggle />
-          <View style={styles.whitecontainer}>
-            <Text size={11} style={styles.border} weight="semibold">
-              Hello ! i am offline talk to you later
-            </Text>
-          </View>
-        </Row>
-
-        <Row>
-          <CircleToggle />
-          <View style={styles.whitecontainer}>
-            <Text size={11} style={styles.border} weight="semibold">
-              Hello ! lets talk laater i am busy right now
-            </Text>
-          </View>
-        </Row>
         <Button
           text="Save"
-          style={{ width: widthPixel(343), height: heightPixel(56) }}
-          onPress={() => {
-            handleApply();
-          }}
+          style={{ width: widthPixel(343), height: heightPixel(56), marginTop: heightPixel(20) }}
+          onPress={handleSave}
         />
       </View>
 
+      {/* Midscreen Loader */}
+      <Modal
+        visible={isLoading}
+        transparent
+        animationType="fade"
+        statusBarTranslucent>
+        <View style={{
+          flex: 1,
+          backgroundColor: 'rgba(0, 0, 0, 0.5)',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}>
+          <View style={{
+            backgroundColor: 'white',
+            borderRadius: widthPixel(10),
+            padding: widthPixel(30),
+            alignItems: 'center',
+            justifyContent: 'center',
+            minWidth: widthPixel(200),
+            minHeight: heightPixel(120),
+          }}>
+            <ActivityIndicator size="large" color={colors.orange} />
+            <Text 
+              family="PlusJakartaSans" 
+              size={16} 
+              weight="medium"
+              style={{ 
+                marginTop: heightPixel(15),
+                textAlign: 'center',
+                color: colors.darkBlack
+              }}>
+              Saving Auto Reply...
+            </Text>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Success Modal */}
       <DialogBox
         visible={isDialogVisible}
         onClose={() => setDialogVisible(false)}
         heading="Successful"
         subheading="Auto reply saved successfully!!"
         status="correct"
+        button={[
+          {
+            text: 'Ok',
+            onPress: () => {
+              setDialogVisible(false);
+              // Refetch to ensure the list is up to date
+              refetchAutoReplies();
+            },
+            isLoading: false,
+          },
+        ]}
       />
     </AppWrapper>
   );
