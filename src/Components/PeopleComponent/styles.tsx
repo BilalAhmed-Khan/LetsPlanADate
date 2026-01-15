@@ -5,7 +5,7 @@ import {fonts} from '../../Assets/Fonts';
 
 const styles = StyleSheet.create({
   container: {
-    width: widthPixel(337),
+    width: widthPixel(320),
     height: heightPixel(56),
     borderRadius: widthPixel(10),
     borderWidth: 1.5,

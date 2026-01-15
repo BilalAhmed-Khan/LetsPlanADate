@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, Modal, TouchableOpacity, View } from 'react-native';
 import { BlurView } from '@react-native-community/blur';
 import { images } from '../../../Assets/Images';
@@ -7,6 +7,7 @@ import { heightPixel, widthPixel } from '../../../Utils/helpers';
 import { colors } from '../../../Utils/color';
 import Text from '../../Text';
 import { styles } from './styles';
+import { useGetMyFavoritesQuery } from '../../../Redux/Apis/User';
 
 // Helper function to format date to "time ago" format
 const formatTimeAgo = (dateString: string): string => {
@@ -50,110 +51,23 @@ interface MyFavoritesModalProps {
 
 const MyFavoritesModal: React.FC<MyFavoritesModalProps> = ({ visible, onClose }) => {
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [favoritesData, setFavoritesData] = useState<any[]>([]);
-
-  // TODO: Replace with actual API call when endpoint is available
-  // const { data, isLoading, refetch } = useGetMyFavoritesQuery();
-
-  useEffect(() => {
-    if (visible) {
-      // Fetch favorites when modal opens
-      fetchFavorites();
-    } else {
-      // Reset data when modal closes
-      setFavoritesData([]);
-    }
-  }, [visible]);
-
-  const fetchFavorites = async () => {
-    setIsLoading(true);
-    try {
-      // TODO: Replace with actual API call
-      // await refetch();
-      // For now, show sample data
-      const now = new Date();
-      const sampleData = [
-        {
-          id: 1,
-          user: {
-            id: 101,
-            full_name: 'Sarah Johnson',
-            image: null,
-          },
-          created_at: new Date(now.getTime() - 2 * 60 * 60 * 1000).toISOString(), // 2 hours ago
-        },
-        {
-          id: 2,
-          user: {
-            id: 102,
-            full_name: 'Michael Chen',
-            image: null,
-          },
-          created_at: new Date(now.getTime() - 5 * 60 * 60 * 1000).toISOString(), // 5 hours ago
-        },
-        {
-          id: 3,
-          user: {
-            id: 103,
-            full_name: 'Emily Rodriguez',
-            image: null,
-          },
-          created_at: new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString(), // 1 day ago
-        },
-        {
-          id: 4,
-          user: {
-            id: 104,
-            full_name: 'David Thompson',
-            image: null,
-          },
-          created_at: new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000).toISOString(), // 3 days ago
-        },
-        {
-          id: 5,
-          user: {
-            id: 105,
-            full_name: 'Jessica Martinez',
-            image: null,
-          },
-          created_at: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString(), // 1 week ago
-        },
-        {
-          id: 6,
-          user: {
-            id: 106,
-            full_name: 'James Wilson',
-            image: null,
-          },
-          created_at: new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000).toISOString(), // 2 weeks ago
-        },
-      ];
-      // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 300));
-      console.log('MyFavoritesModal - Setting sample data:', sampleData);
-      setFavoritesData(sampleData);
-      console.log('MyFavoritesModal - Data set, isLoading will be false');
-    } catch (error) {
-      console.error('Error fetching favorites:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const { data, isLoading, refetch } = useGetMyFavoritesQuery(undefined, {
+    skip: !visible, // Only fetch when modal is visible
+  });
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
     try {
-      await fetchFavorites();
+      await refetch();
     } finally {
       setIsRefreshing(false);
     }
   };
 
   const transformedData = useMemo(() => {
-    console.log('MyFavoritesModal - favoritesData:', favoritesData);
+    const favoritesData = data?.data || [];
+    
     if (!favoritesData || favoritesData.length === 0) {
-      console.log('MyFavoritesModal - No data, returning empty array');
       return [];
     }
 
@@ -173,21 +87,20 @@ const MyFavoritesModal: React.FC<MyFavoritesModalProps> = ({ visible, onClose })
       return { uri: imageUrl };
     };
 
-    const transformed = favoritesData.map((item: any, index: number) => {
-      const userData = item?.user || item?.target || item;
-      const createdAt = item?.created_at || userData?.created_at;
-
+    const transformed = favoritesData.map((user: any, index: number) => {
+      // Get user name: prefer full_name, fallback to username
+      const userName = user?.full_name?.trim() || user?.username?.trim() || 'Unknown';
+      
       return {
-        id: String(item?.id ?? userData?.id ?? index),
-        source: getImageSource(userData?.image || userData?.avatar),
-        text: userData?.full_name || userData?.name || userData?.username || 'Unknown',
-        day: formatTimeAgo(createdAt),
+        id: String(user?.id ?? index),
+        source: getImageSource(user?.image),
+        text: userName,
+        day: '', // Not showing time since API response doesn't include created_at for favorites
       };
     });
     
-    console.log('MyFavoritesModal - transformed data:', transformed);
     return transformed;
-  }, [favoritesData]);
+  }, [data]);
 
   const renderItem = ({ item }: { item: { id: string; source: any; text: string; day: string } }) => (
     <PeopleComponent source={item.source} text={item.text} day={item.day} />

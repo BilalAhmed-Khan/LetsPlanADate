@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, Modal, TouchableOpacity, View } from 'react-native';
 import { BlurView } from '@react-native-community/blur';
 import { images } from '../../../Assets/Images';
@@ -7,6 +7,7 @@ import { heightPixel, widthPixel } from '../../../Utils/helpers';
 import { colors } from '../../../Utils/color';
 import Text from '../../Text';
 import { styles } from './styles';
+import { useGetFavoritedMeQuery } from '../../../Redux/Apis/User';
 
 // Helper function to format date to "time ago" format
 const formatTimeAgo = (dateString: string): string => {
@@ -50,119 +51,23 @@ interface FavouritedMeModalProps {
 
 const FavouritedMeModal: React.FC<FavouritedMeModalProps> = ({ visible, onClose }) => {
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [favouritedMeData, setFavouritedMeData] = useState<any[]>([]);
-
-  // TODO: Replace with actual API call when endpoint is available
-  // const { data, isLoading, refetch } = useGetFavouritedMeQuery();
-
-  useEffect(() => {
-    if (visible) {
-      // Fetch favourited me data when modal opens
-      fetchFavouritedMe();
-    } else {
-      // Reset data when modal closes
-      setFavouritedMeData([]);
-    }
-  }, [visible]);
-
-  const fetchFavouritedMe = async () => {
-    setIsLoading(true);
-    try {
-      // TODO: Replace with actual API call
-      // await refetch();
-      // For now, show sample data
-      const now = new Date();
-      const sampleData = [
-        {
-          id: 1,
-          user: {
-            id: 201,
-            full_name: 'Alexandra Brown',
-            image: null,
-          },
-          created_at: new Date(now.getTime() - 30 * 60 * 1000).toISOString(), // 30 minutes ago
-        },
-        {
-          id: 2,
-          user: {
-            id: 202,
-            full_name: 'Ryan Anderson',
-            image: null,
-          },
-          created_at: new Date(now.getTime() - 4 * 60 * 60 * 1000).toISOString(), // 4 hours ago
-        },
-        {
-          id: 3,
-          user: {
-            id: 203,
-            full_name: 'Olivia Taylor',
-            image: null,
-          },
-          created_at: new Date(now.getTime() - 12 * 60 * 60 * 1000).toISOString(), // 12 hours ago
-        },
-        {
-          id: 4,
-          user: {
-            id: 204,
-            full_name: 'Christopher Lee',
-            image: null,
-          },
-          created_at: new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000).toISOString(), // 2 days ago
-        },
-        {
-          id: 5,
-          user: {
-            id: 205,
-            full_name: 'Sophia Williams',
-            image: null,
-          },
-          created_at: new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000).toISOString(), // 5 days ago
-        },
-        {
-          id: 6,
-          user: {
-            id: 206,
-            full_name: 'Daniel Garcia',
-            image: null,
-          },
-          created_at: new Date(now.getTime() - 10 * 24 * 60 * 60 * 1000).toISOString(), // 10 days ago
-        },
-        {
-          id: 7,
-          user: {
-            id: 207,
-            full_name: 'Isabella Davis',
-            image: null,
-          },
-          created_at: new Date(now.getTime() - 21 * 24 * 60 * 60 * 1000).toISOString(), // 3 weeks ago
-        },
-      ];
-      // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 300));
-      console.log('FavouritedMeModal - Setting sample data:', sampleData);
-      setFavouritedMeData(sampleData);
-      console.log('FavouritedMeModal - Data set, isLoading will be false');
-    } catch (error) {
-      console.error('Error fetching favourited me:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const { data, isLoading, refetch } = useGetFavoritedMeQuery(undefined, {
+    skip: !visible, // Only fetch when modal is visible
+  });
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
     try {
-      await fetchFavouritedMe();
+      await refetch();
     } finally {
       setIsRefreshing(false);
     }
   };
 
   const transformedData = useMemo(() => {
-    console.log('FavouritedMeModal - favouritedMeData:', favouritedMeData);
-    if (!favouritedMeData || favouritedMeData.length === 0) {
-      console.log('FavouritedMeModal - No data, returning empty array');
+    const favoritedMeData = data?.data || [];
+    
+    if (!favoritedMeData || favoritedMeData.length === 0) {
       return [];
     }
 
@@ -182,21 +87,20 @@ const FavouritedMeModal: React.FC<FavouritedMeModalProps> = ({ visible, onClose 
       return { uri: imageUrl };
     };
 
-    const transformed = favouritedMeData.map((item: any, index: number) => {
-      const userData = item?.user || item?.target || item;
-      const createdAt = item?.created_at || userData?.created_at;
-
+    const transformed = favoritedMeData.map((user: any, index: number) => {
+      // Get user name: prefer full_name, fallback to username
+      const userName = user?.full_name?.trim() || user?.username?.trim() || 'Unknown';
+      
       return {
-        id: String(item?.id ?? userData?.id ?? index),
-        source: getImageSource(userData?.image || userData?.avatar),
-        text: userData?.full_name || userData?.name || userData?.username || 'Unknown',
-        day: formatTimeAgo(createdAt),
+        id: String(user?.id ?? index),
+        source: getImageSource(user?.image),
+        text: userName,
+        day: '', // Not showing time since API response doesn't include created_at for favorited me
       };
     });
     
-    console.log('FavouritedMeModal - transformed data:', transformed);
     return transformed;
-  }, [favouritedMeData]);
+  }, [data]);
 
   const renderItem = ({ item }: { item: { id: string; source: any; text: string; day: string } }) => (
     <PeopleComponent source={item.source} text={item.text} day={item.day} />
@@ -257,7 +161,7 @@ const FavouritedMeModal: React.FC<FavouritedMeModalProps> = ({ visible, onClose 
                       size={14}
                       family="PlusJakartaSans"
                       style={styles.emptyText}>
-                      No one has favorited your profile yet.
+                      No user favorited you yet
                     </Text>
                   </View>
                 }

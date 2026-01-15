@@ -270,6 +270,16 @@ export const userApi = createApi({
                 method: 'GET',
             }),
         }),
+
+        // Get my favorites
+        getMyFavorites: builder.query<any, void>({
+            query: () => 'user/favorites',
+        }),
+
+        // Get favorited me
+        getFavoritedMe: builder.query<any, void>({
+            query: () => 'user/favorites/of-me',
+        }),
     }),
 });
 
@@ -317,4 +327,6 @@ export const {
     useDeleteAccountQuery,
     useLazyDeleteAccountQuery,
     useBlockUserMutation,
+    useGetMyFavoritesQuery,
+    useGetFavoritedMeQuery,
 } = userApi;
