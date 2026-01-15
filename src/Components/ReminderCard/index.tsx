@@ -5,6 +5,9 @@ import Row from '../Row';
 import {images} from '../../Assets/Images';
 import {heightPixel, widthPixel} from '../../Utils/helpers';
 import {useState} from 'react';
+import {DialogBox} from '../Popups/DialogBox';
+import {useDeleteReminderMutation} from '../../Redux/Apis/User';
+import Toast from 'react-native-toast-message';
 
 type ReminderCardProps = {
   title: string;
@@ -12,6 +15,7 @@ type ReminderCardProps = {
   rdate: string;
   time: string;
   read: boolean;
+  reminderId?: number;
   onDelete?: () => void;
   onPress?: () => void;
 };
@@ -22,10 +26,43 @@ const ReminderCard = ({
   rdate,
   time,
   read,
+  reminderId,
   onDelete,
   onPress,
 }: ReminderCardProps) => {
-  //   const [read, setread] = useState();
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteReminder, {isLoading: isDeleting}] = useDeleteReminderMutation();
+
+  const handleDeleteConfirm = async () => {
+    if (!reminderId) {
+      Toast.show({
+        text1: 'Error',
+        text2: 'Reminder ID is missing',
+        type: 'error',
+      });
+      setShowDeleteModal(false);
+      return;
+    }
+
+    try {
+      await deleteReminder({id: reminderId}).unwrap();
+      setShowDeleteModal(false);
+      Toast.show({
+        text1: 'Success',
+        text2: 'Reminder deleted successfully!',
+        type: 'success',
+      });
+      onDelete?.();
+    } catch (error) {
+      console.error('Failed to delete reminder:', error);
+      Toast.show({
+        text1: 'Error',
+        text2: 'Failed to delete reminder. Please try again.',
+        type: 'error',
+      });
+    }
+  };
+
   return (
     <TouchableOpacity 
       style={styles.container}
@@ -57,13 +94,13 @@ const ReminderCard = ({
               alignItems: 'center',
               marginRight: widthPixel(12),
             }}>
-            {/* <TouchableOpacity 
+            <TouchableOpacity 
               onPress={() => {
-                onDelete?.();
+                setShowDeleteModal(true);
               }}
               activeOpacity={0.7}>
               <Image source={images.icons.blackminus} style={styles.icon} />
-            </TouchableOpacity> */}
+            </TouchableOpacity>
             {/* {!read && (
               <TouchableOpacity>
                 <Image source={images.icons.blackbell} style={styles.icon2} />
@@ -97,6 +134,26 @@ const ReminderCard = ({
           </Text>
         </Row>
       </View>
+      
+      <DialogBox
+        visible={showDeleteModal}
+        status="warning"
+        heading="Delete Reminder"
+        subheading="Do you want to delete this reminder?"
+        onClose={() => setShowDeleteModal(false)}
+        button={[
+          {
+            text: 'Yes',
+            onPress: handleDeleteConfirm,
+            isLoading: isDeleting,
+          },
+          {
+            text: 'No',
+            onPress: () => setShowDeleteModal(false),
+            isLoading: false,
+          },
+        ]}
+      />
     </TouchableOpacity>
   );
 };

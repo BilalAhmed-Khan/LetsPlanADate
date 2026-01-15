@@ -15,8 +15,7 @@ import ReminderModal from '../../Components/Popups/ReminderModal';
 import ReminderDetailsModal from '../../Components/Popups/ReminderDetailsModal';
 import { 
   useCreateReminderMutation, 
-  useGetRemindersQuery,
-  useDeleteReminderMutation 
+  useGetRemindersQuery
 } from '../../Redux/Apis/User';
 import Toast from 'react-native-toast-message';
 import { colors } from '../../Utils/color';
@@ -35,7 +34,6 @@ const ReminderScreen = () => {
   // API hooks
   const { data: remindersData, isLoading, refetch } = useGetRemindersQuery({ chat_id: chatId });
   const [createReminder, { isLoading: isCreating }] = useCreateReminderMutation();
-  const [deleteReminder] = useDeleteReminderMutation();
 
   const handleAddReminder = async (data: { title: string; description: string; date: string; time: string }) => {
     try {
@@ -56,27 +54,6 @@ const ReminderScreen = () => {
       Toast.show({
         text1: 'Error',
         text2: 'Failed to create reminder. Please try again.',
-        type: 'error',
-      });
-    }
-  };
-
-  const handleDeleteReminder = async (id: number) => {
-    try {
-      await deleteReminder({ id }).unwrap();
-      
-      Toast.show({
-        text1: 'Success',
-        text2: 'Reminder deleted successfully!',
-        type: 'success',
-      });
-      
-      refetch(); // Refresh the reminders list
-    } catch (error) {
-      console.error('Failed to delete reminder:', error);
-      Toast.show({
-        text1: 'Error',
-        text2: 'Failed to delete reminder. Please try again.',
         type: 'error',
       });
     }
@@ -122,11 +99,16 @@ const ReminderScreen = () => {
               rdate={item.reminder_date}
               time={item.reminder_time}
               read={item.is_read || false}
+              reminderId={item.id}
               onPress={() => {
                 setSelectedReminderId(item.id);
                 setDetailsModalVisible(true);
               }}
-              onDelete={() => handleDeleteReminder(item.id)}
+              onDelete={() => {
+                // This callback is called after successful deletion
+                // Refetch reminders to update the list
+                refetch();
+              }}
             />
           )}
           keyExtractor={(item) => item.id.toString()}

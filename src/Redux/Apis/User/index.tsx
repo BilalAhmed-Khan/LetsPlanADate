@@ -173,7 +173,7 @@ export const userApi = createApi({
 
         deleteReminder: builder.mutation<any, { id: number }>({
             query: ({ id }) => ({
-                url: `user/reminders/${id}`,
+                url: `user/chats/reminders/${id}`,
                 method: 'DELETE',
             }),
         }),
