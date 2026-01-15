@@ -32,12 +32,18 @@ export const DeleteModal: FC<IDeleteModal> = ({
   const [otherReason, setOtherReason] = useState('');
   const [selectedOptions, setSelectedOptions] = useState<any>({});
 
+  const handleOptionsChange = (options: any) => {
+    // Ensure we never set null, always use an object
+    setSelectedOptions(options || {});
+  };
+
   const handleSubmit = () => {
     onPress();
   };
 
-  const isOtherSelected = !!selectedOptions['Other'];
+  const isOtherSelected = !!(selectedOptions && selectedOptions['Other']);
   const isSubmitEnabled =
+    selectedOptions &&
     Object.values(selectedOptions).some(Boolean) &&
     (!isOtherSelected || (isOtherSelected && otherReason.trim()));
 
@@ -111,7 +117,7 @@ export const DeleteModal: FC<IDeleteModal> = ({
           <HabitsSelection
             data={OPTIONS}
             title=""
-            onChange={setSelectedOptions}
+            onChange={handleOptionsChange}
             containerStyle={{
               width: '100%',
               paddingVertical: 0,

@@ -6,7 +6,10 @@ import {DialogBox} from '../../Components/Popups/DialogBox';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import {widthPixel, vh} from '../../Utils/helpers';
 import {navigate} from '../../Utils/navigation';
-import {useLazyApplyForAffiliateQuery} from '../../Redux/Apis/User';
+import {
+  useLazyApplyForAffiliateQuery,
+  userApi,
+} from '../../Redux/Apis/User';
 import useAppDispatch from '../../Hooks/useAppDispatch';
 import {logOut} from '../../Redux/Slice/AuthSlice';
 import {useLogoutMutation} from '../../Redux/Apis/Auth';
@@ -26,6 +29,10 @@ const cardData = [
 const Setting = () => {
   const dispatch = useAppDispatch();
   const [triggerLogout, {isLoading: isLoggingOut}] = useLogoutMutation();
+  const [triggerDeactivateAccount, {isLoading: isDeactivatingAccount}] =
+    userApi.useLazyDeactivateAccountQuery();
+  const [triggerDeleteAccount, {isLoading: isDeletingAccount}] =
+    userApi.useLazyDeleteAccountQuery();
   const [visibleModal, setVisibleModal] = useState<
     | 'confirm'
     | 'success'
@@ -43,6 +50,8 @@ const Setting = () => {
   >(null);
   const [affiliateStatus, setAffiliateStatus] = useState<string | null>(null);
   const [affiliateMessage, setAffiliateMessage] = useState<string | null>(null);
+  const [deactivateMessage, setDeactivateMessage] = useState<string | null>(null);
+  const [deleteMessage, setDeleteMessage] = useState<string | null>(null);
   const [triggerApplyAffiliate, {isFetching: isApplyingAffiliate}] = useLazyApplyForAffiliateQuery();
 
   const handleCardPress = (item: {
@@ -116,7 +125,20 @@ const Setting = () => {
         button={[
           {
             text: 'Yes',
-            onPress: () => setVisibleModal('success'),
+            onPress: async () => {
+              try {
+                const response: any = await triggerDeactivateAccount().unwrap();
+                // Extract message from API response
+                const messageFromApi = response?.message || response?.data?.message || 'Account deactivated successfully';
+                setDeactivateMessage(messageFromApi);
+                setVisibleModal('success');
+              } catch (error) {
+                // Optionally handle error (e.g., show a toast or keep dialog open)
+                // For now, we simply keep the confirmation dialog visible.
+                console.log('Failed to deactivate account', error);
+              }
+            },
+            isLoading: isDeactivatingAccount,
           },
           {
             text: 'No',
@@ -130,12 +152,18 @@ const Setting = () => {
         visible={visibleModal === 'success'}
         status="correct"
         heading="Successful"
-        subheading="Account deactivated successfully!"
-        onClose={() => setVisibleModal(null)}
+        subheading={deactivateMessage || 'Account deactivated successfully!'}
+        onClose={() => {
+          setVisibleModal(null);
+          setDeactivateMessage(null);
+        }}
         button={[
           {
             text: 'Ok',
-            onPress: () => setVisibleModal(null),
+            onPress: () => {
+              setVisibleModal(null);
+              setDeactivateMessage(null);
+            },
           },
         ]}
       />
@@ -240,10 +268,24 @@ const Setting = () => {
         heading="Delete Account"
         subheading="Deleting the account is permanent and all of your profile information, messages, matches and everything else will be deleted. Are you sure you want to delete your account? "
         onClose={() => setVisibleModal(null)}
+        containerStyle={{height: vh * 60}}
         button={[
           {
             text: 'Yes',
-            onPress: () => setVisibleModal('Deletesuccess'),
+            onPress: async () => {
+              try {
+                const response: any = await triggerDeleteAccount().unwrap();
+                // Extract message from API response
+                const messageFromApi = response?.message || response?.data?.message || 'Account deleted successfully';
+                setDeleteMessage(messageFromApi);
+                setVisibleModal('Deletesuccess');
+              } catch (error) {
+                // Optionally handle error (e.g., show a toast or keep dialog open)
+                // For now, we simply keep the confirmation dialog visible.
+                console.log('Failed to delete account', error);
+              }
+            },
+            isLoading: isDeletingAccount,
           },
           {
             text: 'No',
@@ -256,12 +298,18 @@ const Setting = () => {
         visible={visibleModal === 'Deletesuccess'}
         status="correct"
         heading="Successful"
-        subheading="Account deleted successfully!"
-        onClose={() => setVisibleModal(null)}
+        subheading={deleteMessage || 'Account deleted successfully!'}
+        onClose={() => {
+          setVisibleModal(null);
+          setDeleteMessage(null);
+        }}
         button={[
           {
             text: 'Ok',
-            onPress: () => setVisibleModal(null),
+            onPress: () => {
+              setVisibleModal(null);
+              setDeleteMessage(null);
+            },
           },
         ]}
       />

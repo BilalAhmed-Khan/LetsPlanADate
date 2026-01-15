@@ -31,7 +31,7 @@ export const userApi = createApi({
         }),
 
         deleteAccount: builder.query<any, void>({
-            query: () => 'user/delete-account',
+            query: () => 'user/profile/delete',
         }),
 
         // Post --------------------------------------------------------------------------------------------------------------------------------------------
@@ -237,6 +237,11 @@ export const userApi = createApi({
             query: () => 'user/apply-for-affiliate',
         }),
 
+        // Deactivate user account
+        deactivateAccount: builder.query<any, void>({
+            query: () => 'user/profile/deactivate/',
+        }),
+
         // Block user
         blockUser: builder.mutation<any, { user_id: number | string }>({
             query: ({ user_id }) => {
@@ -265,7 +270,6 @@ export const {
     // Get ---------------------------------------------------------------------------------------------------------------------------------------------
     useGetUserProfileQuery,
     useGetNotificationsQuery,
-    useLazyDeleteAccountQuery,
     useLikeUserQuery,
     usePassUserQuery,
     useGetSubscriptionPlansQuery,
@@ -300,5 +304,9 @@ export const {
     useBuyGiftMutation,
     useApplyForAffiliateQuery,
     useLazyApplyForAffiliateQuery,
+    useDeactivateAccountQuery,
+    useLazyDeactivateAccountQuery,
+    useDeleteAccountQuery,
+    useLazyDeleteAccountQuery,
     useBlockUserMutation,
 } = userApi;
