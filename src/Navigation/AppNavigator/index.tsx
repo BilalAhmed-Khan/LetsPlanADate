@@ -36,6 +36,7 @@ import ProfileStack from '../StackNavigation/ProfileStack';
 import ViewProfileStack from '../StackNavigation/ViewProfile';
 import StripeCheckout from '../../Components/StripeCheckout';
 import CallScreen from '../../AppScreens/CallScreen';
+import AudioCallScreen from '../../AppScreens/AudioCallScreen';
 import VoiceRecorder from '../../AuthScreens/VoiceRecorder';
 import IntroductionPlayer from '../../AuthScreens/IntroductionPlayer';
 import Unity from '../../AppScreens/Unity/Unity';
@@ -103,6 +104,11 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
       <Stack.Screen
         name="CallScreen"
         component={CallScreen}
+        options={{headerShown: false}}
+      />
+      <Stack.Screen
+        name="AudioCallScreen"
+        component={AudioCallScreen}
         options={{headerShown: false}}
       />
       <Stack.Screen

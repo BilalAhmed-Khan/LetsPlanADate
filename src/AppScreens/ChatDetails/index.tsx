@@ -639,16 +639,19 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
         console.log('[ChatDetails] 📞 Call response received:', data);
 
         if (data.response === 'accepted') {
-          // Other user accepted the call, navigate to CallScreen
+          // Other user accepted the call, navigate to appropriate call screen
           console.log(
-            '[ChatDetails] ✅ Call accepted, navigating to CallScreen',
+            '[ChatDetails] ✅ Call accepted, navigating to call screen',
           );
           setIsOutgoingCall(false);
+          
+          // Navigate to AudioCallScreen for audio calls, CallScreen for video calls
+          const screenName = data.callType === 'audio' ? 'AudioCallScreen' : 'CallScreen';
           navigate('AppNavigation', {
-            screen: 'CallScreen',
+            screen: screenName,
             params: {
               chatId: chatId,
-              callType: data.callType || 'video',
+              callType: data.callType === 'video' ? 'video' : undefined,
               name: name,
               image: image,
               otherUserId: data.userId,
@@ -866,12 +869,11 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
                   setCurrentCallId(callId);
                   setIsOutgoingCall(true);
 
-                  // Navigate to CallScreen immediately (caller side)
+                  // Navigate to AudioCallScreen immediately (caller side)
                   navigate('AppNavigation', {
-                    screen: 'CallScreen',
+                    screen: 'AudioCallScreen',
                     params: {
                       chatId: chatId,
-                      callType: 'audio',
                       name: name,
                       image: image,
                       otherUserId: otherUserId,
@@ -1443,12 +1445,13 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
               callerUserId: incomingCall.callerUserId,
             });
 
-            // Navigate to CallScreen
+            // Navigate to appropriate call screen based on call type
+            const screenName = incomingCall.callType === 'audio' ? 'AudioCallScreen' : 'CallScreen';
             navigate('AppNavigation', {
-              screen: 'CallScreen',
+              screen: screenName,
               params: {
                 chatId: incomingCall.chatId,
-                callType: incomingCall.callType,
+                callType: incomingCall.callType === 'video' ? 'video' : undefined,
                 name: incomingCall.callerName,
                 image: incomingCall.callerImage,
                 otherUserId: incomingCall.callerUserId,

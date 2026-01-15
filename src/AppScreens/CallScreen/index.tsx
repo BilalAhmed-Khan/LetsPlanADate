@@ -23,7 +23,7 @@ import { selectUser } from '../../Redux/Slice/AuthSlice';
 type CallScreenRouteParams = {
   CallScreen: {
     chatId: string | number;
-    callType?: 'audio' | 'video';
+    callType?: 'video'; // Only video calls are handled here
     name?: string;
     image?: string;
     otherUserId?: string | number | null;
@@ -47,6 +47,12 @@ const CallScreen = () => {
   const currentUserId = String(currentUser?.id ?? currentUser?.user_id ?? 0);
 
   const { chatId, callType = 'video', otherUserId, callId } = route.params || ({} as any);
+
+  // Ensure this screen only handles video calls
+  // Audio calls should use AudioCallScreen
+  if (callType !== 'video') {
+    console.warn('[CallScreen] This screen only handles video calls. Audio calls should use AudioCallScreen.');
+  }
 
   // For production with dynamic channels per chat:
   // - Set up a token server OR disable token auth in Agora Console
@@ -202,4 +208,3 @@ const styles = StyleSheet.create({
 });
 
 export default CallScreen;
-

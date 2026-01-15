@@ -324,6 +324,21 @@ export type GeneralParamList = {
   YouTubeWebView: undefined;
   ChatScreen: undefined;
   ChatDetails: undefined;
+  CallScreen: {
+    chatId: string | number;
+    callType?: 'video';
+    name?: string;
+    image?: string;
+    otherUserId?: string | number | null;
+    callId?: string;
+  };
+  AudioCallScreen: {
+    chatId: string | number;
+    name?: string;
+    image?: string;
+    otherUserId?: string | number | null;
+    callId?: string;
+  };
   WorkTogther: undefined;
   ChangePassword: undefined;
   BlockedUser: undefined;

@@ -24,6 +24,7 @@ target 'letsplanadate' do
 
   use_react_native!(
     :path => config[:reactNativePath],
+    :new_arch_enabled => false,
     # An absolute path to your application root.
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
@@ -71,6 +72,67 @@ target 'letsplanadate' do
     
     framework_paths.each do |framework_path|
       strip_bitcode_from_framework(bitcode_strip_path, framework_path)
+    end
+    
+    # Fix duplicate WebRTC framework issue
+    # Remove duplicate framework references from the aggregate target
+    installer.pods_project.targets.each do |target|
+      if target.name == 'Pods-letsplanadate'
+        puts "Fixing duplicate frameworks in #{target.name}"
+        
+        # Get all file references in the frameworks build phase
+        frameworks_build_phase = target.frameworks_build_phase
+        framework_files = frameworks_build_phase.files.to_a
+        
+        # Track WebRTC framework references
+        webrtc_refs = []
+        framework_files.each do |file|
+          file_ref = file.file_ref
+          next unless file_ref
+          
+          name = file_ref.display_name || file_ref.path || ''
+          # Check if this is a WebRTC framework (case-insensitive)
+          if name.downcase.include?('webrtc') || name.downcase.include?('webrtc.xcframework')
+            webrtc_refs << file
+          end
+        end
+        
+        # Remove duplicates, keeping only the first occurrence
+        if webrtc_refs.length > 1
+          puts "  Found #{webrtc_refs.length} WebRTC framework references, removing duplicates"
+          webrtc_refs[1..-1].each do |file|
+            file_ref = file.file_ref
+            if file_ref
+              puts "    Removing duplicate: #{file_ref.display_name || file_ref.path}"
+              frameworks_build_phase.remove_file_reference(file_ref)
+            end
+          end
+        end
+        
+        # Also check for duplicate framework file references in the project
+        project = installer.pods_project
+        webrtc_file_refs = []
+        project.files.each do |file_ref|
+          name = file_ref.display_name || file_ref.path || ''
+          if name.downcase.include?('webrtc.xcframework')
+            webrtc_file_refs << file_ref
+          end
+        end
+        
+        # Remove duplicate file references from project
+        if webrtc_file_refs.length > 1
+          puts "  Found #{webrtc_file_refs.length} WebRTC xcframework file references in project"
+          webrtc_file_refs[1..-1].each do |file_ref|
+            puts "    Removing duplicate file reference: #{file_ref.display_name || file_ref.path}"
+            # Remove from all groups
+            project.groups.each do |group|
+              group.children.delete(file_ref) if group.children.include?(file_ref)
+            end
+            # Remove from project
+            project.files.delete(file_ref)
+          end
+        end
+      end
     end
   end
 end
