@@ -97,6 +97,13 @@ export const userApi = createApi({
             }),
         }),
 
+        favoriteUser: builder.mutation<any, { userId: number }>({
+            query: ({ userId }) => ({
+                url: `user/favorite/${userId}`,
+                method: 'POST',
+            }),
+        }),
+
         getSubscriptionPlans: builder.query<any, void>({
             query: () => 'user/plans',
         }),
@@ -297,6 +304,7 @@ export const {
     useUpdateProfileMediaMutation,
     useMarkNotificationMutation,
     useSearchProfilesMutation,
+    useFavoriteUserMutation,
     useCreateReminderMutation,
     useUpdateReminderMutation,
     useDeleteReminderMutation,

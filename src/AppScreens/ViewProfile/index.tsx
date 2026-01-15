@@ -10,7 +10,7 @@ import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 import { styles } from './styles';
 import ColorButton from '../../Components/ColorButtons';
-import { useGetUserProfileByIdQuery, useLikeUserQuery, usePassUserQuery, useGetSubscriptionLogsQuery } from '../../Redux/Apis/User';
+import { useGetUserProfileByIdQuery, useLikeUserQuery, usePassUserQuery, useGetSubscriptionLogsQuery, useFavoriteUserMutation } from '../../Redux/Apis/User';
 import { useState, useEffect } from 'react';
 import { colors } from '../../Utils/color';
 import Toast from 'react-native-toast-message';
@@ -44,6 +44,7 @@ const ViewProfile = ({ route }: { route: any }) => {
   // API queries for like/pass actions
   const { isLoading: isLiking } = useLikeUserQuery({ userId: likeUserId! }, { skip: !likeUserId });
   const { isLoading: isPassing } = usePassUserQuery({ userId: passUserId! }, { skip: !passUserId });
+  const [favoriteUser, { isLoading: isFavoriting }] = useFavoriteUserMutation();
 
   useEffect(() => {
     // Check subscription status when subscription logs data is available
@@ -133,22 +134,44 @@ const ViewProfile = ({ route }: { route: any }) => {
   };
 
   // Handle star action
-  const handleStar = () => {
+  const handleStar = async () => {
     // Check subscription first
     if (hasSubscription === false) {
       setIsSubscriptionModalVisible(true);
       return;
     }
-    
-    // Show message when subscription is purchased
-    if (hasSubscription === true) {
-      Toast.show({
-        type: 'info',
-        text1: 'Added to Favorites ⭐',
-        text2: 'This user will be added to your favorites',
-        position: 'top',
-        visibilityTime: 2000,
-      });
+
+    // Make API call if profile ID exists
+    if (userProfile?.id && !isFavoriting) {
+      try {
+        await favoriteUser({ userId: userProfile.id }).unwrap();
+        
+        // Show success message
+        Toast.show({
+          type: 'success',
+          text1: 'Added to Favorites ⭐',
+          text2: `${userProfile?.full_name || userProfile?.username || 'This user'} has been added to your favorites`,
+          position: 'top',
+          visibilityTime: 2000,
+        });
+        
+        // Navigate back to home after a short delay
+        setTimeout(() => {
+          if (onRefresh) {
+            onRefresh(); // Refresh profiles before going back
+          }
+          goBack();
+        }, 1500);
+      } catch (error) {
+        // Show error message
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: 'Failed to add to favorites. Please try again.',
+          position: 'top',
+          visibilityTime: 2000,
+        });
+      }
     }
   };
 
@@ -481,6 +504,7 @@ const ViewProfile = ({ route }: { route: any }) => {
             backgroundColor: '#413EC1',
             marginLeft: vh * 5,
             marginBottom: vh * 4,
+            opacity: isFavoriting ? 0.6 : 1,
           }}
           icon={{
             width: widthPixel(25),
@@ -501,9 +525,9 @@ const ViewProfile = ({ route }: { route: any }) => {
         />
       </Row>
       
-      {/* Midscreen loader for like/pass actions */}
+      {/* Midscreen loader for like/pass/favorite actions */}
       <Modal
-        visible={isLiking || isPassing}
+        visible={isLiking || isPassing || isFavoriting}
         transparent
         animationType="fade"
         statusBarTranslucent>
@@ -532,7 +556,7 @@ const ViewProfile = ({ route }: { route: any }) => {
                 textAlign: 'center',
                 color: colors.darkBlack
               }}>
-              {isLiking ? 'Liking Profile...' : 'Passing Profile...'}
+              {isFavoriting ? 'Adding to Favorites...' : isLiking ? 'Liking Profile...' : 'Passing Profile...'}
             </Text>
           </View>
         </View>

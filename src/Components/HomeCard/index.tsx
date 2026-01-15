@@ -6,6 +6,8 @@ import {
   TouchableOpacity,
   View,
   FlatList,
+  Modal,
+  ActivityIndicator,
 } from 'react-native';
 import { heightPixel, widthPixel } from '../../Utils/helpers';
 import { colors } from '../../Utils/color';
@@ -19,7 +21,7 @@ import { useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { BlurView } from '@react-native-community/blur';
 import { IProfile } from '../../Interfaces';
-import { useLikeUserQuery, usePassUserQuery } from '../../Redux/Apis/User';
+import { useLikeUserQuery, usePassUserQuery, useFavoriteUserMutation } from '../../Redux/Apis/User';
 import Toast from 'react-native-toast-message';
 
 interface HomeCardProps {
@@ -42,6 +44,7 @@ const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh, ha
   // API queries - trigger when userId is set
   const { isLoading: isLiking } = useLikeUserQuery({ userId: likeUserId! }, { skip: !likeUserId });
   const { isLoading: isPassing } = usePassUserQuery({ userId: passUserId! }, { skip: !passUserId });
+  const [favoriteUser, { isLoading: isFavoriting }] = useFavoriteUserMutation();
   
   // Calculate age from date_of_birth
   const calculateAge = (dateOfBirth: string) => {
@@ -202,25 +205,44 @@ const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh, ha
     }
   };
 
-  const handleStar = () => {
+  const handleStar = async () => {
     // Check subscription first
     if (hasSubscription === false) {
       setIsSubscriptionModalVisible(true);
       return;
     }
 
-    // Show message when subscription is purchased
-    if (hasSubscription === true) {
-      Toast.show({
-        type: 'info',
-        text1: 'Added to Favorites ⭐',
-        text2: 'This user will be added to your favorites',
-        position: 'top',
-        visibilityTime: 2000,
-      });
-    }
-
-    if (onAction) {
+    // Make API call if profile ID exists
+    if (profile?.id && !isFavoriting) {
+      try {
+        await favoriteUser({ userId: profile.id }).unwrap();
+        
+        // Show success message
+        Toast.show({
+          type: 'success',
+          text1: 'Added to Favorites ⭐',
+          text2: `${profile?.full_name || profile?.username || 'This user'} has been added to your favorites`,
+          position: 'top',
+          visibilityTime: 2000,
+        });
+        
+        // Call the onAction callback to move to next profile
+        setTimeout(() => {
+          if (onAction) {
+            onAction('superlike');
+          }
+        }, 500);
+      } catch (error) {
+        // Show error message
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: 'Failed to add to favorites. Please try again.',
+          position: 'top',
+          visibilityTime: 2000,
+        });
+      }
+    } else if (onAction) {
       onAction('superlike');
     } else {
       handleDialog();
@@ -625,6 +647,7 @@ const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh, ha
           source={images.icons.star}
           container={{
             backgroundColor: colors.purple,
+            opacity: isFavoriting ? 0.6 : 1,
           }}
           onPress={handleStar}
         />
@@ -689,6 +712,42 @@ const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh, ha
           },
         ]}
       />
+      {/* Midscreen Loader */}
+      <Modal
+        visible={isFavoriting}
+        transparent
+        animationType="fade"
+        statusBarTranslucent>
+        <View style={{
+          flex: 1,
+          backgroundColor: 'rgba(0, 0, 0, 0.5)',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}>
+          <View style={{
+            backgroundColor: 'white',
+            borderRadius: widthPixel(10),
+            padding: widthPixel(30),
+            alignItems: 'center',
+            justifyContent: 'center',
+            minWidth: widthPixel(200),
+            minHeight: heightPixel(120),
+          }}>
+            <ActivityIndicator size="large" color={colors.orange} />
+            <Text 
+              family="PlusJakartaSans" 
+              size={16} 
+              weight="medium"
+              style={{ 
+                marginTop: heightPixel(15),
+                textAlign: 'center',
+                color: colors.darkBlack || '#242E49'
+              }}>
+              Adding to Favorites...
+            </Text>
+          </View>
+        </View>
+      </Modal>
       <Toast />
     </View>
   );
