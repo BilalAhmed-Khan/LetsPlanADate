@@ -1,4 +1,715 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+// // import React, { useCallback, useEffect, useMemo, useState, useContext, useRef } from 'react';
+// // import {
+// //   SafeAreaView,
+// //   StatusBar,
+// //   StyleSheet,
+// //   PermissionsAndroid,
+// //   Platform,
+// //   Text,
+// //   View,
+// //   ActivityIndicator,
+// // } from 'react-native';
+// // import {
+// //   ChannelProfileType,
+// //   ClientRoleType,
+// //   Layout,
+// // } from 'agora-rn-uikit';
+// // // Import custom UI components from internal paths
+// // import { PropsProvider } from 'agora-rn-uikit/src/Contexts/PropsContext';
+// // import RtcConfigure from 'agora-rn-uikit/src/RtcConfigure';
+// // import MaxVideoView from 'agora-rn-uikit/src/Views/MaxVideoView';
+// // import { MaxUidConsumer } from 'agora-rn-uikit/src/Contexts/MaxUidContext';
+// // import LocalAudioMute from 'agora-rn-uikit/src/Controls/Local/LocalAudioMute';
+// // import SwitchCamera from 'agora-rn-uikit/src/Controls/Local/SwitchCamera';
+// // import EndCall from 'agora-rn-uikit/src/Controls/Local/EndCall';
+// // import { ToggleState } from 'agora-rn-uikit/src/Contexts/PropsContext';
+// // import RtcContext from 'agora-rn-uikit/src/Contexts/RtcContext';
+// // import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+// // import { AGORA_APP_ID, AGORA_TOKEN_CHANNEL, AGORA_TEMP_TOKEN } from '../../config/agora';
+// // import * as callService from '../../Services/callService';
+// // import useAppSelector from '../../Hooks/useAppSelector';
+// // import { selectUser } from '../../Redux/Slice/AuthSlice';
+
+// // type CallScreenRouteParams = {
+// //   CallScreen: {
+// //     chatId: string | number;
+// //     callType?: 'video';
+// //     otherUserId?: string | number | null;
+// //     callId?: string;
+// //   };
+// // };
+
+// // type CallScreenRouteProp = RouteProp<CallScreenRouteParams, 'CallScreen'>;
+
+// // // Component to disable video immediately when RTC engine is available
+// // const VideoDisabler: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+// //   const rtcContext = useContext(RtcContext);
+// //   const hasDisabledRef = useRef(false);
+
+// //   useEffect(() => {
+// //     const disableVideo = async () => {
+// //       if (rtcContext?.RtcEngine && !hasDisabledRef.current) {
+// //         try {
+// //           // Use enableLocalVideo(false) to actually disable the camera
+// //           await rtcContext.RtcEngine.enableLocalVideo(false);
+// //           // Also mute the stream as a backup
+// //           rtcContext.RtcEngine.muteLocalVideoStream(true);
+// //           console.log('Camera disabled by default');
+// //           hasDisabledRef.current = true;
+// //           return true;
+// //         } catch (err: any) {
+// //           console.warn('Failed to disable video:', err);
+// //           return false;
+// //         }
+// //       }
+// //       return false;
+// //     };
+
+// //     // Try immediately
+// //     disableVideo().then((success) => {
+// //       if (!success) {
+// //         // If immediate attempt failed, try with a small delay
+// //         const timeoutId = setTimeout(() => {
+// //           disableVideo();
+// //         }, 100);
+
+// //         // Also set up an interval to keep trying
+// //         const intervalId = setInterval(() => {
+// //           disableVideo().then((success) => {
+// //             if (success) {
+// //               clearInterval(intervalId);
+// //             }
+// //           });
+// //         }, 200);
+
+// //         return () => {
+// //           clearTimeout(timeoutId);
+// //           clearInterval(intervalId);
+// //         };
+// //       }
+// //     });
+// //   }, [rtcContext?.RtcEngine]);
+
+// //   return <>{children}</>;
+// // };
+
+// // const CallScreen = () => {
+// //   const route = useRoute<CallScreenRouteProp>();
+// //   const navigation = useNavigation();
+
+// //   const [hasPermission, setHasPermission] = useState(
+// //     Platform.OS !== 'android',
+// //   );
+// //   const [callActive, setCallActive] = useState(true);
+// //   const [isConnecting, setIsConnecting] = useState(true);
+
+// //   const currentUser = useAppSelector(selectUser) as any;
+// //   const currentUserId = String(currentUser?.id ?? currentUser?.user_id ?? 0);
+
+// //   const { chatId, callType = 'video', otherUserId, callId } =
+// //     route.params || ({} as any);
+
+// //   if (callType !== 'video') {
+// //     console.warn(
+// //       '[CallScreen] This screen only handles VIDEO calls. Use AudioCallScreen for audio.',
+// //     );
+// //   }
+
+// //   /* ---------------------------------- */
+// //   /* Channel & Connection               */
+// //   /* ---------------------------------- */
+
+// //   const channelName = AGORA_TEMP_TOKEN
+// //     ? AGORA_TOKEN_CHANNEL
+// //     : `chat_${chatId}`;
+
+// //   /* ---------------------------------- */
+// //   /* RTC Props for PropsContext         */
+// //   /* ---------------------------------- */
+
+// //   /* ---------------------------------- */
+// //   /* RTC Props for PropsContext         */
+// //   /* ---------------------------------- */
+
+// //   const rtcProps = useMemo(
+// //     () => ({
+// //       appId: AGORA_APP_ID,
+// //       channel: channelName,
+// //       token: AGORA_TEMP_TOKEN || undefined,
+// //       uid: 0, // 0 means Agora will assign a UID
+// //       layout: Layout.Pin,
+// //       mode: ChannelProfileType.ChannelProfileCommunication,
+// //       role: ClientRoleType.ClientRoleBroadcaster,
+// //       activeSpeaker: true,
+// //       disableRtm: true,
+// //     }),
+// //     [channelName],
+// //   );
+
+// //   /* ---------------------------------- */
+// //   /* Permissions                        */
+// //   /* ---------------------------------- */
+
+// //   useEffect(() => {
+// //     const requestPermissions = async () => {
+// //       if (Platform.OS !== 'android') {
+// //         setHasPermission(true);
+// //         return;
+// //       }
+
+// //       try {
+// //         const granted = await PermissionsAndroid.requestMultiple([
+// //           PermissionsAndroid.PERMISSIONS.CAMERA,
+// //           PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
+// //         ]);
+
+// //         setHasPermission(
+// //           granted['android.permission.CAMERA'] === PermissionsAndroid.RESULTS.GRANTED &&
+// //           granted['android.permission.RECORD_AUDIO'] === PermissionsAndroid.RESULTS.GRANTED,
+// //         );
+// //       } catch (err) {
+// //         console.warn('Permission error', err);
+// //         setHasPermission(false);
+// //       }
+// //     };
+
+// //     requestPermissions();
+// //   }, []);
+
+// //   /* ---------------------------------- */
+// //   /* End Call                           */
+// //   /* ---------------------------------- */
+
+// //   const handleEndCall = useCallback(() => {
+// //     setCallActive(false);
+
+// //     if (callId && otherUserId && currentUserId) {
+// //       callService.endCall({
+// //         callId,
+// //         userId: currentUserId,
+// //         otherUserId: String(otherUserId),
+// //       });
+// //     }
+
+// //     if (navigation.canGoBack()) {
+// //       navigation.goBack();
+// //     }
+// //   }, [navigation, callId, otherUserId, currentUserId]);
+
+// //   /* ---------------------------------- */
+// //   /* Agora Callbacks                    */
+// //   /* ---------------------------------- */
+
+// //   const callbacks = useMemo(
+// //     () => ({
+// //       EndCall: handleEndCall,
+// //       JoinChannelSuccess: (connection: any, elapsed: any) => {
+// //         console.log('Successfully joined channel:', channelName);
+// //         setIsConnecting(false);
+// //       },
+// //     }),
+// //     [handleEndCall, channelName],
+// //   );
+
+// //   /* ---------------------------------- */
+// //   /* Props Context Value                */
+// //   /* ---------------------------------- */
+
+// //   const agoraProps = useMemo(
+// //     () => ({
+// //       rtcProps,
+// //       callbacks,
+// //     }),
+// //     [rtcProps, callbacks],
+// //   );
+
+// //   /* ---------------------------------- */
+// //   /* Guards                             */
+// //   /* ---------------------------------- */
+
+// //   if (!hasPermission && Platform.OS === 'android') {
+// //     return (
+// //       <SafeAreaView style={styles.container}>
+// //         <StatusBar barStyle="light-content" backgroundColor="#000" />
+// //         <Text style={styles.permissionText}>
+// //           Camera & microphone permissions are required to start the call.
+// //         </Text>
+// //       </SafeAreaView>
+// //     );
+// //   }
+
+// //   if (!callActive) return null;
+
+// //   /* ---------------------------------- */
+// //   /* UI                                */
+// //   /* ---------------------------------- */
+
+// //   return (
+// //     <SafeAreaView style={styles.container}>
+// //       <StatusBar barStyle="light-content" backgroundColor="#000" />
+
+// //       {isConnecting && (
+// //         <View style={styles.connectingOverlay}>
+// //           <ActivityIndicator size="large" color="#fff" />
+// //           <Text style={styles.connectingText}>Connecting...</Text>
+// //         </View>
+// //       )}
+
+// //       <PropsProvider value={agoraProps}>
+// //         <RtcConfigure>
+// //           <VideoDisabler>
+// //             <MaxUidConsumer>
+// //               {(maxUsers) =>
+// //                 maxUsers[0] ? (
+// //                   <MaxVideoView user={maxUsers[0]} />
+// //                 ) : (
+// //                   <MaxVideoView
+// //                     user={{
+// //                       uid: 'local',
+// //                       audio: ToggleState.enabled,
+// //                       video: ToggleState.disabled,
+// //                       streamType: 'high',
+// //                     }}
+// //                   />
+// //                 )
+// //               }
+// //             </MaxUidConsumer>
+
+// //             {/* Bottom Controls */}
+// //             <View style={styles.controls}>
+// //               <LocalAudioMute />
+// //               <SwitchCamera />
+// //               <EndCall />
+// //             </View>
+// //           </VideoDisabler>
+// //         </RtcConfigure>
+// //       </PropsProvider>
+// //     </SafeAreaView>
+// //   );
+// // };
+
+// // const styles = StyleSheet.create({
+// //   container: {
+// //     flex: 1,
+// //     backgroundColor: '#000',
+// //   },
+// //   permissionText: {
+// //     flex: 1,
+// //     color: '#fff',
+// //     textAlign: 'center',
+// //     textAlignVertical: 'center',
+// //     paddingHorizontal: 16,
+// //     fontSize: 16,
+// //   },
+// //   connectingOverlay: {
+// //     ...StyleSheet.absoluteFillObject,
+// //     justifyContent: 'center',
+// //     alignItems: 'center',
+// //     backgroundColor: 'rgba(0,0,0,0.7)',
+// //     zIndex: 10,
+// //   },
+// //   connectingText: {
+// //     color: '#fff',
+// //     marginTop: 16,
+// //     fontSize: 18,
+// //   },
+// //   controls: {
+// //     position: 'absolute',
+// //     bottom: 40,
+// //     left: 0,
+// //     right: 0,
+// //     flexDirection: 'row',
+// //     justifyContent: 'space-evenly',
+// //     alignItems: 'center',
+// //     paddingHorizontal: 20,
+// //   },
+// // });
+
+// // export default CallScreen;
+
+// import React, { useCallback, useEffect, useMemo, useState, useContext, useRef } from 'react';
+// import {
+//   SafeAreaView,
+//   StatusBar,
+//   StyleSheet,
+//   PermissionsAndroid,
+//   Platform,
+//   Text,
+//   View,
+//   ActivityIndicator,
+//   Image,
+// } from 'react-native';
+// import {
+//   ChannelProfileType,
+//   ClientRoleType,
+//   Layout,
+// } from 'agora-rn-uikit';
+// // Import custom UI components from internal paths
+// import { PropsProvider } from 'agora-rn-uikit/src/Contexts/PropsContext';
+// import RtcConfigure from 'agora-rn-uikit/src/RtcConfigure';
+// import { MaxUidConsumer } from 'agora-rn-uikit/src/Contexts/MaxUidContext';
+// import LocalAudioMute from 'agora-rn-uikit/src/Controls/Local/LocalAudioMute';
+// import EndCall from 'agora-rn-uikit/src/Controls/Local/EndCall';
+// import RtcContext from 'agora-rn-uikit/src/Contexts/RtcContext';
+// import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+// import { AGORA_APP_ID, AGORA_TOKEN_CHANNEL, AGORA_TEMP_TOKEN } from '../../config/agora';
+// import * as callService from '../../Services/callService';
+// import useAppSelector from '../../Hooks/useAppSelector';
+// import { selectUser } from '../../Redux/Slice/AuthSlice';
+
+// type AudioCallScreenRouteParams = {
+//   AudioCallScreen: {
+//     chatId: string | number;
+//     name?: string;
+//     image?: string;
+//     otherUserId?: string | number | null;
+//     callId?: string;
+//   };
+// };
+
+// type AudioCallScreenRouteProp = RouteProp<AudioCallScreenRouteParams, 'AudioCallScreen'>;
+
+// // Component to disable video immediately when RTC engine is available
+// // This ensures camera is never enabled for audio calls
+// const VideoDisabler: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+//   const rtcContext = useContext(RtcContext);
+//   const hasDisabledRef = useRef(false);
+
+//   useEffect(() => {
+//     const disableVideo = async () => {
+//       if (rtcContext?.RtcEngine && !hasDisabledRef.current) {
+//         try {
+//           // Disable local video completely - this prevents camera from being accessed
+//           await rtcContext.RtcEngine.enableLocalVideo(false);
+//           // Also mute the video stream as a backup
+//           rtcContext.RtcEngine.muteLocalVideoStream(true);
+//           console.log('[AudioCallScreen] Camera disabled by default');
+//           hasDisabledRef.current = true;
+//           return true;
+//         } catch (err: any) {
+//           console.warn('[AudioCallScreen] Failed to disable video:', err);
+//           return false;
+//         }
+//       }
+//       return false;
+//     };
+
+//     // Try immediately
+//     disableVideo().then((success) => {
+//       if (!success) {
+//         // If immediate attempt failed, try with a small delay
+//         const timeoutId = setTimeout(() => {
+//           disableVideo();
+//         }, 100);
+
+//         // Also set up an interval to keep trying until successful
+//         const intervalId = setInterval(() => {
+//           disableVideo().then((success) => {
+//             if (success) {
+//               clearInterval(intervalId);
+//             }
+//           });
+//         }, 200);
+
+//         return () => {
+//           clearTimeout(timeoutId);
+//           clearInterval(intervalId);
+//         };
+//       }
+//     });
+//   }, [rtcContext?.RtcEngine]);
+
+//   return <>{children}</>;
+// };
+
+// const AudioCallScreen = () => {
+//   const route = useRoute<AudioCallScreenRouteProp>();
+//   const navigation = useNavigation();
+
+//   const [hasPermission, setHasPermission] = useState(
+//     Platform.OS !== 'android',
+//   );
+//   const [callActive, setCallActive] = useState(true);
+//   const [isConnecting, setIsConnecting] = useState(true);
+
+//   const currentUser = useAppSelector(selectUser) as any;
+//   const currentUserId = String(currentUser?.id ?? currentUser?.user_id ?? 0);
+
+//   const { chatId, name, image, otherUserId, callId } = route.params || ({} as any);
+
+//   // For production with dynamic channels per chat:
+//   // - Set up a token server OR disable token auth in Agora Console
+//   // - Use: `chat_${chatId}` as the channel name
+//   // 
+//   // For testing with a temp token:
+//   // - Use AGORA_TOKEN_CHANNEL (must match what token was generated for)
+//   const channelName = AGORA_TEMP_TOKEN
+//     ? AGORA_TOKEN_CHANNEL  // Testing: use fixed channel that matches token
+//     : `chat_${chatId}`;    // Production: unique channel per conversation
+
+//   /* ---------------------------------- */
+//   /* RTC Props for PropsContext         */
+//   /* ---------------------------------- */
+
+//   const rtcProps = useMemo(
+//     () => ({
+//       appId: AGORA_APP_ID,
+//       channel: channelName,
+//       token: AGORA_TEMP_TOKEN || undefined,
+//       uid: 0, // 0 means Agora will assign a UID
+//       layout: Layout.Pin,
+//       mode: ChannelProfileType.ChannelProfileCommunication,
+//       role: ClientRoleType.ClientRoleBroadcaster,
+//       activeSpeaker: true,
+//       disableRtm: true,
+//     }),
+//     [channelName],
+//   );
+
+//   /* ---------------------------------- */
+//   /* Permissions                        */
+//   /* ---------------------------------- */
+
+//   useEffect(() => {
+//     const requestPermissions = async () => {
+//       if (Platform.OS !== 'android') {
+//         setHasPermission(true);
+//         return;
+//       }
+
+//       try {
+//         // For audio calls, only request audio permission (no camera)
+//         const granted = await PermissionsAndroid.request(
+//           PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
+//         );
+
+//         setHasPermission(granted === PermissionsAndroid.RESULTS.GRANTED);
+//       } catch (err) {
+//         console.warn('Permission error', err);
+//         setHasPermission(false);
+//       }
+//     };
+
+//     requestPermissions();
+//   }, []);
+
+//   /* ---------------------------------- */
+//   /* End Call                           */
+//   /* ---------------------------------- */
+
+//   const handleEndCall = useCallback(() => {
+//     setCallActive(false);
+
+//     // Send call ended event if we have the necessary info
+//     if (callId && otherUserId && currentUserId) {
+//       console.log('[AudioCallScreen] 📞 Sending call ended event');
+//       callService.endCall({
+//         callId: callId,
+//         userId: currentUserId,
+//         otherUserId: String(otherUserId),
+//       });
+//     }
+
+//     if (navigation.canGoBack()) {
+//       navigation.goBack();
+//     }
+//   }, [navigation, callId, otherUserId, currentUserId]);
+
+//   /* ---------------------------------- */
+//   /* Agora Callbacks                    */
+//   /* ---------------------------------- */
+
+//   const callbacks = useMemo(
+//     () => ({
+//       EndCall: handleEndCall,
+//       JoinChannelSuccess: (connection: any, elapsed: any) => {
+//         console.log('[AudioCallScreen] Successfully joined audio channel:', channelName);
+//         setIsConnecting(false);
+//       },
+//     }),
+//     [handleEndCall, channelName],
+//   );
+
+//   /* ---------------------------------- */
+//   /* Props Context Value                */
+//   /* ---------------------------------- */
+
+//   const agoraProps = useMemo(
+//     () => ({
+//       rtcProps,
+//       callbacks,
+//     }),
+//     [rtcProps, callbacks],
+//   );
+
+//   /* ---------------------------------- */
+//   /* Guards                             */
+//   /* ---------------------------------- */
+
+//   if (!hasPermission && Platform.OS === 'android') {
+//     return (
+//       <SafeAreaView style={styles.container}>
+//         <StatusBar barStyle="light-content" backgroundColor="#000" />
+//         <Text style={styles.permissionText}>
+//           Microphone permission is required to start the audio call.
+//         </Text>
+//       </SafeAreaView>
+//     );
+//   }
+
+//   if (!callActive) return null;
+
+//   /* ---------------------------------- */
+//   /* UI                                 */
+//   /* ---------------------------------- */
+
+//   return (
+//     <SafeAreaView style={styles.container}>
+//       <StatusBar barStyle="light-content" backgroundColor="#000" />
+
+//       {isConnecting && (
+//         <View style={styles.connectingOverlay}>
+//           <ActivityIndicator size="large" color="#fff" />
+//           <Text style={styles.connectingText}>Connecting...</Text>
+//         </View>
+//       )}
+
+//       <PropsProvider value={agoraProps}>
+//         <RtcConfigure>
+//           <VideoDisabler>
+//             {/* Audio Call UI - Show user avatars instead of video */}
+//             <View style={styles.contentContainer}>
+//               <View style={styles.avatarContainer}>
+//                 {image ? (
+//                   <Image source={{ uri: image }} style={styles.avatar} />
+//                 ) : (
+//                   <View style={[styles.avatar, styles.avatarPlaceholder]}>
+//                     <Text style={styles.avatarText}>
+//                       {name ? name.charAt(0).toUpperCase() : '?'}
+//                     </Text>
+//                   </View>
+//                 )}
+//                 <Text style={styles.nameText}>{name || 'Calling...'}</Text>
+//                 <Text style={styles.statusText}>
+//                   {isConnecting ? 'Connecting...' : 'Audio Call'}
+//                 </Text>
+//               </View>
+
+//               {/* Show participants if available */}
+//               <MaxUidConsumer>
+//                 {(maxUsers) => {
+//                   const remoteUsers = maxUsers.filter((user) => user.uid !== 'local');
+//                   if (remoteUsers.length > 0) {
+//                     return (
+//                       <View style={styles.participantsContainer}>
+//                         <Text style={styles.participantsText}>
+//                           {remoteUsers.length} participant{remoteUsers.length > 1 ? 's' : ''}
+//                         </Text>
+//                       </View>
+//                     );
+//                   }
+//                   return null;
+//                 }}
+//               </MaxUidConsumer>
+//             </View>
+
+//             {/* Bottom Controls */}
+//             <View style={styles.controls}>
+//               <LocalAudioMute />
+//               <EndCall />
+//             </View>
+//           </VideoDisabler>
+//         </RtcConfigure>
+//       </PropsProvider>
+//     </SafeAreaView>
+//   );
+// };
+
+// const styles = StyleSheet.create({
+//   container: {
+//     flex: 1,
+//     backgroundColor: '#000',
+//   },
+//   permissionText: {
+//     flex: 1,
+//     color: '#fff',
+//     textAlign: 'center',
+//     textAlignVertical: 'center',
+//     paddingHorizontal: 16,
+//     fontSize: 16,
+//   },
+//   connectingOverlay: {
+//     ...StyleSheet.absoluteFillObject,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//     backgroundColor: 'rgba(0,0,0,0.7)',
+//     zIndex: 10,
+//   },
+//   connectingText: {
+//     color: '#fff',
+//     marginTop: 16,
+//     fontSize: 18,
+//   },
+//   contentContainer: {
+//     flex: 1,
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//     paddingHorizontal: 20,
+//   },
+//   avatarContainer: {
+//     alignItems: 'center',
+//     marginBottom: 40,
+//   },
+//   avatar: {
+//     width: 120,
+//     height: 120,
+//     borderRadius: 60,
+//     marginBottom: 20,
+//   },
+//   avatarPlaceholder: {
+//     backgroundColor: '#333',
+//     justifyContent: 'center',
+//     alignItems: 'center',
+//   },
+//   avatarText: {
+//     fontSize: 48,
+//     color: '#fff',
+//     fontWeight: 'bold',
+//   },
+//   nameText: {
+//     fontSize: 24,
+//     color: '#fff',
+//     fontWeight: 'bold',
+//     marginBottom: 8,
+//   },
+//   statusText: {
+//     fontSize: 16,
+//     color: '#999',
+//   },
+//   participantsContainer: {
+//     marginTop: 20,
+//   },
+//   participantsText: {
+//     fontSize: 14,
+//     color: '#999',
+//     textAlign: 'center',
+//   },
+//   controls: {
+//     position: 'absolute',
+//     bottom: 40,
+//     left: 0,
+//     right: 0,
+//     flexDirection: 'row',
+//     justifyContent: 'space-evenly',
+//     alignItems: 'center',
+//     paddingHorizontal: 20,
+//   },
+// });
+
+// export default AudioCallScreen;
+
+
+import React, { useCallback, useEffect, useMemo, useState, useContext, useRef } from 'react';
 import {
   SafeAreaView,
   StatusBar,
@@ -8,17 +719,26 @@ import {
   Text,
   View,
   ActivityIndicator,
+  Image,
 } from 'react-native';
-import AgoraUIKit, {
-  Layout,
+import {
   ChannelProfileType,
   ClientRoleType,
+  Layout,
 } from 'agora-rn-uikit';
+// Import custom UI components from internal paths
+import { PropsProvider } from 'agora-rn-uikit/src/Contexts/PropsContext';
+import RtcConfigure from 'agora-rn-uikit/src/RtcConfigure';
+import { MaxUidConsumer } from 'agora-rn-uikit/src/Contexts/MaxUidContext';
+import EndCall from 'agora-rn-uikit/src/Controls/Local/EndCall';
+import RtcContext from 'agora-rn-uikit/src/Contexts/RtcContext';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { AGORA_APP_ID, AGORA_TOKEN_CHANNEL, AGORA_TEMP_TOKEN } from '../../config/agora';
 import * as callService from '../../Services/callService';
 import useAppSelector from '../../Hooks/useAppSelector';
 import { selectUser } from '../../Redux/Slice/AuthSlice';
+import LocalAudioMute from 'agora-rn-uikit/src/Controls/Local/LocalAudioMute';
+
 
 type AudioCallScreenRouteParams = {
   AudioCallScreen: {
@@ -31,6 +751,60 @@ type AudioCallScreenRouteParams = {
 };
 
 type AudioCallScreenRouteProp = RouteProp<AudioCallScreenRouteParams, 'AudioCallScreen'>;
+
+// Component to disable video immediately when RTC engine is available
+// This ensures camera is never enabled for audio calls
+const VideoDisabler: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const rtcContext = useContext(RtcContext);
+  const hasDisabledRef = useRef(false);
+
+  useEffect(() => {
+    const disableVideo = async () => {
+      if (rtcContext?.RtcEngine && !hasDisabledRef.current) {
+        try {
+          // Disable local video completely - this prevents camera from being accessed
+          await rtcContext.RtcEngine.enableLocalVideo(false);
+          // Also mute the video stream as a backup
+          rtcContext.RtcEngine.muteLocalVideoStream(true);
+          console.log('[AudioCallScreen] Camera disabled by default');
+          hasDisabledRef.current = true;
+          return true;
+        } catch (err: any) {
+          console.warn('[AudioCallScreen] Failed to disable video:', err);
+          return false;
+        }
+      }
+      return false;
+    };
+
+    // Try immediately
+    disableVideo().then((success) => {
+      if (!success) {
+        // If immediate attempt failed, try with a small delay
+        const timeoutId = setTimeout(() => {
+          disableVideo();
+        }, 100);
+
+        // Also set up an interval to keep trying until successful
+        const intervalId = setInterval(() => {
+          disableVideo().then((success) => {
+            if (success) {
+              clearInterval(intervalId);
+            }
+          });
+        }, 200);
+
+        return () => {
+          clearTimeout(timeoutId);
+          clearInterval(intervalId);
+        };
+      }
+    });
+  }, [rtcContext?.RtcEngine]);
+
+  return <>{children}</>;
+};
+
 
 const AudioCallScreen = () => {
   const route = useRoute<AudioCallScreenRouteProp>();
@@ -45,7 +819,7 @@ const AudioCallScreen = () => {
   const currentUser = useAppSelector(selectUser) as any;
   const currentUserId = String(currentUser?.id ?? currentUser?.user_id ?? 0);
 
-  const { chatId, otherUserId, callId } = route.params || ({} as any);
+  const { chatId, name, image, otherUserId, callId } = route.params || ({} as any);
 
   // For production with dynamic channels per chat:
   // - Set up a token server OR disable token auth in Agora Console
@@ -57,25 +831,28 @@ const AudioCallScreen = () => {
     ? AGORA_TOKEN_CHANNEL  // Testing: use fixed channel that matches token
     : `chat_${chatId}`;    // Production: unique channel per conversation
 
-  const connectionData = useMemo(
+  /* ---------------------------------- */
+  /* RTC Props for PropsContext         */
+  /* ---------------------------------- */
+
+  const rtcProps = useMemo(
     () => ({
       appId: AGORA_APP_ID,
       channel: channelName,
-      rtcToken: AGORA_TEMP_TOKEN || null,
-    }),
-    [channelName],
-  );
-
-  const settings = useMemo(
-    () => ({
+      token: AGORA_TEMP_TOKEN || undefined,
+      uid: 0, // 0 means Agora will assign a UID
       layout: Layout.Pin,
       mode: ChannelProfileType.ChannelProfileCommunication,
       role: ClientRoleType.ClientRoleBroadcaster,
       activeSpeaker: true,
       disableRtm: true,
     }),
-    [],
+    [channelName],
   );
+
+  /* ---------------------------------- */
+  /* Permissions                        */
+  /* ---------------------------------- */
 
   useEffect(() => {
     const requestPermissions = async () => {
@@ -100,6 +877,10 @@ const AudioCallScreen = () => {
     requestPermissions();
   }, []);
 
+  /* ---------------------------------- */
+  /* End Call                           */
+  /* ---------------------------------- */
+
   const handleEndCall = useCallback(() => {
     setCallActive(false);
 
@@ -118,16 +899,36 @@ const AudioCallScreen = () => {
     }
   }, [navigation, callId, otherUserId, currentUserId]);
 
-  const rtcCallbacks = useMemo(
+  /* ---------------------------------- */
+  /* Agora Callbacks                    */
+  /* ---------------------------------- */
+
+  const callbacks = useMemo(
     () => ({
       EndCall: handleEndCall,
-      JoinChannelSuccess: () => {
-        console.log('Successfully joined audio channel:', channelName);
+      JoinChannelSuccess: (connection: any, elapsed: any) => {
+        console.log('[AudioCallScreen] Successfully joined audio channel:', channelName);
         setIsConnecting(false);
       },
     }),
     [handleEndCall, channelName],
   );
+
+  /* ---------------------------------- */
+  /* Props Context Value                */
+  /* ---------------------------------- */
+
+  const agoraProps = useMemo(
+    () => ({
+      rtcProps,
+      callbacks,
+    }),
+    [rtcProps, callbacks],
+  );
+
+  /* ---------------------------------- */
+  /* Guards                             */
+  /* ---------------------------------- */
 
   if (!hasPermission && Platform.OS === 'android') {
     return (
@@ -140,24 +941,70 @@ const AudioCallScreen = () => {
     );
   }
 
-  if (!callActive) {
-    return null;
-  }
+  if (!callActive) return null;
+
+  /* ---------------------------------- */
+  /* UI                                 */
+  /* ---------------------------------- */
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#000" />
+
       {isConnecting && (
         <View style={styles.connectingOverlay}>
           <ActivityIndicator size="large" color="#fff" />
           <Text style={styles.connectingText}>Connecting...</Text>
         </View>
       )}
-      <AgoraUIKit
-        connectionData={connectionData}
-        settings={settings}
-        rtcCallbacks={rtcCallbacks}
-      />
+
+      <PropsProvider value={agoraProps}>
+        <RtcConfigure>
+          <VideoDisabler>
+            {/* Audio Call UI - Show user avatars instead of video */}
+            <View style={styles.contentContainer}>
+              <View style={styles.avatarContainer}>
+                {image ? (
+                  <Image source={{ uri: image }} style={styles.avatar} />
+                ) : (
+                  <View style={[styles.avatar, styles.avatarPlaceholder]}>
+                    <Text style={styles.avatarText}>
+                      {name ? name.charAt(0).toUpperCase() : '?'}
+                    </Text>
+                  </View>
+                )}
+                <Text style={styles.nameText}>{name || 'Calling...'}</Text>
+                <Text style={styles.statusText}>
+                  {isConnecting ? 'Connecting...' : 'Audio Call'}
+                </Text>
+              </View>
+
+              {/* Show participants if available */}
+              <MaxUidConsumer>
+                {(maxUsers) => {
+                  const remoteUsers = maxUsers.filter((user) => user.uid !== 'local');
+                  if (remoteUsers.length > 0) {
+                    return (
+                      <View style={styles.participantsContainer}>
+                        <Text style={styles.participantsText}>
+                          {remoteUsers.length} participant{remoteUsers.length > 1 ? 's' : ''}
+                        </Text>
+                      </View>
+                    );
+                  }
+                  return null;
+                }}
+              </MaxUidConsumer>
+            </View>
+
+            {/* Bottom Controls */}
+            <View style={styles.controls}>
+              <LocalAudioMute />
+              <EndCall />
+            </View>
+          </VideoDisabler>
+        </RtcConfigure>
+      </PropsProvider>
     </SafeAreaView>
   );
 };
@@ -176,20 +1023,70 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   connectingOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
+    ...StyleSheet.absoluteFillObject,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    backgroundColor: 'rgba(0,0,0,0.7)',
     zIndex: 10,
   },
   connectingText: {
     color: '#fff',
     marginTop: 16,
     fontSize: 18,
+  },
+  contentContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+  },
+  avatarContainer: {
+    alignItems: 'center',
+    marginBottom: 40,
+  },
+  avatar: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    marginBottom: 20,
+  },
+  avatarPlaceholder: {
+    backgroundColor: '#333',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  avatarText: {
+    fontSize: 48,
+    color: '#fff',
+    fontWeight: 'bold',
+  },
+  nameText: {
+    fontSize: 24,
+    color: '#fff',
+    fontWeight: 'bold',
+    marginBottom: 8,
+  },
+  statusText: {
+    fontSize: 16,
+    color: '#999',
+  },
+  participantsContainer: {
+    marginTop: 20,
+  },
+  participantsText: {
+    fontSize: 14,
+    color: '#999',
+    textAlign: 'center',
+  },
+  controls: {
+    position: 'absolute',
+    bottom: 40,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    justifyContent: 'space-evenly',
+    alignItems: 'center',
+    paddingHorizontal: 20,
   },
 });
 

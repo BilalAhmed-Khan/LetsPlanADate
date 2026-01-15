@@ -871,7 +871,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
 
                   // Navigate to AudioCallScreen immediately (caller side)
                   navigate('AppNavigation', {
-                    screen: 'CallScreen',
+                    screen: 'AudioCallScreen',
                     params: {
                       chatId: chatId,
                       name: name,

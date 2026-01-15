@@ -7,6 +7,7 @@ dependencies {
 }
 
 android {
+    namespace "com.unity3d.player"
 
     compileSdkVersion 34
     ndkVersion = "26.1.10909125"
@@ -67,7 +68,8 @@ def BuildIl2Cpp(String workingDir, String configuration, String architecture, St
     
     // Check if il2cpp executable exists and is compatible with current OS
     if (!il2cppExecutable.exists()) {
-        throw new GradleException("IL2CPP executable not found at: ${il2cppExecutable.absolutePath}")
+        println "Warning: IL2CPP executable not found at: ${il2cppExecutable.absolutePath}. Skipping IL2CPP build. If you need Unity IL2CPP support, please export from Unity with IL2CPP enabled."
+        return
     }
     
     // On Linux, check if we have a Windows executable (which won't work)
