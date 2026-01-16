@@ -169,13 +169,13 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
         onRefresh={handlePullToRefresh}
       >
         <Row align='center' style={styles.secondaryHeader}>
-          <TouchableOpacity
+          {/* <TouchableOpacity
             style={styles.backstyle}
             onPress={() => {
               goBack();
             }}>
             <Image source={images.icons.backbutton} style={styles.backbutton} />
-          </TouchableOpacity>
+          </TouchableOpacity> */}
           <Text
             family="JosefinSans"
             size={20}

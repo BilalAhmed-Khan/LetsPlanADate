@@ -311,6 +311,16 @@ export const userApi = createApi({
                 } as any;
             },
         }),
+
+        // Verify profile with ID card and selfie
+        verifyProfile: builder.mutation<any, FormData>({
+            query: formData => ({
+                url: 'user/profile/verify',
+                method: 'POST',
+                body: formData,
+                formData: true,
+            }),
+        }),
     }),
 });
 
@@ -363,4 +373,5 @@ export const {
     useGetAutoRepliesQuery,
     useSetAutoReplyMutation,
     useToggleAutoReplyMutation,
+    useVerifyProfileMutation,
 } = userApi;
