@@ -194,10 +194,15 @@ const Setting = () => {
             onPress: async () => {
               try {
                 const response: any = await triggerApplyAffiliate().unwrap();
-                // Extract message from data.message (handles both response.data.message and response.data.data.message)
-                const messageFromApi = response?.data?.message || response?.data?.data?.message || response?.message || null;
+                // Check if request is pending
+                if (response?.data?.status === true && response?.data?.data?.status === 'pending') {
+                  setAffiliateMessage('your request is pending');
+                } else {
+                  // Extract message from data.message (handles both response.data.message and response.data.data.message)
+                  const messageFromApi = response?.data?.message || response?.data?.data?.message || response?.message || null;
+                  setAffiliateMessage(messageFromApi);
+                }
                 setAffiliateStatus(response?.data?.status || '');
-                setAffiliateMessage(messageFromApi);
                 setVisibleModal('affiliateSuccess');
               } catch (e) {
                 setAffiliateStatus('failed');
