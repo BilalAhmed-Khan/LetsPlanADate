@@ -17,7 +17,7 @@ import Row from '../Row';
 import Text from '../Text';
 import { DialogBox } from '../Popups/DialogBox';
 import { navigate } from '../../Utils/navigation';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { BlurView } from '@react-native-community/blur';
 import { IProfile } from '../../Interfaces';
@@ -39,12 +39,23 @@ const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh, ha
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [likeUserId, setLikeUserId] = useState<number | null>(null);
   const [passUserId, setPassUserId] = useState<number | null>(null);
+  const [showSubscriptionCloseLoader, setShowSubscriptionCloseLoader] = useState(false);
 
   
   // API queries - trigger when userId is set
   const { isLoading: isLiking } = useLikeUserQuery({ userId: likeUserId! }, { skip: !likeUserId });
   const { isLoading: isPassing } = usePassUserQuery({ userId: passUserId! }, { skip: !passUserId });
   const [favoriteUser, { isLoading: isFavoriting }] = useFavoriteUserMutation();
+  
+  // Handle subscription modal close loader - show for 2 seconds
+  useEffect(() => {
+    if (showSubscriptionCloseLoader) {
+      const timer = setTimeout(() => {
+        setShowSubscriptionCloseLoader(false);
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [showSubscriptionCloseLoader]);
   
   // Calculate age from date_of_birth
   const calculateAge = (dateOfBirth: string) => {
@@ -692,7 +703,10 @@ const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh, ha
       />
       <DialogBox
         visible={isSubscriptionModalVisible}
-        onClose={() => setIsSubscriptionModalVisible(false)}
+        onClose={() => {
+          setIsSubscriptionModalVisible(false);
+          setShowSubscriptionCloseLoader(true);
+        }}
         heading="Buy Subscription"
         subheading="To like, pass, or star profiles, you need to purchase a subscription."
         status="warning"
@@ -701,18 +715,20 @@ const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh, ha
             text: 'Purchase',
             onPress: () => {
               setIsSubscriptionModalVisible(false);
-              navigate('AppNavigation', { screen: 'SubscrptionPlan' });
+              setShowSubscriptionCloseLoader(true);
+              navigate('DrawerNavigation', { screen: 'SubscriptionStack' });
             },
           },
           {
             text: 'Cancel',
             onPress: () => {
               setIsSubscriptionModalVisible(false);
+              setShowSubscriptionCloseLoader(true);
             },
           },
         ]}
       />
-      {/* Midscreen Loader */}
+      {/* Midscreen Loader for Favoriting */}
       <Modal
         visible={isFavoriting}
         transparent
@@ -744,6 +760,42 @@ const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh, ha
                 color: colors.darkBlack || '#242E49'
               }}>
               Adding to Favorites...
+            </Text>
+          </View>
+        </View>
+      </Modal>
+      {/* Midscreen Loader for Subscription Modal Close */}
+      <Modal
+        visible={showSubscriptionCloseLoader}
+        transparent
+        animationType="fade"
+        statusBarTranslucent>
+        <View style={{
+          flex: 1,
+          backgroundColor: 'rgba(0, 0, 0, 0.5)',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}>
+          <View style={{
+            backgroundColor: 'white',
+            borderRadius: widthPixel(10),
+            padding: widthPixel(30),
+            alignItems: 'center',
+            justifyContent: 'center',
+            minWidth: widthPixel(200),
+            minHeight: heightPixel(120),
+          }}>
+            <ActivityIndicator size="large" color={colors.orange} />
+            <Text 
+              family="PlusJakartaSans" 
+              size={16} 
+              weight="medium"
+              style={{ 
+                marginTop: heightPixel(15),
+                textAlign: 'center',
+                color: colors.darkBlack || '#242E49'
+              }}>
+              Loading...
             </Text>
           </View>
         </View>
