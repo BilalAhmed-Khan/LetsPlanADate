@@ -214,6 +214,32 @@ export const styles = StyleSheet.create({
     lineHeight: 22,
     paddingBottom: heightPixel(30),
   },
+  mainTitle: {
+    fontWeight: '700',
+    marginBottom: vh * 2,
+    textAlign: 'left',
+    color: '#333333',
+  },
+  sectionTitle: {
+    fontWeight: '700',
+    marginTop: vh * 3,
+    marginBottom: vh * 1.5,
+    textAlign: 'left',
+    color: '#333333',
+  },
+  subsectionTitle: {
+    fontWeight: '600',
+    marginTop: vh * 2,
+    marginBottom: vh * 0.5,
+    textAlign: 'left',
+    color: '#333333',
+  },
+  paragraph: {
+    textAlign: 'left',
+    lineHeight: 22,
+    marginBottom: vh * 1.5,
+    color: '#666666',
+  },
   postalimage: {
     height: heightPixel(133.35),
     width: widthPixel(140.93),

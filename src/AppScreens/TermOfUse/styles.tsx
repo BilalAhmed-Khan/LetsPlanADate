@@ -232,4 +232,23 @@ export const styles = StyleSheet.create({
     marginTop: heightPixel(5),
     alignSelf: 'center',
   },
+  bulletItem: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    width: '100%',
+    marginBottom: heightPixel(12),
+    paddingHorizontal: widthPixel(8),
+  },
+  bulletPoint: {
+    fontSize: 14,
+    color: '#333333',
+    marginRight: widthPixel(8),
+    marginTop: heightPixel(2),
+  },
+  bulletText: {
+    flex: 1,
+    lineHeight: heightPixel(22),
+    textAlign: 'left',
+    color: '#333333',
+  },
 });
