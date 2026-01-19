@@ -34,6 +34,7 @@ interface HomeCardProps {
 }
 
 const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh, hasSubscription }: HomeCardProps) => {
+  console.log('profile', profile);
   const [isDialogVisible, setDialogVisible] = useState(false);
   const [isSubscriptionModalVisible, setIsSubscriptionModalVisible] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -73,8 +74,23 @@ const HomeCard = ({ source, images: cardImages, profile, onAction, onRefresh, ha
   const profileName = profile?.full_name || profile?.username || 'Alfonso Gouse';
   const profileAge = profile?.date_of_birth ? calculateAge(profile.date_of_birth) : 23;
   const profileLocation = profile?.country_code ? `${profile.country_code} (16.8 km away)` : 'California (16.8 km away)';
-  // Show verified badge only if email_verified_at is a non-null string
-  const isVerified = profile?.email_verified_at && typeof profile.email_verified_at === 'string' && profile.email_verified_at.trim() !== '';
+
+  /**
+   * Show badge only if the profile coming from `user/search` API
+   * has a non-empty `subscriptions` object/array in the response.
+   * (Previously this was based on `email_verified_at`.)
+   */
+  const rawSubscriptions: any = (profile as any)?.subscription;
+  const hasSubscriptions =
+    !!rawSubscriptions &&
+    (Array.isArray(rawSubscriptions)
+      ? rawSubscriptions.length > 0
+      : typeof rawSubscriptions === 'object'
+        ? Object.keys(rawSubscriptions).length > 0
+        : false);
+
+        console.log('hasSubscriptions', hasSubscriptions);
+  const isVerified = hasSubscriptions;
   
   // Process profile images - profile.image FIRST, then profile.images array
   const profileImagesList: Array<string | { uri: string } | number> = [];

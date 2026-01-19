@@ -421,6 +421,11 @@ export interface IProfile {
   gender: string;
   about: string | null;
   about_match: string | null;
+  /**
+   * Optional subscriptions object returned from `user/search` API.
+   * Used to determine whether to show the subscription badge on profiles.
+   */
+  subscriptions?: any;
   created_at: string | null;
   updated_at: string | null;
 }
