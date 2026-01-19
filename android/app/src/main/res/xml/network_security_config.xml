@@ -6,6 +6,7 @@
         <domain includeSubdomains="true">127.0.0.1</domain>
         <domain includeSubdomains="true">10.0.2.2</domain>
         <domain includeSubdomains="true">109.1.1.2</domain>
+        <domain includeSubdomains="true">200.1.0.71</domain>
     </domain-config>
     
     <!-- Allow Stripe API connections -->

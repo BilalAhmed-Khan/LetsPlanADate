@@ -85,6 +85,13 @@ android {
         versionCode 19
         versionName "0.1.9"
     }
+    
+    // Ensure native libraries are extracted (required for Unity IL2CPP)
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
     signingConfigs {
         debug {
             storeFile file('debug.keystore')
@@ -155,6 +162,9 @@ dependencies {
     } else {
         implementation jscFlavor
     }
+    
+    // Unity library dependency
+    implementation project(':unityLibrary')
     
     // VideoSDK WebRTC dependency - REQUIRED
 }

@@ -7,10 +7,10 @@ dependencies {
 }
 
 android {
-    namespace "com.unity3d.player"
+    ndkVersion rootProject.ext.ndkVersion
 
     compileSdkVersion 34
-    ndkVersion = "26.1.10909125"
+    buildToolsVersion rootProject.ext.buildToolsVersion
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11
@@ -49,42 +49,34 @@ def getSdkDir() {
     return local.getProperty('sdk.dir')
 }
 
-def BuildIl2Cpp(String workingDir, String configuration, String architecture, String abi, String[] staticLibraries) {
-    def outputPath = workingDir + "/src/main/jniLibs/" + abi + "/libil2cpp.so"
-    def outputFile = new File(outputPath)
-    
-    // Skip build if output already exists
-    if (outputFile.exists()) {
-        println "Skipping IL2CPP build for ${abi}: ${outputPath} already exists"
-        return
+def getNdkDir() {
+    def sdkDir = getSdkDir()
+    def ndkVersion = rootProject.ext.ndkVersion
+    def ndkDir = new File(sdkDir, "ndk/${ndkVersion}")
+    if (ndkDir.exists()) {
+        return ndkDir.absolutePath
     }
-    
-    def executableExtension = ""
-    if (org.gradle.internal.os.OperatingSystem.current().isWindows()) {
-        executableExtension = ".exe"
+    // Fallback to android.ndkDirectory if available
+    if (android.hasProperty('ndkDirectory') && android.ndkDirectory != null) {
+        return android.ndkDirectory.toString()
     }
-    
-    def il2cppExecutable = new File(workingDir + "/src/main/Il2CppOutputProject/IL2CPP/build/deploy/il2cpp" + executableExtension)
-    
-    // Check if il2cpp executable exists and is compatible with current OS
-    if (!il2cppExecutable.exists()) {
-        println "Warning: IL2CPP executable not found at: ${il2cppExecutable.absolutePath}. Skipping IL2CPP build. If you need Unity IL2CPP support, please export from Unity with IL2CPP enabled."
-        return
-    }
-    
-    // On Linux, check if we have a Windows executable (which won't work)
-    if (!org.gradle.internal.os.OperatingSystem.current().isWindows() && executableExtension == "") {
-        def windowsExe = new File(workingDir + "/src/main/Il2CppOutputProject/IL2CPP/build/deploy/il2cpp.exe")
-        if (windowsExe.exists() && !il2cppExecutable.exists()) {
-            throw new GradleException("IL2CPP Windows executable found but Linux executable not available. Please export Unity build on Linux or use pre-built libraries.")
+    // Last resort: try to find any NDK in the SDK
+    def ndkBaseDir = new File(sdkDir, "ndk")
+    if (ndkBaseDir.exists() && ndkBaseDir.isDirectory()) {
+        def ndkDirs = ndkBaseDir.listFiles({ file -> file.isDirectory() } as FileFilter)
+        if (ndkDirs != null && ndkDirs.length > 0) {
+            return ndkDirs[0].absolutePath
         }
     }
-    
+    throw new GradleException("NDK not found. Please install NDK version ${ndkVersion} via Android Studio SDK Manager.")
+}
+
+def BuildIl2Cpp(String workingDir, String configuration, String architecture, String abi, String[] staticLibraries) {
     def commandLineArgs = []
     commandLineArgs.add("--compile-cpp")
     commandLineArgs.add("--platform=Android")
     commandLineArgs.add("--architecture=" + architecture)
-    commandLineArgs.add("--outputpath=" + outputPath)
+    commandLineArgs.add("--outputpath=" + workingDir + "/src/main/jniLibs/" + abi + "/libil2cpp.so")
     commandLineArgs.add("--baselib-directory=" + workingDir + "/src/main/jniStaticLibs/" + abi)
     commandLineArgs.add("--incremental-g-c-time-slice=3")
     commandLineArgs.add("--configuration=" + configuration)
@@ -95,17 +87,38 @@ def BuildIl2Cpp(String workingDir, String configuration, String architecture, St
     commandLineArgs.add("--data-folder=" + workingDir + "/src/main/Il2CppOutputProject/Source/il2cppOutput/data")
     commandLineArgs.add("--generatedcppdir=" + workingDir + "/src/main/Il2CppOutputProject/Source/il2cppOutput")
     commandLineArgs.add("--cachedirectory=" + workingDir + "/build/il2cpp_"+ abi + "_" + configuration + "/il2cpp_cache")
-    commandLineArgs.add("--tool-chain-path=" + android.ndkDirectory)
+    commandLineArgs.add("--tool-chain-path=" + getNdkDir())
     staticLibraries.eachWithIndex {fileName, i->
         commandLineArgs.add("--additional-libraries=" + workingDir + "/src/main/jniStaticLibs/" + abi + "/" + fileName)
     }
-    
+    def executableExtension = ""
+    def executablePath = ""
     if (org.gradle.internal.os.OperatingSystem.current().isWindows()) {
+        executableExtension = ".exe"
         commandLineArgs = commandLineArgs*.replace('\"', '\\\"')
+        executablePath = workingDir + "/src/main/Il2CppOutputProject/IL2CPP/build/deploy/il2cpp" + executableExtension
+    } else {
+        // On macOS/Linux, check for platform-specific executable first
+        def il2cppNative = new File(workingDir + "/src/main/Il2CppOutputProject/IL2CPP/build/deploy/il2cpp")
+        def il2cppExe = new File(workingDir + "/src/main/Il2CppOutputProject/IL2CPP/build/deploy/il2cpp.exe")
+        def il2cppDll = new File(workingDir + "/src/main/Il2CppOutputProject/IL2CPP/build/deploy/il2cpp.dll")
+        
+        if (il2cppNative.exists() && il2cppNative.canExecute()) {
+            // Native executable exists for this platform
+            executablePath = il2cppNative.absolutePath
+        } else if (il2cppExe.exists()) {
+            // Only Windows .exe exists - cannot run on macOS/Linux
+            println "WARNING: IL2CPP build skipped - Windows executable (il2cpp.exe) found but running on macOS/Linux."
+            println "WARNING: Please rebuild Unity export on macOS/Linux to generate platform-compatible il2cpp executable."
+            return // Skip building, assume libraries are pre-built
+        } else {
+            println "WARNING: il2cpp executable not found. Expected il2cpp, il2cpp.exe in ${workingDir}/src/main/Il2CppOutputProject/IL2CPP/build/deploy/"
+            println "WARNING: Skipping IL2CPP build. Assuming libraries are pre-built."
+            return // Skip building
+        }
     }
-    
     exec {
-        executable il2cppExecutable.absolutePath
+        executable executablePath
         args commandLineArgs
         environment "ANDROID_SDK_ROOT", getSdkDir()
     }
@@ -116,8 +129,53 @@ def BuildIl2Cpp(String workingDir, String configuration, String architecture, St
 android {
     task BuildIl2CppTask {
         doLast {
-              BuildIl2Cpp(projectDir.toString().replaceAll('\\\\', '/'), 'Release', 'armv7', 'armeabi-v7a', [  ] as String[]);
-              BuildIl2Cpp(projectDir.toString().replaceAll('\\\\', '/'), 'Release', 'arm64', 'arm64-v8a', [  ] as String[]);
+            def workingDir = projectDir.toString().replaceAll('\\\\', '/')
+            def armeabiLib = new File(workingDir + "/src/main/jniLibs/armeabi-v7a/libil2cpp.so")
+            def arm64Lib = new File(workingDir + "/src/main/jniLibs/arm64-v8a/libil2cpp.so")
+            
+            // Check if libraries already exist
+            if (armeabiLib.exists() && arm64Lib.exists()) {
+                println "IL2CPP libraries already exist, skipping build."
+                return
+            }
+            
+            // Check if we can build (need il2cpp executable)
+            def il2cppExe = new File(workingDir + "/src/main/Il2CppOutputProject/IL2CPP/build/deploy/il2cpp.exe")
+            def il2cppDll = new File(workingDir + "/src/main/Il2CppOutputProject/IL2CPP/build/deploy/il2cpp.dll")
+            def isWindows = org.gradle.internal.os.OperatingSystem.current().isWindows()
+            
+            if (!isWindows && !il2cppDll.exists() && il2cppExe.exists()) {
+                println ""
+                println "═══════════════════════════════════════════════════════════════════════════════"
+                println "⚠️  IL2CPP BUILD SKIPPED - Windows executable found but running on macOS/Linux"
+                println "═══════════════════════════════════════════════════════════════════════════════"
+                println ""
+                if (!armeabiLib.exists() || !arm64Lib.exists()) {
+                    println "❌ ERROR: IL2CPP libraries (libil2cpp.so) are MISSING!"
+                    println ""
+                    println "The Unity game will CRASH without these libraries."
+                    println ""
+                    println "SOLUTION OPTIONS:"
+                    println "1. Build IL2CPP on Windows and copy libraries to:"
+                    println "   - ${armeabiLib.absolutePath}"
+                    println "   - ${arm64Lib.absolutePath}"
+                    println ""
+                    println "2. Install Unity on macOS and rebuild the Unity project for Android"
+                    println ""
+                    println "See UNITY_IL2CPP_FIX.md for detailed instructions."
+                    println ""
+                    throw new GradleException("IL2CPP libraries are missing. The Unity game will crash without them. " +
+                        "Please build IL2CPP on Windows and copy the libraries, or rebuild Unity project on macOS. " +
+                        "See UNITY_IL2CPP_FIX.md for instructions.")
+                } else {
+                    println "✓ IL2CPP libraries found - assuming they are pre-built."
+                }
+                println ""
+                return
+            }
+            
+            BuildIl2Cpp(workingDir, 'Release', 'armv7', 'armeabi-v7a', [  ] as String[]);
+            BuildIl2Cpp(workingDir, 'Release', 'arm64', 'arm64-v8a', [  ] as String[]);
         }
     }
     afterEvaluate {
