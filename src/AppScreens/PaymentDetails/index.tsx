@@ -36,7 +36,7 @@ const PaymentDetails = ({ route }: { route: any }) => {
       setIsProcessing(true);
 
       const response = await fetch(
-        'https://custom-dev.onlinetestingserver.com/danty-backend/api/user/payment-intent',
+        'https://custom-dev.onlinetestingserver.com/danty-backend/api/user/profile/boost/intent',
         {
           method: 'POST',
           headers: {
@@ -45,7 +45,7 @@ const PaymentDetails = ({ route }: { route: any }) => {
             Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({
-            amount: 10.0, // Boost profile fixed amount
+            amount: 50.0, // Boost profile fixed amount
           }),
         },
       );
@@ -56,7 +56,10 @@ const PaymentDetails = ({ route }: { route: any }) => {
       }
 
       const data = await response.json();
-      const clientSecret: string | undefined = data?.client_secret;
+      // API should return client secret for Stripe; support both flat and nested structures
+      const clientSecret: string | undefined =
+        data?.client_secret ||
+        data?.data?.client_secret;
 
       if (!clientSecret) {
         throw new Error('No client secret received for boost payment');
@@ -176,7 +179,36 @@ const PaymentDetails = ({ route }: { route: any }) => {
         return;
       }
 
-      // Stripe payment successful - show success modal
+      // Stripe payment successful - confirm boost with backend using payment_intent_id
+      if (!paymentIntentId) {
+        throw new Error('Missing payment intent id for boost confirmation');
+      }
+
+      const confirmResponse = await fetch(
+        'https://custom-dev.onlinetestingserver.com/danty-backend/api/user/profile/boost/confirm',
+        {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            payment_intent_id: paymentIntentId,
+          }),
+        },
+      );
+
+      if (!confirmResponse.ok) {
+        const errorData = await confirmResponse.json().catch(() => ({}));
+        const message =
+          errorData?.message ||
+          errorData?.error ||
+          'Failed to confirm boost payment. Please contact support.';
+        throw new Error(message);
+      }
+
+      // Backend confirmation successful - show success modal
       setBoostSuccessful(true);
       setPaymentReady(false);
       setPaymentIntentId(null);
@@ -221,7 +253,7 @@ const PaymentDetails = ({ route }: { route: any }) => {
             </>
           ) : boost ? (
             <Text family="JosefinSans" weight="bold" size={20} style={{ marginBottom: heightPixel(10) }}>
-              Billing Price: $10.00
+              Billing Price: $50.00
             </Text>
           ) : (
             <Text family="JosefinSans" weight="bold" size={20} style={{ marginBottom: heightPixel(10) }}>
@@ -309,7 +341,7 @@ const PaymentDetails = ({ route }: { route: any }) => {
             disabled={isProcessing}
           />
           
-          <TouchableOpacity
+          {/* <TouchableOpacity
             onPress={() => {
               navigate('AppNavigation', { screen: 'PaymentMethods' });
             }}
@@ -321,7 +353,7 @@ const PaymentDetails = ({ route }: { route: any }) => {
               style={styles.other}>
               Other payment methods
             </Text>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
           
           <DialogBox
             visible={isDialogVisible}
