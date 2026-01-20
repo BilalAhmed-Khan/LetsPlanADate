@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useCallback, useState} from 'react';
 import {FlatList} from 'react-native';
 import PaymentCard from '../../Components/Paymentcard';
 import {DeleteModal} from '../../Components/Popups/DeleteModal';
@@ -6,7 +6,9 @@ import {DialogBox} from '../../Components/Popups/DialogBox';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import {widthPixel, vh} from '../../Utils/helpers';
 import {navigate} from '../../Utils/navigation';
+import {useFocusEffect} from '@react-navigation/native';
 import {
+  useGetUserProfileQuery,
   useLazyApplyForAffiliateQuery,
   userApi,
 } from '../../Redux/Apis/User';
@@ -28,6 +30,7 @@ const cardData = [
 
 const Setting = () => {
   const dispatch = useAppDispatch();
+  const {data: profileData, refetch: refetchProfile} = useGetUserProfileQuery();
   const [triggerLogout, {isLoading: isLoggingOut}] = useLogoutMutation();
   const [triggerDeactivateAccount, {isLoading: isDeactivatingAccount}] =
     userApi.useLazyDeactivateAccountQuery();
@@ -52,7 +55,19 @@ const Setting = () => {
   const [affiliateMessage, setAffiliateMessage] = useState<string | null>(null);
   const [deactivateMessage, setDeactivateMessage] = useState<string | null>(null);
   const [deleteMessage, setDeleteMessage] = useState<string | null>(null);
-  const [triggerApplyAffiliate, {isFetching: isApplyingAffiliate}] = useLazyApplyForAffiliateQuery();
+  const [triggerApplyAffiliate, {isFetching: isApplyingAffiliate}] =
+    useLazyApplyForAffiliateQuery();
+
+  const isProfileBoosted = Boolean(
+    (profileData as any)?.data?.is_boost ?? (profileData as any)?.is_boost,
+  );
+
+  // Always refresh profile whenever Settings screen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      refetchProfile();
+    }, [refetchProfile]),
+  );
 
   const handleCardPress = (item: {
     id: string;
@@ -64,7 +79,11 @@ const Setting = () => {
     } else if (item.txt === 'Become An Affiliate') {
       setVisibleModal('affiliateWarning');
     } else if (item.txt === 'Boost Your Profile') {
-      setVisibleModal('affiliatecancel');
+      if (isProfileBoosted) {
+        setVisibleModal('BoostSuccess');
+      } else {
+        setVisibleModal('affiliatecancel');
+      }
     } else if (item.txt === 'Delete My Account') {
       setVisibleModal('DeleteModal');
     } else if (item.txt === 'Logout') {
