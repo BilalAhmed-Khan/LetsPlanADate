@@ -28,16 +28,26 @@ const OptionsMenu: React.FC<OptionsMenuProps> = ({ visible, onClose, onSelect })
     animationType="fade"
     onRequestClose={onClose}
   >
-    <TouchableOpacity style={styles.overlay} activeOpacity={1} onPress={onClose}>
-      <View style={styles.menu}>
-        <ScrollView showsVerticalScrollIndicator={false}>
-          {options.map((option, index) => (
-            <TouchableOpacity key={option} onPress={() => onSelect(option)} style={[styles.item, { borderBottomWidth: index < options?.length - 1 ? 1.5 : 0 }]}>
-              <Text style={styles.text} family='PlusJakartaSans' size={8} weight='semibold'>{option}</Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </View>
+    <TouchableOpacity
+      style={styles.overlay}
+      activeOpacity={1}
+      onPress={onClose}
+    >
+      <TouchableOpacity
+        activeOpacity={1}
+        onPress={() => {}}
+        style={{ alignSelf: 'flex-end' }}
+      >
+        <View style={styles.menu}>
+          <ScrollView showsVerticalScrollIndicator={false}>
+            {options.map((option, index) => (
+              <TouchableOpacity key={option} onPress={() => onSelect(option)} style={[styles.item, { borderBottomWidth: index < options?.length - 1 ? 1.5 : 0 }]}>
+                <Text style={styles.text} family='PlusJakartaSans' size={8} weight='semibold'>{option}</Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      </TouchableOpacity>
     </TouchableOpacity>
   </Modal>
 );

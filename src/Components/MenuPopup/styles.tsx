@@ -5,16 +5,18 @@ import { colors } from '../../Utils/color';
 
 const styles = StyleSheet.create({
   overlay: {
-    flex: 1, justifyContent: 'flex-start', alignItems: 'flex-end',
-    width: widthPixel(86),
-    left: widthPixel(300),
+    flex: 1,
+    justifyContent: 'flex-start',
+    alignItems: 'flex-end',
+    backgroundColor: 'transparent',
+    width: '100%',
   },
   menu: {
     backgroundColor: '#fff',
     borderRadius: widthPixel(10),
     padding: widthPixel(10),
-    minWidth: widthPixel(110),
-    marginTop: Platform.OS === 'ios' ? heightPixel(80) : heightPixel(30),
+    width: widthPixel(130),
+    marginTop: Platform.OS === 'ios' ? heightPixel(80) : heightPixel(50),
     marginRight: widthPixel(20),
     maxHeight: heightPixel(280),
   },

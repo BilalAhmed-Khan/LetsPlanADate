@@ -1219,7 +1219,14 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
             onPress: () => {
               setWatchSuccessDialogVisible(false);
               setWatchTogetherDialogVisible(false);
-              navigate('AppNavigation', {screen: 'WorkTogther'});
+              navigate('AppNavigation', {
+                screen: 'WorkTogther',
+                params: {
+                  chatId: chatId,
+                  otherUserId: user_id,
+                  currentUserId: currentUserId,
+                },
+              });
             },
           },
         ]}

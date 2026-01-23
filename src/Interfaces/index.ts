@@ -339,7 +339,11 @@ export type GeneralParamList = {
     otherUserId?: string | number | null;
     callId?: string;
   };
-  WorkTogther: undefined;
+  WorkTogther: {
+    chatId?: string | number;
+    otherUserId?: string | number | null;
+    currentUserId?: string | number;
+  };
   ChangePassword: undefined;
   BlockedUser: undefined;
   ReminderScreen: undefined;

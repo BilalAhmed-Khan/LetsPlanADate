@@ -312,13 +312,127 @@ class ChatSocket {
     console.log('[Socket] 📺 Joining watch room:', payload);
     try {
       this.socket.emit('joinWatchRoom', payload);
-      // Also join the regular room for the chat
+      // Backend should: 1) socket.join('wt-'+data.chat_id) 2) broadcast to room:
+      //   socket.to('wt-'+data.chat_id).emit('wt-'+data.chat_id, { action:'user_joined', user_id, user_name, user_image, chat_id })
+      //   so other clients get user_joined and we can show "X in room" / host vs guest.
+      this.socket.emit('join', 'wt-' + String(chatId));
       this.joinRoom(chatId);
       return true;
     } catch (error) {
       console.error('[Socket] ❌ Error joining watch room:', error);
       return false;
     }
+  }
+
+  /**
+   * Listen for watch-together events on the chatId room (fallback when backend
+   * broadcasts to chatId instead of wt-{chatId}). Only forwards watch-style
+   * payloads (action, video_id, or message with user_id).
+   */
+  onWatchRoomFallback(chatId: string, callback: (data: any) => void) {
+    if (!this.socket) {
+      console.error('[Socket] ❌ Socket not initialized');
+      return () => {};
+    }
+
+    const eventName = String(chatId);
+    const wrappedCallback = (data: any) => {
+      if (!data) return;
+      const isWatch =
+        (data.action && ['sync', 'change_video', 'message', 'user_joined', 'user_left'].includes(data.action)) ||
+        !!data.video_id ||
+        !!(data.message && data.user_id);
+      if (isWatch) {
+        console.log('[Socket] 📺 Watch fallback (chatId) received:', data);
+        callback(data);
+      }
+    };
+
+    this.socket.on(eventName, wrappedCallback);
+
+    return () => {
+      if (this.socket) {
+        this.socket.off(eventName, wrappedCallback);
+      }
+    };
+  }
+
+  /**
+   * Listen for change_video / videoChange (web-style). Some backends use
+   * io.to(room).emit('change_video', { chat_id, video_id }).
+   */
+  onWatchVideoChangeEvent(chatId: string, callback: (data: any) => void) {
+    if (!this.socket) return () => {};
+    const handler = (d: any) => {
+      if (d && String(d.chat_id || d.chatId) === String(chatId)) {
+        const videoId = d.video_id || d.videoId;
+        if (videoId) {
+          console.log('[Socket] 📺 change_video/videoChange received:', d);
+          callback({ ...d, action: 'change_video', video_id: videoId });
+        }
+      }
+    };
+    this.socket.on('change_video', handler);
+    this.socket.on('videoChange', handler);
+    this.socket.on('changeVideo', handler);
+    return () => {
+      if (this.socket) {
+        this.socket.off('change_video', handler);
+        this.socket.off('videoChange', handler);
+        this.socket.off('changeVideo', handler);
+      }
+    };
+  }
+
+  /**
+   * Listen for syncVideoState / sync (web-style) for play/pause/seek.
+   */
+  onWatchSyncEvent(chatId: string, callback: (data: any) => void) {
+    if (!this.socket) return () => {};
+    const handler = (d: any) => {
+      if (d && String(d.chat_id || d.chatId) === String(chatId)) {
+        console.log('[Socket] 📺 syncVideoState/sync received:', d);
+        callback({ ...d, action: 'sync' });
+      }
+    };
+    this.socket.on('syncVideoState', handler);
+    this.socket.on('sync', handler);
+    return () => {
+      if (this.socket) {
+        this.socket.off('syncVideoState', handler);
+        this.socket.off('sync', handler);
+      }
+    };
+  }
+
+  /**
+   * Listen for watchMessage / watchChat (web-style) for real-time watch chat.
+   */
+  onWatchMessageEvent(chatId: string, callback: (data: any) => void) {
+    if (!this.socket) return () => {};
+    const handler = (d: any) => {
+      const msg = d?.message ?? d?.text;
+      if (d && String(d.chat_id || d.chatId) === String(chatId) && msg != null) {
+        console.log('[Socket] 📺 watchMessage/watchChat received:', d);
+        callback({
+          ...d,
+          action: 'message',
+          message: msg,
+          user_id: d.user_id || d.userId,
+          user_name: d.user_name || d.userName,
+        });
+      }
+    };
+    this.socket.on('watchMessage', handler);
+    this.socket.on('watchChat', handler);
+    this.socket.on('sendWatchMessage', handler);
+    return () => {
+      if (this.socket) {
+        this.socket.off('watchMessage', handler);
+        this.socket.off('watchChat', handler);
+        this.socket.off('sendWatchMessage', handler);
+      }
+    };
   }
 
   /**
@@ -381,6 +495,8 @@ class ChatSocket {
     console.log('[Socket] 📺 Syncing video state:', payload);
     try {
       this.socket.emit('watchTogetherEvent', payload);
+      // Web useSocket may use 'syncVideoState' — emit both for backend compatibility
+      this.socket.emit('syncVideoState', { chat_id: String(chatId), ...state });
       return true;
     } catch (error) {
       console.error('[Socket] ❌ Error syncing video state:', error);
@@ -419,6 +535,8 @@ class ChatSocket {
     console.log('[Socket] 📺 Changing video:', payload);
     try {
       this.socket.emit('watchTogetherEvent', payload);
+      // Web useSocket may emit 'changeVideo' — emit both for backend compatibility
+      this.socket.emit('changeVideo', { chat_id: String(chatId), video_id: videoId, user_id: userId });
       return true;
     } catch (error) {
       console.error('[Socket] ❌ Error changing video:', error);
@@ -454,6 +572,15 @@ class ChatSocket {
     console.log('[Socket] 📺 Sending watch message:', payload);
     try {
       this.socket.emit('watchTogetherEvent', payload);
+      // Web useSocket may emit 'watchMessage' — emit both for backend compatibility
+      this.socket.emit('watchMessage', {
+        chat_id: String(chatId),
+        message,
+        user_id: userId,
+        user_name: userName,
+        user_image: userImage,
+        timestamp: payload.timestamp,
+      });
       return true;
     } catch (error) {
       console.error('[Socket] ❌ Error sending watch message:', error);

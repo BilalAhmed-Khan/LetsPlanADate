@@ -77,6 +77,7 @@ const WatchTogether = () => {
   const messagesEndRef = useRef<FlatList>(null);
   const playingRef = useRef(false); // Keep playing state in sync
   const playerReadyRef = useRef(false); // Track if YouTube player is ready
+  const socketCleanupRef = useRef<(() => void) | null>(null);
 
   // Keep refs in sync with state
   useEffect(() => {
@@ -138,11 +139,11 @@ const WatchTogether = () => {
     return mins * 60 + secs;
   };
 
-  // Initial loading timer
+  // Initial loading timer (shorter so socket setup starts sooner)
   useEffect(() => {
     const timer = setTimeout(() => {
       setInitialLoading(false);
-    }, 2000);
+    }, 1000);
 
     return () => clearTimeout(timer);
   }, []);
@@ -164,47 +165,26 @@ const WatchTogether = () => {
   useEffect(() => {
     if (!chatId || initialLoading || !currentUserId) return;
 
+    let cancelled = false;
     console.log('[WatchTogether] 🔌 Setting up socket for watch together:', chatId);
     console.log('[WatchTogether] User:', user?.id, user?.full_name);
-    
+
     chatSocket.connect(String(currentUserId), authToken);
 
     const setupSocket = () => {
+      if (cancelled) return;
       if (!chatSocket.isSocketConnected()) {
-        setTimeout(setupSocket, 200);
+        setTimeout(() => {
+          if (!cancelled) setupSocket();
+        }, 200);
         return;
       }
+      if (cancelled) return;
 
       console.log('[WatchTogether] ✅ Socket connected, setting up watch together listeners');
       setSocketConnected(true);
 
-      // If we're the first to connect and no users are in room yet, we'll become host
-      // This will be determined by the user_joined events or the fallback timeout
-
-      // Join watch room
-      chatSocket.joinWatchRoom(
-        String(chatId),
-        String(user?.id || currentUserId),
-        user?.full_name || user?.username || 'User',
-        user?.image
-      );
-
-      // Determine host status after joining - fallback mechanism
-      setTimeout(() => {
-        if (!hasDeterminedHostRef.current) {
-          // If we haven't determined host status yet, check room users
-          if (roomUsers.length === 0) {
-            console.log('[WatchTogether] 🎭 You are the host (no other users in room)');
-            setIsHost(true);
-          } else {
-            console.log('[WatchTogether] 🎭 You are a guest (other users present)');
-            setIsHost(false);
-          }
-          hasDeterminedHostRef.current = true;
-        }
-      }, 2000);
-
-      // Handle watch together events
+      // Handle watch together events (define and register BEFORE join so we don't miss events)
       const handleWatchTogetherEvent = (data: any) => {
         console.log('[WatchTogether] 📩 Received event:', data);
 
@@ -245,9 +225,9 @@ const WatchTogether = () => {
         console.log('[WatchTogether] 🎬 Video sync received:', data);
         console.log('[WatchTogether] 🎬 isOwnEvent:', isOwnEvent);
 
-        // Ignore our own sync events to prevent echo loops
-        if (isOwnEvent) {
-          console.log('[WatchTogether] ⚠️ Ignoring own video sync event');
+        // Match web: only ignore own sync when we already have the same video
+        if (isOwnEvent && data.video_id === videoIdRef.current) {
+          console.log('[WatchTogether] ⚠️ Ignoring own video sync (same video)');
           return;
         }
 
@@ -346,19 +326,23 @@ const WatchTogether = () => {
       const handleWatchMessage = (data: any, isOwnEvent: boolean) => {
         console.log('[WatchTogether] 💬 Message:', data);
 
+        // Match web: support message or text
+        const msg = data.message ?? data.text;
+        if (!msg) return;
         // Don't add our own messages (we add them locally)
         if (isOwnEvent) {
           console.log('[WatchTogether] ⚠️ Ignoring own message');
           return;
         }
 
+        // Match web: push same shape (user_id, user_name, user_image, message, timestamp)
         setMessages(prev => [
           ...prev,
           {
-            user_id: data.user_id,
-            user_name: data.user_name || 'User',
-            user_image: data.user_image,
-            message: data.message,
+            user_id: data.user_id ?? data.userId,
+            user_name: data.user_name ?? data.userName ?? 'User',
+            user_image: data.user_image ?? data.userImage,
+            message: msg,
             timestamp: data.timestamp || new Date().toISOString(),
           },
         ]);
@@ -406,21 +390,53 @@ const WatchTogether = () => {
         setRoomUsers(prev => prev.filter(u => u.user_id !== data.user_id));
       };
 
-      // Set up listener for watch together events
+      // Register listeners BEFORE join so we don't miss first broadcast (e.g. user_joined, current video)
+      // Listen to wt-{chatId} (web: onWatchRoom)
       const cleanupSocket = chatSocket.onWatchTogetherEvent(
         String(chatId),
         handleWatchTogetherEvent
       );
 
-      // Also listen for global watch together events
+      // Listen to watchTogetherEvent (web: onWatchTogetherEvent)
       const cleanupGlobalSocket = chatSocket.onGlobalWatchTogetherEvent(
         (data: any) => {
-          // Only process if it's for our chat
           if (String(data.chat_id) === String(chatId)) {
             handleWatchTogetherEvent(data);
           }
         }
       );
+
+      // Fallback: chatId room (in case backend broadcasts there)
+      const cleanupFallback = chatSocket.onWatchRoomFallback(
+        String(chatId),
+        handleWatchTogetherEvent
+      );
+
+      const cleanupVideoChange = chatSocket.onWatchVideoChangeEvent(
+        String(chatId),
+        handleWatchTogetherEvent
+      );
+      const cleanupWatchMsg = chatSocket.onWatchMessageEvent(
+        String(chatId),
+        handleWatchTogetherEvent
+      );
+
+      const cleanupSync = chatSocket.onWatchSyncEvent(
+        String(chatId),
+        handleWatchTogetherEvent
+      );
+
+      // Join after listeners
+      chatSocket.joinWatchRoom(
+        String(chatId),
+        String(user?.id || currentUserId),
+        user?.full_name || user?.username || 'User',
+        user?.image
+      );
+
+      // Host is set only from handleUserJoined or the roomUsers effect when we actually
+      // receive user_joined. We do NOT assume "no roomUsers = I'm the only one" because
+      // roomUsers stays empty if the backend never broadcasts user_joined to us.
 
       // Start sending time updates periodically (every 3 seconds)
       timeUpdateIntervalRef.current = setInterval(() => {
@@ -446,26 +462,32 @@ const WatchTogether = () => {
         }
       }, 3000);
 
-      return () => {
+      const cleanup = () => {
         cleanupSocket();
         cleanupGlobalSocket();
+        cleanupFallback();
+        cleanupVideoChange();
+        cleanupWatchMsg();
+        cleanupSync();
         if (timeUpdateIntervalRef.current) {
           clearInterval(timeUpdateIntervalRef.current);
           timeUpdateIntervalRef.current = null;
         }
+        hasDeterminedHostRef.current = false;
       };
+      socketCleanupRef.current = cleanup;
+      return cleanup;
     };
 
-    let cleanupFn: (() => void) | undefined;
-    const setupTimeout = setTimeout(() => {
-      cleanupFn = setupSocket();
-    }, 500);
+    const setupTimeout = setTimeout(setupSocket, 300);
 
     // Cleanup function
     return () => {
+      cancelled = true;
       clearTimeout(setupTimeout);
-      if (cleanupFn) {
-        cleanupFn();
+      if (socketCleanupRef.current) {
+        socketCleanupRef.current();
+        socketCleanupRef.current = null;
       }
       if (timeUpdateIntervalRef.current) {
         clearInterval(timeUpdateIntervalRef.current);
@@ -783,27 +805,27 @@ const WatchTogether = () => {
             )}
           </View>
 
-          {/* YouTube Link Input - Only enabled for host */}
+          {/* YouTube Link Input - Both users can load (match web: no host-only restriction) */}
           <View style={styles.urlInputContainer}>
             <TextInput
-              placeholder={isHost ? "Paste YouTube video link here..." : "Only host can change videos"}
-              style={[styles.urlInput, !isHost && styles.urlInputDisabled]}
-              placeholderTextColor={isHost ? "#888" : "#ccc"}
+              placeholder="Paste YouTube video link here..."
+              style={styles.urlInput}
+              placeholderTextColor="#888"
               value={youtubeUrl}
-              onChangeText={isHost ? handleUrlChange : undefined}
-              onSubmitEditing={isHost ? handleLoadVideo : undefined}
+              onChangeText={handleUrlChange}
+              onSubmitEditing={handleLoadVideo}
               autoCapitalize="none"
               autoCorrect={false}
-              editable={isHost}
+              editable={true}
               returnKeyType="go"
             />
             <TouchableOpacity
               style={[
                 styles.loadButton,
-                (!youtubeUrl.trim() || !isHost) && styles.loadButtonDisabled,
+                !youtubeUrl.trim() && styles.loadButtonDisabled,
               ]}
-              onPress={isHost ? handleLoadVideo : undefined}
-              disabled={!youtubeUrl.trim() || !isHost}>
+              onPress={handleLoadVideo}
+              disabled={!youtubeUrl.trim()}>
               <Text size={14} weight="semibold" style={styles.loadButtonText}>
                 Load
               </Text>
@@ -891,12 +913,9 @@ const WatchTogether = () => {
             </View>
           )} */}
 
-          {/* Guest Status Indicator */}
-          {displayVideoId && !isHost && (
+          {/* Playback time */}
+          {displayVideoId && (
             <View style={styles.guestControls}>
-              <Text size={12} style={styles.guestText}>
-                Following host's playback
-              </Text>
               <Text size={12} style={styles.currentTimeText}>
                 {formatTime(currentTime)}
               </Text>
