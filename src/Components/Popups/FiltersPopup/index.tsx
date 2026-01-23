@@ -440,6 +440,12 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
                 </Text>
               </TouchableOpacity>
             </View>
+            <Text
+              weight="semibold"
+              size={20}
+              style={styles.headlineText}>
+              What's your ideal match?
+            </Text>
             {advance && (
               <FlatList
                 data={filtersOptionss}

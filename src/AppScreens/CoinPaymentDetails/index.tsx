@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, View, ActivityIndicator } from 'react-native';
+import { Alert, View, ActivityIndicator, TouchableOpacity, Image } from 'react-native';
 import { Formik } from 'formik';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import Text from '../../Components/Text';
@@ -9,8 +9,9 @@ import { heightPixel } from '../../Utils/helpers';
 import { useStripe } from '@stripe/stripe-react-native';
 import { DialogBox } from '../../Components/Popups/DialogBox';
 import { usePurchaseCoinsMutation } from '../../Redux/Apis/User';
-import { resetWithRoutes } from '../../Utils/navigation';
+import { goBack, resetWithRoutes } from '../../Utils/navigation';
 import useAppSelector from '../../Hooks/useAppSelector';
+import { images } from '../../Assets/Images';
 
 const CoinPaymentDetails = ({ route }: { route: any }) => {
   const { coin_package_id, price, name } = route?.params ?? {};
@@ -99,7 +100,16 @@ const CoinPaymentDetails = ({ route }: { route: any }) => {
   return (
     <Formik initialValues={{}} onSubmit={() => {}}>
       {() => (
-        <AppWrapper scroll contentContainerStyle={{ paddingTop: '2%', paddingHorizontal: '5%' }}>
+        <AppWrapper scroll contentContainerStyle={{paddingHorizontal: '5%' }}>
+          <View style={{ alignSelf: 'stretch', flexDirection: 'row', marginBottom: heightPixel(10) }}>
+            <TouchableOpacity onPress={goBack} style={{ padding: heightPixel(4) }}>
+              <Image
+                source={images.icons.back}
+                style={{ width: heightPixel(34), height: heightPixel(34) }}
+                resizeMode="contain"
+              />
+            </TouchableOpacity>
+          </View>
           <Text family="JosefinSans" weight="bold" size={20} style={{ marginBottom: heightPixel(10) }}>
             {name || 'Coins Package'}
           </Text>

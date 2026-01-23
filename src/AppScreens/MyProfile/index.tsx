@@ -682,7 +682,7 @@ const MyProfile = () => {
                 }}
               />
               <Button
-                text="Favourited Me"
+                text="Favorited Me"
                 style={{
                   width: '50%',
                   height: heightPixel(49),

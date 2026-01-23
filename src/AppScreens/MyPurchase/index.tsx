@@ -461,7 +461,10 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
           button={[
             {
               text: 'Okay',
-              onPress: () => setDialogState(null),
+              onPress: () => {
+                setDialogState(null);
+                navigate('DrawerNavigation', { screen: 'CoinStoreStack' });
+              },
               isLoading: false,
             },
           ]}

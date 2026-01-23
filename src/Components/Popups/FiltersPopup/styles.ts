@@ -130,4 +130,9 @@ export const styles = StyleSheet.create({
   genderlabel: {
     marginLeft: vw * 1,
   },
+  headlineText: {
+    textAlign: 'center',
+    marginTop: vh * 2,
+    marginBottom: vh * 1,
+  },
 });
