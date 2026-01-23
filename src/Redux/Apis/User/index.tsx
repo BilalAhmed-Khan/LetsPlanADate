@@ -2,6 +2,7 @@ import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
 export const userApi = createApi({
     reducerPath: 'userApi',
+    tagTypes: ['Reminders'],
 
     baseQuery: fetchBaseQuery({
         baseUrl: 'https://custom-dev.onlinetestingserver.com/danty-backend/api/',
@@ -152,11 +153,13 @@ export const userApi = createApi({
                 method: 'POST',
                 body: body,
             }),
+            invalidatesTags: (result, error, arg) => [{ type: 'Reminders' as const, id: arg.chat_id }],
         }),
 
         // Get upcoming reminders for a specific chat
         getReminders: builder.query<any, { chat_id: number }>({
             query: ({ chat_id }) => `user/chats/${chat_id}/reminders/upcoming`,
+            providesTags: (result, error, { chat_id }) => [{ type: 'Reminders' as const, id: chat_id }],
         }),
 
         // Get single reminder by ID
@@ -176,6 +179,7 @@ export const userApi = createApi({
                 method: 'PUT',
                 body: body,
             }),
+            invalidatesTags: ['Reminders'],
         }),
 
         deleteReminder: builder.mutation<any, { id: number }>({
@@ -183,6 +187,7 @@ export const userApi = createApi({
                 url: `user/chats/reminders/${id}`,
                 method: 'DELETE',
             }),
+            invalidatesTags: ['Reminders'],
         }),
 
         // Virtual gifts endpoint
@@ -321,6 +326,15 @@ export const userApi = createApi({
                 formData: true,
             }),
         }),
+
+        // Hide profile toggle
+        hideProfileToggle: builder.mutation<any, void>({
+            query: () => ({
+                url: 'user/profile/hide-toggle',
+                method: 'POST',
+                body: {},
+            }),
+        }),
     }),
 });
 
@@ -374,4 +388,5 @@ export const {
     useSetAutoReplyMutation,
     useToggleAutoReplyMutation,
     useVerifyProfileMutation,
+    useHideProfileToggleMutation,
 } = userApi;

@@ -349,7 +349,12 @@ const ViewProfile = ({ route }: { route: any }) => {
   // Dynamic data from API
   const userName = userProfile?.full_name || userProfile?.username || 'Unknown User';
   const userAge = userProfile?.date_of_birth ? calculateAge(userProfile.date_of_birth) : 0;
-  const userLocation = userProfile?.country_code ? `${userProfile.country_code}` : 'Unknown';
+  // Prefer primary location from locations array; show address, city & country
+  const locations = userProfile?.locations;
+  const primaryLocation = locations?.find((loc: any) => loc?.type === 'primary') || locations?.[0];
+  const userLocation = primaryLocation
+    ? ([primaryLocation.address, primaryLocation.city, primaryLocation.country].filter(Boolean).join(', ') || userProfile?.country_code || 'Unknown')
+    : userProfile?.country_code ? `${userProfile.country_code}` : 'Unknown';
   const userAbout = userProfile?.about || 'No description available';
   const userAboutMatch = userProfile?.about_match || 'No match description available';
   // Show verified badge only if email_verified_at is a non-null string

@@ -181,10 +181,10 @@ const ChatScreen = () => {
       <View style={{ width: '100%' }}>
         <Row
           style={{ width: '100%', marginVertical: 0 }}
-          justify="space-between">
-          <Text size={16} weight="semibold">
+          justify="flex-end">
+          {/* <Text size={16} weight="semibold">
             {new Date().toLocaleDateString()}
-          </Text>
+          </Text> */}
           {hasPremiumSubscription && (
             <TouchableOpacity onPress={() => navigate('AppNavigation', { screen: 'AutoReply' })}>
               <Text size={14} weight="semibold" style={styles.auto}>

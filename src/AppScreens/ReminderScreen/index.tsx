@@ -1,4 +1,4 @@
-import { Image, View, ActivityIndicator, Modal } from 'react-native';
+import { Image, View, ActivityIndicator, Modal, RefreshControl, FlatList } from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import Header from '../../Components/Header';
@@ -9,7 +9,6 @@ import Text from '../../Components/Text';
 import Button from '../../Components/Button';
 import { heightPixel, widthPixel } from '../../Utils/helpers';
 import ReminderCard from '../../Components/ReminderCard';
-import { FlatList } from 'react-native-gesture-handler';
 import React, { useState, useEffect } from 'react';
 import ReminderModal from '../../Components/Popups/ReminderModal';
 import ReminderDetailsModal from '../../Components/Popups/ReminderDetailsModal';
@@ -32,7 +31,7 @@ const ReminderScreen = () => {
   const chatId = (route.params as any)?.chat_id || 1;
   
   // API hooks
-  const { data: remindersData, isLoading, refetch } = useGetRemindersQuery({ chat_id: chatId });
+  const { data: remindersData, isLoading, isFetching, refetch } = useGetRemindersQuery({ chat_id: chatId });
   const [createReminder, { isLoading: isCreating }] = useCreateReminderMutation();
 
   const handleAddReminder = async (data: { title: string; description: string; date: string; time: string }) => {
@@ -47,8 +46,7 @@ const ReminderScreen = () => {
       
       // Show success modal
       setSuccessModalVisible(true);
-      
-      refetch(); // Refresh the reminders list
+      // getReminders is automatically refetched via invalidatesTags on createReminder
     } catch (error) {
       console.error('Failed to create reminder:', error);
       Toast.show({
@@ -59,8 +57,12 @@ const ReminderScreen = () => {
     }
   };
 
+  const handleRefresh = () => {
+    refetch();
+  };
+
   return (
-    <AppWrapper scroll contentContainerStyle={{ paddingTop: '2%' }}>
+    <AppWrapper scroll={false} contentContainerStyle={{ paddingTop: '2%' }}>
       <View
         style={{
           flexDirection: 'row',
@@ -92,6 +94,13 @@ const ReminderScreen = () => {
       ) : (
         <FlatList
           data={remindersData?.data || []}
+          style={{ flex: 1, width: '100%' }}
+          refreshControl={
+            <RefreshControl
+              refreshing={isFetching && !isLoading}
+              onRefresh={handleRefresh}
+            />
+          }
           renderItem={({ item }) => (
             <ReminderCard
               title={item.title}

@@ -1,6 +1,7 @@
 import { BlurView } from '@react-native-community/blur';
-import React, { FC, useState, useEffect } from 'react';
-import { Image, Modal, TouchableOpacity, View, ScrollView } from 'react-native';
+import React, { FC, useState, useEffect, useRef } from 'react';
+import { Image, Modal, TouchableOpacity, View, ScrollView, Platform, Keyboard } from 'react-native';
+import MapView, { Marker, PROVIDER_GOOGLE, Region } from 'react-native-maps';
 import { images } from '../../../Assets/Images';
 import { colors } from '../../../Utils/color';
 import { heightPixel, vh, vw, widthPixel } from '../../../Utils/helpers';
@@ -10,6 +11,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import InputField from '../../InputField';
 import Button from '../../Button';
 import Dropdown from '../../DropDown';
+import PlacesAutocompleteDropdown from '../../PlacesAutocompleteDropdown';
 
 type DropdownItem = {
   id: number;
@@ -50,6 +52,8 @@ const Country: DropdownItem[] = [
   { id: 10, title: 'Other', style: {} },
 ];
 
+const GOOGLE_PLACES_API_KEY = 'AIzaSyCPjswVN671cE2z_BKhoBeWZ0CyUKFgddw';
+
 export const LocationInputModal: FC<ILocationInputModal> = ({
   visible,
   onClose,
@@ -66,6 +70,71 @@ export const LocationInputModal: FC<ILocationInputModal> = ({
       ? Country.find(c => c.title === initialValues.country) || null
       : null
   );
+  const [region, setRegion] = useState<Region>({
+    latitude: 37.78825,
+    longitude: -122.4324,
+    latitudeDelta: 0.015,
+    longitudeDelta: 0.0121,
+  });
+  const mapRef = useRef<MapView>(null);
+
+  // Handle place selection from Google Autocomplete
+  const handlePlaceSelect = (data: { description: string; place_id: string }, details: any) => {
+    Keyboard.dismiss();
+
+    if (!details) {
+      if (data?.description) {
+        setAddress(data.description);
+      }
+      return;
+    }
+
+    try {
+      const { geometry, address_components, formatted_address } = details;
+
+      if (geometry?.location && mapRef.current) {
+        const newRegion: Region = {
+          latitude: geometry.location.lat,
+          longitude: geometry.location.lng,
+          latitudeDelta: 0.015,
+          longitudeDelta: 0.0121,
+        };
+        mapRef.current.animateToRegion(newRegion, 1000);
+        setRegion(newRegion);
+      }
+
+      let cityName = '';
+      let stateName = '';
+      let zip = '';
+      let countryName = '';
+
+      (address_components || []).forEach((component: any) => {
+        const types = component.types || [];
+        if (!cityName) {
+          if (types.includes('locality')) cityName = component.long_name;
+          else if (types.includes('administrative_area_level_2')) cityName = component.long_name;
+          else if (types.includes('sublocality') || types.includes('sublocality_level_1')) cityName = component.long_name;
+        }
+        if (types.includes('administrative_area_level_1')) {
+          stateName = component.short_name || component.long_name;
+        }
+        if (types.includes('postal_code')) zip = component.long_name;
+        if (types.includes('country')) countryName = component.long_name;
+      });
+
+      setAddress(formatted_address || data?.description || '');
+      setCity(cityName);
+      setState(stateName);
+      setZipCode(zip);
+
+      if (countryName) {
+        const found = Country.find(c => c.title === countryName);
+        setSelectedCountry(found || { id: 0, title: countryName, style: {} });
+      }
+    } catch (err) {
+      console.warn('Place selection error:', err);
+    }
+  };
 
   // Update values when initialValues change (when popup opens with new values)
   useEffect(() => {
@@ -126,19 +195,45 @@ export const LocationInputModal: FC<ILocationInputModal> = ({
             </TouchableOpacity>
           </View>
 
-          <ScrollView 
+          <View style={styles.mapContainer}>
+            <MapView
+              ref={mapRef}
+              provider={Platform.OS === 'ios' ? undefined : PROVIDER_GOOGLE}
+              style={styles.map}
+              region={region}
+            >
+              <Marker
+                image={images.icons.marker}
+                coordinate={{
+                  latitude: region.latitude,
+                  longitude: region.longitude,
+                }}
+              />
+            </MapView>
+          </View>
+
+          {/* Address autocomplete outside ScrollView so dropdown overlays City/State and isn't clipped */}
+          <View style={[styles.inputFieldContainer, styles.addressAutocompleteWrapper]}>
+            <PlacesAutocompleteDropdown
+              apiKey={GOOGLE_PLACES_API_KEY}
+              placeholder="Enter city or address"
+              label="Address"
+              value={address}
+              onPlaceSelect={handlePlaceSelect}
+              textInputContainerStyle={styles.placesInputStyle}
+              placeholderTextColor={colors.darkBlue}
+              debounce={300}
+              blurDelayMs={350}
+            />
+          </View>
+
+          <ScrollView
             style={styles.scrollContainer}
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={styles.scrollContent}>
-            <InputField
-              placeholder="Enter address"
-              value={address}
-              onChangeText={setAddress}
-              label="Address"
-              containerStyle={styles.inputFieldContainer}
-              returnKeyType="next"
-            />
-
+            contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled"
+            nestedScrollEnabled={Platform.OS === 'android'}
+          >
             <InputField
               placeholder="Enter city"
               value={city}

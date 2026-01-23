@@ -37,6 +37,8 @@ type PlacesAutocompleteDropdownProps = {
   placeholderTextColor?: string;
   debounce?: number;
   maxHeight?: number;
+  /** Delay in ms before hiding suggestions on input blur; use a higher value (e.g. 350) when inside a modal so taps on suggestions are processed before hide. */
+  blurDelayMs?: number;
 };
 
 const PlacesAutocompleteDropdown: React.FC<PlacesAutocompleteDropdownProps> = ({
@@ -53,6 +55,7 @@ const PlacesAutocompleteDropdown: React.FC<PlacesAutocompleteDropdownProps> = ({
   placeholderTextColor,
   debounce = 300,
   maxHeight = 250,
+  blurDelayMs = 200,
 }) => {
   const [searchText, setSearchText] = useState(value || '');
   const [predictions, setPredictions] = useState<PlacePrediction[]>([]);
@@ -255,14 +258,14 @@ const PlacesAutocompleteDropdown: React.FC<PlacesAutocompleteDropdownProps> = ({
               if (blurTimeoutRef.current) {
                 clearTimeout(blurTimeoutRef.current);
               }
-              // Delay hiding suggestions to allow selection, but only if we didn't just select
+              // Delay hiding suggestions so a tap on a suggestion is processed before hide.
+              // Use blurDelayMs (e.g. 350 in modals) so onPress can run before the list hides.
               if (!justSelectedRef.current) {
                 blurTimeoutRef.current = setTimeout(() => {
                   setShowSuggestions(false);
                   blurTimeoutRef.current = null;
-                }, 200);
+                }, blurDelayMs);
               } else {
-                // If we just selected, hide immediately
                 setShowSuggestions(false);
               }
             }}

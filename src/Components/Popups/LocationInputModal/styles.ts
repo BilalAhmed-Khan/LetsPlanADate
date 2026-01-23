@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { heightPixel, vh, vw, widthPixel } from '../../../Utils/helpers';
 import { colors } from '../../../Utils/color';
 
@@ -44,6 +44,24 @@ export const styles = StyleSheet.create({
     width: '100%',
     marginBottom: vh * 2,
   },
+  mapContainer: {
+    width: '100%',
+    height: heightPixel(180),
+    borderRadius: heightPixel(8),
+    overflow: 'hidden',
+    marginBottom: vh * 2,
+  },
+  map: {
+    width: '100%',
+    height: '100%',
+  },
+  placesInputStyle: {
+    width: '100%',
+    height: heightPixel(48),
+    borderColor: '#C2CEEE',
+    borderWidth: 3,
+    borderRadius: 30,
+  },
   textStyle: {
     flex: 1,
     paddingRight: vw * 2,
@@ -59,10 +77,15 @@ export const styles = StyleSheet.create({
     width: '100%',
     marginBottom: vh * 1.5,
   },
+  addressAutocompleteWrapper: {
+    zIndex: 10000,
+    elevation: 10000,
+  },
   dropdownStyle: {
     width: '100%',
     height: heightPixel(60),
     marginBottom: vh * 1.5,
+    marginLeft: Platform.OS === 'ios' ? 2 : vh * 0,
   },
   buttonContainer: {
     width: '100%',

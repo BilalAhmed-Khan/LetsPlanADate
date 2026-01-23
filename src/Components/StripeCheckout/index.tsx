@@ -63,9 +63,16 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
     return hoursSinceCreation >= 24;
   };
 
-  // Initialize payment sheet when component mounts
+  // Initialize payment sheet when component mounts.
+  // Delay briefly so StripeProvider's native init (initStripe) can finish first—
+  // it runs in a useEffect and is async; calling initPaymentSheet too soon can
+  // cause "Stripe has not been initialized" on first-ever subscription.
   useEffect(() => {
-    initializePaymentSheet();
+    if (!price) return;
+    const timer = setTimeout(() => {
+      initializePaymentSheet();
+    }, 200);
+    return () => clearTimeout(timer);
   }, []);
 
   const initializePaymentSheet = async (retryCount = 0) => {
@@ -185,6 +192,19 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
         console.error('Error code:', error.code);
         console.error('Error message:', error.message);
         
+        // Retry when Stripe native SDK wasn't ready yet (common on first subscription).
+        // StripeProvider initializes asynchronously; we may have called initPaymentSheet too early.
+        const isStripeNotReady =
+          typeof error?.message === 'string' &&
+          (error.message.includes('Stripe has not been initialized') ||
+            error.message.includes('has not been initialized'));
+        if (isStripeNotReady && retryCount < 2) {
+          const delay = 350 * (retryCount + 1);
+          console.log(`[Stripe] SDK not ready, retrying in ${delay}ms (attempt ${retryCount + 1}/2)`);
+          await new Promise((r) => setTimeout(r, delay));
+          return initializePaymentSheet(retryCount + 1);
+        }
+
         // Check for network/DNS errors
         if (error.message?.includes('Unable to resolve host') || 
             error.message?.includes('No address associated with hostname') ||

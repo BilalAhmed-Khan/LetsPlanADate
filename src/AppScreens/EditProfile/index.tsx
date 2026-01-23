@@ -1519,7 +1519,11 @@ const EditProfile = () => {
           </Row>
           <Text family="PlusJakartaSans" style={styles.question}>
             {Array.isArray(user?.locations) && user.locations.length
-              ? user.locations.map((l: any) => l?.city || l).join(', ')
+              ? (() => {
+                  const primary = user.locations.find((l: any) => l?.type === 'primary') || user.locations[0];
+                  const parts = [primary?.address, primary?.city, primary?.country].filter(Boolean);
+                  return parts.length > 0 ? parts.join(', ') : (user?.country_code || 'N/A');
+                })()
               : 'N/A'}
           </Text>
           <Row>
