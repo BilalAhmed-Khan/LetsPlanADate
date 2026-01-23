@@ -1,4 +1,4 @@
-import {Image, View} from 'react-native';
+import {Image, TouchableOpacity, View} from 'react-native';
 import styles from './styles';
 import Row from '../Row';
 import Text from '../Text';
@@ -8,10 +8,11 @@ interface PeopleComponentProps {
   source: any;
   text: string;
   day: string;
+  onPress?: () => void;
 }
 
-const PeopleComponent = ({source, text, day}: PeopleComponentProps) => {
-  return (
+const PeopleComponent = ({source, text, day, onPress}: PeopleComponentProps) => {
+  const content = (
     <View style={styles.container}>
       <Row
         style={{
@@ -40,6 +41,11 @@ const PeopleComponent = ({source, text, day}: PeopleComponentProps) => {
       </Row>
     </View>
   );
+
+  if (onPress) {
+    return <TouchableOpacity onPress={onPress} activeOpacity={0.7}>{content}</TouchableOpacity>;
+  }
+  return content;
 };
 
 export default PeopleComponent;

@@ -8,6 +8,7 @@ import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import { heightPixel, widthPixel } from '../../Utils/helpers';
 import { colors } from '../../Utils/color';
 import Text from '../../Components/Text';
+import { navigate } from '../../Utils/navigation';
 import {
   useGetLikesMeQuery,
   useGetMyLikesQuery,
@@ -74,7 +75,7 @@ const SubscriptionFeature: FC = () => {
   } = useGetViewedMeQuery();
 
   const getDataForTab = useMemo(() => {
-    const transform = (raw: any, isMyLikes: boolean = false) => {
+    const transform = (raw: any, isMyLikes: boolean = false, isViewedMe: boolean = false) => {
       if (!raw) {
         return [];
       }
@@ -104,13 +105,31 @@ const SubscriptionFeature: FC = () => {
       return list.map((item: any, index: number) => {
         // For my-likes API, user data is nested in item.target
         // For likes-me API, user data is nested in item.user
-        // For other APIs, it might be directly on item
-        const userData = isMyLikes ? item?.target : (item?.user || item);
+        // For viewed-me API, user data can be in item.viewer, item.viewed_user, item.viewer_user, or item.user
+        let userData: any;
+        if (isMyLikes) {
+          userData = item?.target;
+        } else if (isViewedMe) {
+          userData = item?.viewer || item?.viewed_user || item?.viewer_user || item?.user || item;
+        } else {
+          userData = item?.user || item;
+        }
         const createdAt = item?.created_at || userData?.created_at;
+
+        // Resolve profile image: image, avatar, profile_image, or first from images[]
+        let imagePath = userData?.image || userData?.avatar || userData?.profile_image;
+        if (!imagePath && Array.isArray(userData?.images) && userData.images[0]) {
+          const first = userData.images[0];
+          imagePath = typeof first === 'string' ? first : (first?.path || first?.url);
+        }
+
+        // User ID for navigation to ViewProfile
+        const userId = userData?.id ?? item?.viewer_id ?? item?.user_id;
 
         return {
           id: String(item?.id ?? userData?.id ?? index),
-          source: getImageSource(userData?.image || userData?.avatar),
+          userId,
+          source: getImageSource(imagePath),
           text: userData?.full_name || userData?.name || userData?.username || 'Unknown',
           day: formatTimeAgo(createdAt),
         };
@@ -119,11 +138,11 @@ const SubscriptionFeature: FC = () => {
 
     switch (activeTab) {
       case 'myLikes':
-        return transform(myLikesRes, true);
+        return transform(myLikesRes, true, false);
       case 'viewedMe':
-        return transform(viewedMeRes);
+        return transform(viewedMeRes, false, true);
       default:
-        return transform(likesMeRes);
+        return transform(likesMeRes, false, false);
     }
   }, [activeTab, likesMeRes, myLikesRes, viewedMeRes]);
 
@@ -169,8 +188,21 @@ const SubscriptionFeature: FC = () => {
     }
   };
 
-  const renderItem = ({ item }: { item: { id: string; source: any; text: string; day: string } }) => (
-    <PeopleComponent source={item.source} text={item.text} day={item.day} />
+  const handleProfilePress = (userId: number | undefined) => {
+    if (userId == null || userId === undefined) return;
+    navigate('ViewProfileStack', {
+      screen: 'ViewProfile',
+      params: { userId, onRefresh: handleRefresh },
+    });
+  };
+
+  const renderItem = ({ item }: { item: { id: string; userId?: number; source: any; text: string; day: string } }) => (
+    <PeopleComponent
+      source={item.source}
+      text={item.text}
+      day={item.day}
+      onPress={() => handleProfilePress(item.userId)}
+    />
   );
 
   return (
