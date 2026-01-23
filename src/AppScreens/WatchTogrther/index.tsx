@@ -78,6 +78,7 @@ const WatchTogether = () => {
   const playingRef = useRef(false); // Keep playing state in sync
   const playerReadyRef = useRef(false); // Track if YouTube player is ready
   const socketCleanupRef = useRef<(() => void) | null>(null);
+  const processedEventsRef = useRef<Set<string>>(new Set()); // Track processed events to prevent duplicates
 
   // Keep refs in sync with state
   useEffect(() => {
@@ -347,6 +348,19 @@ const WatchTogether = () => {
         // Match web: support message or text
         const msg = data.message ?? data.text;
         if (!msg) return;
+
+        // Create unique key for deduplication
+        const eventKey = `msg-${data.user_id || data.userId}-${msg}-${data.timestamp || ''}`;
+        if (processedEventsRef.current.has(eventKey)) {
+          console.log('[WatchTogether] ⚠️ Duplicate message ignored:', eventKey);
+          return;
+        }
+        processedEventsRef.current.add(eventKey);
+        
+        // Cleanup old keys after 10 seconds to prevent memory leak
+        setTimeout(() => {
+          processedEventsRef.current.delete(eventKey);
+        }, 10000);
 
         // Match web: push same shape (user_id, user_name, user_image, message, timestamp)
         setMessages(prev => [
