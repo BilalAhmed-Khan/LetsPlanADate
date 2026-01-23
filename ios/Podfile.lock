@@ -2229,7 +2229,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - RNSVG (13.14.1):
+  - RNSVG (12.5.0):
     - React-Core
   - SocketRocket (0.7.1)
   - Stripe (24.24.4):
@@ -2712,7 +2712,7 @@ SPEC CHECKSUMS:
   RNImageCropPicker: 73019341256107d4b5e64fd57e4e356af645e75d
   RNReanimated: 15d66bc8b7a1eb73f668f2c925f49861de8c993a
   RNScreens: 3dbce61975990754e4eadd42e9155d327c3445e7
-  RNSVG: af3907ac5d4fa26a862b75a16d8f15bc74f2ceda
+  RNSVG: 6adc5c52d2488a476248413064b7f2832e639057
   SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
   Stripe: 376c3c637adc25fe2c766f9a5e133f43f71343ba
   stripe-react-native: b6d0fce412288794e9de3d5dd198f47964359abb

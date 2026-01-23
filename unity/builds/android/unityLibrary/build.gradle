@@ -7,6 +7,8 @@ dependencies {
 }
 
 android {
+    // Namespace required by Android Gradle Plugin 8+
+    namespace "com.letsplanadate.unitylibrary"
     ndkVersion rootProject.ext.ndkVersion
 
     compileSdkVersion 34

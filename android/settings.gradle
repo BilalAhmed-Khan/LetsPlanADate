@@ -3,6 +3,11 @@ plugins { id("com.facebook.react.settings") }
 extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -> ex.autolinkLibrariesFromCommand() }
 rootProject.name = 'letsplanadate'
 include ':app'
-include ':unityLibrary'
-project(':unityLibrary').projectDir=new File('../unity/builds/android/unityLibrary')
+
+// TEMP: disable standalone Unity Gradle project while Unity game is not needed.
+// When you want to re‑enable Unity, restore these lines and ensure a full
+// Unity Android export (unityLibrary, unity-classes.jar, IL2CPP libs) exists.
+// include ':unityLibrary'
+// project(':unityLibrary').projectDir=new File('../unity/builds/android/unityLibrary')
+
 includeBuild('../node_modules/@react-native/gradle-plugin')

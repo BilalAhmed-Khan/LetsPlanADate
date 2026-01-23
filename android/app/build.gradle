@@ -163,8 +163,11 @@ dependencies {
         implementation jscFlavor
     }
     
-    // Unity library dependency
-    implementation project(':unityLibrary')
+    // Unity library dependency (TEMPORARILY DISABLED)
+    // The Unity Gradle project is disabled in settings.gradle so we must
+    // not depend on it here, otherwise the build will fail to resolve it.
+    // When you want to enable the in‑app Unity game again, re‑add:
+    // implementation project(':unityLibrary')
     
     // VideoSDK WebRTC dependency - REQUIRED
 }

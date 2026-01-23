@@ -11,9 +11,10 @@ buildscript {
     repositories {
         google()
         mavenCentral()
-         flatDir {
-        dirs "${project(':unityLibrary').projectDir}/libs"
-    }
+        // TEMP: Unity library disabled; do not look for its flatDir libs.
+        // flatDir {
+        //     dirs "${project(':unityLibrary').projectDir}/libs"
+        // }
     }
     dependencies {
         classpath("com.android.tools.build:gradle")
@@ -26,9 +27,10 @@ allprojects {
     repositories {
         google()
         mavenCentral()
-        flatDir {
-            dirs "${project(':unityLibrary').projectDir}/libs"
-        }
+        // TEMP: Unity library disabled; do not look for its flatDir libs.
+        // flatDir {
+        //     dirs "${project(':unityLibrary').projectDir}/libs"
+        // }
     }
 }
 
