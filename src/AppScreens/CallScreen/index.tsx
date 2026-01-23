@@ -42,7 +42,8 @@ const CallScreen = () => {
     Platform.OS !== 'android',
   );
   const [callActive, setCallActive] = useState(true);
-  const [isConnecting, setIsConnecting] = useState(true);
+  // On iOS, show the call UI directly (no overlay). On Android, show "Connecting..." until JoinChannelSuccess.
+  const [isConnecting, setIsConnecting] = useState(Platform.OS !== 'ios');
 
   const currentUser = useAppSelector(selectUser) as any;
   const currentUserId = String(currentUser?.id ?? currentUser?.user_id ?? 0);
@@ -140,7 +141,9 @@ const CallScreen = () => {
       EndCall: handleEndCall,
       JoinChannelSuccess: () => {
         console.log('Successfully joined channel:', channelName);
-        setIsConnecting(false);
+        // Defer to avoid "Cannot update component (CallScreen) while rendering (RtcConfigure)"
+        // — RtcConfigure/Create may invoke this during a state update.
+        setTimeout(() => setIsConnecting(false), 0);
       },
     }),
     [handleEndCall, channelName],

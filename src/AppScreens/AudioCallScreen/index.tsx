@@ -852,7 +852,8 @@ const AudioCallScreen = () => {
     Platform.OS !== 'android',
   );
   const [callActive, setCallActive] = useState(true);
-  const [isConnecting, setIsConnecting] = useState(true);
+  // On iOS, show the call UI directly (no overlay). On Android, show "Connecting..." until JoinChannelSuccess.
+  const [isConnecting, setIsConnecting] = useState(Platform.OS !== 'ios');
 
   const currentUser = useAppSelector(selectUser) as any;
   const currentUserId = String(currentUser?.id ?? currentUser?.user_id ?? 0);
@@ -944,9 +945,10 @@ const AudioCallScreen = () => {
   const callbacks = useMemo(
     () => ({
       EndCall: handleEndCall,
-      JoinChannelSuccess: (connection: any, elapsed: any) => {
+      JoinChannelSuccess: (_connection: any, _elapsed: any) => {
         console.log('[AudioCallScreen] Successfully joined audio channel:', channelName);
-        setIsConnecting(false);
+        // Defer to avoid "Cannot update component while rendering (RtcConfigure)"
+        setTimeout(() => setIsConnecting(false), 0);
       },
     }),
     [handleEndCall, channelName],
