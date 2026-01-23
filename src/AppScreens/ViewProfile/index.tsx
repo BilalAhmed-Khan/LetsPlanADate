@@ -47,6 +47,8 @@ const ViewProfile = ({ route }: { route: any }) => {
     { skip: !userId } // Skip query if no userId provided
   );
 
+  const userProfile = profileData?.data;
+
   // API query to check subscription status
   const { data: subscriptionLogsData } = useGetSubscriptionLogsQuery();
 
@@ -227,8 +229,6 @@ const ViewProfile = ({ route }: { route: any }) => {
     return `${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
   };
 
-  const userProfile = profileData?.data;
-  
   // Calculate age from date_of_birth
   const calculateAge = (dateOfBirth: string) => {
     if (!dateOfBirth) return 0;
@@ -360,31 +360,47 @@ const ViewProfile = ({ route }: { route: any }) => {
   // Show verified badge only if email_verified_at is a non-null string
   const isVerified = userProfile?.email_verified_at && typeof userProfile.email_verified_at === 'string' && userProfile.email_verified_at.trim() !== '';
   
-  // Process images array - extract path property and convert to { uri: string } format
+  // Images from profile API response structure only:
+  // - data.image: top-level profile image (full URL string)
+  // - data.images: array of { id, path, type, ... } — use path only
+
+  // userImages: only from data.images[], each item's path as { uri }
   const rawImages = userProfile?.images || [];
-  const userImages = Array.isArray(rawImages)
+  const userImages: { uri: string }[] = Array.isArray(rawImages)
     ? rawImages
         .map((img: any) => {
-          if (img && typeof img === 'object') {
-            const imagePath = img.path || img.url;
-            if (imagePath && typeof imagePath === 'string' && imagePath.trim() !== '') {
-              return { uri: imagePath.trim() };
-            }
+          const imagePath = img?.path;
+          if (imagePath && typeof imagePath === 'string' && imagePath.trim() !== '') {
+            return { uri: imagePath.trim() };
           }
           return null;
         })
-        .filter((img: any) => img !== null)
+        .filter((img): img is { uri: string } => img !== null)
     : [];
 
-  // If array is empty, fall back to top-level image field returned by API
-  if (userImages.length === 0 && userProfile?.image && typeof userProfile.image === 'string') {
-    userImages.push({ uri: userProfile.image });
+  // Profile header: data.image first (top-level), else first from data.images[].path
+  let profileImageSource: { uri: string } | null = null;
+  if (userProfile?.image && typeof userProfile.image === 'string' && userProfile.image.trim() !== '') {
+    profileImageSource = { uri: userProfile.image.trim() };
+  } else if (userImages.length > 0) {
+    profileImageSource = userImages[0];
   }
-  
-  const userVideos = userProfile?.videos || [];
+
+  // Videos from data.videos[] only — each item's path as { uri }
+  const rawVideos = userProfile?.videos || [];
+  const userVideos = Array.isArray(rawVideos)
+    ? rawVideos
+        .map((v: any) => {
+          const p = v?.path;
+          if (p && typeof p === 'string' && p.trim() !== '') {
+            return { uri: p.trim() };
+          }
+          return null;
+        })
+        .filter((v: any): v is { uri: string } => v !== null)
+    : [];
+
   const userAudio = userProfile?.audio;
-  // Pick a primary image for the profile header (first available image)
-  const profileImageSource = userImages.length > 0 ? userImages[0] : null;
   // Dynamic profile questions based on API data
   const profileQuestions = [
     {
