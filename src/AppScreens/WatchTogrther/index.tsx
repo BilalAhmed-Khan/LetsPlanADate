@@ -163,10 +163,15 @@ const WatchTogether = () => {
 
   // Socket integration for real-time video sync
   useEffect(() => {
-    if (!chatId || initialLoading || !currentUserId) return;
+    if (!chatId || initialLoading || !currentUserId) {
+      if (!chatId) {
+        console.warn('[WatchTogether] ⚠️ chatId is missing. Open Watch Together from the same chat on BOTH devices. Video will NOT sync.');
+      }
+      return;
+    }
 
     let cancelled = false;
-    console.log('[WatchTogether] 🔌 Setting up socket for watch together:', chatId);
+    console.log('[WatchTogether] 🔌 Setting up socket for watch together. chatId:', chatId, '→ room: wt-' + String(chatId));
     console.log('[WatchTogether] User:', user?.id, user?.full_name);
 
     chatSocket.connect(String(currentUserId), authToken);
@@ -185,21 +190,38 @@ const WatchTogether = () => {
       setSocketConnected(true);
 
       // Handle watch together events (define and register BEFORE join so we don't miss events)
+      // Matches web's handleWatchTogetherEvent pattern exactly
       const handleWatchTogetherEvent = (data: any) => {
-        console.log('[WatchTogether] 📩 Received event:', data);
+        console.log('[WatchTogether] 📩 Received watchTogetherEvent:', data);
+        console.log('[WatchTogether] 📩 My user ID:', user?.id || currentUserId);
+        console.log('[WatchTogether] 📩 Event user ID:', data.user_id);
 
         const isOwnEvent = data.user_id && String(data.user_id) === String(user?.id || currentUserId);
 
-        // Handle different actions
+        // Match web: For messages, ignore own events (we add them locally)
+        if (isOwnEvent && data.action === 'message') {
+          console.log('[WatchTogether] ⚠️ Ignoring own message event');
+          return;
+        }
+
+        // Match web: For video events, only ignore if it's our own AND we already have that video
+        if (isOwnEvent && (data.action === 'sync' || data.action === 'change_video')) {
+          if (data.video_id === videoIdRef.current) {
+            console.log('[WatchTogether] ⚠️ Ignoring own video event - already have this video');
+            return;
+          }
+        }
+
+        // Handle different actions (matches web's switch statement)
         switch (data.action) {
           case 'sync':
-            handleVideoSync(data, isOwnEvent);
+            handleVideoSync(data);
             break;
           case 'change_video':
-            handleVideoChange(data, isOwnEvent);
+            handleVideoChange(data);
             break;
           case 'message':
-            handleWatchMessage(data, isOwnEvent);
+            handleWatchMessage(data);
             break;
           case 'user_joined':
             handleUserJoined(data);
@@ -208,46 +230,40 @@ const WatchTogether = () => {
             handleUserLeft(data);
             break;
           default:
-            // Handle legacy format (just tm field for time sync)
-            if (data.tm && !isOwnEvent) {
-              handleLegacyTimeSync(data);
-            } else if (data.video_id) {
-              handleVideoChange(data, isOwnEvent);
+            // Match web: Try to handle as video data if it has video_id
+            console.log('[WatchTogether] Unknown action, trying to handle as video data:', data);
+            if (data.video_id) {
+              handleVideoChange(data);
             } else if (data.is_playing !== undefined) {
-              handleVideoSync(data, isOwnEvent);
+              handleVideoSync(data);
             } else if (data.message) {
-              handleWatchMessage(data, isOwnEvent);
+              handleWatchMessage(data);
+            } else if (data.tm && !isOwnEvent) {
+              handleLegacyTimeSync(data);
             }
         }
       };
 
-      const handleVideoSync = (data: any, isOwnEvent: boolean) => {
-        console.log('[WatchTogether] 🎬 Video sync received:', data);
-        console.log('[WatchTogether] 🎬 isOwnEvent:', isOwnEvent);
+      // Matches web's handleVideoSync - called after filtering at top level
+      const handleVideoSync = (data: any) => {
+        console.log('[WatchTogether] === VIDEO SYNC ===');
+        console.log('[WatchTogether] Received video_id:', data.video_id);
+        console.log('[WatchTogether] Current videoId:', videoIdRef.current);
+        console.log('[WatchTogether] Player ready:', playerReadyRef.current);
 
-        // Match web: only ignore own sync when we already have the same video
-        if (isOwnEvent && data.video_id === videoIdRef.current) {
-          console.log('[WatchTogether] ⚠️ Ignoring own video sync (same video)');
-          return;
-        }
-
-        console.log('[WatchTogether] ✅ Processing sync from other user');
         setIsSyncing(true);
         isReceivingSyncRef.current = true;
 
-        // Update video if different
+        // Match web: Always update videoId if different
         if (data.video_id && data.video_id !== videoIdRef.current) {
           console.log('[WatchTogether] 🎬 Updating video to:', data.video_id);
-          // Show loading for guest when receiving new video
-          setIsVideoLoading(true);
-          setIsLoading(true);
           setVideoId(data.video_id);
           videoIdRef.current = data.video_id;
           setYoutubeUrl(`https://www.youtube.com/watch?v=${data.video_id}`);
         }
 
-        // Seek if time difference is significant
-        if (playerRef.current && data.current_time !== undefined) {
+        // Seek if time difference is significant (matches web: timeDiff > 2)
+        if (playerRef.current && playerReadyRef.current && data.current_time !== undefined) {
           const currentPlayerTime = currentTimeRef.current;
           const timeDiff = Math.abs(currentPlayerTime - data.current_time);
 
@@ -259,11 +275,15 @@ const WatchTogether = () => {
           }
         }
 
-        // Update play state - this is the key for play/pause sync
-        if (data.is_playing !== undefined) {
-          console.log('[WatchTogether] 🎮 Updating play state to:', data.is_playing);
-          setPlaying(data.is_playing);
-          playingRef.current = data.is_playing;
+        // Update play state (matches web)
+        if (data.is_playing === true) {
+          console.log('[WatchTogether] ▶️ Playing video');
+          setPlaying(true);
+          playingRef.current = true;
+        } else if (data.is_playing === false) {
+          console.log('[WatchTogether] ⏸️ Pausing video');
+          setPlaying(false);
+          playingRef.current = false;
         }
 
         setTimeout(() => {
@@ -272,31 +292,28 @@ const WatchTogether = () => {
         }, 1000);
       };
 
-      const handleVideoChange = (data: any, isOwnEvent: boolean) => {
-        console.log('[WatchTogether] 🎬 Video change:', data);
-
-        if (isOwnEvent && data.video_id === videoIdRef.current) {
-          console.log('[WatchTogether] ⚠️ Ignoring own video change');
-          return;
-        }
+      // Matches web's handleVideoChange exactly - called after filtering at top level
+      const handleVideoChange = (data: any) => {
+        console.log('[WatchTogether] === VIDEO CHANGE ===');
+        console.log('[WatchTogether] Received video_id:', data.video_id);
+        console.log('[WatchTogether] Current videoId:', videoIdRef.current);
+        console.log('[WatchTogether] Player ready:', playerReadyRef.current);
 
         if (data.video_id) {
-          console.log('[WatchTogether] 🎬 Changing video to:', data.video_id);
-          // Show loading for guest when receiving video from host
-          if (!isOwnEvent) {
-            setIsVideoLoading(true);
-            setIsLoading(true);
-          }
-          
-          // Reset playing state for new video
-          setPlaying(false);
-          playingRef.current = false;
-          
+          // Match web: Always update the videoId when receiving change event
+          console.log('[WatchTogether] 🎬 Setting videoId to:', data.video_id);
           setVideoId(data.video_id);
           videoIdRef.current = data.video_id;
           setYoutubeUrl(`https://www.youtube.com/watch?v=${data.video_id}`);
-          setIsSyncing(true);
-          setTimeout(() => setIsSyncing(false), 1000);
+
+          // Match web: Set syncing state
+          if (playerRef.current && playerReadyRef.current) {
+            console.log('[WatchTogether] 🎬 Loading video via change:', data.video_id);
+            setIsSyncing(true);
+            setTimeout(() => setIsSyncing(false), 1000);
+          } else {
+            console.log('[WatchTogether] Player not ready, video will load when ready');
+          }
         }
       };
 
@@ -323,17 +340,13 @@ const WatchTogether = () => {
         }, 500);
       };
 
-      const handleWatchMessage = (data: any, isOwnEvent: boolean) => {
-        console.log('[WatchTogether] 💬 Message:', data);
+      // Matches web's handleWatchMessage - called after filtering at top level
+      const handleWatchMessage = (data: any) => {
+        console.log('[WatchTogether] 💬 Message received:', data);
 
         // Match web: support message or text
         const msg = data.message ?? data.text;
         if (!msg) return;
-        // Don't add our own messages (we add them locally)
-        if (isOwnEvent) {
-          console.log('[WatchTogether] ⚠️ Ignoring own message');
-          return;
-        }
 
         // Match web: push same shape (user_id, user_name, user_image, message, timestamp)
         setMessages(prev => [
@@ -390,40 +403,111 @@ const WatchTogether = () => {
         setRoomUsers(prev => prev.filter(u => u.user_id !== data.user_id));
       };
 
-      // Register listeners BEFORE join so we don't miss first broadcast (e.g. user_joined, current video)
-      // Listen to wt-{chatId} (web: onWatchRoom)
-      const cleanupSocket = chatSocket.onWatchTogetherEvent(
-        String(chatId),
-        handleWatchTogetherEvent
-      );
+      // Handle room-specific events (wt-{chatId}) - matches web's handleRoomEvent
+      // Web comment: "For room events, always try to process video data"
+      const handleRoomEvent = (data: any) => {
+        console.log(`[WatchTogether] 📩 Received event on wt-${chatId}:`, data);
 
-      // Listen to watchTogetherEvent (web: onWatchTogetherEvent)
+        const isOwnEvent = data.user_id && String(data.user_id) === String(user?.id || currentUserId);
+
+        // Match web: Only filter messages for own events in room handler
+        if (isOwnEvent && data.action === 'message') {
+          console.log('[WatchTogether] Ignoring own message event from room');
+          return;
+        }
+
+        // Handle by action (matches web's handleRoomEvent switch)
+        switch (data.action) {
+          case 'sync':
+            handleVideoSync(data);
+            break;
+          case 'change_video':
+            handleVideoChange(data);
+            break;
+          case 'message':
+            handleWatchMessage(data);
+            break;
+          case 'user_joined':
+            handleUserJoined(data);
+            break;
+          case 'user_left':
+            handleUserLeft(data);
+            break;
+          default:
+            // Match web: Handle if data is sent directly without action field
+            console.log('[WatchTogether] No action field, checking for video/message data');
+            if (data.video_id) {
+              console.log('[WatchTogether] Found video_id, treating as video change');
+              handleVideoChange(data);
+            } else if (data.is_playing !== undefined) {
+              console.log('[WatchTogether] Found is_playing, treating as video sync');
+              handleVideoSync(data);
+            } else if (data.message) {
+              console.log('[WatchTogether] Found message, treating as chat message');
+              handleWatchMessage(data);
+            }
+        }
+      };
+
+      // Register listeners BEFORE join so we don't miss first broadcast (e.g. user_joined, current video)
+      // Listen to watchTogetherEvent (web: socket.onWatchTogetherEvent)
       const cleanupGlobalSocket = chatSocket.onGlobalWatchTogetherEvent(
         (data: any) => {
-          if (String(data.chat_id) === String(chatId)) {
+          if (String(data.chat_id || data.chatId) === String(chatId)) {
             handleWatchTogetherEvent(data);
           }
         }
       );
 
+      // Listen to wt-{chatId} (web: socket.onWatchRoom)
+      const cleanupSocket = chatSocket.onWatchRoom(
+        String(chatId),
+        handleRoomEvent
+      );
+
       // Fallback: chatId room (in case backend broadcasts there)
       const cleanupFallback = chatSocket.onWatchRoomFallback(
         String(chatId),
-        handleWatchTogetherEvent
+        handleRoomEvent
       );
 
+      // Listen for specific event types for maximum compatibility
       const cleanupVideoChange = chatSocket.onWatchVideoChangeEvent(
         String(chatId),
-        handleWatchTogetherEvent
+        handleRoomEvent
       );
       const cleanupWatchMsg = chatSocket.onWatchMessageEvent(
         String(chatId),
-        handleWatchTogetherEvent
+        handleRoomEvent
       );
 
       const cleanupSync = chatSocket.onWatchSyncEvent(
         String(chatId),
-        handleWatchTogetherEvent
+        handleRoomEvent
+      );
+
+      // Also listen to regular chat messages - backend might send watch events as regular messages
+      const cleanupChatMessages = chatSocket.onMessageReceived(
+        String(chatId),
+        (data: any) => {
+          console.log('[WatchTogether] 📩 Regular chat message received:', data);
+          // Check if this is a watch event
+          if (data.is_watch_event || data.action || data.video_id) {
+            console.log('[WatchTogether] 📩 Treating as watch event');
+            handleRoomEvent(data);
+          } else if (data.text && typeof data.text === 'string') {
+            // Try to parse JSON in text field
+            try {
+              const parsed = JSON.parse(data.text);
+              if (parsed.type === 'watch_video' && parsed.video_id) {
+                console.log('[WatchTogether] 📩 Found watch video in message text:', parsed);
+                handleRoomEvent({ ...data, action: 'change_video', video_id: parsed.video_id });
+              }
+            } catch (e) {
+              // Not JSON, ignore
+            }
+          }
+        }
       );
 
       // Join after listeners
@@ -433,6 +517,7 @@ const WatchTogether = () => {
         user?.full_name || user?.username || 'User',
         user?.image
       );
+      console.log('[WatchTogether] 📺 Joined room wt-' + String(chatId) + '. The other device must show the SAME "wt-' + String(chatId) + '" to sync video.');
 
       // Host is set only from handleUserJoined or the roomUsers effect when we actually
       // receive user_joined. We do NOT assume "no roomUsers = I'm the only one" because
@@ -469,6 +554,7 @@ const WatchTogether = () => {
         cleanupVideoChange();
         cleanupWatchMsg();
         cleanupSync();
+        cleanupChatMessages();
         if (timeUpdateIntervalRef.current) {
           clearInterval(timeUpdateIntervalRef.current);
           timeUpdateIntervalRef.current = null;
@@ -511,35 +597,29 @@ const WatchTogether = () => {
     setYoutubeUrl(text);
   };
 
-  // Load video from URL
+  // Load video from URL - matches web's handleLoadVideo
   const handleLoadVideo = useCallback(() => {
     const extractedId = extractVideoId(youtubeUrl);
 
     if (!extractedId || extractedId.length !== 11) {
-      console.warn('[WatchTogether] Invalid YouTube URL');
+      console.warn('[WatchTogether] Invalid YouTube URL. Please enter a valid YouTube link or video ID.');
       return;
     }
 
     console.log('[WatchTogether] 🎬 Loading video:', extractedId);
     setVideoId(extractedId);
     videoIdRef.current = extractedId;
-    setIsLoading(true);
-    setPlaying(false);
-    playingRef.current = false;
-    playerReadyRef.current = false; // Reset player ready state for new video
-    currentTimeRef.current = 0;
-    setCurrentTime(0);
-    lastSentTimeRef.current = '';
 
-    // Broadcast video change to other users
+    // Broadcast video change to other users (matches web: broadcast first, then load)
     if (chatId) {
+      console.log('[WatchTogether] 📤 Broadcasting video change:', extractedId);
       setIsSyncing(true);
       chatSocket.changeVideo(
         String(chatId),
         extractedId,
         String(user?.id || currentUserId)
       );
-      setTimeout(() => setIsSyncing(false), 500);
+      setTimeout(() => setIsSyncing(false), 1000);
     }
 
     Keyboard.dismiss();
@@ -778,7 +858,7 @@ const WatchTogether = () => {
           <View style={styles.roomInfoContainer}>
             <View style={styles.roomBadge}>
               <Text size={12} weight="semibold" style={styles.roomBadgeText}>
-                Room: wt-{chatId}
+                {chatId ? `Room: wt-${chatId}` : 'Room: — (open from same chat)'}
               </Text>
             </View>
             <View

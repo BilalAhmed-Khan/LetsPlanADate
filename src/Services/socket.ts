@@ -19,9 +19,12 @@ class ChatSocket {
    * @param {string} authToken - Authentication token
    */
   connect(userId: string, authToken?: string) {
-    // If already connected with same user, return
+    // If already connected with same user, skip reconnect.
+    // This is your CONNECTION IDENTITY (user), NOT the watch room. Each device has its own user (249 vs 213).
+    // The WATCH ROOM is wt-{chatId} and is joined in joinWatchRoom(chatId). Both devices must use the SAME chatId
+    // to join the same room so video/chat sync. Look for "Joining WATCH ROOM: wt-X" — both must show the SAME X.
     if (this.socket && this.isConnected && this.userId === userId) {
-      console.log('[Socket] ✅ Already connected for user:', userId);
+      console.log('[Socket] ✅ Already connected as user', userId, '(identity only; room=wt-{chatId}, joined in joinWatchRoom — both devices need same chatId)');
       return;
     }
 
@@ -288,6 +291,17 @@ class ChatSocket {
   }
 
   /**
+   * Get connection status (matches web useSocket API)
+   * @returns {object} Connection status with connected boolean
+   */
+  getConnectionStatus() {
+    return {
+      connected: this.socket && this.isConnected,
+      socketId: this.socket?.id || null,
+    };
+  }
+
+  /**
    * Join a watch together room
    * @param {string} chatId - Chat ID
    * @param {string} userId - User ID
@@ -300,8 +314,17 @@ class ChatSocket {
       return false;
     }
 
+    const cid = String(chatId || '').trim();
+    if (!cid || cid === 'undefined' || cid === 'null') {
+      console.error('[Socket] ❌ joinWatchRoom: chatId is required and must be valid. Got:', JSON.stringify(chatId), '→ Both devices will be in DIFFERENT rooms and video will NOT sync.');
+      return false;
+    }
+
+    // Room name must be identical on both devices. Both users in the same chat must use the same chatId.
+    const watchRoom = 'wt-' + cid;
+
     const payload: any = {
-      chat_id: String(chatId),
+      chat_id: cid,
       action: 'user_joined',
     };
 
@@ -309,14 +332,25 @@ class ChatSocket {
     if (userName) payload.user_name = userName;
     if (userImage) payload.user_image = userImage;
 
-    console.log('[Socket] 📺 Joining watch room:', payload);
+    console.log('[Socket] 📺 Joining WATCH ROOM:', watchRoom, '| chat_id:', cid);
+    console.log('[Socket] 📺 Socket connected:', this.socket.connected, '| ID:', this.socket.id);
     try {
+      // Join the watch room - backend should add socket to wt-{chatId} room
       this.socket.emit('joinWatchRoom', payload);
-      // Backend should: 1) socket.join('wt-'+data.chat_id) 2) broadcast to room:
-      //   socket.to('wt-'+data.chat_id).emit('wt-'+data.chat_id, { action:'user_joined', user_id, user_name, user_image, chat_id })
-      //   so other clients get user_joined and we can show "X in room" / host vs guest.
-      this.socket.emit('join', 'wt-' + String(chatId));
-      this.joinRoom(chatId);
+      
+      // Also try these common patterns backends might use
+      this.socket.emit('join', watchRoom);
+      this.socket.emit('join', cid);
+      this.socket.emit('joinRoom', { room: watchRoom, ...payload });
+      this.socket.emit('joinRoom', { room: cid, ...payload });
+      
+      // Join the chatId room directly
+      this.joinRoom(cid);
+      
+      // Emit watchTogetherEvent for user_joined so other users know we joined
+      this.socket.emit('watchTogetherEvent', payload);
+      
+      console.log('[Socket] ✅ Join room events emitted for:', watchRoom, 'and', cid);
       return true;
     } catch (error) {
       console.error('[Socket] ❌ Error joining watch room:', error);
@@ -467,6 +501,7 @@ class ChatSocket {
 
   /**
    * Sync video state with other users
+   * Matches web's socket.syncVideoState(chatId, state) API
    * @param {string} chatId - Chat ID
    * @param {object} state - Video state
    */
@@ -481,8 +516,9 @@ class ChatSocket {
       return false;
     }
 
+    const cid = String(chatId);
     const payload = {
-      chat_id: String(chatId),
+      chat_id: cid,
       action: 'sync',
       is_playing: state.is_playing,
       current_time: state.current_time,
@@ -494,9 +530,16 @@ class ChatSocket {
 
     console.log('[Socket] 📺 Syncing video state:', payload);
     try {
+      // Primary: emit to watchTogetherEvent - backend should relay to wt-{chatId} room
       this.socket.emit('watchTogetherEvent', payload);
-      // Web useSocket may use 'syncVideoState' — emit both for backend compatibility
-      this.socket.emit('syncVideoState', { chat_id: String(chatId), ...state });
+      
+      // Also emit with 'syncVideoState' and 'sync' for backend compatibility
+      this.socket.emit('syncVideoState', payload);
+      this.socket.emit('sync', payload);
+      
+      // Emit to the chatId room directly (backend might broadcast to chatId instead of wt-chatId)
+      this.socket.emit(cid, payload);
+      
       return true;
     } catch (error) {
       console.error('[Socket] ❌ Error syncing video state:', error);
@@ -515,6 +558,7 @@ class ChatSocket {
 
   /**
    * Change video for all users in the room
+   * Matches web's socket.changeVideo(chatId, videoId, userId) API
    * @param {string} chatId - Chat ID
    * @param {string} videoId - YouTube video ID
    * @param {string} userId - User ID who changed the video
@@ -525,18 +569,40 @@ class ChatSocket {
       return false;
     }
 
+    const cid = String(chatId);
+    const watchRoom = 'wt-' + cid;
+    
     const payload = {
-      chat_id: String(chatId),
+      chat_id: cid,
       action: 'change_video',
       video_id: videoId,
       user_id: userId,
     };
 
     console.log('[Socket] 📺 Changing video:', payload);
+    console.log('[Socket] 📺 Socket connected:', this.socket.connected, '| ID:', this.socket.id);
     try {
+      // Try all possible event names the backend might listen for
       this.socket.emit('watchTogetherEvent', payload);
-      // Web useSocket may emit 'changeVideo' — emit both for backend compatibility
-      this.socket.emit('changeVideo', { chat_id: String(chatId), video_id: videoId, user_id: userId });
+      this.socket.emit('changeVideo', payload);
+      this.socket.emit('change_video', payload);
+      
+      // Try emitting as a message to the regular chat room (backend broadcasts to chatId)
+      // This uses the same pattern as regular chat which we know works
+      this.socket.emit('sendMessage', {
+        chat_id: cid,
+        text: JSON.stringify({ type: 'watch_video', video_id: videoId }),
+        user_id: userId,
+        is_watch_event: true,
+        action: 'change_video',
+        video_id: videoId,
+      });
+      
+      // Also emit to room names directly
+      this.socket.emit(watchRoom, payload);
+      this.socket.emit(cid, payload);
+      
+      console.log('[Socket] ✅ Video change events emitted');
       return true;
     } catch (error) {
       console.error('[Socket] ❌ Error changing video:', error);
@@ -546,6 +612,7 @@ class ChatSocket {
 
   /**
    * Send a chat message in watch together room
+   * Matches web's socket.sendWatchMessage(chatId, message, userId, userName, userImage) API
    * @param {string} chatId - Chat ID
    * @param {string} message - Message text
    * @param {string} userId - User ID
@@ -558,11 +625,16 @@ class ChatSocket {
       return false;
     }
 
+    const cid = String(chatId);
+    const watchRoom = 'wt-' + cid;
+    const timestamp = new Date().toISOString();
+    
     const payload: any = {
-      chat_id: String(chatId),
+      chat_id: cid,
       action: 'message',
       message: message,
-      timestamp: new Date().toISOString(),
+      text: message, // Some backends use 'text' instead of 'message'
+      timestamp: timestamp,
     };
 
     if (userId) payload.user_id = String(userId);
@@ -570,17 +642,30 @@ class ChatSocket {
     if (userImage) payload.user_image = userImage;
 
     console.log('[Socket] 📺 Sending watch message:', payload);
+    console.log('[Socket] 📺 Socket connected:', this.socket.connected, '| ID:', this.socket.id);
     try {
+      // Try all possible event names the backend might listen for
       this.socket.emit('watchTogetherEvent', payload);
-      // Web useSocket may emit 'watchMessage' — emit both for backend compatibility
-      this.socket.emit('watchMessage', {
-        chat_id: String(chatId),
-        message,
+      this.socket.emit('watchMessage', payload);
+      this.socket.emit('sendWatchMessage', payload);
+      
+      // Also try sending as a regular chat message (backend broadcasts to chatId)
+      this.socket.emit('sendMessage', {
+        chat_id: cid,
+        text: message,
         user_id: userId,
+        is_watch_event: true,
+        action: 'message',
         user_name: userName,
         user_image: userImage,
-        timestamp: payload.timestamp,
+        timestamp: timestamp,
       });
+      
+      // Emit to room names directly
+      this.socket.emit(watchRoom, payload);
+      this.socket.emit(cid, payload);
+      
+      console.log('[Socket] ✅ Watch message events emitted');
       return true;
     } catch (error) {
       console.error('[Socket] ❌ Error sending watch message:', error);
@@ -629,7 +714,7 @@ class ChatSocket {
       return () => { };
     }
 
-    const eventName = `wt-${chatId}`;
+    const eventName = 'wt-' + String(chatId || '').trim();
     const wrappedCallback = (data: any) => {
       console.log('[Socket] 📺 Watch together event received for chat:', chatId, data);
       callback(data);
@@ -644,6 +729,33 @@ class ChatSocket {
         this.socket.off(eventName, wrappedCallback);
       }
     };
+  }
+
+  /**
+   * Listen for watch room events (alias for onWatchTogetherEvent, matches web API)
+   * Matches web's socket.onWatchRoom(chatId, callback) API
+   * @param {string} chatId - Chat ID to listen for
+   * @param {Function} callback - Callback function with event data
+   * @returns {Function} cleanup function
+   */
+  onWatchRoom(chatId: string, callback: (data: any) => void) {
+    return this.onWatchTogetherEvent(chatId, callback);
+  }
+
+  /**
+   * Remove watch room listener (matches web API)
+   * Matches web's socket.offWatchRoom(chatId, callback) API
+   * @param {string} chatId - Chat ID
+   * @param {Function} callback - Callback to remove (not used, cleanup handles this)
+   */
+  offWatchRoom(chatId: string, callback?: (data: any) => void) {
+    if (!this.socket) return;
+    const eventName = 'wt-' + String(chatId || '').trim();
+    if (callback) {
+      this.socket.off(eventName, callback);
+    } else {
+      this.socket.off(eventName);
+    }
   }
 
   /**
@@ -669,6 +781,20 @@ class ChatSocket {
         this.socket.off('watchTogetherEvent', wrappedCallback);
       }
     };
+  }
+
+  /**
+   * Remove global watchTogetherEvent listener (matches web API)
+   * Matches web's socket.offWatchTogetherEvent(callback) API
+   * @param {Function} callback - Callback to remove (not used, cleanup handles this)
+   */
+  offWatchTogetherEvent(callback?: (data: any) => void) {
+    if (!this.socket) return;
+    if (callback) {
+      this.socket.off('watchTogetherEvent', callback);
+    } else {
+      this.socket.off('watchTogetherEvent');
+    }
   }
 
   /**

@@ -153,11 +153,10 @@ const LoginScreen = () => {
                 <Text style={styles.forget2}>Signup</Text>
               </TouchableOpacity>
             </Row>
-            {/* Test button to navigate directly to AddVideos screen */}
             {/* <TouchableOpacity
               disabled={isLoading}
               onPress={() => {
-                navigate('AddVideos');
+                navigate('PrimaryLocation');
               }}
               style={{
                 marginTop: heightPixel(20),
@@ -167,7 +166,7 @@ const LoginScreen = () => {
                 alignSelf: 'center',
               }}>
               <Text style={{ color: 'white', fontWeight: 'bold' }}>
-                Test: Go to Add Videos
+                Test: Go to Address
               </Text>
             </TouchableOpacity> */}
           </>

@@ -39,6 +39,8 @@ type PlacesAutocompleteDropdownProps = {
   maxHeight?: number;
   /** Delay in ms before hiding suggestions on input blur; use a higher value (e.g. 350) when inside a modal so taps on suggestions are processed before hide. */
   blurDelayMs?: number;
+  /** When true, the suggestions list is rendered in the document flow and pushes content below down instead of overlapping. Default: false (overlay). */
+  listInFlow?: boolean;
 };
 
 const PlacesAutocompleteDropdown: React.FC<PlacesAutocompleteDropdownProps> = ({
@@ -56,6 +58,7 @@ const PlacesAutocompleteDropdown: React.FC<PlacesAutocompleteDropdownProps> = ({
   debounce = 300,
   maxHeight = 250,
   blurDelayMs = 200,
+  listInFlow = false,
 }) => {
   const [searchText, setSearchText] = useState(value || '');
   const [predictions, setPredictions] = useState<PlacePrediction[]>([]);
@@ -279,24 +282,30 @@ const PlacesAutocompleteDropdown: React.FC<PlacesAutocompleteDropdownProps> = ({
         {/* Suggestions Dropdown */}
         {showSuggestions && predictions.length > 0 && (
           <View
-            style={{
-              position: 'absolute',
-              top: heightPixel(48) + 5,
-              left: 0,
-              right: 0,
-              backgroundColor: '#FFFFFF',
-              borderColor: '#C2CEEE',
-              borderWidth: 1,
-              borderRadius: 5,
-              maxHeight: maxHeight,
-              zIndex: 1000,
-              shadowColor: '#000',
-              shadowOffset: { width: 0, height: 2 },
-              shadowOpacity: 0.25,
-              shadowRadius: 4,
-              elevation: 5,
-              overflow: 'hidden',
-            }}>
+            style={[
+              {
+                backgroundColor: '#FFFFFF',
+                borderColor: '#C2CEEE',
+                borderWidth: 1,
+                borderRadius: 5,
+                maxHeight: maxHeight,
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.25,
+                shadowRadius: 4,
+                elevation: 5,
+                overflow: 'hidden',
+              },
+              listInFlow
+                ? { marginTop: 5, width: '100%' }
+                : {
+                    position: 'absolute',
+                    top: heightPixel(48) + 5,
+                    left: 0,
+                    right: 0,
+                    zIndex: 1000,
+                  },
+            ]}>
             <FlatList
               data={predictions}
               keyExtractor={item => item.place_id}

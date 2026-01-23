@@ -334,6 +334,7 @@ const PrimaryLocation = () => {
             }}
             placeholderTextColor={colors.darkBlue}
             debounce={300}
+            listInFlow
           />
         </View>
 
