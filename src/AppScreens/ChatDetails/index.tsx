@@ -1452,6 +1452,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
               callId: incomingCall.callId,
               userId: currentUserId,
               callerUserId: incomingCall.callerUserId,
+              callType: incomingCall.callType,
             });
 
             // Navigate to appropriate call screen based on call type
@@ -1481,6 +1482,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
               callId: incomingCall.callId,
               userId: currentUserId,
               callerUserId: incomingCall.callerUserId,
+              callType: incomingCall.callType,
             });
             setIncomingCall(null);
           }

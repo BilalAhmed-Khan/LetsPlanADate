@@ -19,5 +19,14 @@ export const AGORA_TOKEN_CHANNEL = '';
 // Temp token from Agora Console (regenerate if expired)
 export const AGORA_TEMP_TOKEN = '';
 
+/**
+ * Signaling (RTM/Signaling SDK) token.
+ *
+ * For development, you can leave this empty if your Agora project
+ * has App Certificate disabled. For production, generate a Signaling
+ * token server-side and provide it here (or via your auth flow).
+ */
+export const AGORA_SIGNALING_TOKEN = '';
+
 // Call invitation timeout (in seconds)
 export const CALL_TIMEOUT_SECONDS = 30;

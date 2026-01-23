@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { heightPixel, vh, vw, widthPixel } from '../../Utils/helpers';
 import { colors } from '../../Utils/color';
 
@@ -229,6 +229,7 @@ export const styles = StyleSheet.create({
     borderBottomWidth: 1,
     color: colors.purple,
     borderBottomColor: colors.purple,
+    marginTop: Platform.OS ===  'ios' ? heightPixel(10) : heightPixel(0)
   },
   seconddate: {
     marginTop: heightPixel(15),

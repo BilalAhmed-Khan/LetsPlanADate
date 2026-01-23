@@ -12,6 +12,7 @@ import {startNetworkLogging} from 'react-native-network-logger';
 import NetworkFab from './src/Components/NetworkFab';
 import {StripeProvider} from '@stripe/stripe-react-native';
 import {stripeConfig} from './src/Utils/stripe';
+import GlobalCallNotification from './src/Components/GlobalCallNotification';
 
 const theme = {
   ...DefaultTheme,
@@ -41,6 +42,7 @@ function App() {
             <NavigationContainer ref={navigationRef} theme={theme}>
               <MainNavigator />
               <Toast />
+              <GlobalCallNotification />
             </NavigationContainer>
             {__DEV__ && (
               <NetworkFab />

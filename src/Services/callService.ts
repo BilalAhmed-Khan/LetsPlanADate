@@ -1,8 +1,8 @@
 /**
  * Call Service
- * Manages call invitations, responses, and lifecycle events via Socket.IO
+ * Manages call invitations, responses, and lifecycle events via Agora Signaling
  */
-import chatSocket from './socket';
+import agoraSignaling from './agoraSignalingService';
 
 // Generate a unique call ID
 export const generateCallId = (): string => {
@@ -30,7 +30,8 @@ export const initiateCall = (params: {
     const callId = generateCallId();
     const channelName = getChannelName(params.chatId);
 
-    const success = chatSocket.sendCallInvitation({
+    void agoraSignaling.connect(params.callerUserId);
+    void agoraSignaling.sendCallInvitation(params.recipientUserId, {
         callId,
         callType: params.callType,
         recipientUserId: params.recipientUserId,
@@ -41,7 +42,7 @@ export const initiateCall = (params: {
         channelName,
     });
 
-    return success ? callId : null;
+    return callId;
 };
 
 /**
@@ -51,13 +52,18 @@ export const acceptCall = (params: {
     callId: string;
     userId: string;
     callerUserId: string;
+    callType?: 'video' | 'audio';
 }): boolean => {
-    return chatSocket.sendCallResponse({
+    void agoraSignaling.connect(params.userId);
+    void agoraSignaling.sendCallResponse(params.callerUserId, {
         callId: params.callId,
         response: 'accepted',
         userId: params.userId,
         callerUserId: params.callerUserId,
+        callType: params.callType,
     });
+
+    return true;
 };
 
 /**
@@ -67,13 +73,18 @@ export const rejectCall = (params: {
     callId: string;
     userId: string;
     callerUserId: string;
+    callType?: 'video' | 'audio';
 }): boolean => {
-    return chatSocket.sendCallResponse({
+    void agoraSignaling.connect(params.userId);
+    void agoraSignaling.sendCallResponse(params.callerUserId, {
         callId: params.callId,
         response: 'rejected',
         userId: params.userId,
         callerUserId: params.callerUserId,
+        callType: params.callType,
     });
+
+    return true;
 };
 
 /**
@@ -84,11 +95,14 @@ export const endCall = (params: {
     userId: string;
     otherUserId: string;
 }): boolean => {
-    return chatSocket.sendCallEnded({
+    void agoraSignaling.connect(params.userId);
+    void agoraSignaling.sendCallEnded(params.otherUserId, {
         callId: params.callId,
         userId: params.userId,
         otherUserId: params.otherUserId,
     });
+
+    return true;
 };
 
 /**
@@ -98,7 +112,8 @@ export const onCallInvitation = (
     userId: string,
     callback: (data: any) => void
 ): (() => void) => {
-    return chatSocket.onCallInvitation(userId, callback);
+    void agoraSignaling.connect(userId);
+    return agoraSignaling.onCallInvitation(callback);
 };
 
 /**
@@ -108,7 +123,8 @@ export const onCallResponse = (
     userId: string,
     callback: (data: any) => void
 ): (() => void) => {
-    return chatSocket.onCallResponse(userId, callback);
+    void agoraSignaling.connect(userId);
+    return agoraSignaling.onCallResponse(callback);
 };
 
 /**
@@ -118,5 +134,6 @@ export const onCallEnded = (
     userId: string,
     callback: (data: any) => void
 ): (() => void) => {
-    return chatSocket.onCallEnded(userId, callback);
+    void agoraSignaling.connect(userId);
+    return agoraSignaling.onCallEnded(callback);
 };

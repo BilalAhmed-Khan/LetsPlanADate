@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- Allow localhost connections for Metro bundler (development) -->
+    <!-- Allow localhost and local network connections for Metro bundler (development) -->
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="true">localhost</domain>
         <domain includeSubdomains="true">127.0.0.1</domain>
         <domain includeSubdomains="true">10.0.2.2</domain>
+        <!-- Previously configured IPs -->
         <domain includeSubdomains="true">109.1.1.2</domain>
         <domain includeSubdomains="true">200.1.0.71</domain>
     </domain-config>
@@ -20,8 +21,9 @@
         </trust-anchors>
     </domain-config>
     
-    <!-- Base configuration for all other domains -->
-    <base-config cleartextTrafficPermitted="false">
+    <!-- Base configuration: Allow cleartext for development (local networks) -->
+    <!-- In production, this should be set to false -->
+    <base-config cleartextTrafficPermitted="true">
         <trust-anchors>
             <certificates src="system" />
             <certificates src="user" />
