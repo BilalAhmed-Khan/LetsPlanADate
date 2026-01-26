@@ -733,10 +733,14 @@ import RtcConfigure from 'agora-rn-uikit/src/RtcConfigure';
 import { MaxUidConsumer } from 'agora-rn-uikit/src/Contexts/MaxUidContext';
 import EndCall from 'agora-rn-uikit/src/Controls/Local/EndCall';
 import RtcContext from 'agora-rn-uikit/src/Contexts/RtcContext';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { RouteProp, useNavigation, useRoute, StackActions } from '@react-navigation/native';
+import notifee, { AndroidImportance } from '@notifee/react-native';
 import { AGORA_APP_ID, AGORA_TOKEN_CHANNEL, AGORA_TEMP_TOKEN } from '../../config/agora';
 import useAppSelector from '../../Hooks/useAppSelector';
 import { selectUser } from '../../Redux/Slice/AuthSlice';
+import chatSocket from '../../Services/socket';
+import { navigate } from '../../Utils/navigation';
+import { useSendMessageMutation } from '../../Redux/Apis/Chat';
 
 
 type AudioCallScreenRouteParams = {
@@ -746,6 +750,8 @@ type AudioCallScreenRouteParams = {
     image?: string;
     otherUserId?: string | number | null;
     callId?: string;
+    isReceiver?: boolean; // True if joining as receiver (from notification)
+    shouldRecall?: boolean; // True if should trigger recall (from notification click)
   };
 };
 
@@ -846,6 +852,7 @@ const AudioMuteButton: React.FC = () => {
 const AudioCallScreen = () => {
   const route = useRoute<AudioCallScreenRouteProp>();
   const navigation = useNavigation();
+  const [sendMessage] = useSendMessageMutation();
 
   const [hasPermission, setHasPermission] = useState(
     Platform.OS !== 'android',
@@ -857,7 +864,262 @@ const AudioCallScreen = () => {
   const currentUser = useAppSelector(selectUser) as any;
   const currentUserId = String(currentUser?.id ?? currentUser?.user_id ?? 0);
 
-  const { chatId, name, image, otherUserId, callId } = route.params || ({} as any);
+  const { chatId, name, image, otherUserId, callId, isReceiver = false, shouldRecall = false } = route.params || ({} as any);
+  const [remoteUserJoined, setRemoteUserJoined] = useState(false);
+  const callEndedRef = useRef(false);
+  const remoteUserJoinedRef = useRef(false); // Track remote user status with ref for immediate checks
+  const channelJoinedRef = useRef(false); // Track if we've joined the channel
+
+  // Generate call ID helper
+  const generateCallId = useCallback((): string => {
+    return `call_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+  }, []);
+
+  // Cancel notification when user enters call screen
+  useEffect(() => {
+    if (callId) {
+      const cancelNotification = async () => {
+        try {
+          await notifee.cancelNotification(`call-${callId}`);
+          console.log('[AudioCallScreen] ✅ Cancelled notification for call:', callId);
+        } catch (error) {
+          console.error('[AudioCallScreen] ❌ Error cancelling notification:', error);
+        }
+      };
+      cancelNotification();
+    }
+  }, [callId]);
+
+  // Show notification when call ends before user joins
+  const showCallEndedNotification = useCallback(async () => {
+    if (!name || !chatId || !otherUserId) return;
+
+    try {
+      const channelId = await notifee.createChannel({
+        id: 'call-ended',
+        name: 'Call Ended',
+        importance: AndroidImportance.HIGH,
+        sound: 'default',
+        vibration: true,
+      });
+
+      await notifee.displayNotification({
+        id: `call-ended-${callId}`,
+        title: `${name} ended the call`,
+        body: 'Tap to call back',
+        android: {
+          channelId: channelId,
+          importance: AndroidImportance.HIGH,
+          pressAction: {
+            id: 'recall',
+          },
+          sound: 'default',
+          vibrationPattern: [300, 500],
+          autoCancel: true,
+          smallIcon: 'ic_launcher',
+          largeIcon: image || undefined,
+        },
+        ios: {
+          sound: 'default',
+          foregroundPresentationOptions: {
+            alert: true,
+            badge: true,
+            sound: true,
+          },
+        },
+        data: {
+          type: 'call_ended',
+          chatId: String(chatId),
+          otherUserId: String(otherUserId),
+          name: name,
+          image: image || '',
+          callType: 'audio',
+        },
+      });
+      console.log('[AudioCallScreen] 📱 Showed call ended notification');
+    } catch (error) {
+      console.error('[AudioCallScreen] ❌ Error showing call ended notification:', error);
+    }
+  }, [name, chatId, otherUserId, callId, image]);
+
+  // Listen for call ended events if we're joining as receiver
+  useEffect(() => {
+    if (!isReceiver || !callId || !chatId || !channelJoinedRef.current) return;
+    if (remoteUserJoinedRef.current || remoteUserJoined) {
+      console.log('[AudioCallScreen] ⚠️ Remote user already present - skipping call ended listener');
+      return;
+    }
+
+    let cleanupFn: (() => void) | null = null;
+
+    // Wait 1 second after joining channel to check if remote user is already present
+    const setupTimer = setTimeout(() => {
+      // Only set up listeners if no remote user detected
+      if (!remoteUserJoinedRef.current && !remoteUserJoined) {
+        console.log('[AudioCallScreen] 👂 Setting up call ended listener (receiver mode)');
+        
+        cleanupFn = chatSocket.onCallEndedByChat(String(chatId), (data: any) => {
+          if (data?.callId === callId) {
+            // Only show notification if remote user hasn't joined
+            if (!remoteUserJoinedRef.current && !remoteUserJoined) {
+              console.log('[AudioCallScreen] 📞 Call ended event received - caller already left (no remote user)');
+              callEndedRef.current = true;
+              
+              // Cancel incoming call notification
+              notifee.cancelNotification(`call-${callId}`).catch(console.error);
+              
+              // Show call ended notification
+              showCallEndedNotification();
+            } else {
+              console.log('[AudioCallScreen] 📞 Call ended event received but remote user is present - ignoring');
+            }
+          }
+        });
+      } else {
+        console.log('[AudioCallScreen] ✅ Remote user detected during setup - not setting up listeners');
+      }
+    }, 1000); // Wait 1 second after channel join
+
+    return () => {
+      clearTimeout(setupTimer);
+      if (cleanupFn) {
+        cleanupFn();
+      }
+    };
+  }, [isReceiver, callId, chatId, remoteUserJoined, showCallEndedNotification]);
+
+  // Check if remote user joined after joining channel (if receiver)
+  useEffect(() => {
+    if (!isReceiver || callEndedRef.current || !channelJoinedRef.current) return;
+    if (remoteUserJoinedRef.current || remoteUserJoined) {
+      console.log('[AudioCallScreen] ✅ Remote user already present - skipping 3-second check');
+      return;
+    }
+
+    // Wait 3 seconds after joining channel to check if caller is still there
+    const checkTimer = setTimeout(() => {
+      // Final check right before showing: verify remote user hasn't joined
+      if (!remoteUserJoinedRef.current && !remoteUserJoined && !callEndedRef.current) {
+        console.log('[AudioCallScreen] ⚠️ No remote user detected after 3 seconds - caller may have left');
+        callEndedRef.current = true;
+        
+        // Cancel incoming call notification
+        notifee.cancelNotification(`call-${callId}`).catch(console.error);
+        
+        // Show call ended notification
+        showCallEndedNotification();
+      } else {
+        console.log('[AudioCallScreen] ✅ Remote user detected or call already ended - not showing notification');
+      }
+    }, 3000);
+
+    // Cancel timer if remote user joins before timeout
+    return () => {
+      clearTimeout(checkTimer);
+    };
+  }, [isReceiver, callId, remoteUserJoined, channelJoinedRef.current, showCallEndedNotification]);
+
+  // Reset call ended ref when remote user joins
+  useEffect(() => {
+    if (remoteUserJoined) {
+      remoteUserJoinedRef.current = true; // Update ref immediately (synchronous)
+      console.log('[AudioCallScreen] ✅ Remote user joined');
+      callEndedRef.current = false; // Reset if user joins
+    }
+  }, [remoteUserJoined]);
+
+  // Handle recall - end current call and refresh screen as caller
+  const handleRecall = useCallback(async () => {
+    if (!otherUserId || !name || !chatId) {
+      console.warn('[AudioCallScreen] Cannot recall: missing user info');
+      return;
+    }
+    
+    // First, end the current call
+    console.log('[AudioCallScreen] 📞 Ending current call before recall...');
+    setCallActive(false);
+    
+    // Cancel notification for current call
+    if (callId) {
+      try {
+        await notifee.cancelNotification(`call-${callId}`);
+        console.log('[AudioCallScreen] ✅ Cancelled notification for current call:', callId);
+      } catch (error) {
+        console.error('[AudioCallScreen] ❌ Error cancelling notification:', error);
+      }
+    }
+
+    // Send call ended event for current call
+    if (callId && otherUserId && chatSocket.isSocketConnected()) {
+      chatSocket.sendCallEndedToChat({
+        chat_id: chatId,
+        callId: callId,
+        userId: currentUserId,
+        callType: 'audio',
+      });
+      console.log('[AudioCallScreen] 📞 Sent call ended event for current call:', chatId);
+    }
+
+    // Small delay to ensure cleanup completes
+    await new Promise(resolve => setTimeout(resolve, 300));
+    
+    // Generate new call ID
+    const newCallId = generateCallId();
+    
+    // Send call message via chat API (this triggers the notification)
+    const callMessage = `you called ${name || 'User'}`;
+    const callMessageWithMetadata = JSON.stringify({
+      type: 'call_invite',
+      message: callMessage,
+      callId: newCallId,
+      callType: 'audio',
+      chatId: String(chatId),
+    });
+
+    try {
+      const form = new FormData();
+      form.append('chat_id', String(chatId));
+      form.append('message', callMessageWithMetadata);
+      
+      await sendMessage(form).unwrap();
+      
+      // Send call message via socket (this triggers GlobalCallNotification)
+      if (chatSocket.isSocketConnected()) {
+        chatSocket.sendMessage(
+          callMessageWithMetadata,
+          String(chatId),
+          currentUserId,
+          undefined,
+        );
+        console.log('[AudioCallScreen] 📞 Call message sent via socket:', callMessageWithMetadata);
+      }
+    } catch (error) {
+      console.error('[AudioCallScreen] ❌ Error sending call message:', error);
+    }
+    
+    // Send call request for new call
+    if (chatSocket.isSocketConnected()) {
+      chatSocket.sendCallRequest({
+        chat_id: chatId,
+        extraD: 'Calling...',
+        callType: 'audio',
+        callId: newCallId,
+      });
+      console.log('[AudioCallScreen] 📞 Sent call request for new call:', newCallId);
+    }
+
+    // Replace current screen with new call parameters (refreshes the screen)
+    navigation.dispatch(
+      StackActions.replace('AudioCallScreen', {
+        chatId: chatId,
+        name: name,
+        image: image,
+        otherUserId: otherUserId,
+        callId: newCallId,
+        isReceiver: false, // We're now the caller
+      })
+    );
+  }, [otherUserId, name, chatId, image, callId, currentUserId, navigation, generateCallId, sendMessage]);
 
   // For production with dynamic channels per chat:
   // - Set up a token server OR disable token auth in Agora Console
@@ -919,16 +1181,35 @@ const AudioCallScreen = () => {
   /* End Call                           */
   /* ---------------------------------- */
 
-  const handleEndCall = useCallback((options?: { notifyRemote?: boolean }) => {
+  const handleEndCall = useCallback(async (options?: { notifyRemote?: boolean }) => {
     setCallActive(false);
     const notifyRemote = options?.notifyRemote !== false;
 
-    // Call end notification removed - using chat messages instead
+    // Cancel notification when call ends
+    if (callId) {
+      try {
+        await notifee.cancelNotification(`call-${callId}`);
+        console.log('[AudioCallScreen] ✅ Cancelled notification on call end:', callId);
+      } catch (error) {
+        console.error('[AudioCallScreen] ❌ Error cancelling notification on call end:', error);
+      }
+    }
+
+    // Send call ended event to notify the receiver immediately
+    if (callId && otherUserId && chatSocket.isSocketConnected()) {
+      chatSocket.sendCallEndedToChat({
+        chat_id: chatId,
+        callId: callId,
+        userId: currentUserId,
+        callType: 'audio',
+      });
+      console.log('[AudioCallScreen] 📞 Sent call ended event to chat:', chatId);
+    }
 
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
-  }, [navigation, callId, otherUserId, currentUserId]);
+  }, [navigation, callId, otherUserId, currentUserId, chatId]);
 
   // Call end listening removed - using chat messages instead
 
@@ -940,9 +1221,21 @@ const AudioCallScreen = () => {
     () => ({
       EndCall: handleEndCall,
       JoinChannelSuccess: (_connection: any, _elapsed: any) => {
-        console.log('[AudioCallScreen] Successfully joined audio channel:', channelName);
+        console.log('[AudioCallScreen] ✅ Successfully joined audio channel:', channelName);
+        channelJoinedRef.current = true; // Mark that we've joined the channel
         // Defer to avoid "Cannot update component while rendering (RtcConfigure)"
         setTimeout(() => setIsConnecting(false), 0);
+      },
+      RemoteUserJoined: () => {
+        console.log('[AudioCallScreen] ✅ Remote user joined');
+        remoteUserJoinedRef.current = true; // Update ref immediately
+        setRemoteUserJoined(true);
+        callEndedRef.current = false; // Reset if user joins
+        // Modal will be hidden by the useEffect that watches remoteUserJoined
+      },
+      UserOffline: () => {
+        console.log('[AudioCallScreen] ⚠️ Remote user went offline');
+        setRemoteUserJoined(false);
       },
     }),
     [handleEndCall, channelName],

@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import Toast from 'react-native-toast-message';
 import notifee, { AndroidImportance, EventType } from '@notifee/react-native';
 import chatSocket from '../../Services/socket';
 import useAppSelector from '../../Hooks/useAppSelector';
@@ -55,7 +54,24 @@ const GlobalCallNotification: React.FC = () => {
             console.log('[GlobalCallNotification] 📱 Notification pressed:', detail.notification?.data);
             const data = detail.notification?.data;
             
-            if (data?.callId && data?.chatId && data?.callType) {
+            // Handle call ended notification - trigger recall
+            if (data?.type === 'call_ended' && data?.chatId && data?.otherUserId) {
+              const screenName = data.callType === 'audio' ? 'AudioCallScreen' : 'CallScreen';
+              navigate('AppNavigation', {
+                screen: screenName,
+                params: {
+                  chatId: data.chatId,
+                  callType: data.callType === 'video' ? 'video' : undefined,
+                  name: data.name || 'Unknown',
+                  image: data.image || null,
+                  otherUserId: data.otherUserId,
+                  isReceiver: false, // We're initiating the recall
+                  shouldRecall: true, // Flag to trigger recall
+                },
+              });
+            }
+            // Handle incoming call notification
+            else if (data?.callId && data?.chatId && data?.callType) {
               const screenName = data.callType === 'audio' ? 'AudioCallScreen' : 'CallScreen';
               navigate('AppNavigation', {
                 screen: screenName,
@@ -66,6 +82,7 @@ const GlobalCallNotification: React.FC = () => {
                   image: data.callerImage || null,
                   otherUserId: data.otherUserId,
                   callId: data.callId,
+                  isReceiver: true, // Mark as receiver (joining from notification)
                 },
               });
             }
@@ -241,31 +258,6 @@ const GlobalCallNotification: React.FC = () => {
             console.log('[GlobalCallNotification] ✅ Notification displayed (foreground/background)');
           } catch (error) {
             console.error('[GlobalCallNotification] ❌ Error showing notification:', error);
-            // Fallback to toast if notification fails
-            Toast.show({
-              type: 'info',
-              text1: `📞 Incoming ${callType === 'audio' ? 'Audio' : 'Video'} Call`,
-              text2: `${callerName} is calling you...`,
-              position: 'top',
-              visibilityTime: 10000,
-              autoHide: true,
-              topOffset: 60,
-              onPress: () => {
-                const screenName = callType === 'audio' ? 'AudioCallScreen' : 'CallScreen';
-                navigate('AppNavigation', {
-                  screen: screenName,
-                  params: {
-                    chatId: chatId,
-                    callType: callType === 'video' ? 'video' : undefined,
-                    name: callerName,
-                    image: callerImage,
-                    otherUserId: String(otherUserId),
-                    callId: callId,
-                  },
-                });
-                Toast.hide();
-              },
-            });
           }
         };
 
@@ -273,6 +265,80 @@ const GlobalCallNotification: React.FC = () => {
       });
 
       cleanupFunctionsRef.current.set(`msg-${chatId}`, cleanup);
+
+      // Also set up listener for call ended events to cancel notifications
+      if (!cleanupFunctionsRef.current.has(`callEnded-${chatId}`)) {
+        console.log(`[GlobalCallNotification] 👂 Setting up call ended listener for chat ${chatId}`);
+        
+        const callEndedCleanup = chatSocket.onCallEndedByChat(chatId, async (data: any) => {
+          console.log(`[GlobalCallNotification] 📞 Call ended received for chat ${chatId}:`, data);
+          
+          if (data?.callId) {
+            // Cancel incoming call notification
+            try {
+              await notifee.cancelNotification(`call-${data.callId}`);
+              console.log(`[GlobalCallNotification] ✅ Cancelled notification for ended call: ${data.callId}`);
+            } catch (error) {
+              console.error('[GlobalCallNotification] ❌ Error cancelling notification:', error);
+            }
+
+            // Show call ended notification with recall option
+            const chatName = chat.name || 'User';
+            const chatImage = chat.image || null;
+            const otherUserId = chat.user_id || data.user_id;
+            const callType = data.callType || 'video'; // Get callType from event data
+
+            try {
+              const channelId = await notifee.createChannel({
+                id: 'call-ended',
+                name: 'Call Ended',
+                importance: AndroidImportance.HIGH,
+                sound: 'default',
+                vibration: true,
+              });
+
+              await notifee.displayNotification({
+                id: `call-ended-${data.callId}`,
+                title: `${chatName} ended the call`,
+                body: 'Tap to call back',
+                android: {
+                  channelId: channelId,
+                  importance: AndroidImportance.HIGH,
+                  pressAction: {
+                    id: 'recall',
+                  },
+                  sound: 'default',
+                  vibrationPattern: [300, 500],
+                  autoCancel: true,
+                  smallIcon: 'ic_launcher',
+                  largeIcon: chatImage || undefined,
+                },
+                ios: {
+                  sound: 'default',
+                  foregroundPresentationOptions: {
+                    alert: true,
+                    badge: true,
+                    sound: true,
+                  },
+                },
+                data: {
+                  type: 'call_ended',
+                  chatId: String(chatId),
+                  otherUserId: String(otherUserId),
+                  name: chatName,
+                  image: chatImage || '',
+                  callType: callType,
+                },
+              });
+              console.log(`[GlobalCallNotification] 📱 Showed call ended notification for chat ${chatId} (${callType})`);
+            } catch (error) {
+              console.error('[GlobalCallNotification] ❌ Error showing call ended notification:', error);
+            }
+          }
+        });
+
+        cleanupFunctionsRef.current.set(`callEnded-${chatId}`, callEndedCleanup);
+      }
     });
 
     // Cleanup function

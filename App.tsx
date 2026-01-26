@@ -34,7 +34,25 @@ function App() {
           console.log('[App] 📱 Background notification pressed:', detail.notification?.data);
           const data = detail.notification?.data;
           
-          if (data?.callId && data?.chatId && data?.callType && navigationRef.isReady()) {
+          // Handle call ended notification - trigger recall
+          if (data?.type === 'call_ended' && data?.chatId && data?.otherUserId && navigationRef.isReady()) {
+            const screenName = data.callType === 'audio' ? 'AudioCallScreen' : 'CallScreen';
+            // Navigate to call screen to trigger recall
+            navigationRef.navigate('AppNavigation', {
+              screen: screenName,
+              params: {
+                chatId: data.chatId,
+                callType: data.callType === 'video' ? 'video' : undefined,
+                name: data.name || 'Unknown',
+                image: data.image || null,
+                otherUserId: data.otherUserId,
+                isReceiver: false, // We're initiating the recall
+                shouldRecall: true, // Flag to trigger recall
+              },
+            });
+          }
+          // Handle incoming call notification
+          else if (data?.callId && data?.chatId && data?.callType && navigationRef.isReady()) {
             const screenName = data.callType === 'audio' ? 'AudioCallScreen' : 'CallScreen';
             navigationRef.navigate('AppNavigation', {
               screen: screenName,
@@ -45,6 +63,7 @@ function App() {
                 image: data.callerImage || null,
                 otherUserId: data.otherUserId,
                 callId: data.callId,
+                isReceiver: true,
               },
             });
           }

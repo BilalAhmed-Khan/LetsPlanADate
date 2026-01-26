@@ -578,7 +578,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
                 topOffset: 60,
                 onPress: () => {
                   console.log('[ChatDetails] 🍞 Toast pressed, navigating to call screen');
-                  // Navigate to appropriate call screen
+                  // Navigate to appropriate call screen (receiver)
                   const screenName = callData.callType === 'audio' ? 'AudioCallScreen' : 'CallScreen';
                   navigate('AppNavigation', {
                     screen: screenName,
@@ -589,6 +589,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
                       image: image,
                       otherUserId: senderId,
                       callId: callData.callId,
+                      isReceiver: true, // Joining as receiver from notification/toast
                     },
                   });
                   Toast.hide();
@@ -1110,6 +1111,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
                     image: image,
                     otherUserId: otherUserId,
                     callId: callId,
+                    isReceiver: false, // Initiating call as caller
                   },
                 });
               }}>
@@ -1620,7 +1622,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
               incomingCall.callId,
             );
 
-            // Navigate to appropriate call screen based on call type
+            // Navigate to appropriate call screen based on call type (receiver)
             const screenName = incomingCall.callType === 'audio' ? 'AudioCallScreen' : 'CallScreen';
             navigate('AppNavigation', {
               screen: screenName,
@@ -1631,6 +1633,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
                 image: incomingCall.callerImage,
                 otherUserId: incomingCall.callerUserId,
                 callId: incomingCall.callId,
+                isReceiver: true, // Joining as receiver from modal
               },
             });
 

@@ -1017,6 +1017,67 @@ class ChatSocket {
   }
 
   /**
+   * Send call ended event to a specific chat (to notify receiver)
+   * @param {object} payload - Call end data
+   * @param {string} payload.chat_id - Chat ID
+   * @param {string} payload.callId - Call identifier
+   * @param {string} payload.userId - User ID who ended the call
+   * @returns {boolean} Success status
+   */
+  sendCallEndedToChat(payload: {
+    chat_id: string | number;
+    callId: string;
+    userId: string;
+    callType?: 'audio' | 'video';
+  }) {
+    if (!this.socket || !this.isConnected) {
+      console.error('[Socket] ❌ Cannot send call ended to chat: not connected');
+      return false;
+    }
+
+    const chatId = String(payload.chat_id);
+    const eventName = `callEnded-${chatId}`;
+    
+    console.log('[Socket] 📞 Sending call ended to chat:', eventName, payload);
+    try {
+      this.socket.emit(eventName, payload);
+      console.log('[Socket] ✅ Call ended event sent to chat');
+      return true;
+    } catch (error) {
+      console.error('[Socket] ❌ Error sending call ended to chat:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Listen for call ended events by chat ID
+   * @param {string} chatId - Chat ID to listen for call ended events
+   * @param {Function} callback - Callback function with call end data
+   * @returns {Function} cleanup function
+   */
+  onCallEndedByChat(chatId: string, callback: (data: any) => void) {
+    if (!this.socket) {
+      console.warn('[Socket] ⚠️ Socket not initialized yet, listener will be set up when socket connects');
+      return () => { };
+    }
+
+    const eventName = `callEnded-${chatId}`;
+    const wrappedCallback = (data: any) => {
+      console.log('[Socket] 📞 Call ended received for chat:', chatId, data);
+      callback(data);
+    };
+
+    this.socket.on(eventName, wrappedCallback);
+
+    // Return cleanup function
+    return () => {
+      if (this.socket) {
+        this.socket.off(eventName, wrappedCallback);
+      }
+    };
+  }
+
+  /**
    * Listen for call ended events
    * @param {string} userId - Current user ID
    * @param {Function} callback - Callback function with call end data

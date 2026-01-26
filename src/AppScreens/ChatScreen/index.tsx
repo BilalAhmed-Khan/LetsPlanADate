@@ -113,26 +113,6 @@ const ChatScreen = () => {
     };
   }, [refetch, currentUserId]);
 
-  // Polling: refresh chat list every 5 seconds as a fallback
-  // This ensures chat list updates even if socket events don't trigger
-  // Using useFocusEffect to only poll when screen is actively focused
-  useFocusEffect(
-    React.useCallback(() => {
-      console.log('[ChatScreen] ⏰ Setting up 5-second polling for chat list updates');
-
-      const pollingInterval = setInterval(() => {
-        console.log('[ChatScreen] 🔄 Polling: refreshing chat list');
-        refetch();
-      }, 4000); // Poll every 5 seconds
-
-      return () => {
-        console.log('[ChatScreen] 🧹 Cleaning up polling interval');
-        clearInterval(pollingInterval);
-      };
-    }, [refetch])
-  );
-
-
   // Helper function to construct image URL from filename
   // React Native Image component requires a full URL - cannot use just filenames
   const getImageSource = (image: string | null | undefined) => {
@@ -159,12 +139,31 @@ const ChatScreen = () => {
     return { uri: imageUrl };
   };
 
+  // Helper function to format message text (handles call_invite messages)
+  const formatMessageText = (message: string | null | undefined): string => {
+    if (!message || typeof message !== 'string') {
+      return '';
+    }
+
+    // Check if message is a call_invite JSON string and format it
+    try {
+      const parsed = JSON.parse(message);
+      if (parsed?.type === 'call_invite' && parsed?.callType) {
+        return parsed.callType === 'audio' ? 'Audio Call' : 'Video Call';
+      }
+    } catch (e) {
+      // Not a JSON message, use as-is
+    }
+
+    return message;
+  };
+
   const chats = React.useMemo(() => {
     const apiList = data?.data ?? [];
     return apiList.map((item: any) => ({
       id: String(item.id),
       name: item.name ?? 'Unknown',
-      message: item.last_message?.message ?? '',
+      message: formatMessageText(item.last_message?.message),
       time: item.last_message?.created_at ?? '',
       unreadCount: item.unread ?? 0,
       avatar: getImageSource(item.image),
