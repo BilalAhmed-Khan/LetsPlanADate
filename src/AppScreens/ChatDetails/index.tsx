@@ -137,9 +137,21 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
       const createdAtString = `${m.date} ${m.time}`; // e.g., 2025-11-03 10:33
       // Normalize user_id to string to match currentUserId format
       const messageUserId = String(m.user_id ?? 0);
+      
+      // Check if message is a call_invite JSON string and format it
+      let displayText = m.message ?? '';
+      try {
+        const parsed = JSON.parse(displayText);
+        if (parsed?.type === 'call_invite' && parsed?.callType) {
+          displayText = parsed.callType === 'audio' ? 'Audio Call' : 'Video Call';
+        }
+      } catch (e) {
+        // Not a JSON message, use as-is
+      }
+      
       return {
         _id: String(m.id),
-        text: m.message ?? '',
+        text: displayText,
         createdAt: new Date(createdAtString),
         user: {
           _id: messageUserId,
