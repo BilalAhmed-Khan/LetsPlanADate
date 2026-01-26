@@ -735,7 +735,6 @@ import EndCall from 'agora-rn-uikit/src/Controls/Local/EndCall';
 import RtcContext from 'agora-rn-uikit/src/Contexts/RtcContext';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { AGORA_APP_ID, AGORA_TOKEN_CHANNEL, AGORA_TEMP_TOKEN } from '../../config/agora';
-import * as callService from '../../Services/callService';
 import useAppSelector from '../../Hooks/useAppSelector';
 import { selectUser } from '../../Redux/Slice/AuthSlice';
 
@@ -920,23 +919,18 @@ const AudioCallScreen = () => {
   /* End Call                           */
   /* ---------------------------------- */
 
-  const handleEndCall = useCallback(() => {
+  const handleEndCall = useCallback((options?: { notifyRemote?: boolean }) => {
     setCallActive(false);
+    const notifyRemote = options?.notifyRemote !== false;
 
-    // Send call ended event if we have the necessary info
-    if (callId && otherUserId && currentUserId) {
-      console.log('[AudioCallScreen] 📞 Sending call ended event');
-      callService.endCall({
-        callId: callId,
-        userId: currentUserId,
-        otherUserId: String(otherUserId),
-      });
-    }
+    // Call end notification removed - using chat messages instead
 
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
   }, [navigation, callId, otherUserId, currentUserId]);
+
+  // Call end listening removed - using chat messages instead
 
   /* ---------------------------------- */
   /* Agora Callbacks                    */

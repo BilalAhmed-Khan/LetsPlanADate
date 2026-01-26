@@ -16,10 +16,8 @@ import AgoraUIKit, {
 } from 'agora-rn-uikit';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { AGORA_APP_ID, AGORA_TOKEN_CHANNEL, AGORA_TEMP_TOKEN } from '../../config/agora';
-import * as callService from '../../Services/callService';
 import useAppSelector from '../../Hooks/useAppSelector';
 import { selectUser } from '../../Redux/Slice/AuthSlice';
-import { RtcEngine } from 'react-native-agora';
 
 type CallScreenRouteParams = {
   CallScreen: {
@@ -83,7 +81,6 @@ const CallScreen = () => {
       role: ClientRoleType.ClientRoleBroadcaster,
       activeSpeaker: true,
       disableRtm: true,
-      rtcEngine: RtcEngine,
     }),
     [],
   );
@@ -118,23 +115,18 @@ const CallScreen = () => {
     requestPermissions();
   }, []);
 
-  const handleEndCall = useCallback(() => {
+  const handleEndCall = useCallback(async (options?: { notifyRemote?: boolean }) => {
     setCallActive(false);
+    const notifyRemote = options?.notifyRemote !== false;
 
-    // Send call ended event if we have the necessary info
-    if (callId && otherUserId && currentUserId) {
-      console.log('[CallScreen] 📞 Sending call ended event');
-      callService.endCall({
-        callId: callId,
-        userId: currentUserId,
-        otherUserId: String(otherUserId),
-      });
-    }
+    // Call end notification removed - using chat messages instead
 
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
   }, [navigation, callId, otherUserId, currentUserId]);
+
+  // Call end listening removed - using chat messages instead
 
   const rtcCallbacks = useMemo(
     () => ({

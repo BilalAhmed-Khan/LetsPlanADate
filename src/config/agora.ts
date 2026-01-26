@@ -22,11 +22,12 @@ export const AGORA_TEMP_TOKEN = '';
 /**
  * Signaling (RTM/Signaling SDK) token.
  *
- * For development, you can leave this empty if your Agora project
- * has App Certificate disabled. For production, generate a Signaling
- * token server-side and provide it here (or via your auth flow).
+ * IMPORTANT: The RTM SDK requires a token field (cannot be nil/undefined).
+ * - If your Agora project has App Certificate disabled, you can use a placeholder token
+ * - For production, generate a Signaling token server-side and provide it here
+ * - Placeholder token below is for development/testing only
  */
-export const AGORA_SIGNALING_TOKEN = '';
+export const AGORA_SIGNALING_TOKEN = 'placeholder_token_for_development';
 
 // Call invitation timeout (in seconds)
 export const CALL_TIMEOUT_SECONDS = 30;

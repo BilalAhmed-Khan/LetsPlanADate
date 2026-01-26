@@ -45,51 +45,68 @@ const ChatScreen = () => {
     if (!currentUserId) return;
 
     let cleanup: (() => void) | undefined;
-    console.log('[ChatScreen] 👂 Setting up socket message listener (no retries)');
+    let retryTimeout: NodeJS.Timeout | undefined;
+    console.log('[ChatScreen] 👂 Setting up socket message listener');
 
-    const handleAnyMessage = (payload: any) => {
-      try {
-        console.log('[ChatScreen] 📩 Received message event:', payload);
-
-        // Only refresh if this message is not from the current user
-        // (to avoid unnecessary refreshes when we send our own messages)
-        const senderId = String(
-          payload?.user_id || payload?.sender || payload?.senderId || '',
-        );
-        const currentUserIdStr = String(currentUserId);
-
-        // If message is from another user, refresh the list
-        if (senderId && senderId !== currentUserIdStr) {
-          console.log(
-            '[ChatScreen] 📩 Message from another user, refreshing list',
-          );
-          // Add a small delay to ensure backend has processed the message
-          setTimeout(() => {
-            refetch();
-          }, 300);
-        } else if (!senderId) {
-          // If we can't determine sender, refresh anyway (better safe than sorry)
-          console.log(
-            '[ChatScreen] 📩 Message with unknown sender, refreshing list',
-          );
-          setTimeout(() => {
-            refetch();
-          }, 300);
-        } else {
-          console.log(
-            '[ChatScreen] 📩 Message from current user, skipping refresh',
-          );
-        }
-      } catch (e) {
-        console.log('[ChatScreen] Error refreshing on message:', e);
+    const setupListener = () => {
+      // Check if socket is connected before setting up listener
+      if (!chatSocket.isSocketConnected()) {
+        console.log('[ChatScreen] ⏳ Socket not connected yet, retrying in 500ms...');
+        retryTimeout = setTimeout(setupListener, 500);
+        return;
       }
+
+      console.log('[ChatScreen] ✅ Socket connected, setting up message listener');
+
+      const handleAnyMessage = (payload: any) => {
+        try {
+          console.log('[ChatScreen] 📩 Received message event:', payload);
+
+          // Only refresh if this message is not from the current user
+          // (to avoid unnecessary refreshes when we send our own messages)
+          const senderId = String(
+            payload?.user_id || payload?.sender || payload?.senderId || '',
+          );
+          const currentUserIdStr = String(currentUserId);
+
+          // If message is from another user, refresh the list
+          if (senderId && senderId !== currentUserIdStr) {
+            console.log(
+              '[ChatScreen] 📩 Message from another user, refreshing list',
+            );
+            // Add a small delay to ensure backend has processed the message
+            setTimeout(() => {
+              refetch();
+            }, 300);
+          } else if (!senderId) {
+            // If we can't determine sender, refresh anyway (better safe than sorry)
+            console.log(
+              '[ChatScreen] 📩 Message with unknown sender, refreshing list',
+            );
+            setTimeout(() => {
+              refetch();
+            }, 300);
+          } else {
+            console.log(
+              '[ChatScreen] 📩 Message from current user, skipping refresh',
+            );
+          }
+        } catch (e) {
+          console.log('[ChatScreen] Error refreshing on message:', e);
+        }
+      };
+
+      // Register listener once socket is connected
+      cleanup = chatSocket.onAnyMessageReceived(handleAnyMessage);
     };
 
-    // Register listener once; if socket isn't connected yet, underlying
-    // implementation will simply no-op instead of repeatedly retrying.
-    cleanup = chatSocket.onAnyMessageReceived(handleAnyMessage);
+    // Start setting up listener (will retry if socket not ready)
+    setupListener();
 
     return () => {
+      if (retryTimeout) {
+        clearTimeout(retryTimeout);
+      }
       if (cleanup) {
         cleanup();
       }

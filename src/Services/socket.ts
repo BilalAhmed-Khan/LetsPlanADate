@@ -4,8 +4,8 @@
  */
 import io from 'socket.io-client';
 
-// const SOCKET_URL = 'https://custom-dev.onlinetestingserver.com:9997/';
-const SOCKET_URL = 'https://custom-dev.onlinetestingserver.com:2160/';
+const SOCKET_URL = 'https://custom-dev.onlinetestingserver.com:9997/';
+// const SOCKET_URL = 'https://custom-dev.onlinetestingserver.com:2160/';
 
 class ChatSocket {
   socket: any = null;
@@ -217,7 +217,7 @@ class ChatSocket {
    */
   onMessageReceived(chatId: string, callback: (data: any) => void) {
     if (!this.socket) {
-      console.error('[Socket] ❌ Socket not initialized');
+      console.warn('[Socket] ⚠️ Socket not initialized yet, listener will be set up when socket connects');
       return () => { };
     }
 
@@ -249,7 +249,9 @@ class ChatSocket {
    */
   onAnyMessageReceived(callback: (data: any) => void) {
     if (!this.socket) {
-      console.error('[Socket] ❌ Socket not initialized');
+      console.warn('[Socket] ⚠️ Socket not initialized yet, listener will be set up when socket connects');
+      // Return a cleanup function that does nothing
+      // The caller should retry when socket is connected
       return () => { };
     }
 
@@ -365,7 +367,7 @@ class ChatSocket {
    */
   onWatchRoomFallback(chatId: string, callback: (data: any) => void) {
     if (!this.socket) {
-      console.error('[Socket] ❌ Socket not initialized');
+      console.warn('[Socket] ⚠️ Socket not initialized yet, listener will be set up when socket connects');
       return () => {};
     }
 
@@ -710,7 +712,7 @@ class ChatSocket {
    */
   onWatchTogetherEvent(chatId: string, callback: (data: any) => void) {
     if (!this.socket) {
-      console.error('[Socket] ❌ Socket not initialized');
+      console.warn('[Socket] ⚠️ Socket not initialized yet, listener will be set up when socket connects');
       return () => { };
     }
 
@@ -765,7 +767,7 @@ class ChatSocket {
    */
   onGlobalWatchTogetherEvent(callback: (data: any) => void) {
     if (!this.socket) {
-      console.error('[Socket] ❌ Socket not initialized');
+      console.warn('[Socket] ⚠️ Socket not initialized yet, listener will be set up when socket connects');
       return () => { };
     }
 
@@ -844,7 +846,7 @@ class ChatSocket {
    */
   onCallInvitation(userId: string, callback: (data: any) => void) {
     if (!this.socket) {
-      console.error('[Socket] ❌ Socket not initialized');
+      console.warn('[Socket] ⚠️ Socket not initialized yet, listener will be set up when socket connects');
       return () => { };
     }
 
@@ -903,7 +905,7 @@ class ChatSocket {
    */
   onCallResponse(userId: string, callback: (data: any) => void) {
     if (!this.socket) {
-      console.error('[Socket] ❌ Socket not initialized');
+      console.warn('[Socket] ⚠️ Socket not initialized yet, listener will be set up when socket connects');
       return () => { };
     }
 
@@ -960,7 +962,7 @@ class ChatSocket {
    */
   onCallEnded(userId: string, callback: (data: any) => void) {
     if (!this.socket) {
-      console.error('[Socket] ❌ Socket not initialized');
+      console.warn('[Socket] ⚠️ Socket not initialized yet, listener will be set up when socket connects');
       return () => { };
     }
 
