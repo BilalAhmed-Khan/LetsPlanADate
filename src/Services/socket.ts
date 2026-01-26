@@ -867,6 +867,68 @@ class ChatSocket {
   }
 
   /**
+   * Send a call request to a specific chat
+   * @param {object} payload - Call request data
+   * @param {string} payload.chat_id - Chat ID
+   * @param {string} payload.extraD - Extra data (optional)
+   * @param {string} payload.callType - 'video' or 'audio' (optional)
+   * @param {string} payload.callId - Call ID (optional)
+   * @returns {boolean} Success status
+   */
+  sendCallRequest(payload: {
+    chat_id: string | number;
+    extraD?: string;
+    callType?: 'video' | 'audio';
+    callId?: string;
+  }) {
+    if (!this.socket || !this.isConnected) {
+      console.error('[Socket] ❌ Cannot send call request: not connected');
+      return false;
+    }
+
+    const chatId = String(payload.chat_id);
+    const eventName = `callRequest-${chatId}`;
+    
+    console.log('[Socket] 📞 Sending call request:', eventName, payload);
+    try {
+      this.socket.emit(eventName, payload);
+      console.log('[Socket] ✅ Call request sent to', eventName);
+      return true;
+    } catch (error) {
+      console.error('[Socket] ❌ Error sending call request:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Listen for incoming call requests by chat ID
+   * @param {string} chatId - Chat ID to listen for call requests
+   * @param {Function} callback - Callback function with call request data
+   * @returns {Function} cleanup function
+   */
+  onCallRequest(chatId: string, callback: (data: any) => void) {
+    if (!this.socket) {
+      console.warn('[Socket] ⚠️ Socket not initialized yet, listener will be set up when socket connects');
+      return () => { };
+    }
+
+    const eventName = `callRequest-${chatId}`;
+    const wrappedCallback = (data: any) => {
+      console.log('[Socket] 📞 Call request received for chat:', chatId, data);
+      callback(data);
+    };
+
+    this.socket.on(eventName, wrappedCallback);
+
+    // Return cleanup function
+    return () => {
+      if (this.socket) {
+        this.socket.off(eventName, wrappedCallback);
+      }
+    };
+  }
+
+  /**
    * Send call response (accept or reject)
    * @param {object} payload - Call response data
    * @param {string} payload.callId - Call identifier

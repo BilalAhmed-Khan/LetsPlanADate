@@ -678,9 +678,15 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
           recentMessagesRef.current.delete(messageHash);
         }, 10000);
 
+        // For call_invite messages, show call type instead of message text
+        let displayText = messageText;
+        if (callData && callData.type === 'call_invite') {
+          displayText = callData.callType === 'audio' ? 'Audio Call' : 'Video Call';
+        }
+
         const messageToAdd: IMessage = {
           _id: messageId || `socket_${Date.now()}_${Math.random()}`,
-          text: callData ? callData.message || messageText : messageText,
+          text: displayText,
           createdAt: timestamp,
           user: {
             _id: senderId,
@@ -718,6 +724,82 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
       );
     };
 
+    // Handle incoming call requests from socket
+    const handleIncomingCallRequest = (data: any) => {
+      if (!data) {
+        console.warn('[ChatDetails] ⚠️ Received empty call request data');
+        return;
+      }
+
+      console.log('[ChatDetails] 📞 Processing incoming call request:', data);
+
+      // Verify chat_id matches current chat
+      const requestChatId = data.chat_id || data.chatId;
+      if (String(requestChatId) !== String(chatId)) {
+        console.log(
+          '[ChatDetails] ⚠️ Call request for different chat, ignoring:',
+          requestChatId,
+          'vs',
+          chatId,
+        );
+        return;
+      }
+
+      // Extract caller information from route params (the other user in the chat)
+      const callerName = name || 'Unknown';
+      const callerImage = image;
+      const callerUserId = user_id;
+
+      // Determine call type - default to 'video' if not specified
+      // You may want to add callType to the payload or infer from context
+      const callType = data.callType || 'video';
+
+      // Generate callId if not provided in payload
+      const callId = data.callId || generateCallId();
+
+      console.log('[ChatDetails] 📞 Setting up incoming call:', {
+        callId,
+        callType,
+        callerName,
+        callerUserId,
+        chatId,
+      });
+
+      // Set incoming call state to trigger IncomingCallModal
+      setIncomingCall({
+        callId,
+        callType,
+        callerName,
+        callerImage,
+        callerUserId,
+        chatId: String(chatId),
+      });
+    };
+
+    // Setup call request listener
+    let cleanupCallRequest: (() => void) | undefined;
+    let callRequestListenerTimeout: NodeJS.Timeout | undefined;
+
+    const setupCallRequestListener = () => {
+      if (!chatSocket.isSocketConnected()) {
+        console.log('[ChatDetails] ⏳ Socket not connected yet, retrying call request listener setup in 500ms...');
+        callRequestListenerTimeout = setTimeout(setupCallRequestListener, 500);
+        return;
+      }
+
+      console.log(
+        '[ChatDetails] ✅ Socket connected, registering call request listener for chat:',
+        chatId,
+      );
+      cleanupCallRequest = chatSocket.onCallRequest(
+        String(chatId),
+        handleIncomingCallRequest,
+      );
+    };
+
+    // Start setting up call request listener
+    setupCallRequestListener();
+
     // Start setting up listener (will retry if socket not ready)
     setupListener();
 
@@ -731,8 +813,14 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
       if (listenerTimeout) {
         clearTimeout(listenerTimeout);
       }
+      if (callRequestListenerTimeout) {
+        clearTimeout(callRequestListenerTimeout);
+      }
       if (cleanupMessage) {
         cleanupMessage();
+      }
+      if (cleanupCallRequest) {
+        cleanupCallRequest();
       }
       chatSocket.leaveRoom(String(chatId));
     };
@@ -909,6 +997,27 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
                 // Send call message via chat
                 sendCallMessage('audio', callId, name || 'User');
 
+                // Send callRequest socket event
+                if (chatSocket.isSocketConnected()) {
+                  chatSocket.sendCallRequest({
+                    chat_id: chatId,
+                    extraD: 'Calling...',
+                    callType: 'audio',
+                    callId: callId,
+                  });
+                }
+
+                // Show toast for caller
+                Toast.show({
+                  type: 'info',
+                  text1: '📞 Calling...',
+                  text2: `Calling ${name || 'User'}...`,
+                  position: 'top',
+                  visibilityTime: 3000,
+                  autoHide: true,
+                  topOffset: 60,
+                });
+
                 console.log('[ChatDetails] 📞 Audio call initiated:', callId);
                 setCurrentCallId(callId);
                 setIsOutgoingCall(true);
@@ -953,6 +1062,27 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
                 
                 // Send call message via chat
                 sendCallMessage('video', callId, name || 'User');
+
+                // Send callRequest socket event
+                if (chatSocket.isSocketConnected()) {
+                  chatSocket.sendCallRequest({
+                    chat_id: chatId,
+                    extraD: 'Calling...',
+                    callType: 'video',
+                    callId: callId,
+                  });
+                }
+
+                // Show toast for caller
+                Toast.show({
+                  type: 'info',
+                  text1: '📞 Calling...',
+                  text2: `Calling ${name || 'User'}...`,
+                  position: 'top',
+                  visibilityTime: 3000,
+                  autoHide: true,
+                  topOffset: 60,
+                });
 
                 console.log('[ChatDetails] 📞 Video call initiated:', callId);
                 setCurrentCallId(callId);

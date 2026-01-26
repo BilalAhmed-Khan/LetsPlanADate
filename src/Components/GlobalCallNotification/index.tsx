@@ -1,12 +1,235 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import Toast from 'react-native-toast-message';
+import notifee, { AndroidImportance, EventType } from '@notifee/react-native';
+import chatSocket from '../../Services/socket';
+import useAppSelector from '../../Hooks/useAppSelector';
+import { selectUser } from '../../Redux/Slice/AuthSlice';
+import { useGetChatListQuery } from '../../Redux/Apis/Chat';
+import { navigate } from '../../Utils/navigation';
 
 /**
  * GlobalCallNotification Component
  * 
- * NOTE: This component is currently disabled as calls are handled via chat messages.
- * Calls are detected in ChatDetails when receiving chat messages with call_invite type.
+ * Listens for call_invite messages from socket and shows Notifee notifications
+ * when incoming calls are received.
  */
 const GlobalCallNotification: React.FC = () => {
+  const currentUser = useAppSelector(selectUser) as any;
+  const authToken = useAppSelector((state: any) => state.auth?.token);
+  const currentUserId = String(currentUser?.id ?? currentUser?.user_id ?? 0);
+  
+  // Get chat list to know which chatIds to listen for
+  const { data: chatListData } = useGetChatListQuery({}, { 
+    refetchOnReconnect: true,
+    skip: !currentUserId || currentUserId === '0' // Skip if no user
+  });
+
+  // Track cleanup functions for all listeners
+  const cleanupFunctionsRef = useRef<Map<string, () => void>>(new Map());
+  const messageCleanupRef = useRef<(() => void) | null>(null);
+  const [socketConnected, setSocketConnected] = useState(false);
+
+  // Initialize Notifee and set up notification handlers
+  useEffect(() => {
+    const initializeNotifee = async () => {
+      try {
+        // Request notification permissions
+        await notifee.requestPermission();
+        
+        // Create a channel for call notifications (Android)
+        const channelId = await notifee.createChannel({
+          id: 'incoming-calls',
+          name: 'Incoming Calls',
+          importance: AndroidImportance.HIGH,
+          sound: 'default',
+          vibration: true,
+        });
+
+        console.log('[GlobalCallNotification] ✅ Notifee initialized, channel:', channelId);
+
+        // Handle notification press events
+        return notifee.onForegroundEvent(({ type, detail }) => {
+          if (type === EventType.PRESS) {
+            console.log('[GlobalCallNotification] 📱 Notification pressed:', detail.notification?.data);
+            const data = detail.notification?.data;
+            
+            if (data?.callId && data?.chatId && data?.callType) {
+              const screenName = data.callType === 'audio' ? 'AudioCallScreen' : 'CallScreen';
+              navigate('AppNavigation', {
+                screen: screenName,
+                params: {
+                  chatId: data.chatId,
+                  callType: data.callType === 'video' ? 'video' : undefined,
+                  name: data.callerName || 'Unknown',
+                  image: data.callerImage || null,
+                  otherUserId: data.otherUserId,
+                  callId: data.callId,
+                },
+              });
+            }
+          }
+        });
+      } catch (error) {
+        console.error('[GlobalCallNotification] ❌ Error initializing Notifee:', error);
+      }
+    };
+
+    initializeNotifee();
+  }, []);
+
+  // Connect socket when component mounts
+  useEffect(() => {
+    if (!currentUserId || currentUserId === '0' || !authToken) {
+      console.log('[GlobalCallNotification] ⚠️ No user or token, skipping socket connection');
+      setSocketConnected(false);
+      return;
+    }
+
+    console.log('[GlobalCallNotification] 🔌 Connecting socket for user:', currentUserId);
+    chatSocket.connect(String(currentUserId), authToken);
+    setSocketConnected(false);
+
+    // Check connection status with retry
+    let retryCount = 0;
+    const maxRetries = 20; // 10 seconds max wait
+    const checkConnection = setInterval(() => {
+      retryCount++;
+      if (chatSocket.isSocketConnected()) {
+        setSocketConnected(true);
+        console.log('[GlobalCallNotification] ✅ Socket connected');
+        clearInterval(checkConnection);
+      } else if (retryCount >= maxRetries) {
+        console.warn('[GlobalCallNotification] ⚠️ Socket connection timeout after', maxRetries, 'retries');
+        clearInterval(checkConnection);
+      }
+    }, 500);
+
+    return () => {
+      clearInterval(checkConnection);
+    };
+  }, [currentUserId, authToken]);
+
+  // Set up listeners for all chats when chat list is available AND socket is connected
+  useEffect(() => {
+    if (!chatListData?.data || !Array.isArray(chatListData.data)) {
+      console.log('[GlobalCallNotification] ⏳ Waiting for chat list...');
+      return;
+    }
+
+    if (!chatSocket.isSocketConnected() && !socketConnected) {
+      console.log('[GlobalCallNotification] ⏳ Waiting for socket connection...');
+      // Retry after a short delay
+      const retryTimeout = setTimeout(() => {
+        if (chatSocket.isSocketConnected()) {
+          setSocketConnected(true);
+        }
+      }, 1000);
+      return () => clearTimeout(retryTimeout);
+    }
+
+    const chats = chatListData.data;
+    console.log('[GlobalCallNotification] 📋 Setting up listeners for', chats.length, 'chats');
+    console.log('[GlobalCallNotification] 🔌 Socket connected:', chatSocket.isSocketConnected());
+
+    // Clean up old listeners first
+    cleanupFunctionsRef.current.forEach((cleanup) => {
+      cleanup();
+    });
+    cleanupFunctionsRef.current.clear();
+
+    // Set up listeners for call_invite messages from each chat
+    chats.forEach((chat: any) => {
+      const chatId = String(chat.id);
+      
+      // Skip if listener already exists
+      if (cleanupFunctionsRef.current.has(`msg-${chatId}`)) {
+        return;
+      }
+
+      console.log(`[GlobalCallNotification] 👂 Setting up message listener for chat ${chatId}`);
+      
+      const cleanup = chatSocket.onMessageReceived(chatId, (data: any) => {
+        // Check if this is a call_invite message
+        const messageText = data.message || data.text || '';
+        let callData: any = null;
+
+        try {
+          const parsed = JSON.parse(messageText);
+          if (parsed?.type === 'call_invite' && parsed?.callId && parsed?.callType) {
+            callData = parsed;
+          }
+        } catch (e) {
+          // Not a JSON message, skip
+          return;
+        }
+
+        if (!callData) return;
+
+        // Extract caller information
+        const callerName = chat.name || data.user_name || 'Unknown';
+        const callerImage = chat.image || null;
+        const callType = callData.callType || 'video';
+        const callId = callData.callId;
+        const otherUserId = chat.user_id || data.user_id;
+
+        console.log('[GlobalCallNotification] 📞 Call invite received:', {
+          callerName,
+          callType,
+          callId,
+          chatId,
+        });
+
+        // Show Notifee notification
+        const showNotification = async () => {
+          try {
+            await notifee.displayNotification({
+              title: `📞 Incoming ${callType === 'audio' ? 'Audio' : 'Video'} Call`,
+              body: `${callerName} is calling you...`,
+              android: {
+                channelId: 'incoming-calls',
+                importance: AndroidImportance.HIGH,
+                pressAction: {
+                  id: 'default',
+                },
+                sound: 'default',
+                vibrationPattern: [300, 500],
+                ongoing: true,
+              },
+              data: {
+                callId,
+                chatId,
+                callType,
+                callerName,
+                callerImage,
+                otherUserId: String(otherUserId),
+              },
+            });
+            console.log('[GlobalCallNotification] ✅ Notification displayed');
+          } catch (error) {
+            console.error('[GlobalCallNotification] ❌ Error showing notification:', error);
+          }
+        };
+
+        showNotification();
+      });
+
+      cleanupFunctionsRef.current.set(`msg-${chatId}`, cleanup);
+    });
+
+    // Cleanup function
+    return () => {
+      console.log('[GlobalCallNotification] 🧹 Cleaning up all listeners');
+      cleanupFunctionsRef.current.forEach((cleanup) => {
+        cleanup();
+      });
+      cleanupFunctionsRef.current.clear();
+      if (messageCleanupRef.current) {
+        messageCleanupRef.current();
+        messageCleanupRef.current = null;
+      }
+    };
+  }, [chatListData, socketConnected]);
+
   return null;
 };
 
