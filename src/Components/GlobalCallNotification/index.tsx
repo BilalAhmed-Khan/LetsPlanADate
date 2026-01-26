@@ -43,6 +43,8 @@ const GlobalCallNotification: React.FC = () => {
           importance: AndroidImportance.HIGH,
           sound: 'default',
           vibration: true,
+          vibrationPattern: [300, 500],
+          visibility: 1, // Public visibility
         });
 
         console.log('[GlobalCallNotification] ✅ Notifee initialized, channel:', channelId);
@@ -179,14 +181,25 @@ const GlobalCallNotification: React.FC = () => {
           chatId,
         });
 
-        // Show Notifee notification
+        // Show Notifee notification (works in foreground and background)
         const showNotification = async () => {
           try {
+            // Ensure channel exists
+            const channelId = await notifee.createChannel({
+              id: 'incoming-calls',
+              name: 'Incoming Calls',
+              importance: AndroidImportance.HIGH,
+              sound: 'default',
+              vibration: true,
+              vibrationPattern: [300, 500],
+            });
+
             await notifee.displayNotification({
+              id: `call-${callId}`, // Unique ID for this call
               title: `📞 Incoming ${callType === 'audio' ? 'Audio' : 'Video'} Call`,
               body: `${callerName} is calling you...`,
               android: {
-                channelId: 'incoming-calls',
+                channelId: channelId,
                 importance: AndroidImportance.HIGH,
                 pressAction: {
                   id: 'default',
@@ -194,6 +207,20 @@ const GlobalCallNotification: React.FC = () => {
                 sound: 'default',
                 vibrationPattern: [300, 500],
                 ongoing: true,
+                autoCancel: false,
+                showTimestamp: true,
+                smallIcon: 'ic_launcher', // Use app icon
+                largeIcon: callerImage || undefined, // Show caller image if available
+                visibility: 1, // Public visibility - ensures notification shows in foreground
+              },
+              ios: {
+                sound: 'default',
+                foregroundPresentationOptions: {
+                  alert: true,
+                  badge: true,
+                  sound: true,
+                },
+                categoryId: 'incoming-call',
               },
               data: {
                 callId,
@@ -204,9 +231,34 @@ const GlobalCallNotification: React.FC = () => {
                 otherUserId: String(otherUserId),
               },
             });
-            console.log('[GlobalCallNotification] ✅ Notification displayed');
+            console.log('[GlobalCallNotification] ✅ Notification displayed (foreground/background)');
           } catch (error) {
             console.error('[GlobalCallNotification] ❌ Error showing notification:', error);
+            // Fallback to toast if notification fails
+            Toast.show({
+              type: 'info',
+              text1: `📞 Incoming ${callType === 'audio' ? 'Audio' : 'Video'} Call`,
+              text2: `${callerName} is calling you...`,
+              position: 'top',
+              visibilityTime: 10000,
+              autoHide: true,
+              topOffset: 60,
+              onPress: () => {
+                const screenName = callType === 'audio' ? 'AudioCallScreen' : 'CallScreen';
+                navigate('AppNavigation', {
+                  screen: screenName,
+                  params: {
+                    chatId: chatId,
+                    callType: callType === 'video' ? 'video' : undefined,
+                    name: callerName,
+                    image: callerImage,
+                    otherUserId: String(otherUserId),
+                    callId: callId,
+                  },
+                });
+                Toast.hide();
+              },
+            });
           }
         };
 
