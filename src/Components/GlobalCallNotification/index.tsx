@@ -151,6 +151,13 @@ const GlobalCallNotification: React.FC = () => {
       console.log(`[GlobalCallNotification] 👂 Setting up message listener for chat ${chatId}`);
       
       const cleanup = chatSocket.onMessageReceived(chatId, (data: any) => {
+        // Check if this message is from the current user (caller) - don't show notification
+        const senderId = String(data.user_id || data.userId || '');
+        if (senderId === currentUserId) {
+          console.log('[GlobalCallNotification] ⚠️ Call invite from current user (caller), skipping notification');
+          return;
+        }
+
         // Check if this is a call_invite message
         const messageText = data.message || data.text || '';
         let callData: any = null;
@@ -280,7 +287,7 @@ const GlobalCallNotification: React.FC = () => {
         messageCleanupRef.current = null;
       }
     };
-  }, [chatListData, socketConnected]);
+  }, [chatListData, socketConnected, currentUserId]);
 
   return null;
 };
