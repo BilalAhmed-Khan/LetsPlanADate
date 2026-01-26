@@ -1,22 +1,18 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
+import Toast from 'react-native-toast-message';
 import * as callService from '../../Services/callService';
+import agoraSignaling, { DebugSignalEvent } from '../../Services/agoraSignalingService';
 import useAppSelector from '../../Hooks/useAppSelector';
 import { selectUser } from '../../Redux/Slice/AuthSlice';
 import IncomingCallModal from '../IncomingCallModal';
 import { navigationRef } from '../../Utils/navigation';
-import {
-  initializeCallChannel,
-  showCallNotification,
-  cancelCallNotification,
-  setupNotificationActionHandlers,
-} from '../../Services/notifeeCallNotification';
 
 /**
  * GlobalCallNotification Component
  * 
  * This component listens for incoming call invitations globally across the entire app.
- * It displays Notifee notifications when a call is received, regardless of which screen
- * the user is currently on. The notifications work even when the app is in foreground.
+ * It displays an incoming call modal when a call is received, regardless of which screen
+ * the user is currently on.
  * 
  * The component should be added to App.tsx or a high-level component to ensure
  * it's always active and can receive call notifications from any screen.
@@ -26,7 +22,6 @@ const GlobalCallNotification: React.FC = () => {
   const currentUserId = String(currentUser?.id ?? currentUser?.user_id ?? 0);
   
   const [incomingCall, setIncomingCall] = useState<any>(null);
-  const notificationIdRef = useRef<string | null>(null);
   const incomingCallRef = useRef<any>(null);
 
   // Keep ref in sync with state
@@ -39,12 +34,6 @@ const GlobalCallNotification: React.FC = () => {
     if (!call) return;
 
     console.log('[GlobalCallNotification] ✅ Accepting call:', call.callId);
-    
-    // Cancel the Notifee notification
-    if (notificationIdRef.current) {
-      cancelCallNotification(notificationIdRef.current);
-      notificationIdRef.current = null;
-    }
     
     // Send accept response
     callService.acceptCall({
@@ -104,12 +93,6 @@ const GlobalCallNotification: React.FC = () => {
 
     console.log('[GlobalCallNotification] ❌ Declining call:', call.callId);
     
-    // Cancel the Notifee notification
-    if (notificationIdRef.current) {
-      cancelCallNotification(notificationIdRef.current);
-      notificationIdRef.current = null;
-    }
-    
     // Send reject response
     callService.rejectCall({
       callId: call.callId,
@@ -122,29 +105,40 @@ const GlobalCallNotification: React.FC = () => {
     setIncomingCall(null);
   }, [currentUserId]);
 
-  // Initialize Notifee channel and action handlers on mount
+
+  // Debug toast for outgoing call signaling
   useEffect(() => {
-    // Initialize the call notification channel (Android)
-    initializeCallChannel();
+    if (!__DEV__) return;
 
-    // Set up notification action handlers
-    const cleanupNotifee = setupNotificationActionHandlers(
-      (notificationData: any) => {
-        // Handle accept from notification
-        console.log('[GlobalCallNotification] ✅ Call accepted from Notifee notification');
-        handleAcceptCall(notificationData);
-      },
-      (notificationData: any) => {
-        // Handle decline from notification
-        console.log('[GlobalCallNotification] ❌ Call declined from Notifee notification');
-        handleDeclineCall(notificationData);
-      },
-    );
+    const cleanup = agoraSignaling.onDebug((event: DebugSignalEvent) => {
+      if (
+        event.direction === 'outgoing' &&
+        event.signalType === 'callInvitation'
+      ) {
+        if (event.status === 'sent') {
+          Toast.show({
+            type: 'info',
+            text1: 'Call signal sent',
+            text2: `To user ${event.targetUserId ?? 'unknown'}`,
+          });
+        } else if (event.status === 'queued') {
+          Toast.show({
+            type: 'info',
+            text1: 'Call signal queued',
+            text2: 'Waiting for Signaling login...',
+          });
+        } else if (event.status === 'failed') {
+          Toast.show({
+            type: 'error',
+            text1: 'Call signal failed',
+            text2: `To user ${event.targetUserId ?? 'unknown'}`,
+          });
+        }
+      }
+    });
 
-    return () => {
-      cleanupNotifee();
-    };
-  }, [handleAcceptCall, handleDeclineCall]);
+    return cleanup;
+  }, []);
 
   useEffect(() => {
     if (!currentUserId || currentUserId === '0') {
@@ -157,23 +151,9 @@ const GlobalCallNotification: React.FC = () => {
     // Listen for incoming call invitations globally
     const cleanupCallInvitation = callService.onCallInvitation(
       currentUserId,
-      async (data: any) => {
+      (data: any) => {
         console.log('[GlobalCallNotification] 📞 Incoming call invitation received:', data);
         setIncomingCall(data);
-
-        // Show Notifee notification
-        const notificationId = await showCallNotification({
-          callId: data.callId,
-          callerName: data.callerName || 'Unknown',
-          callerImage: data.callerImage,
-          callType: data.callType || 'video',
-          callerUserId: data.callerUserId,
-          chatId: data.chatId,
-        });
-
-        if (notificationId) {
-          notificationIdRef.current = notificationId;
-        }
       },
     );
 
@@ -181,14 +161,7 @@ const GlobalCallNotification: React.FC = () => {
     const cleanupCallEnded = callService.onCallEnded(
       currentUserId,
       (data: any) => {
-        console.log('[GlobalCallNotification] 📞 Call ended, clearing notification:', data);
-        
-        // Cancel the Notifee notification if it exists
-        if (notificationIdRef.current) {
-          cancelCallNotification(notificationIdRef.current);
-          notificationIdRef.current = null;
-        }
-        
+        console.log('[GlobalCallNotification] 📞 Call ended:', data);
         setIncomingCall(null);
       },
     );
@@ -196,13 +169,6 @@ const GlobalCallNotification: React.FC = () => {
     // Cleanup listeners on unmount
     return () => {
       console.log('[GlobalCallNotification] Cleaning up call listeners');
-      
-      // Cancel any active notification
-      if (notificationIdRef.current) {
-        cancelCallNotification(notificationIdRef.current);
-        notificationIdRef.current = null;
-      }
-      
       cleanupCallInvitation();
       cleanupCallEnded();
     };
@@ -210,17 +176,14 @@ const GlobalCallNotification: React.FC = () => {
 
 
   return (
-    <>
-      {/* Optional: Keep the modal as a fallback UI (you can remove this if you only want Notifee notifications) */}
-      <IncomingCallModal
-        visible={!!incomingCall}
-        callerName={incomingCall?.callerName || 'Unknown'}
-        callerImage={incomingCall?.callerImage}
-        callType={incomingCall?.callType || 'video'}
-        onAccept={() => handleAcceptCall()}
-        onDecline={() => handleDeclineCall()}
-      />
-    </>
+    <IncomingCallModal
+      visible={!!incomingCall}
+      callerName={incomingCall?.callerName || 'Unknown'}
+      callerImage={incomingCall?.callerImage}
+      callType={incomingCall?.callType || 'video'}
+      onAccept={() => handleAcceptCall()}
+      onDecline={() => handleDeclineCall()}
+    />
   );
 };
 

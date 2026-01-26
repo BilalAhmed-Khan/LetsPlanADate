@@ -12,6 +12,18 @@ type CallSignalEnvelope = {
 
 type CallSignalListener = (payload: any) => void;
 
+type DebugSignalStatus = 'queued' | 'sent' | 'failed' | 'received';
+type DebugSignalDirection = 'outgoing' | 'incoming';
+
+export type DebugSignalEvent = {
+  status: DebugSignalStatus;
+  direction: DebugSignalDirection;
+  signalType: CallSignalType;
+  targetUserId?: string;
+  senderId?: string;
+  payload?: any;
+};
+
 const buildUserChannel = (userId: string) => `call-${String(userId)}`;
 
 class AgoraSignalingService {
@@ -21,7 +33,11 @@ class AgoraSignalingService {
   private hasClientListeners = false;
   private channel: any = null;
   private channelName: string | null = null;
-  private pendingMessages: Array<{ targetUserId: string; messageText: string }> = [];
+  private pendingMessages: Array<{
+    targetUserId: string;
+    messageText: string;
+    signalType: CallSignalType;
+  }> = [];
   private connectPromise: Promise<boolean> | null = null;
   private loginPromise: Promise<void> | null = null;
 
@@ -30,6 +46,7 @@ class AgoraSignalingService {
     callResponse: new Set(),
     callEnded: new Set(),
   };
+  private debugListeners = new Set<(event: DebugSignalEvent) => void>();
 
   async connect(userId: string): Promise<boolean> {
     const normalizedUserId = String(userId || '').trim();
@@ -145,6 +162,13 @@ class AgoraSignalingService {
     return this.addListener('callEnded', listener);
   }
 
+  onDebug(listener: (event: DebugSignalEvent) => void) {
+    this.debugListeners.add(listener);
+    return () => {
+      this.debugListeners.delete(listener);
+    };
+  }
+
   async sendCallInvitation(targetUserId: string, payload: any) {
     return this.sendMessage(targetUserId, {
       type: 'callInvitation',
@@ -220,6 +244,14 @@ class AgoraSignalingService {
 
     const envelope = this.parseEnvelope(text);
     if (!envelope) return;
+
+    this.emitDebug({
+      status: 'received',
+      direction: 'incoming',
+      signalType: envelope.type,
+      senderId: envelope.senderId,
+      payload: envelope.payload,
+    });
 
     const listeners = this.listeners[envelope.type];
     listeners.forEach(listener => listener(envelope.payload));
@@ -326,28 +358,51 @@ class AgoraSignalingService {
     const messageText = JSON.stringify(envelope);
 
     if (!this.isLoggedIn) {
-      this.pendingMessages.push({ targetUserId: target, messageText });
+      this.pendingMessages.push({ targetUserId: target, messageText, signalType: envelope.type });
+      this.emitDebug({
+        status: 'queued',
+        direction: 'outgoing',
+        signalType: envelope.type,
+        targetUserId: target,
+        payload: envelope.payload,
+      });
       return false;
     }
 
-    const sent = await this.sendMessageToUser(target, messageText);
+    const sent = await this.sendMessageToUser(target, messageText, envelope.type);
     if (!sent) {
-      this.pendingMessages.push({ targetUserId: target, messageText });
+      this.pendingMessages.push({ targetUserId: target, messageText, signalType: envelope.type });
     }
     return sent;
   }
 
-  private async sendMessageToUser(targetUserId: string, messageText: string) {
+  private async sendMessageToUser(
+    targetUserId: string,
+    messageText: string,
+    signalType: CallSignalType,
+  ) {
     if (!this.client) return false;
 
     if (this.client?.sendMessageToPeer) {
       const messagePayload = { text: messageText };
       try {
         await this.client.sendMessageToPeer(messagePayload, targetUserId);
+        this.emitDebug({
+          status: 'sent',
+          direction: 'outgoing',
+          signalType,
+          targetUserId,
+        });
         return true;
       } catch (error) {
         try {
           await this.client.sendMessageToPeer({ peerId: targetUserId, text: messageText });
+          this.emitDebug({
+            status: 'sent',
+            direction: 'outgoing',
+            signalType,
+            targetUserId,
+          });
           return true;
         } catch {
           console.warn('[AgoraSignaling] sendMessageToPeer failed:', error);
@@ -359,10 +414,22 @@ class AgoraSignalingService {
       const channelName = buildUserChannel(targetUserId);
       try {
         await this.client.publish(channelName, messageText);
+        this.emitDebug({
+          status: 'sent',
+          direction: 'outgoing',
+          signalType,
+          targetUserId,
+        });
         return true;
       } catch (error) {
         try {
           await this.client.publish(channelName, messageText, { customType: 'call' });
+          this.emitDebug({
+            status: 'sent',
+            direction: 'outgoing',
+            signalType,
+            targetUserId,
+          });
           return true;
         } catch {
           console.warn('[AgoraSignaling] publish failed:', error);
@@ -370,6 +437,12 @@ class AgoraSignalingService {
       }
     }
 
+    this.emitDebug({
+      status: 'failed',
+      direction: 'outgoing',
+      signalType,
+      targetUserId,
+    });
     return false;
   }
 
@@ -380,11 +453,37 @@ class AgoraSignalingService {
     this.pendingMessages = [];
 
     for (const item of queued) {
-      const sent = await this.sendMessageToUser(item.targetUserId, item.messageText);
+      const sent = await this.sendMessageToUser(
+        item.targetUserId,
+        item.messageText,
+        item.signalType,
+      );
       if (!sent) {
         this.pendingMessages.push(item);
       }
     }
+  }
+
+  private emitDebug(event: DebugSignalEvent) {
+    if (event.status === 'sent') {
+      console.log(
+        `[AgoraSignaling] ✅ Signal sent (${event.signalType}) → ${event.targetUserId ?? 'n/a'}`,
+      );
+    } else if (event.status === 'queued') {
+      console.log(
+        `[AgoraSignaling] ⏳ Signal queued (${event.signalType}) → ${event.targetUserId ?? 'n/a'}`,
+      );
+    } else if (event.status === 'failed') {
+      console.warn(
+        `[AgoraSignaling] ❌ Signal failed (${event.signalType}) → ${event.targetUserId ?? 'n/a'}`,
+      );
+    } else if (event.status === 'received') {
+      console.log(
+        `[AgoraSignaling] 📥 Signal received (${event.signalType}) ← ${event.senderId ?? 'n/a'}`,
+      );
+    }
+
+    this.debugListeners.forEach(listener => listener(event));
   }
 }
 
