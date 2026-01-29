@@ -48,19 +48,27 @@ const CallScreen = () => {
     Platform.OS !== 'android',
   );
   const [callActive, setCallActive] = useState(true);
-  // On iOS, show the call UI directly (no overlay). On Android, show "Connecting..." until JoinChannelSuccess.
-  const [isConnecting, setIsConnecting] = useState(Platform.OS !== 'ios');
-
+  
   const currentUser = useAppSelector(selectUser) as any;
   const currentUserId = String(currentUser?.id ?? currentUser?.user_id ?? 0);
 
   const { chatId, callType = 'video', otherUserId, callId, isReceiver = false, name, image, shouldRecall = false } = route.params || ({} as any);
+  
+  // For receivers, don't show connecting loader (they're joining an existing call)
+  // For callers on iOS, also skip loader. For callers on Android, show loader briefly.
+  const [isConnecting, setIsConnecting] = useState(!isReceiver && Platform.OS !== 'ios');
   const [remoteUserJoined, setRemoteUserJoined] = useState(false);
   const callEndedRef = useRef(false);
   const remoteUserJoinedRef = useRef(false); // Track remote user status with ref for immediate checks
   const channelJoinedRef = useRef(false); // Track if we've joined the channel
   const hasRemoteEverJoinedThisCallRef = useRef(false); // Once true, never run no-answer timer (both on call)
   const rtmInvitationAcceptedRef = useRef(false); // True when LocalInvitationAccepted fired (caller) – clear timeout immediately
+  const navigationRef = useRef(navigation); // Ref to hold navigation for use in callbacks
+  
+  // Keep navigation ref updated
+  useEffect(() => {
+    navigationRef.current = navigation;
+  }, [navigation]);
 
   // Generate call ID helper
   const generateCallId = useCallback((): string => {
@@ -472,29 +480,30 @@ const CallScreen = () => {
         // — RtcConfigure/Create may invoke this during a state update.
         setTimeout(() => setIsConnecting(false), 0);
       },
-      RemoteUserJoined: () => {
-        console.log('[CallScreen] ✅ Remote user joined');
+      // Handle remote user joining (signature: connection, remoteUid, elapsed)
+      UserJoined: (_connection: any, remoteUid: number, _elapsed: number) => {
+        console.log('[CallScreen] ✅ Remote user joined (UserJoined), uid:', remoteUid);
         remoteUserJoinedRef.current = true;
         hasRemoteEverJoinedThisCallRef.current = true;
-        rtmInvitationAcceptedRef.current = true; // Both on call – ensure no-answer timeout never fires
+        rtmInvitationAcceptedRef.current = true;
         if (noAnswerTimeoutRef.current) {
           clearTimeout(noAnswerTimeoutRef.current);
           noAnswerTimeoutRef.current = null;
         }
         setRemoteUserJoined(true);
-        callEndedRef.current = false; // Reset if user joins
-        // Hide the "Connecting..." loader when remote user joins
+        callEndedRef.current = false;
         setIsConnecting(false);
       },
-      UserOffline: () => {
-        console.log('[CallScreen] ⚠️ Remote user went offline');
+      // Handle remote user leaving (signature: connection, remoteUid, reason)
+      UserOffline: (_connection: any, remoteUid: number, reason: number) => {
+        console.log('[CallScreen] ⚠️ Remote user offline (UserOffline), uid:', remoteUid, 'reason:', reason);
+        remoteUserJoinedRef.current = false;
         setRemoteUserJoined(false);
-        // When the other user leaves the RTC channel, end the call
         if (hasRemoteEverJoinedThisCallRef.current) {
           console.log('[CallScreen] 📞 Remote user left after being connected - ending call');
           setCallActive(false);
-          if (navigation.canGoBack()) {
-            navigation.goBack();
+          if (navigationRef.current?.canGoBack()) {
+            navigationRef.current.goBack();
           }
         }
       },

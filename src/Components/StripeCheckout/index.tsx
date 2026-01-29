@@ -105,9 +105,6 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
           },
           body: JSON.stringify({
             amount: parseFloat(price || '0'),
-            // Pass identifiers for backend reconciliation if needed
-            plan_id: isCoins ? undefined : planId,
-            plan_slug: isCoins ? 'coins' : planSlug,
           }),
         });
       } catch (networkError: any) {
@@ -666,6 +663,7 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
               },
             },
           ] : []),
+        ]}
         ]}
       />
     </AppWrapper>

@@ -894,8 +894,11 @@ const AudioCallScreen = () => {
     Platform.OS !== 'android',
   );
   const [callActive, setCallActive] = useState(true);
-  // On iOS, show the call UI directly (no overlay). On Android, show "Connecting..." until JoinChannelSuccess.
-  const [isConnecting, setIsConnecting] = useState(Platform.OS !== 'ios');
+  // Get isReceiver from route params to determine initial connecting state
+  const isReceiverParam = route.params?.isReceiver ?? false;
+  // For receivers, don't show connecting loader (they're joining an existing call)
+  // For callers on iOS, also skip loader. For callers on Android, show loader briefly.
+  const [isConnecting, setIsConnecting] = useState(!isReceiverParam && Platform.OS !== 'ios');
 
   const currentUser = useAppSelector(selectUser) as any;
   const currentUserId = String(currentUser?.id ?? currentUser?.user_id ?? 0);
@@ -1355,6 +1358,8 @@ const AudioCallScreen = () => {
         }
         setRemoteUserJoined(true);
         callEndedRef.current = false; // Reset if user joins
+        // Always hide loader when remote user joins
+        setIsConnecting(false);
       },
       UserOffline: () => {
         console.log('[AudioCallScreen] ⚠️ Remote user went offline');
