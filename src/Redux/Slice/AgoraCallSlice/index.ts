@@ -7,6 +7,10 @@ export type AgoraIncomingCallPayload = {
   callType: 'audio' | 'video';
   chatId: string;
   channelId?: string;
+  /** 'agora' = Agora RTM (accept/refuse via SDK); 'socket' = socket call_invite (just navigate) */
+  source?: 'agora' | 'socket';
+  callId?: string;
+  callerImage?: string | null;
 } | null;
 
 const initialState: { incomingCall: AgoraIncomingCallPayload } = {

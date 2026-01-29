@@ -59,6 +59,8 @@ const CallScreen = () => {
   const callEndedRef = useRef(false);
   const remoteUserJoinedRef = useRef(false); // Track remote user status with ref for immediate checks
   const channelJoinedRef = useRef(false); // Track if we've joined the channel
+  const hasRemoteEverJoinedThisCallRef = useRef(false); // Once true, never run no-answer timer (both on call)
+  const rtmInvitationAcceptedRef = useRef(false); // True when LocalInvitationAccepted fired (caller) – clear timeout immediately
 
   // Generate call ID helper
   const generateCallId = useCallback((): string => {
@@ -138,11 +140,103 @@ const CallScreen = () => {
   // Reset call ended ref when remote user joins
   useEffect(() => {
     if (remoteUserJoined) {
-      remoteUserJoinedRef.current = true; // Update ref immediately (synchronous)
+      remoteUserJoinedRef.current = true;
+      hasRemoteEverJoinedThisCallRef.current = true; // Both on call – never run no-answer cancel
       console.log('[CallScreen] ✅ Remote user joined');
       callEndedRef.current = false; // Reset if user joins
     }
   }, [remoteUserJoined]);
+
+  // Caller: clear no-answer timeout as soon as callee accepts (RTM), before RTC RemoteUserJoined
+  const noAnswerTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Initialize callAccepted by checking if RTM already received acceptance (in case event fired before mount)
+  const [callAccepted, setCallAccepted] = useState(() => {
+    const alreadyAccepted = !isReceiver && agoraRtmCallService.isLocalInvitationAccepted();
+    if (alreadyAccepted) {
+      console.log('[CallScreen] 📞 Call was already accepted before mount - initializing callAccepted=true');
+      rtmInvitationAcceptedRef.current = true;
+    }
+    return alreadyAccepted;
+  });
+  
+  useEffect(() => {
+    if (isReceiver) return;
+    
+    // Check again on mount in case the state initializer missed it
+    if (agoraRtmCallService.isLocalInvitationAccepted() && !callAccepted) {
+      console.log('[CallScreen] 📞 Call was already accepted - updating state');
+      rtmInvitationAcceptedRef.current = true;
+      setCallAccepted(true);
+    }
+    
+    const clearNoAnswerTimer = () => {
+      console.log('[CallScreen] 🔔 RTM LocalInvitationAccepted callback fired - clearing no-answer timeout');
+      rtmInvitationAcceptedRef.current = true;
+      setCallAccepted(true); // Update state to trigger effect re-run
+      if (noAnswerTimeoutRef.current) {
+        clearTimeout(noAnswerTimeoutRef.current);
+        noAnswerTimeoutRef.current = null;
+        console.log('[CallScreen] ✅ No-answer timeout cleared successfully');
+      }
+    };
+    agoraRtmCallService.setOnLocalInvitationAccepted(clearNoAnswerTimer);
+    return () => {
+      agoraRtmCallService.setOnLocalInvitationAccepted(null);
+    };
+  }, [isReceiver, callAccepted]);
+
+  // Caller: auto-end call when receiver doesn't pick up within 30 seconds (only while still waiting)
+  // Note: Timeout is only active when call hasn't been accepted yet
+  useEffect(() => {
+    if (isReceiver) return;
+    
+    // Check RTM service directly as well (in case callback wasn't registered in time)
+    const rtmAlreadyAccepted = agoraRtmCallService.isLocalInvitationAccepted();
+    
+    // If call is already accepted or remote user joined, clear any existing timeout and don't set a new one
+    if (callAccepted || rtmAlreadyAccepted || remoteUserJoined || hasRemoteEverJoinedThisCallRef.current || rtmInvitationAcceptedRef.current) {
+      console.log('[CallScreen] 📞 Call accepted or remote joined - skipping no-answer timeout', {
+        callAccepted,
+        rtmAlreadyAccepted,
+        remoteUserJoined,
+        hasRemoteEverJoined: hasRemoteEverJoinedThisCallRef.current,
+        rtmAccepted: rtmInvitationAcceptedRef.current,
+      });
+      if (noAnswerTimeoutRef.current) {
+        clearTimeout(noAnswerTimeoutRef.current);
+        noAnswerTimeoutRef.current = null;
+      }
+      return;
+    }
+    console.log('[CallScreen] ⏱️ Setting 30-second no-answer timeout');
+    noAnswerTimeoutRef.current = setTimeout(() => {
+      noAnswerTimeoutRef.current = null;
+      // Double-check all conditions before ending call - including direct RTM service check
+      const rtmAcceptedNow = agoraRtmCallService.isLocalInvitationAccepted();
+      if (remoteUserJoinedRef.current || hasRemoteEverJoinedThisCallRef.current || rtmInvitationAcceptedRef.current || rtmAcceptedNow) {
+        console.log('[CallScreen] ⏱️ No-answer timeout fired but call is connected - ignoring', { rtmAcceptedNow });
+        return;
+      }
+      console.log('[CallScreen] No answer – ending call after 30 seconds');
+      agoraRtmCallService.cancelLocalInvitation().catch(() => {});
+      setCallActive(false);
+      if (chatId && otherUserId && chatSocket.isSocketConnected()) {
+        chatSocket.sendCallEndedToChat({
+          chat_id: chatId,
+          callId: callId ?? '',
+          userId: currentUserId,
+          callType: 'video',
+        });
+      }
+      if (navigation.canGoBack()) navigation.goBack();
+    }, 30000); // Increased to 30 seconds
+    return () => {
+      if (noAnswerTimeoutRef.current) {
+        clearTimeout(noAnswerTimeoutRef.current);
+        noAnswerTimeoutRef.current = null;
+      }
+    };
+  }, [isReceiver, callAccepted, remoteUserJoined, chatId, otherUserId, callId, currentUserId, navigation]);
 
   // Handle recall - end current call and refresh screen as caller
   const handleRecall = useCallback(async () => {
@@ -343,7 +437,30 @@ const CallScreen = () => {
     }
   }, [navigation, callId, otherUserId, currentUserId, chatId]);
 
-  // Call end listening removed - using chat messages instead
+  // Listen for call ended event from the OTHER user (works for both caller and receiver)
+  // This ensures when one user ends the call, the other user's screen also closes
+  useEffect(() => {
+    if (!chatId || !callActive) return;
+
+    console.log('[CallScreen] 👂 Setting up call ended listener for chat:', chatId);
+    
+    const cleanupFn = chatSocket.onCallEndedByChat(String(chatId), (data: any) => {
+      // Only end if the event is from the OTHER user, not from ourselves
+      if (data?.userId && String(data.userId) !== String(currentUserId)) {
+        console.log('[CallScreen] 📞 Other user ended the call - closing screen', data);
+        setCallActive(false);
+        if (navigation.canGoBack()) {
+          navigation.goBack();
+        }
+      }
+    });
+
+    return () => {
+      if (cleanupFn) {
+        cleanupFn();
+      }
+    };
+  }, [chatId, callActive, currentUserId, navigation]);
 
   const rtcCallbacks = useMemo(
     () => ({
@@ -357,14 +474,29 @@ const CallScreen = () => {
       },
       RemoteUserJoined: () => {
         console.log('[CallScreen] ✅ Remote user joined');
-        remoteUserJoinedRef.current = true; // Update ref immediately
+        remoteUserJoinedRef.current = true;
+        hasRemoteEverJoinedThisCallRef.current = true;
+        rtmInvitationAcceptedRef.current = true; // Both on call – ensure no-answer timeout never fires
+        if (noAnswerTimeoutRef.current) {
+          clearTimeout(noAnswerTimeoutRef.current);
+          noAnswerTimeoutRef.current = null;
+        }
         setRemoteUserJoined(true);
         callEndedRef.current = false; // Reset if user joins
-        // Modal will be hidden by the useEffect that watches remoteUserJoined
+        // Hide the "Connecting..." loader when remote user joins
+        setIsConnecting(false);
       },
       UserOffline: () => {
         console.log('[CallScreen] ⚠️ Remote user went offline');
         setRemoteUserJoined(false);
+        // When the other user leaves the RTC channel, end the call
+        if (hasRemoteEverJoinedThisCallRef.current) {
+          console.log('[CallScreen] 📞 Remote user left after being connected - ending call');
+          setCallActive(false);
+          if (navigation.canGoBack()) {
+            navigation.goBack();
+          }
+        }
       },
     }),
     [handleEndCall, channelName],

@@ -10,6 +10,7 @@
  */
 
 import RtmEngine, {
+  type LocalInvitation,
   type RemoteInvitation,
   RtmConnectionState,
 } from 'agora-react-native-rtm';
@@ -32,8 +33,14 @@ const CONN_STATE_NAMES: Record<number, string> = {
 let rtmEngine: RtmEngine | null = null;
 let isInitialized = false;
 let currentRemoteInvitation: RemoteInvitation | null = null;
+/** Last sent local invitation (caller side) – used to cancel when receiver doesn't pick up */
+let currentLocalInvitation: LocalInvitation | null = null;
+/** True once callee has accepted – do not cancel after that (both users on call). */
+let localInvitationAccepted = false;
 let onIncomingCallCallback: ((remoteInvitation: RemoteInvitation) => void) | null = null;
 let onInvitationEndedCallback: (() => void) | null = null;
+/** Caller only: called when LocalInvitationAccepted fires so UI can clear no-answer timeout immediately. */
+let onLocalInvitationAcceptedCallback: (() => void) | null = null;
 
 const subscriptions: Array<{ remove: () => void }> = [];
 
@@ -140,6 +147,51 @@ export async function initAgoraRtm(
     );
     subscriptions.push(subFailure);
 
+    // Caller side: clear local invitation when callee responds or invitation ends
+    const subLocalAccepted = engine.addListener(
+      'LocalInvitationAccepted',
+      (_localInvitation: LocalInvitation) => {
+        console.log(TAG, 'Callee accepted – call connected');
+        localInvitationAccepted = true;
+        currentLocalInvitation = null;
+        console.log(TAG, 'Calling onLocalInvitationAcceptedCallback, callback exists:', !!onLocalInvitationAcceptedCallback);
+        if (onLocalInvitationAcceptedCallback) {
+          try {
+            onLocalInvitationAcceptedCallback();
+            console.log(TAG, '✅ onLocalInvitationAcceptedCallback executed successfully');
+          } catch (err) {
+            console.error(TAG, '❌ Error in onLocalInvitationAcceptedCallback:', err);
+          }
+        }
+      }
+    );
+    subscriptions.push(subLocalAccepted);
+
+    const subLocalRefused = engine.addListener(
+      'LocalInvitationRefused',
+      (_localInvitation: LocalInvitation) => {
+        console.log(TAG, 'Callee refused the call');
+        currentLocalInvitation = null;
+      }
+    );
+    subscriptions.push(subLocalRefused);
+
+    const subLocalCanceled = engine.addListener(
+      'LocalInvitationCanceled',
+      (_localInvitation: LocalInvitation) => {
+        currentLocalInvitation = null;
+      }
+    );
+    subscriptions.push(subLocalCanceled);
+
+    const subLocalFailure = engine.addListener(
+      'LocalInvitationFailure',
+      (_localInvitation: LocalInvitation, _errorCode: number) => {
+        currentLocalInvitation = null;
+      }
+    );
+    subscriptions.push(subLocalFailure);
+
     // Log connection state so you can verify signaling is working
     const subConn = engine.addListener(
       'ConnectionStateChanged',
@@ -158,6 +210,15 @@ export async function initAgoraRtm(
     console.error(TAG, 'init error:', err);
     throw err;
   }
+}
+
+/**
+ * Caller only: set a callback to run when the callee accepts (LocalInvitationAccepted).
+ * Use this to clear the no-answer timeout as soon as the call is accepted, so we never
+ * call cancelLocalInvitation() after the callee has accepted. Pass null to unregister.
+ */
+export function setOnLocalInvitationAccepted(callback: (() => void) | null): void {
+  onLocalInvitationAcceptedCallback = callback;
 }
 
 /**
@@ -249,11 +310,37 @@ export async function sendLocalInvitation(
       content || undefined,
       channelId
     );
+    localInvitationAccepted = false; // New call – not yet accepted
+    currentLocalInvitation = localInvitation;
     await rtmEngine.sendLocalInvitationV2(localInvitation);
     console.log(TAG, 'Sent call invitation to:', calleeId, 'channel:', channelId);
   } catch (err) {
+    currentLocalInvitation = null;
     console.error(TAG, 'sendLocalInvitation error:', err);
     throw err;
+  }
+}
+
+/**
+ * Cancel the outgoing call (caller side) when receiver doesn't pick up.
+ * Call this from the call screen after a no-answer timeout (e.g. 10s).
+ */
+export async function cancelLocalInvitation(): Promise<void> {
+  // Do not cancel once both users are on the call (callee already accepted).
+  if (localInvitationAccepted) {
+    return;
+  }
+  const inv = currentLocalInvitation;
+  if (!inv || !rtmEngine) {
+    return;
+  }
+  try {
+    await rtmEngine.cancelLocalInvitationV2(inv);
+    console.log(TAG, 'Canceled local invitation (no answer)');
+  } catch (err) {
+    console.warn(TAG, 'cancelLocalInvitation error:', err);
+  } finally {
+    currentLocalInvitation = null;
   }
 }
 
@@ -268,6 +355,7 @@ export async function releaseAgoraRtm(): Promise<void> {
   });
   subscriptions.length = 0;
   currentRemoteInvitation = null;
+  currentLocalInvitation = null;
   onIncomingCallCallback = null;
   onInvitationEndedCallback = null;
   isInitialized = false;
@@ -286,13 +374,24 @@ export function isAgoraRtmReady(): boolean {
   return isInitialized;
 }
 
+/**
+ * Returns whether the local (outgoing) call invitation has been accepted by the callee.
+ * Use this to check if the callee already accepted before the callback was registered.
+ */
+export function isLocalInvitationAccepted(): boolean {
+  return localInvitationAccepted;
+}
+
 export default {
   initAgoraRtm,
+  setOnLocalInvitationAccepted,
   getCurrentRemoteInvitation,
   acceptRemoteInvitation,
   refuseRemoteInvitation,
   clearCurrentInvitation,
   sendLocalInvitation,
+  cancelLocalInvitation,
   releaseAgoraRtm,
   isAgoraRtmReady,
+  isLocalInvitationAccepted,
 };
