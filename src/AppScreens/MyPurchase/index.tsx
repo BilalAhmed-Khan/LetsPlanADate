@@ -20,7 +20,9 @@ import {DialogBox} from '../../Components/Popups/DialogBox';
 import {navigate} from '../../Utils/navigation';
 import {
   useGetVirtualGiftsQuery,
+  useGetGreetingCardsQuery,
   useGetMyVirtualGiftsQuery,
+  useGetMyGreetingCardsQuery,
   useBuyGiftMutation,
 } from '../../Redux/Apis/User';
 import Text from '../../Components/Text';
@@ -96,12 +98,36 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
     error: errorVirtual,
     refetch: refetchVirtual,
   } = useGetVirtualGiftsQuery();
+
   const {
-    data: myGiftsData,
-    isLoading: isLoadingMy,
-    error: errorMy,
-    refetch: refetchMy,
+    data: greetingCardsData,
+    isLoading: isLoadingGreeting,
+    error: errorGreeting,
+    refetch: refetchGreeting,
+  } = useGetGreetingCardsQuery();
+
+  const {
+    data: myVirtualGiftsData,
+    isLoading: isLoadingMyVirtual,
+    error: errorMyVirtual,
+    refetch: refetchMyVirtual,
   } = useGetMyVirtualGiftsQuery();
+
+  const {
+    data: myGreetingCardsData,
+    isLoading: isLoadingMyGreeting,
+    error: errorMyGreeting,
+    refetch: refetchMyGreeting,
+  } = useGetMyGreetingCardsQuery();
+
+  // Always refetch latest "My Greeting Cards" data whenever this screen gains focus
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('focus', () => {
+      refetchMyGreeting();
+    });
+
+    return unsubscribe;
+  }, [navigation, refetchMyGreeting]);
 
   useEffect(() => {
     if (route?.params && route?.params?.type) {
@@ -145,14 +171,24 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
     });
   }, [navigation]);
 
-  // Dynamic data from API
-  const gifts = giftsData?.data || [];
-  const myGifts = myGiftsData?.data || [];
+  const isGreetingSelected = selectedthing?.title === 'Greeting Card';
+
+  // Dynamic data from API based on selected gift type
+  const gifts = isGreetingSelected
+    ? greetingCardsData?.data || []
+    : giftsData?.data || [];
+
+  const myGifts = isGreetingSelected
+    ? myGreetingCardsData?.data || []
+    : myVirtualGiftsData?.data || [];
 
   console.log('gifts', gifts);
 
   // Debug: Log the API response to understand the structure
   console.log('Virtual Gifts API Response:', giftsData);
+  console.log('Greeting Cards API Response:', greetingCardsData);
+  console.log('My Virtual Gifts API Response:', myVirtualGiftsData);
+  console.log('My Greeting Cards API Response:', myGreetingCardsData);
   console.log('Gifts array:', gifts);
 
   // Helper function to safely get image source
@@ -332,7 +368,13 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
         </View>
       </View>
 
-      {(activeTab === 'featured' ? isLoadingVirtual : isLoadingMy) ? (
+      {(activeTab === 'featured'
+        ? isGreetingSelected
+          ? isLoadingGreeting
+          : isLoadingVirtual
+        : isGreetingSelected
+        ? isLoadingMyGreeting
+        : isLoadingMyVirtual) ? (
         <View
           style={{
             flex: 1,
@@ -343,7 +385,13 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
           <ActivityIndicator size="large" color={colors.orange} />
           <Text style={{marginTop: 10}}>Loading gifts...</Text>
         </View>
-      ) : (activeTab === 'featured' ? errorVirtual : errorMy) ? (
+      ) : (activeTab === 'featured'
+          ? isGreetingSelected
+            ? errorGreeting
+            : errorVirtual
+          : isGreetingSelected
+          ? errorMyGreeting
+          : errorMyVirtual) ? (
         <View
           style={{
             flex: 1,
@@ -355,9 +403,9 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
             Error loading gifts. Please try again.
           </Text>
         </View>
-      ) : (
-          activeTab === 'featured' ? gifts.length === 0 : myGifts.length === 0
-        ) ? (
+      ) : (activeTab === 'featured'
+          ? gifts.length === 0
+          : myGifts.length === 0) ? (
         <View
           style={{
             flex: 1,
@@ -384,13 +432,23 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
           style={{width: '100%'}}
           contentContainerStyle={{paddingBottom: heightPixel(100)}}
           refreshing={
-            activeTab === 'featured' ? !!isLoadingVirtual : !!isLoadingMy
+            activeTab === 'featured'
+              ? isGreetingSelected
+                ? !!isLoadingGreeting
+                : !!isLoadingVirtual
+              : isGreetingSelected
+              ? !!isLoadingMyGreeting
+              : !!isLoadingMyVirtual
           }
           onRefresh={() => {
             if (activeTab === 'featured') {
+              // Always refetch store data
               refetchVirtual();
+              refetchGreeting();
             } else {
-              refetchMy();
+              // Always refetch "my" data (this includes my-greeting-card)
+              refetchMyVirtual();
+              refetchMyGreeting();
             }
           }}
           renderItem={({item}) => (
