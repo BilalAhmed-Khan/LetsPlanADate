@@ -3,7 +3,7 @@ import { useDispatch } from 'react-redux';
 import chatSocket from '../../Services/socket';
 import useAppSelector from '../../Hooks/useAppSelector';
 import { selectUser } from '../../Redux/Slice/AuthSlice';
-import { setAgoraIncomingCall, clearAgoraIncomingCall } from '../../Redux/Slice/AgoraCallSlice';
+import { setAgoraIncomingCall, updateAgoraIncomingCallInfo, clearAgoraIncomingCall } from '../../Redux/Slice/AgoraCallSlice';
 import { useGetChatListQuery } from '../../Redux/Apis/Chat';
 import useCallRingtone from '../../Hooks/useCallRingtone';
 import agoraRtmCallService from '../../Services/agoraRtmCallService';
@@ -30,6 +30,13 @@ const GlobalCallNotification: React.FC = () => {
   const [socketConnected, setSocketConnected] = useState(false);
   const { stopRinging } = useCallRingtone();
   const activeCallIdsRef = useRef<Set<string>>(new Set());
+  // Ref to hold the latest chat list data for use in callbacks
+  const chatListDataRef = useRef<any>(null);
+  
+  // Keep the ref updated with the latest chat list data
+  useEffect(() => {
+    chatListDataRef.current = chatListData;
+  }, [chatListData]);
 
   // Connect socket when component mounts
   useEffect(() => {
@@ -82,7 +89,8 @@ const GlobalCallNotification: React.FC = () => {
       const channelId = remoteInvitation.channelId || '';
       let chatId = channelId;
       let callType: 'audio' | 'video' = 'audio';
-      let callerName = callerId;
+      let callerName = '';
+      let callerImage: string | null = null;
 
       try {
         if (remoteInvitation.content) {
@@ -95,16 +103,39 @@ const GlobalCallNotification: React.FC = () => {
         // use defaults
       }
 
-      console.log('[GlobalCallNotification] 📞 Agora RTM incoming call from:', callerId);
+      // Look up caller info from chat list using chatId (use ref for latest data)
+      const chats = chatListDataRef.current?.data;
+      if (chats && Array.isArray(chats)) {
+        // Try to find chat by chatId first
+        let matchedChat = chats.find((chat: any) => String(chat.id) === String(chatId));
+        
+        // If not found by chatId, try to find by user_id (caller)
+        if (!matchedChat) {
+          matchedChat = chats.find((chat: any) => String(chat.user_id) === String(callerId));
+        }
+        
+        if (matchedChat) {
+          callerName = matchedChat.name || callerName;
+          callerImage = matchedChat.image || null;
+          console.log('[GlobalCallNotification] ✅ Found caller info from chat list:', { callerName, callerImage });
+        }
+      }
+
+      console.log('[GlobalCallNotification] 📞 Agora RTM incoming call from:', callerId, { callerName, callerImage });
+
+      // If we don't have caller name yet, show loading state
+      const isLoading = !callerName;
 
       dispatch(
         setAgoraIncomingCall({
           callerId,
-          callerName,
+          callerName: callerName || 'Incoming Call',
           callType,
           chatId,
           channelId: channelId || undefined,
           source: 'agora',
+          callerImage,
+          isLoading,
         }),
       );
     };

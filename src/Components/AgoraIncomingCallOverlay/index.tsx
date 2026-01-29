@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Vibration } from 'react-native';
+import { Vibration, View, ActivityIndicator, StyleSheet, Modal, Dimensions } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   selectAgoraIncomingCall,
@@ -9,6 +9,9 @@ import IncomingCallModal from '../IncomingCallModal';
 import agoraRtmCallService from '../../Services/agoraRtmCallService';
 import callRingtoneManager from '../../Services/callRingtoneManager';
 import { navigate } from '../../Utils/navigation';
+import Text from '../Text';
+
+const { width: screenWidth } = Dimensions.get('window');
 
 /** Vibrate 400ms every 800ms so it keeps ringing while overlay is visible. */
 const VIBRATION_MS = 400;
@@ -117,6 +120,22 @@ const AgoraIncomingCallOverlay: React.FC = () => {
 
   if (!incomingCall) return null;
 
+  // Show loader if data is still being fetched
+  if (incomingCall.isLoading) {
+    return (
+      <Modal visible={true} transparent animationType="fade" statusBarTranslucent>
+        <View style={styles.loadingOverlay}>
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color="#E91E63" />
+            <Text size={16} family="PlusJakartaSans" weight="medium" style={styles.loadingText}>
+              Incoming Call...
+            </Text>
+          </View>
+        </View>
+      </Modal>
+    );
+  }
+
   return (
     <IncomingCallModal
       visible={true}
@@ -128,5 +147,26 @@ const AgoraIncomingCallOverlay: React.FC = () => {
     />
   );
 };
+
+const styles = StyleSheet.create({
+  loadingOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.9)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingContainer: {
+    width: screenWidth * 0.7,
+    backgroundColor: '#fff',
+    borderRadius: 20,
+    padding: 40,
+    alignItems: 'center',
+  },
+  loadingText: {
+    color: '#333',
+    marginTop: 20,
+    textAlign: 'center',
+  },
+});
 
 export default AgoraIncomingCallOverlay;
