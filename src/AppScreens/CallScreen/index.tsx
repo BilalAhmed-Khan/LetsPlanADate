@@ -15,13 +15,14 @@ import AgoraUIKit, {
   Layout,
 } from 'agora-rn-uikit';
 import { RouteProp, useNavigation, useRoute, StackActions } from '@react-navigation/native';
-import notifee, { AndroidImportance } from '@notifee/react-native';
 import { AGORA_APP_ID, AGORA_TOKEN_CHANNEL, AGORA_TEMP_TOKEN } from '../../config/agora';
 import useAppSelector from '../../Hooks/useAppSelector';
 import { selectUser } from '../../Redux/Slice/AuthSlice';
 import chatSocket from '../../Services/socket';
+import agoraRtmCallService from '../../Services/agoraRtmCallService';
 import { navigate } from '../../Utils/navigation';
 import { useSendMessageMutation } from '../../Redux/Apis/Chat';
+import callRingtoneManager from '../../Services/callRingtoneManager';
 
 type CallScreenRouteParams = {
   CallScreen: {
@@ -64,57 +65,8 @@ const CallScreen = () => {
     return `call_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
   }, []);
 
-  // Show notification when call ends before user joins
-  const showCallEndedNotification = useCallback(async () => {
-    if (!name || !chatId || !otherUserId) return;
-
-    try {
-      const channelId = await notifee.createChannel({
-        id: 'call-ended',
-        name: 'Call Ended',
-        importance: AndroidImportance.HIGH,
-        sound: 'default',
-        vibration: true,
-      });
-
-      await notifee.displayNotification({
-        id: `call-ended-${callId}`,
-        title: `${name} ended the call`,
-        body: 'Tap to call back',
-        android: {
-          channelId: channelId,
-          importance: AndroidImportance.HIGH,
-          pressAction: {
-            id: 'recall',
-          },
-          sound: 'default',
-          vibrationPattern: [300, 500],
-          autoCancel: true,
-          smallIcon: 'ic_launcher',
-          largeIcon: image || undefined,
-        },
-        ios: {
-          sound: 'default',
-          foregroundPresentationOptions: {
-            alert: true,
-            badge: true,
-            sound: true,
-          },
-        },
-        data: {
-          type: 'call_ended',
-          chatId: String(chatId),
-          otherUserId: String(otherUserId),
-          name: name,
-          image: image || '',
-          callType: callType,
-        },
-      });
-      console.log('[CallScreen] 📱 Showed call ended notification');
-    } catch (error) {
-      console.error('[CallScreen] ❌ Error showing call ended notification:', error);
-    }
-  }, [name, chatId, otherUserId, callId, image, callType]);
+  // Call ended before user joined (notification logic removed; kept for flow)
+  const showCallEndedNotification = useCallback(async () => {}, []);
 
   // Listen for call ended events if we're joining as receiver
   useEffect(() => {
@@ -138,11 +90,6 @@ const CallScreen = () => {
             if (!remoteUserJoinedRef.current && !remoteUserJoined) {
               console.log('[CallScreen] 📞 Call ended event received - caller already left (no remote user)');
               callEndedRef.current = true;
-              
-              // Cancel incoming call notification
-              notifee.cancelNotification(`call-${callId}`).catch(console.error);
-              
-              // Show call ended notification
               showCallEndedNotification();
             } else {
               console.log('[CallScreen] 📞 Call ended event received but remote user is present - ignoring');
@@ -176,11 +123,6 @@ const CallScreen = () => {
       if (!remoteUserJoinedRef.current && !remoteUserJoined && !callEndedRef.current) {
         console.log('[CallScreen] ⚠️ No remote user detected after 3 seconds - caller may have left');
         callEndedRef.current = true;
-        
-        // Cancel incoming call notification
-        notifee.cancelNotification(`call-${callId}`).catch(console.error);
-        
-        // Show call ended notification
         showCallEndedNotification();
       } else {
         console.log('[CallScreen] ✅ Remote user detected or call already ended - not showing modal');
@@ -212,17 +154,6 @@ const CallScreen = () => {
     // First, end the current call
     console.log('[CallScreen] 📞 Ending current call before recall...');
     setCallActive(false);
-    
-    // Cancel notifications
-    if (callId) {
-      try {
-        await notifee.cancelNotification(`call-${callId}`);
-        await notifee.cancelNotification(`call-ended-${callId}`);
-        console.log('[CallScreen] ✅ Cancelled notifications for current call:', callId);
-      } catch (error) {
-        console.error('[CallScreen] ❌ Error cancelling notifications:', error);
-      }
-    }
 
     // Send call ended event for current call
     if (callId && otherUserId && chatSocket.isSocketConnected()) {
@@ -282,6 +213,20 @@ const CallScreen = () => {
       console.log('[CallScreen] 📞 Sent call request for new call:', newCallId);
     }
 
+    // Send Agora RTM call invitation (recall) so callee gets incoming call signal (channelId must be ≤64 bytes)
+    if (otherUserId) {
+      agoraRtmCallService.sendLocalInvitation(String(otherUserId), {
+        chatId,
+        content: JSON.stringify({
+          chatId: String(chatId),
+          callType: 'video',
+          name: name || 'User',
+        }),
+      }).catch((err) => {
+        console.warn('[CallScreen] Agora RTM invite (recall) failed:', err);
+      });
+    }
+
     // Replace current screen with new call parameters (refreshes the screen)
     navigation.dispatch(
       StackActions.replace('CallScreen', {
@@ -311,19 +256,11 @@ const CallScreen = () => {
   }
 
   // Cancel notification when user enters call screen
+  // Stop ringtone when call screen mounts (user answered or initiated call)
   useEffect(() => {
-    if (callId) {
-      const cancelNotification = async () => {
-        try {
-          await notifee.cancelNotification(`call-${callId}`);
-          console.log('[CallScreen] ✅ Cancelled notification for call:', callId);
-        } catch (error) {
-          console.error('[CallScreen] ❌ Error cancelling notification:', error);
-        }
-      };
-      cancelNotification();
-    }
-  }, [callId]);
+    callRingtoneManager.stopRinging();
+    console.log('[CallScreen] 🔇 Stopped ringtone on mount');
+  }, []);
 
   // For production with dynamic channels per chat:
   // - Set up a token server OR disable token auth in Agora Console
@@ -389,16 +326,6 @@ const CallScreen = () => {
   const handleEndCall = useCallback(async (options?: { notifyRemote?: boolean }) => {
     setCallActive(false);
     const notifyRemote = options?.notifyRemote !== false;
-
-    // Cancel notification when call ends
-    if (callId) {
-      try {
-        await notifee.cancelNotification(`call-${callId}`);
-        console.log('[CallScreen] ✅ Cancelled notification on call end:', callId);
-      } catch (error) {
-        console.error('[CallScreen] ❌ Error cancelling notification on call end:', error);
-      }
-    }
 
     // Send call ended event to notify the receiver immediately
     if (callId && otherUserId && chatSocket.isSocketConnected()) {

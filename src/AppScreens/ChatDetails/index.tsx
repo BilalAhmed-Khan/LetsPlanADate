@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import chatSocket from '../../Services/socket';
+import agoraRtmCallService from '../../Services/agoraRtmCallService';
 import {
   renderBubble,
   renderComposer,
@@ -1010,6 +1011,18 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
                 // Send call message via chat
                 sendCallMessage('audio', callId, name || 'User');
 
+                // Send Agora RTM call invitation so callee gets incoming call signal (channelId must be ≤64 bytes)
+                agoraRtmCallService.sendLocalInvitation(String(otherUserId), {
+                  chatId,
+                  content: JSON.stringify({
+                    chatId: String(chatId),
+                    callType: 'audio',
+                    name: name || 'User',
+                  }),
+                }).catch((err) => {
+                  console.warn('[ChatDetails] Agora RTM invite (audio) failed:', err);
+                });
+
                 // Send callRequest socket event
                 if (chatSocket.isSocketConnected()) {
                   chatSocket.sendCallRequest({
@@ -1075,6 +1088,18 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
                 
                 // Send call message via chat
                 sendCallMessage('video', callId, name || 'User');
+
+                // Send Agora RTM call invitation so callee gets incoming call signal (channelId must be ≤64 bytes)
+                agoraRtmCallService.sendLocalInvitation(String(otherUserId), {
+                  chatId,
+                  content: JSON.stringify({
+                    chatId: String(chatId),
+                    callType: 'video',
+                    name: name || 'User',
+                  }),
+                }).catch((err) => {
+                  console.warn('[ChatDetails] Agora RTM invite (video) failed:', err);
+                });
 
                 // Send callRequest socket event
                 if (chatSocket.isSocketConnected()) {

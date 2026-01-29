@@ -14,7 +14,7 @@ export const AGORA_APP_ID = '202b3fa92dbf44dc84f2925c9c6aee69';
  */
 
 // The channel name the token was generated for (MUST match exactly)
-export const AGORA_TOKEN_CHANNEL = '';
+export const AGORA_TOKEN_CHANNEL = '007eJxTYPgZyMu9kzH4Sl/3YR9Rn441+zkO7PDdap145MW6yX8FnksrMBgZGCUZpyVaGqUkpZmYpCRbmKQZWRqZJlsmmyWmpppZrjepzmwIZGSw85/AwsgAgSA+J4NLYl5JqnNiTg4DAwD4BCFE';
 
 // Temp token from Agora Console (regenerate if expired)
 export const AGORA_TEMP_TOKEN = '';
@@ -27,7 +27,7 @@ export const AGORA_TEMP_TOKEN = '';
  * - For production, generate a Signaling token server-side and provide it here
  * - Placeholder token below is for development/testing only
  */
-export const AGORA_SIGNALING_TOKEN = 'placeholder_token_for_development';
+export const AGORA_SIGNALING_TOKEN = '';
 
 // Call invitation timeout (in seconds)
 export const CALL_TIMEOUT_SECONDS = 30;

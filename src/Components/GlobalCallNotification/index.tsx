@@ -1,18 +1,25 @@
 import React, { useEffect, useRef, useState } from 'react';
 import notifee, { AndroidImportance, EventType } from '@notifee/react-native';
+import { useDispatch } from 'react-redux';
 import chatSocket from '../../Services/socket';
 import useAppSelector from '../../Hooks/useAppSelector';
 import { selectUser } from '../../Redux/Slice/AuthSlice';
+import { setAgoraIncomingCall, clearAgoraIncomingCall } from '../../Redux/Slice/AgoraCallSlice';
 import { useGetChatListQuery } from '../../Redux/Apis/Chat';
 import { navigate } from '../../Utils/navigation';
+import useCallRingtone from '../../Hooks/useCallRingtone';
+import agoraRtmCallService from '../../Services/agoraRtmCallService';
+import { AGORA_SIGNALING_TOKEN } from '../../config/agora';
 
 /**
  * GlobalCallNotification Component
- * 
- * Listens for call_invite messages from socket and shows Notifee notifications
- * when incoming calls are received.
+ *
+ * Listens for:
+ * 1. call_invite messages from socket – shows Notifee notifications for incoming calls.
+ * 2. Agora RTM remote call invitations – in-app overlay only (no Notifee); ringtone + Accept/Decline modal.
  */
 const GlobalCallNotification: React.FC = () => {
+  const dispatch = useDispatch();
   const currentUser = useAppSelector(selectUser) as any;
   const authToken = useAppSelector((state: any) => state.auth?.token);
   const currentUserId = String(currentUser?.id ?? currentUser?.user_id ?? 0);
@@ -27,6 +34,12 @@ const GlobalCallNotification: React.FC = () => {
   const cleanupFunctionsRef = useRef<Map<string, () => void>>(new Map());
   const messageCleanupRef = useRef<(() => void) | null>(null);
   const [socketConnected, setSocketConnected] = useState(false);
+  
+  // Ringtone hook for call notifications
+  const { startRinging, stopRinging } = useCallRingtone();
+  
+  // Track active call IDs to manage ringtone
+  const activeCallIdsRef = useRef<Set<string>>(new Set());
 
   // Initialize Notifee and set up notification handlers
   useEffect(() => {
@@ -56,11 +69,17 @@ const GlobalCallNotification: React.FC = () => {
             
             // Handle call ended notification - trigger recall
             if (data?.type === 'call_ended' && data?.chatId && data?.otherUserId) {
-              const screenName = data.callType === 'audio' ? 'AudioCallScreen' : 'CallScreen';
+              // Stop ringing if it was active for this call
+              if (data?.callId) {
+                activeCallIdsRef.current.delete(String(data.callId));
+                stopRinging();
+              }
+              
+              const screenName: string = data.callType === 'audio' ? 'AudioCallScreen' : 'CallScreen';
               navigate('AppNavigation', {
                 screen: screenName,
                 params: {
-                  chatId: data.chatId,
+                  chatId: String(data.chatId),
                   callType: data.callType === 'video' ? 'video' : undefined,
                   name: data.name || 'Unknown',
                   image: data.image || null,
@@ -70,21 +89,36 @@ const GlobalCallNotification: React.FC = () => {
                 },
               });
             }
-            // Handle incoming call notification
+            // Handle incoming call notification - user is answering (socket-based calls only; Agora uses in-app overlay)
             else if (data?.callId && data?.chatId && data?.callType) {
-              const screenName = data.callType === 'audio' ? 'AudioCallScreen' : 'CallScreen';
+              activeCallIdsRef.current.delete(String(data.callId));
+              stopRinging();
+
+              const screenName: string =
+                data.callType === 'audio' ? 'AudioCallScreen' : 'CallScreen';
               navigate('AppNavigation', {
                 screen: screenName,
                 params: {
-                  chatId: data.chatId,
+                  chatId: String(data.chatId),
                   callType: data.callType === 'video' ? 'video' : undefined,
                   name: data.callerName || 'Unknown',
                   image: data.callerImage || null,
                   otherUserId: data.otherUserId,
                   callId: data.callId,
-                  isReceiver: true, // Mark as receiver (joining from notification)
+                  isReceiver: true,
                 },
               });
+            }
+          }
+          
+          // Stop ringing when notification is dismissed
+          if (type === EventType.DISMISSED) {
+            const data = detail.notification?.data;
+            if (data?.callId) {
+              activeCallIdsRef.current.delete(String(data.callId));
+              if (activeCallIdsRef.current.size === 0) {
+                stopRinging();
+              }
             }
           }
         });
@@ -127,6 +161,74 @@ const GlobalCallNotification: React.FC = () => {
       clearInterval(checkConnection);
     };
   }, [currentUserId, authToken]);
+
+  // Initialize Agora RTM and listen for incoming call invitations (in-app overlay only, no Notifee)
+  useEffect(() => {
+    if (!currentUserId || currentUserId === '0') {
+      return;
+    }
+
+    let mounted = true;
+
+    const onAgoraIncomingCall = (remoteInvitation: {
+      callerId: string;
+      channelId?: string;
+      content?: string;
+    }) => {
+      if (!mounted) return;
+
+      const callerId = remoteInvitation.callerId;
+      const channelId = remoteInvitation.channelId || '';
+      let chatId = channelId;
+      let callType: 'audio' | 'video' = 'audio';
+      let callerName = callerId;
+
+      try {
+        if (remoteInvitation.content) {
+          const parsed = JSON.parse(remoteInvitation.content);
+          if (parsed.chatId != null) chatId = String(parsed.chatId);
+          if (parsed.callType === 'video') callType = 'video';
+          if (parsed.name) callerName = parsed.name;
+        }
+      } catch (_) {
+        // use defaults
+      }
+
+      console.log('[GlobalCallNotification] 📞 Agora RTM incoming call from:', callerId);
+
+      // Show in-app incoming call UI (AgoraIncomingCallOverlay); ringtone started there
+      dispatch(
+        setAgoraIncomingCall({
+          callerId,
+          callerName,
+          callType,
+          chatId,
+          channelId: channelId || undefined,
+        }),
+      );
+    };
+
+    const onInvitationEnded = () => {
+      dispatch(clearAgoraIncomingCall());
+      stopRinging();
+    };
+
+    agoraRtmCallService
+      .initAgoraRtm(
+        currentUserId,
+        AGORA_SIGNALING_TOKEN || undefined,
+        onAgoraIncomingCall,
+        onInvitationEnded,
+      )
+      .catch((err) => {
+        console.warn('[GlobalCallNotification] Agora RTM init failed (optional):', err);
+      });
+
+    return () => {
+      mounted = false;
+      agoraRtmCallService.releaseAgoraRtm().catch(() => {});
+    };
+  }, [currentUserId, dispatch]);
 
   // Set up listeners for all chats when chat list is available AND socket is connected
   useEffect(() => {
@@ -205,6 +307,10 @@ const GlobalCallNotification: React.FC = () => {
           chatId,
         });
 
+        // Start ringing for incoming call
+        activeCallIdsRef.current.add(callId);
+        startRinging();
+
         // Show Notifee notification (works in foreground and background)
         const showNotification = async () => {
           try {
@@ -274,6 +380,12 @@ const GlobalCallNotification: React.FC = () => {
           console.log(`[GlobalCallNotification] 📞 Call ended received for chat ${chatId}:`, data);
           
           if (data?.callId) {
+            // Stop ringing for this call
+            activeCallIdsRef.current.delete(data.callId);
+            if (activeCallIdsRef.current.size === 0) {
+              stopRinging();
+            }
+            
             // Cancel incoming call notification
             try {
               await notifee.cancelNotification(`call-${data.callId}`);
@@ -344,6 +456,10 @@ const GlobalCallNotification: React.FC = () => {
     // Cleanup function
     return () => {
       console.log('[GlobalCallNotification] 🧹 Cleaning up all listeners');
+      // Stop ringing when component unmounts
+      stopRinging();
+      activeCallIdsRef.current.clear();
+      
       cleanupFunctionsRef.current.forEach((cleanup) => {
         cleanup();
       });

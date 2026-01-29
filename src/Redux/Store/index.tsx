@@ -5,6 +5,7 @@ import { persistReducer, persistStore } from 'redux-persist';
 import { authApi } from '../Apis/Auth';
 import { userApi } from '../Apis/User';
 import AuthSlice from '../Slice/AuthSlice';
+import agoraCallReducer from '../Slice/AgoraCallSlice';
 import { chatApi } from '../Apis/Chat';
 import { generalContentApi } from '../Apis/GeneralContent';
 
@@ -95,6 +96,7 @@ const authReducer = persistReducer(authConfig, AuthSlice);
 
 const rootReducer = combineReducers({
     auth: authReducer,
+    agoraCall: agoraCallReducer,
     [authApi.reducerPath]: authApi.reducer,
     [userApi.reducerPath]: userApi.reducer,
     [chatApi.reducerPath]: chatApi.reducer,

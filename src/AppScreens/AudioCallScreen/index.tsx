@@ -734,13 +734,14 @@ import { MaxUidConsumer } from 'agora-rn-uikit/src/Contexts/MaxUidContext';
 import EndCall from 'agora-rn-uikit/src/Controls/Local/EndCall';
 import RtcContext from 'agora-rn-uikit/src/Contexts/RtcContext';
 import { RouteProp, useNavigation, useRoute, StackActions } from '@react-navigation/native';
-import notifee, { AndroidImportance } from '@notifee/react-native';
 import { AGORA_APP_ID, AGORA_TOKEN_CHANNEL, AGORA_TEMP_TOKEN } from '../../config/agora';
 import useAppSelector from '../../Hooks/useAppSelector';
 import { selectUser } from '../../Redux/Slice/AuthSlice';
 import chatSocket from '../../Services/socket';
+import agoraRtmCallService from '../../Services/agoraRtmCallService';
 import { navigate } from '../../Utils/navigation';
 import { useSendMessageMutation } from '../../Redux/Apis/Chat';
+import callRingtoneManager from '../../Services/callRingtoneManager';
 
 
 type AudioCallScreenRouteParams = {
@@ -875,72 +876,14 @@ const AudioCallScreen = () => {
     return `call_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
   }, []);
 
-  // Cancel notification when user enters call screen
+  // Stop ringtone when call screen mounts (user answered or initiated call)
   useEffect(() => {
-    if (callId) {
-      const cancelNotification = async () => {
-        try {
-          await notifee.cancelNotification(`call-${callId}`);
-          console.log('[AudioCallScreen] ✅ Cancelled notification for call:', callId);
-        } catch (error) {
-          console.error('[AudioCallScreen] ❌ Error cancelling notification:', error);
-        }
-      };
-      cancelNotification();
-    }
-  }, [callId]);
+    callRingtoneManager.stopRinging();
+    console.log('[AudioCallScreen] 🔇 Stopped ringtone on mount');
+  }, []);
 
-  // Show notification when call ends before user joins
-  const showCallEndedNotification = useCallback(async () => {
-    if (!name || !chatId || !otherUserId) return;
-
-    try {
-      const channelId = await notifee.createChannel({
-        id: 'call-ended',
-        name: 'Call Ended',
-        importance: AndroidImportance.HIGH,
-        sound: 'default',
-        vibration: true,
-      });
-
-      await notifee.displayNotification({
-        id: `call-ended-${callId}`,
-        title: `${name} ended the call`,
-        body: 'Tap to call back',
-        android: {
-          channelId: channelId,
-          importance: AndroidImportance.HIGH,
-          pressAction: {
-            id: 'recall',
-          },
-          sound: 'default',
-          vibrationPattern: [300, 500],
-          autoCancel: true,
-          smallIcon: 'ic_launcher',
-          largeIcon: image || undefined,
-        },
-        ios: {
-          sound: 'default',
-          foregroundPresentationOptions: {
-            alert: true,
-            badge: true,
-            sound: true,
-          },
-        },
-        data: {
-          type: 'call_ended',
-          chatId: String(chatId),
-          otherUserId: String(otherUserId),
-          name: name,
-          image: image || '',
-          callType: 'audio',
-        },
-      });
-      console.log('[AudioCallScreen] 📱 Showed call ended notification');
-    } catch (error) {
-      console.error('[AudioCallScreen] ❌ Error showing call ended notification:', error);
-    }
-  }, [name, chatId, otherUserId, callId, image]);
+  // Call ended before user joined (notification logic removed; kept for flow)
+  const showCallEndedNotification = useCallback(async () => {}, []);
 
   // Listen for call ended events if we're joining as receiver
   useEffect(() => {
@@ -964,11 +907,6 @@ const AudioCallScreen = () => {
             if (!remoteUserJoinedRef.current && !remoteUserJoined) {
               console.log('[AudioCallScreen] 📞 Call ended event received - caller already left (no remote user)');
               callEndedRef.current = true;
-              
-              // Cancel incoming call notification
-              notifee.cancelNotification(`call-${callId}`).catch(console.error);
-              
-              // Show call ended notification
               showCallEndedNotification();
             } else {
               console.log('[AudioCallScreen] 📞 Call ended event received but remote user is present - ignoring');
@@ -1002,11 +940,6 @@ const AudioCallScreen = () => {
       if (!remoteUserJoinedRef.current && !remoteUserJoined && !callEndedRef.current) {
         console.log('[AudioCallScreen] ⚠️ No remote user detected after 3 seconds - caller may have left');
         callEndedRef.current = true;
-        
-        // Cancel incoming call notification
-        notifee.cancelNotification(`call-${callId}`).catch(console.error);
-        
-        // Show call ended notification
         showCallEndedNotification();
       } else {
         console.log('[AudioCallScreen] ✅ Remote user detected or call already ended - not showing notification');
@@ -1038,16 +971,6 @@ const AudioCallScreen = () => {
     // First, end the current call
     console.log('[AudioCallScreen] 📞 Ending current call before recall...');
     setCallActive(false);
-    
-    // Cancel notification for current call
-    if (callId) {
-      try {
-        await notifee.cancelNotification(`call-${callId}`);
-        console.log('[AudioCallScreen] ✅ Cancelled notification for current call:', callId);
-      } catch (error) {
-        console.error('[AudioCallScreen] ❌ Error cancelling notification:', error);
-      }
-    }
 
     // Send call ended event for current call
     if (callId && otherUserId && chatSocket.isSocketConnected()) {
@@ -1108,6 +1031,20 @@ const AudioCallScreen = () => {
       console.log('[AudioCallScreen] 📞 Sent call request for new call:', newCallId);
     }
 
+    // Send Agora RTM call invitation (recall) so callee gets incoming call signal (channelId must be ≤64 bytes)
+    if (otherUserId) {
+      agoraRtmCallService.sendLocalInvitation(String(otherUserId), {
+        chatId,
+        content: JSON.stringify({
+          chatId: String(chatId),
+          callType: 'audio',
+          name: name || 'User',
+        }),
+      }).catch((err) => {
+        console.warn('[AudioCallScreen] Agora RTM invite (recall) failed:', err);
+      });
+    }
+
     // Replace current screen with new call parameters (refreshes the screen)
     navigation.dispatch(
       StackActions.replace('AudioCallScreen', {
@@ -1125,11 +1062,9 @@ const AudioCallScreen = () => {
   // - Set up a token server OR disable token auth in Agora Console
   // - Use: `chat_${chatId}` as the channel name
   // 
-  // For testing with a temp token:
-  // - Use AGORA_TOKEN_CHANNEL (must match what token was generated for)
-  const channelName = AGORA_TEMP_TOKEN
-    ? AGORA_TOKEN_CHANNEL  // Testing: use fixed channel that matches token
-    : `chat_${chatId}`;    // Production: unique channel per conversation
+  // Use same channel as RTM invitation (chat_<chatId>) so caller and callee join the same RTC channel.
+  // Fall back to AGORA_TOKEN_CHANNEL when no chatId (e.g. temp token testing).
+  const channelName = chatId ? `chat_${chatId}` : AGORA_TOKEN_CHANNEL;
 
   /* ---------------------------------- */
   /* RTC Props for PropsContext         */
@@ -1185,16 +1120,6 @@ const AudioCallScreen = () => {
     setCallActive(false);
     const notifyRemote = options?.notifyRemote !== false;
 
-    // Cancel notification when call ends
-    if (callId) {
-      try {
-        await notifee.cancelNotification(`call-${callId}`);
-        console.log('[AudioCallScreen] ✅ Cancelled notification on call end:', callId);
-      } catch (error) {
-        console.error('[AudioCallScreen] ❌ Error cancelling notification on call end:', error);
-      }
-    }
-
     // Send call ended event to notify the receiver immediately
     if (callId && otherUserId && chatSocket.isSocketConnected()) {
       chatSocket.sendCallEndedToChat({
@@ -1221,7 +1146,7 @@ const AudioCallScreen = () => {
     () => ({
       EndCall: handleEndCall,
       JoinChannelSuccess: (_connection: any, _elapsed: any) => {
-        console.log('[AudioCallScreen] ✅ Successfully joined audio channel:', channelName);
+        // console.log('[AudioCallScreen] ✅ Successfully joined audio channel:', channelName);
         channelJoinedRef.current = true; // Mark that we've joined the channel
         // Defer to avoid "Cannot update component while rendering (RtcConfigure)"
         setTimeout(() => setIsConnecting(false), 0);
@@ -1238,7 +1163,7 @@ const AudioCallScreen = () => {
         setRemoteUserJoined(false);
       },
     }),
-    [handleEndCall, channelName],
+    [handleEndCall],
   );
 
   /* ---------------------------------- */

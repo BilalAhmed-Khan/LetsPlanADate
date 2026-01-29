@@ -14,6 +14,7 @@ import NetworkFab from './src/Components/NetworkFab';
 import {StripeProvider} from '@stripe/stripe-react-native';
 import {stripeConfig} from './src/Utils/stripe';
 import GlobalCallNotification from './src/Components/GlobalCallNotification';
+import AgoraIncomingCallOverlay from './src/Components/AgoraIncomingCallOverlay';
 
 const theme = {
   ...DefaultTheme,
@@ -103,6 +104,7 @@ function App() {
               <MainNavigator />
               <Toast />
               <GlobalCallNotification />
+              <AgoraIncomingCallOverlay />
             </NavigationContainer>
             {__DEV__ && (
               <NetworkFab />
