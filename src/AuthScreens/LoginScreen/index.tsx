@@ -22,6 +22,7 @@ import {
   rememberCredentials,
 } from '../../Redux/Slice/AuthSlice';
 import useAppSelector from '../../Hooks/useAppSelector';
+import { DialogBox } from '../../Components/Popups/DialogBox';
 
 const LoginScreen = () => {
   const dispatch = useAppDispatch();
@@ -31,9 +32,31 @@ const LoginScreen = () => {
     rememberedCredentials?.isRemembered || false,
   );
   const [login, { isLoading }] = useLoginMutation();
+  const [errorModalVisible, setErrorModalVisible] = useState(false);
+  const [errorModalMessage, setErrorModalMessage] = useState('');
+
+  const getLoginErrorMessage = (err: any): string => {
+    if (!err) return 'Invalid email or password. Please try again.';
+    const d = err?.data;
+    if (d) {
+      return (
+        d?.message ||
+        d?.error ||
+        d?.data?.message ||
+        d?.data?.error ||
+        d?.errors?.message ||
+        (typeof d === 'string' ? d : '')
+      );
+    }
+    if (err?.status === 'FETCH_ERROR') {
+      return err?.error || 'Network error. Please check your internet connection.';
+    }
+    if (err?.status === 401) return 'Invalid email or password. Please try again.';
+    if (err?.message) return err.message;
+    return 'Invalid email or password. Please try again.';
+  };
 
   const onLogin = async (values: { email: string; password: string }) => {
-    console.log(values);
     if (check)
       dispatch(
         rememberCredentials({
@@ -48,12 +71,11 @@ const LoginScreen = () => {
       );
 
     const response = await login(values);
-    console.log('login response: ', response);
-    // if ('data' in response) {
-    //   console.log('Login successful', response.data);
-    // } else if ('error' in response) {
-    //   console.log('Login failed', response.error);
-    // }
+
+    if ('error' in response) {
+      setErrorModalMessage(getLoginErrorMessage((response as any).error));
+      setErrorModalVisible(true);
+    }
   };
 
   return (
@@ -156,19 +178,26 @@ const LoginScreen = () => {
             {/* <TouchableOpacity
               disabled={isLoading}
               onPress={() => {
-                navigate('PrimaryLocation');
+                navigate('RecentPictures');
               }}
               style={{
                 marginTop: heightPixel(20),
                 padding: 10,
-                backgroundColor: colors.purple,
+                backgroundColor: colors.orange,
                 borderRadius: 8,
                 alignSelf: 'center',
               }}>
               <Text style={{ color: 'white', fontWeight: 'bold' }}>
-                Test: Go to Address
+                Test: Image Upload (Onboarding)
               </Text>
             </TouchableOpacity> */}
+            <DialogBox
+              visible={errorModalVisible}
+              onClose={() => setErrorModalVisible(false)}
+              heading="Error"
+              subheading={errorModalMessage || 'Something went wrong. Please try again.'}
+              status="warning"
+            />
           </>
         )}
       </Formik>

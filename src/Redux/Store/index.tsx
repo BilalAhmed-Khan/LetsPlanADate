@@ -11,7 +11,7 @@ import { generalContentApi } from '../Apis/GeneralContent';
 
 const apiErrorHandler = (store: any) => (next: any) => (action: any) => {
     if (action.type.endsWith('/rejected')) {
-        // Skip showing toast error for login actions
+        // Skip showing error toast for login – handled separately / no toast on login
         if (action.type.includes('login')) {
             return next(action);
         }
@@ -41,7 +41,9 @@ const apiErrorHandler = (store: any) => (next: any) => (action: any) => {
                 // If still no message but we have a status, provide a generic message
                 if (!errorMessage && payload.status) {
                     if (payload.status === 401) {
-                        errorMessage = 'Unauthorized. Please login again.';
+                        errorMessage = action.type.includes('login')
+                            ? 'Invalid email or password. Please try again.'
+                            : 'Unauthorized. Please login again.';
                     } else if (payload.status === 403) {
                         errorMessage = 'Access forbidden.';
                     } else if (payload.status === 404) {
@@ -67,21 +69,19 @@ const apiErrorHandler = (store: any) => (next: any) => (action: any) => {
             }
         }
         
-        // Error toast notifications disabled - errors are still logged to console for debugging
         if (errorMessage && errorMessage.trim()) {
-            // Toast.show({
-            //     text1: 'Error',
-            //     text2: errorMessage,
-            //     type: 'error',
-            // });
+            Toast.show({
+                text1: 'Error',
+                text2: errorMessage,
+                type: 'error',
+            });
         } else {
             console.warn('API error occurred but no error message could be extracted. Full payload:', payload);
-            // Show a generic error if we can't extract a message
-            // Toast.show({
-            //     text1: 'Error',
-            //     text2: 'An unexpected error occurred. Please try again.',
-            //     type: 'error',
-            // });
+            Toast.show({
+                text1: 'Error',
+                text2: 'An unexpected error occurred. Please try again.',
+                type: 'error',
+            });
         }
     }
     return next(action);
