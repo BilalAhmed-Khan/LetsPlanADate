@@ -9,9 +9,11 @@ import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import { goBack, navigate } from '../../Utils/navigation';
 import { styles } from './styles';
 import { colors } from '../../Utils/color';
-import { FiltersPopup, FilterData } from '../../Components/Popups/FiltersPopup';
+import { FiltersPopup, SearchFiltersPayload } from '../../Components/Popups/FiltersPopup';
 import { useSearchProfilesMutation, useGetSubscriptionLogsQuery } from '../../Redux/Apis/User';
 import { IProfile } from '../../Interfaces';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../Redux/Store';
 
 const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
 
@@ -20,10 +22,17 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
   const [currentProfileIndex, setCurrentProfileIndex] = useState(0)
   const [currentPage, setCurrentPage] = useState(1)
   const [hasMoreProfiles, setHasMoreProfiles] = useState(true)
-  const [currentFilters, setCurrentFilters] = useState<FilterData>({})
+  const [currentFilters, setCurrentFilters] = useState<SearchFiltersPayload>({})
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [hasSubscription, setHasSubscription] = useState<boolean | null>(null)
-  
+
+  const user = useSelector((state: RootState) => state.auth.user);
+  const primaryLocation = user?.locations?.find((l: any) => l?.type === 'primary') || user?.locations?.[0];
+  const userLocation =
+    primaryLocation?.latitude != null && primaryLocation?.longitude != null
+      ? { latitude: primaryLocation.latitude, longitude: primaryLocation.longitude }
+      : undefined;
+
   const [searchProfiles, { isLoading, error }] = useSearchProfilesMutation()
   const { data: subscriptionLogsData, refetch: refetchSubscriptionLogs } = useGetSubscriptionLogsQuery()
 
@@ -52,13 +61,14 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
     }
   }, [subscriptionLogsData])
 
-  const fetchProfiles = async (page: number = 1, append: boolean = false, filters: FilterData = {}) => {
+  const fetchProfiles = async (page: number = 1, append: boolean = false, filters: SearchFiltersPayload = {}) => {
     try {
+      // API expects { page, ...filters } where filters use DB payload structure (gender: { data }, age: { min, max }, etc.)
       const searchParams = {
         page,
-        ...filters
+        ...filters,
       };
-      
+
       const response = await searchProfiles(searchParams).unwrap()
       if (response?.data) {
         if (append) {
@@ -110,7 +120,7 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
     setIsRefreshing(false);
   };
 
-  const handleApplyFilters = (filters: FilterData) => {
+  const handleApplyFilters = (filters: SearchFiltersPayload) => {
     setCurrentFilters(filters);
     fetchProfiles(1, false, filters);
   };
@@ -219,6 +229,7 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
         subheading="Customize your search preferences"
         onClose={() => setFiltersShow(false)}
         onApplyFilters={handleApplyFilters}
+        userLocation={userLocation}
       />
     </>
   );

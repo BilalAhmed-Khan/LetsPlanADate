@@ -42,38 +42,47 @@ import DistanceSliderr from '../../DistanceSliderr';
 import PreciseRangeSlider from '../../../Components/AgeSlider';
 import AgeBetweenSlider from '../../AgeBetweenSlider';
 
-export interface FilterData {
-  age_min?: number;
-  age_max?: number;
-  gender?: string;
-  latitude?: number;
-  longitude?: number;
-  distance?: number;
-  education_level?: string;
-  occupation?: string;
-  religion?: string;
-  ethnicity?: string;
-  political_views?: string;
-  relationship_status?: string;
-  body_type?: string;
-  do_you_drink?: string;
-  do_you_smoke_cigarettes?: string;
-  do_you_smoke_week?: string;
-  do_you_excercise?: string;
-  do_you_have_any_pets?: string;
-  languages_spoken?: string[];
-  outdoor_and_sports_hobbies?: string[];
-  artistic_and_creative_hobbies?: string[];
-  intellectual_and_educational_hobbies?: string[];
-  culinary_and_lifestyle_hobbies?: string[];
-  fitness_and_wellness_hobbies?: string[];
-  adventure_and_exploration_hobbies?: string[];
-  technology_and_gaming_hobbies?: string[];
-  social_and_community_hobbies?: string[];
+/** API payload shape for user/search - each filter uses { data: string[] | number[], ran_out?: boolean } or age/location shape */
+export interface SearchFiltersPayload {
+  gender?: { data: string[] };
+  age?: { min: number; max: number };
+  location?: { latitude?: number; longitude?: number; distance: number };
+  has_children?: { data: string[]; ran_out?: boolean };
+  religion?: { data: string[]; ran_out?: boolean };
+  education_level?: { data: string[]; ran_out?: boolean };
+  do_you_smoke_cigarettes?: { data: string[]; ran_out?: boolean };
+  do_you_smoke_week?: { data: string[]; ran_out?: boolean };
+  do_you_drink?: { data: string[]; ran_out?: boolean };
+  do_you_excercise?: { data: string[]; ran_out?: boolean };
+  do_you_have_any_pets?: { data: string[]; ran_out?: boolean };
+  communication_style?: { data: string[]; ran_out?: boolean };
+  love_language?: { data: string[]; ran_out?: boolean };
+  zodiac_sign?: { data: string[]; ran_out?: boolean };
+  political_views?: { data: string[]; ran_out?: boolean };
+  occupation?: { data: string[]; ran_out?: boolean };
+  ethnicity?: { data: string[]; ran_out?: boolean };
+  relationship_status?: { data: string[]; ran_out?: boolean };
+  body_type?: { data: string[]; ran_out?: boolean };
+  height?: { data: number[]; ran_out?: boolean };
+  type_of_relationship?: { data: string[]; ran_out?: boolean };
+  languages_spoken?: { data: string[]; ran_out?: boolean };
+  outdoor_and_sports_hobbies?: { data: string[]; ran_out?: boolean };
+  artistic_and_creative_hobbies?: { data: string[]; ran_out?: boolean };
+  intellectual_and_educational_hobbies?: { data: string[]; ran_out?: boolean };
+  culinary_and_lifestyle_hobbies?: { data: string[]; ran_out?: boolean };
+  fitness_and_wellness_hobbies?: { data: string[]; ran_out?: boolean };
+  adventure_and_exploration_hobbies?: { data: string[]; ran_out?: boolean };
+  technology_and_gaming_hobbies?: { data: string[]; ran_out?: boolean };
+  social_and_community_hobbies?: { data: string[]; ran_out?: boolean };
 }
 
+/** @deprecated Use SearchFiltersPayload for API. Kept for backward compatibility. */
+export type FilterData = SearchFiltersPayload;
+
 interface FiltersPopupProps extends IFiltersPopup {
-  onApplyFilters?: (filters: FilterData) => void;
+  onApplyFilters?: (filters: SearchFiltersPayload) => void;
+  /** Optional user location for search; if not provided, backend may use session user location */
+  userLocation?: { latitude: number; longitude: number };
 }
 
 export const FiltersPopup: FC<FiltersPopupProps> = ({
@@ -84,6 +93,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
   subheading,
   status = 'correct',
   onApplyFilters,
+  userLocation,
 }) => {
   const [basic, setBasic] = useState<boolean>(true);
   const [advance, setAdvance] = useState<boolean>(false);
@@ -117,130 +127,147 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
   const [selectedChildren, setSelectedChildren] = useState<string>('');
   const [selectedCommunicationStyle, setSelectedCommunicationStyle] = useState<string[]>([]);
 
-  const collectFilterData = (): FilterData => {
-    const filters: FilterData = {};
-    
-    // Basic filters - only include if they've been explicitly changed
+  const collectFilterData = (): SearchFiltersPayload => {
+    const payload: SearchFiltersPayload = {};
+
+    // gender: { data: ["woman"] }
     if (genderChanged) {
-      if (male) filters.gender = 'man';
-      else if (female) filters.gender = 'woman';
-      else if (nonBinary) filters.gender = 'non-binary';
+      if (male) payload.gender = { data: ['man'] };
+      else if (female) payload.gender = { data: ['woman'] };
+      else if (nonBinary) payload.gender = { data: ['non-binary'] };
     }
-    
-    if (distanceChanged) {
-      filters.distance = distance;
-    }
-    
+
+    // age: { min, max }
     if (ageChanged) {
-      filters.age_min = ageMin;
-      filters.age_max = ageMax;
+      payload.age = { min: ageMin, max: ageMax };
     }
-    
-    // Advanced filters - map to API payload structure
-    if (selectedEducation) filters.education_level = selectedEducation;
-    if (selectedOccupation) filters.occupation = selectedOccupation;
-    if (selectedReligion) filters.religion = selectedReligion.toLowerCase();
-    if (selectedPoliticalViews) filters.political_views = selectedPoliticalViews.toLowerCase();
-    if (selectedDrinking) {
-      // Map drinking options to API format - API expects values like "socially"
-      const drinkingMap: Record<string, string> = {
-        'Non drinker': 'no',
-        'Social drinker': 'socially',
-        'Heavy drinker': 'yes',
+
+    // location: { latitude, longitude, distance }
+    if (distanceChanged) {
+      payload.location = {
+        ...(userLocation && { latitude: userLocation.latitude, longitude: userLocation.longitude }),
+        distance,
       };
-      filters.do_you_drink = drinkingMap[selectedDrinking] || selectedDrinking.toLowerCase();
+    }
+
+    // All other filters: { data: string[], ran_out: false }
+    if (selectedEducation) {
+      payload.education_level = { data: [selectedEducation], ran_out: false };
+    }
+    if (selectedOccupation) {
+      payload.occupation = { data: [selectedOccupation], ran_out: false };
+    }
+    if (selectedReligion) {
+      payload.religion = { data: [selectedReligion], ran_out: false };
+    }
+    if (selectedPoliticalViews) {
+      payload.political_views = { data: [selectedPoliticalViews], ran_out: false };
+    }
+    if (selectedDrinking) {
+      const drinkingMap: Record<string, string> = {
+        'Non drinker': 'No',
+        'Social drinker': 'Occasionally',
+        'Heavy drinker': 'Yes',
+      };
+      payload.do_you_drink = {
+        data: [drinkingMap[selectedDrinking] || selectedDrinking],
+        ran_out: false,
+      };
     }
     if (selectedSmoking) {
-      // Map smoking options to API format - API expects "no" or "yes"
       const smokingMap: Record<string, string> = {
-        'Non smoker': 'no',
-        'Light smoker': 'yes',
-        'Heavy smoker': 'yes',
+        'Non smoker': 'No',
+        'Light smoker': 'Yes',
+        'Heavy smoker': 'Yes',
       };
-      filters.do_you_smoke_cigarettes = smokingMap[selectedSmoking] || 'no';
+      payload.do_you_smoke_cigarettes = {
+        data: [smokingMap[selectedSmoking] || 'No'],
+        ran_out: false,
+      };
     }
     if (selectedWeed) {
-      // Map weed options to API format - API expects "no" or "yes" (note: API field is "do_you_smoke_week")
       const weedMap: Record<string, string> = {
-        'Non weed smoker': 'no',
-        'Light weed smoker': 'yes',
-        'Heavy weed smoker': 'yes',
+        'Non weed smoker': 'No',
+        'Light weed smoker': 'Yes',
+        'Heavy weed smoker': 'Yes',
       };
-      filters.do_you_smoke_week = weedMap[selectedWeed] || 'no';
+      payload.do_you_smoke_week = {
+        data: [weedMap[selectedWeed] || 'No'],
+        ran_out: false,
+      };
     }
     if (selectedExercise) {
-      // API expects values like "regularly", "daily", etc.
-      filters.do_you_excercise = selectedExercise.toLowerCase();
+      payload.do_you_excercise = { data: [selectedExercise], ran_out: false };
     }
     if (selectedPets) {
-      // API expects values like "dog", "cat", etc. or "no pets"
       const petsMap: Record<string, string> = {
-        'No pets': 'no',
+        'No pets': 'No',
       };
-      filters.do_you_have_any_pets = petsMap[selectedPets] || selectedPets.toLowerCase();
+      payload.do_you_have_any_pets = {
+        data: [petsMap[selectedPets] || selectedPets],
+        ran_out: false,
+      };
     }
-    
-    // Categorize hobbies based on the actual hobby options
+    if (selectedChildren) {
+      payload.has_children = { data: [selectedChildren], ran_out: false };
+    }
+    if (selectedCommunicationStyle.length > 0) {
+      payload.communication_style = { data: selectedCommunicationStyle, ran_out: false };
+    }
+
+    // Hobbies by category - each as { data: string[], ran_out: false }
     if (selectedHobbies.length > 0) {
-      // Map hobbies to categories based on the actual options from data.ts
-      // outdoor_and_sports_hobbies: Sports
-      const outdoorSports = selectedHobbies.filter(h => 
+      const outdoorSports = selectedHobbies.filter(h =>
         ['Sports'].some(cat => h.toLowerCase() === cat.toLowerCase())
       );
       if (outdoorSports.length > 0) {
-        filters.outdoor_and_sports_hobbies = outdoorSports;
+        payload.outdoor_and_sports_hobbies = { data: outdoorSports, ran_out: false };
       }
-      
-      // artistic_and_creative_hobbies: Music, Movies & TV shows
-      const artisticCreative = selectedHobbies.filter(h => 
+      const artisticCreative = selectedHobbies.filter(h =>
         ['Music', 'Movies & TV shows'].some(cat => h.toLowerCase() === cat.toLowerCase())
       );
       if (artisticCreative.length > 0) {
-        filters.artistic_and_creative_hobbies = artisticCreative;
+        payload.artistic_and_creative_hobbies = { data: artisticCreative, ran_out: false };
       }
-      
-      // intellectual_and_educational_hobbies: Reading
-      const intellectualEducational = selectedHobbies.filter(h => 
+      const intellectualEducational = selectedHobbies.filter(h =>
         ['Reading'].some(cat => h.toLowerCase() === cat.toLowerCase())
       );
       if (intellectualEducational.length > 0) {
-        filters.intellectual_and_educational_hobbies = intellectualEducational;
+        payload.intellectual_and_educational_hobbies = {
+          data: intellectualEducational,
+          ran_out: false,
+        };
       }
-      
-      // culinary_and_lifestyle_hobbies: Cooking
-      const culinaryLifestyle = selectedHobbies.filter(h => 
+      const culinaryLifestyle = selectedHobbies.filter(h =>
         ['Cooking'].some(cat => h.toLowerCase() === cat.toLowerCase())
       );
       if (culinaryLifestyle.length > 0) {
-        filters.culinary_and_lifestyle_hobbies = culinaryLifestyle;
+        payload.culinary_and_lifestyle_hobbies = { data: culinaryLifestyle, ran_out: false };
       }
-      
-      // fitness_and_wellness_hobbies: Fitness
-      const fitnessWellness = selectedHobbies.filter(h => 
+      const fitnessWellness = selectedHobbies.filter(h =>
         ['Fitness'].some(cat => h.toLowerCase() === cat.toLowerCase())
       );
       if (fitnessWellness.length > 0) {
-        filters.fitness_and_wellness_hobbies = fitnessWellness;
+        payload.fitness_and_wellness_hobbies = { data: fitnessWellness, ran_out: false };
       }
-      
-      // adventure_and_exploration_hobbies: Travel
-      const adventureExploration = selectedHobbies.filter(h => 
+      const adventureExploration = selectedHobbies.filter(h =>
         ['Travel'].some(cat => h.toLowerCase() === cat.toLowerCase())
       );
       if (adventureExploration.length > 0) {
-        filters.adventure_and_exploration_hobbies = adventureExploration;
+        payload.adventure_and_exploration_hobbies = {
+          data: adventureExploration,
+          ran_out: false,
+        };
       }
-      
-      // technology_and_gaming_hobbies: Gaming
-      const technologyGaming = selectedHobbies.filter(h => 
+      const technologyGaming = selectedHobbies.filter(h =>
         ['Gaming'].some(cat => h.toLowerCase() === cat.toLowerCase())
       );
       if (technologyGaming.length > 0) {
-        filters.technology_and_gaming_hobbies = technologyGaming;
+        payload.technology_and_gaming_hobbies = { data: technologyGaming, ran_out: false };
       }
     }
-    
-    return filters;
+
+    return payload;
   };
 
   const handleApplyFilters = () => {
