@@ -653,6 +653,8 @@ const EditProfile = () => {
       zipCode: locationData?.zip_code || locationData?.zipCode || '',
       country: locationData?.country || '',
       address: locationData?.address || locationData?.name || '',
+      latitude: typeof locationData?.latitude === 'number' ? locationData.latitude : undefined,
+      longitude: typeof locationData?.longitude === 'number' ? locationData.longitude : undefined,
     });
     setLocationModalVisible(true);
   };
@@ -664,18 +666,23 @@ const EditProfile = () => {
     zipCode: string;
     country: string;
     address: string;
+    latitude: number;
+    longitude: number;
   }) => {
     // Format location data as expected by API
     const locationPayload = [{
+      address: values.address,
       city: values.city,
       state: values.state,
-      zip_code: values.zipCode,
       country: values.country,
-      address: values.address,
+      latitude: values.latitude,
+      longitude: values.longitude,
+      type: 'primary',
+      zip_code: values.zipCode,
     }];
     
     try {
-      await updateSingleField('locations', locationPayload);
+      await updateSingleField('address', locationPayload);
       setLocationModalVisible(false);
     } catch (error) {
       // Error is already handled in updateSingleField

@@ -8,6 +8,7 @@ import { colors } from '../../../Utils/color';
 import Text from '../../Text';
 import { styles } from './styles';
 import { useGetMyFavoritesQuery } from '../../../Redux/Apis/User';
+import { navigate } from '../../../Utils/navigation';
 
 // Helper function to format date to "time ago" format
 const formatTimeAgo = (dateString: string): string => {
@@ -71,8 +72,28 @@ const MyFavoritesModal: React.FC<MyFavoritesModalProps> = ({ visible, onClose })
       return [];
     }
 
-    const getImageSource = (imagePath: string | null | undefined) => {
-      if (!imagePath || typeof imagePath !== 'string' || imagePath.trim() === '') {
+    const getImageSource = (user: any) => {
+      // Try primary image fields
+      let imagePath: any = user?.image || user?.profile?.image;
+
+      // Fallback to first image in images array if available
+      if (!imagePath && Array.isArray(user?.images) && user.images[0]) {
+        const first = user.images[0];
+        imagePath = typeof first === 'string' ? first : (first?.path || first?.url);
+      }
+
+      // If still no image, show dummy
+      if (!imagePath) {
+        return images.icons.dummy;
+      }
+
+      // Support object-style image values
+      if (typeof imagePath === 'object') {
+        const fromObj = imagePath?.path || imagePath?.url;
+        imagePath = fromObj || '';
+      }
+
+      if (typeof imagePath !== 'string' || imagePath.trim() === '') {
         return images.icons.dummy;
       }
 
@@ -93,7 +114,8 @@ const MyFavoritesModal: React.FC<MyFavoritesModalProps> = ({ visible, onClose })
       
       return {
         id: String(user?.id ?? index),
-        source: getImageSource(user?.image),
+        userId: user?.id,
+        source: getImageSource(user),
         text: userName,
         day: '', // Not showing time since API response doesn't include created_at for favorites
       };
@@ -102,8 +124,21 @@ const MyFavoritesModal: React.FC<MyFavoritesModalProps> = ({ visible, onClose })
     return transformed;
   }, [data]);
 
-  const renderItem = ({ item }: { item: { id: string; source: any; text: string; day: string } }) => (
-    <PeopleComponent source={item.source} text={item.text} day={item.day} />
+  const handleProfilePress = (userId: number | undefined) => {
+    if (userId == null || userId === undefined) return;
+    navigate('ViewProfileStack', {
+      screen: 'ViewProfile',
+      params: { userId },
+    });
+  };
+
+  const renderItem = ({ item }: { item: { id: string; userId?: number; source: any; text: string; day: string } }) => (
+    <PeopleComponent
+      source={item.source}
+      text={item.text}
+      day={item.day}
+      onPress={() => handleProfilePress(item.userId)}
+    />
   );
 
   return (

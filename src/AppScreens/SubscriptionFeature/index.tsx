@@ -83,10 +83,55 @@ const SubscriptionFeature: FC = () => {
       // Handle the API response structure: response.data is an array
       const list = Array.isArray(raw?.data) ? raw.data : raw;
 
-      // Helper function to construct image URL
-      const getImageSource = (imagePath: string | null | undefined) => {
-        if (!imagePath || typeof imagePath !== 'string' || imagePath.trim() === '') {
-          return images.icons.dummy;
+      // Helper function to resolve image using item-level and profile-level fallbacks
+      const getImageSource = (item: any, userData: any) => {
+        // 1) Start from top-level item flags if present
+        let imagePath: any =
+          item?.image ||
+          item?.profile_image ||
+          item?.avatar ||
+          item?.profile?.image;
+
+        // 2) Then check user data fields (including profile)
+        if (!imagePath) {
+          imagePath =
+            userData?.image ||
+            userData?.avatar ||
+            userData?.profile_image ||
+            userData?.profile?.image;
+        }
+
+        // 3) Fallback to first image in arrays on item or userData
+        if (!imagePath) {
+          if (Array.isArray(item?.images) && item.images[0]) {
+            const firstItemImg = item.images[0];
+            imagePath =
+              typeof firstItemImg === 'string'
+                ? firstItemImg
+                : firstItemImg?.path || firstItemImg?.url;
+          } else if (Array.isArray(userData?.images) && userData.images[0]) {
+            const firstUserImg = userData.images[0];
+            imagePath =
+              typeof firstUserImg === 'string'
+                ? firstUserImg
+                : firstUserImg?.path || firstUserImg?.url;
+          }
+        }
+
+        // If still no image, do NOT override with dummy here;
+        // let the UI fall back to whatever default PeopleComponent uses.
+        if (!imagePath) {
+          return undefined;
+        }
+
+        // Support object-style image values
+        if (typeof imagePath === 'object') {
+          const fromObj = imagePath?.path || imagePath?.url;
+          imagePath = fromObj || '';
+        }
+
+        if (typeof imagePath !== 'string' || imagePath.trim() === '') {
+          return undefined;
         }
 
         const trimmedImage = imagePath.trim();
@@ -116,20 +161,13 @@ const SubscriptionFeature: FC = () => {
         }
         const createdAt = item?.created_at || userData?.created_at;
 
-        // Resolve profile image: image, avatar, profile_image, or first from images[]
-        let imagePath = userData?.image || userData?.avatar || userData?.profile_image;
-        if (!imagePath && Array.isArray(userData?.images) && userData.images[0]) {
-          const first = userData.images[0];
-          imagePath = typeof first === 'string' ? first : (first?.path || first?.url);
-        }
-
         // User ID for navigation to ViewProfile
         const userId = userData?.id ?? item?.viewer_id ?? item?.user_id;
 
         return {
           id: String(item?.id ?? userData?.id ?? index),
           userId,
-          source: getImageSource(imagePath),
+          source: getImageSource(item, userData),
           text: userData?.full_name || userData?.name || userData?.username || 'Unknown',
           day: formatTimeAgo(createdAt),
         };

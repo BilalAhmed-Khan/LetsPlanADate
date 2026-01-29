@@ -29,6 +29,8 @@ interface ILocationInputModal {
     zipCode?: string;
     country?: string;
     address?: string;
+    latitude?: number;
+    longitude?: number;
   };
   onSave: (values: {
     city: string;
@@ -36,6 +38,8 @@ interface ILocationInputModal {
     zipCode: string;
     country: string;
     address: string;
+    latitude: number;
+    longitude: number;
   }) => Promise<void>;
 }
 
@@ -71,8 +75,8 @@ export const LocationInputModal: FC<ILocationInputModal> = ({
       : null
   );
   const [region, setRegion] = useState<Region>({
-    latitude: 37.78825,
-    longitude: -122.4324,
+    latitude: initialValues.latitude ?? 37.78825,
+    longitude: initialValues.longitude ?? -122.4324,
     latitudeDelta: 0.015,
     longitudeDelta: 0.0121,
   });
@@ -142,6 +146,13 @@ export const LocationInputModal: FC<ILocationInputModal> = ({
     setState(initialValues.state || '');
     setZipCode(initialValues.zipCode || '');
     setAddress(initialValues.address || '');
+    if (typeof initialValues.latitude === 'number' && typeof initialValues.longitude === 'number') {
+      setRegion(prev => ({
+        ...prev,
+        latitude: initialValues.latitude as number,
+        longitude: initialValues.longitude as number,
+      }));
+    }
     setSelectedCountry(
       initialValues.country
         ? Country.find(c => c.title === initialValues.country) || null
@@ -158,6 +169,8 @@ export const LocationInputModal: FC<ILocationInputModal> = ({
         zipCode: zipCode || '',
         country: selectedCountry?.title || '',
         address: address || '',
+        latitude: region.latitude,
+        longitude: region.longitude,
       });
       // Modal will be closed by parent component after successful save
     } catch (error) {
