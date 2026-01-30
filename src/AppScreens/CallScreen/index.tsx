@@ -451,8 +451,15 @@ const CallScreen = () => {
     if (!chatId || !callActive) return;
 
     console.log('[CallScreen] 👂 Setting up call ended listener for chat:', chatId);
-    
+    // Grace period: ignore call-ended events for the first 2s after mount (Android may replay last event on subscribe)
+    const listenerReadyAt = Date.now();
+    const GRACE_MS = 2000;
+
     const cleanupFn = chatSocket.onCallEndedByChat(String(chatId), (data: any) => {
+      if (Date.now() - listenerReadyAt < GRACE_MS) {
+        console.log('[CallScreen] ⏳ Ignoring call-ended during grace period (stale/replay)', data?.callId);
+        return;
+      }
       // Only end if the event is from the OTHER user, not from ourselves
       const isOtherUser = data?.userId && String(data.userId) !== String(currentUserId);
       // Only react to call-ended for the CURRENT call (ignore stale/duplicate events from other calls in same chat)
