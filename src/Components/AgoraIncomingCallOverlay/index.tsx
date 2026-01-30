@@ -55,9 +55,9 @@ const AgoraIncomingCallOverlay: React.FC = () => {
         if (typeof Vibration.cancel === 'function') Vibration.cancel();
       } catch (_) {}
       dispatch(clearAgoraIncomingCall());
-      if (incomingCall.source === 'agora') {
-        agoraRtmCallService.refuseRemoteInvitation().catch(() => {});
-      }
+      // Always refuse RTM invitation to notify caller (works for both sources)
+      agoraRtmCallService.refuseRemoteInvitation().catch(() => {});
+      console.log('[AgoraIncomingCallOverlay] ⏰ Auto-declined after timeout');
     }, AUTO_DECLINE_SECONDS * 1000);
 
     return () => {
@@ -78,6 +78,10 @@ const AgoraIncomingCallOverlay: React.FC = () => {
 
   const handleAccept = async () => {
     if (!incomingCall) return;
+    
+    // Mark call as handled FIRST to prevent duplicate overlays
+    agoraRtmCallService.markCallHandled();
+    
     callRingtoneManager.stopRinging();
     dispatch(clearAgoraIncomingCall());
 
@@ -93,28 +97,35 @@ const AgoraIncomingCallOverlay: React.FC = () => {
       ...(incomingCall.callId && { callId: incomingCall.callId }),
     };
 
-    if (incomingCall.source === 'agora') {
-      try {
-        await agoraRtmCallService.acceptRemoteInvitation();
-        navigate('AppNavigation', { screen: screenName, params });
-      } catch (err) {
-        console.error('[AgoraIncomingCallOverlay] Accept error:', err);
-      }
-    } else {
-      navigate('AppNavigation', { screen: screenName, params });
+    // Always try to accept the RTM invitation (works for both 'agora' and 'socket' sources)
+    // This ensures the RTM invitation is properly handled regardless of which source triggered the overlay
+    try {
+      await agoraRtmCallService.acceptRemoteInvitation();
+      console.log('[AgoraIncomingCallOverlay] ✅ Accepted call - RTM invitation accepted');
+    } catch (err) {
+      // May fail if there's no RTM invitation (socket-only call) - that's okay
+      console.log('[AgoraIncomingCallOverlay] RTM accept skipped (no pending invitation)');
     }
+
+    navigate('AppNavigation', { screen: screenName, params });
   };
 
   const handleDecline = async () => {
     if (!incomingCall) return;
+    
+    // Mark call as handled FIRST to prevent duplicate overlays
+    agoraRtmCallService.markCallHandled();
+    
     callRingtoneManager.stopRinging();
     dispatch(clearAgoraIncomingCall());
-    if (incomingCall.source === 'agora') {
-      try {
-        await agoraRtmCallService.refuseRemoteInvitation();
-      } catch (err) {
-        console.error('[AgoraIncomingCallOverlay] Decline error:', err);
-      }
+    
+    // Always try to refuse the RTM invitation to notify the caller
+    // This works for both 'agora' and 'socket' sources since both use RTM signaling
+    try {
+      await agoraRtmCallService.refuseRemoteInvitation();
+      console.log('[AgoraIncomingCallOverlay] ✅ Declined call - RTM invitation refused');
+    } catch (err) {
+      console.error('[AgoraIncomingCallOverlay] Decline error:', err);
     }
   };
 

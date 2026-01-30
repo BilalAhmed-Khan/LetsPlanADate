@@ -191,6 +191,8 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
   console.log('My Greeting Cards API Response:', myGreetingCardsData);
   console.log('Gifts array:', gifts);
 
+  console.log('My gifts', myGifts)
+
   // Helper function to safely get image source
   const getImageSource = (image: any) => {
     if (typeof image === 'string' && image.trim() !== '') {
@@ -263,7 +265,7 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
       entry?.gift?.description ||
       'A wonderful virtual gift for your loved one.',
     price: entry?.gift?.coins,
-    quantity: 1,
+    quantity: entry?.quantity || 1 ,
     showBuyButton: false,
     showQuantityBox: true,
     showQuantityControls: false,
@@ -286,6 +288,8 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
         (item.title || '').toLowerCase().includes(normalizedSearch),
       )
     : my_data;
+
+    console.log("filtered my data", filtered_my_data)
 
   const handleApplyFilters = (newFilters: {
     priceRange: string;

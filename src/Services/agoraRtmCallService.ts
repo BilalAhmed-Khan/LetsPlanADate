@@ -43,6 +43,9 @@ let onInvitationEndedCallback: (() => void) | null = null;
 let onLocalInvitationAcceptedCallback: (() => void) | null = null;
 /** Caller only: called when LocalInvitationRefused fires (callee declined) so caller UI can close. */
 let onLocalInvitationRefusedCallback: (() => void) | null = null;
+/** Timestamp when a call was last handled (accepted/declined) - used to prevent duplicate overlays */
+let lastCallHandledTimestamp: number = 0;
+const CALL_HANDLED_COOLDOWN_MS = 5000;
 
 const subscriptions: Array<{ remove: () => void }> = [];
 
@@ -242,6 +245,24 @@ export function setOnLocalInvitationRefused(callback: (() => void) | null): void
 }
 
 /**
+ * Mark that a call was just handled (accepted/declined).
+ * Used to prevent duplicate overlays from socket + RTM race conditions.
+ */
+export function markCallHandled(): void {
+  lastCallHandledTimestamp = Date.now();
+  console.log(TAG, 'Call marked as handled');
+}
+
+/**
+ * Check if a call was recently handled (within cooldown period).
+ * Use this to prevent showing duplicate overlays.
+ */
+export function wasCallRecentlyHandled(): boolean {
+  const timeSinceHandled = Date.now() - lastCallHandledTimestamp;
+  return timeSinceHandled < CALL_HANDLED_COOLDOWN_MS;
+}
+
+/**
  * Get the current pending remote invitation (if any).
  * Use this when the user taps Accept to pass the invitation to acceptRemoteInvitation.
  */
@@ -417,4 +438,6 @@ export default {
   releaseAgoraRtm,
   isAgoraRtmReady,
   isLocalInvitationAccepted,
+  markCallHandled,
+  wasCallRecentlyHandled,
 };

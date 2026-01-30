@@ -32,6 +32,10 @@ const GlobalCallNotification: React.FC = () => {
   const activeCallIdsRef = useRef<Set<string>>(new Set());
   // Ref to hold the latest chat list data for use in callbacks
   const chatListDataRef = useRef<any>(null);
+  // Track currently displayed incoming call to prevent duplicates from socket + RTM
+  const currentIncomingCallRef = useRef<{ chatId: string; callerId: string; timestamp: number } | null>(null);
+  // Cooldown period after dismissing a call to prevent the other source from showing overlay (ms)
+  const DUPLICATE_PREVENTION_COOLDOWN_MS = 3000;
   
   // Keep the ref updated with the latest chat list data
   useEffect(() => {
@@ -103,6 +107,24 @@ const GlobalCallNotification: React.FC = () => {
         // use defaults
       }
 
+      // Check if a call was recently handled (accepted/declined) - global check
+      if (agoraRtmCallService.wasCallRecentlyHandled()) {
+        console.log('[GlobalCallNotification] ⚠️ RTM call ignored (call was recently handled)');
+        return;
+      }
+
+      // Check for duplicate incoming call (prevent socket + RTM both showing overlay)
+      const now = Date.now();
+      const currentCall = currentIncomingCallRef.current;
+      if (currentCall) {
+        const isSameCall = currentCall.chatId === chatId || currentCall.callerId === callerId;
+        const isWithinCooldown = (now - currentCall.timestamp) < DUPLICATE_PREVENTION_COOLDOWN_MS;
+        if (isSameCall && isWithinCooldown) {
+          console.log('[GlobalCallNotification] ⚠️ Duplicate RTM call ignored (already showing/recently dismissed)');
+          return;
+        }
+      }
+
       // Look up caller info from chat list using chatId (use ref for latest data)
       const chats = chatListDataRef.current?.data;
       if (chats && Array.isArray(chats)) {
@@ -123,6 +145,9 @@ const GlobalCallNotification: React.FC = () => {
 
       console.log('[GlobalCallNotification] 📞 Agora RTM incoming call from:', callerId, { callerName, callerImage });
 
+      // Track this incoming call to prevent duplicates
+      currentIncomingCallRef.current = { chatId, callerId, timestamp: now };
+
       // If we don't have caller name yet, show loading state
       const isLoading = !callerName;
 
@@ -141,6 +166,10 @@ const GlobalCallNotification: React.FC = () => {
     };
 
     const onInvitationEnded = () => {
+      // Update timestamp to prevent duplicate from other source showing up
+      if (currentIncomingCallRef.current) {
+        currentIncomingCallRef.current.timestamp = Date.now();
+      }
       dispatch(clearAgoraIncomingCall());
       stopRinging();
     };
@@ -232,12 +261,33 @@ const GlobalCallNotification: React.FC = () => {
         const callId = callData.callId;
         const otherUserId = chat.user_id || data.user_id;
 
+        // Check if a call was recently handled (accepted/declined) - global check
+        if (agoraRtmCallService.wasCallRecentlyHandled()) {
+          console.log('[GlobalCallNotification] ⚠️ Socket call ignored (call was recently handled)');
+          return;
+        }
+
+        // Check for duplicate incoming call (prevent socket + RTM both showing overlay)
+        const now = Date.now();
+        const currentCall = currentIncomingCallRef.current;
+        if (currentCall) {
+          const isSameCall = currentCall.chatId === chatId || currentCall.callerId === String(otherUserId);
+          const isWithinCooldown = (now - currentCall.timestamp) < DUPLICATE_PREVENTION_COOLDOWN_MS;
+          if (isSameCall && isWithinCooldown) {
+            console.log('[GlobalCallNotification] ⚠️ Duplicate socket call ignored (already showing/recently dismissed)');
+            return;
+          }
+        }
+
         console.log('[GlobalCallNotification] 📞 Call invite received (socket):', {
           callerName,
           callType,
           callId,
           chatId,
         });
+
+        // Track this incoming call to prevent duplicates
+        currentIncomingCallRef.current = { chatId, callerId: String(otherUserId), timestamp: now };
 
         activeCallIdsRef.current.add(callId);
 
