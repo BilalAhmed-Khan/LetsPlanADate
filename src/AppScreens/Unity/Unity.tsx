@@ -50,12 +50,25 @@ async function saveUserDataToFile(
   const data = {user_id: userId, chat_id: chatId};
   const json = JSON.stringify(data);
   const path = getUnityUserDataPath();
+  
+  console.log('[Unity] ========== SAVING USER DATA ==========');
+  console.log('[Unity] user_id:', userId);
+  console.log('[Unity] chat_id:', chatId);
+  console.log('[Unity] File path:', path);
+  console.log('[Unity] Data to save:', json);
+  
   try {
     await ensureDirForFile(path);
     await RNFS.writeFile(path, json, 'utf8');
+    console.log('[Unity] ✅ SUCCESS: userData.json saved successfully!');
+    
+    // Verify the file was written by reading it back
+    const savedContent = await RNFS.readFile(path, 'utf8');
+    console.log('[Unity] ✅ VERIFIED: File content:', savedContent);
   } catch (e) {
-    console.warn('[Unity] Could not write userData.json to', path, e);
+    console.warn('[Unity] ❌ ERROR: Could not write userData.json to', path, e);
   }
+  console.log('[Unity] ==========================================');
 }
 
 type UnityRouteProp = RouteProp<GeneralParamList, 'Unity'>;
@@ -76,13 +89,24 @@ const Unity = () => {
   const chatId = String(route.params?.chatId ?? '');
 
   const sendUserDataToUnity = useCallback(() => {
-    if (!userId || !chatId || !unityRef?.current) return;
+    if (!userId || !chatId || !unityRef?.current) {
+      console.log('[Unity] ⚠️ Cannot send to Unity - missing:', !userId ? 'userId' : '', !chatId ? 'chatId' : '', !unityRef?.current ? 'unityRef' : '');
+      return;
+    }
     const payload = JSON.stringify({user_id: userId, chat_id: chatId});
+    console.log('[Unity] 📤 SENDING TO UNITY via postMessage:');
+    console.log('[Unity] GameObject: GameManager');
+    console.log('[Unity] Method: SaveUserData');
+    console.log('[Unity] Payload:', payload);
     unityRef.current.postMessage('GameManager', 'SaveUserData', payload);
   }, [userId, chatId]);
 
   useEffect(() => {
-    if (!userId || !chatId) return;
+    console.log('[Unity] useEffect triggered - userId:', userId, 'chatId:', chatId);
+    if (!userId || !chatId) {
+      console.log('[Unity] ⚠️ Missing data - userId or chatId is empty, skipping save');
+      return;
+    }
     saveUserDataToFile(userId, chatId);
   }, [userId, chatId]);
 
