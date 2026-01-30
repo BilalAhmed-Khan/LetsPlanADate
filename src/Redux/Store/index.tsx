@@ -16,6 +16,16 @@ const apiErrorHandler = (store: any) => (next: any) => (action: any) => {
             return next(action);
         }
         
+        // Skip showing error toast for HomePage and ChatScreen API calls
+        // These screens handle errors gracefully in their UI
+        if (
+            action.type.includes('searchProfiles') ||
+            action.type.includes('getSubscriptionLogs') ||
+            action.type.includes('getChatList')
+        ) {
+            return next(action);
+        }
+        
         console.log('Rejected action:', JSON.stringify(action, null, 2));
         
         let errorMessage = '';
