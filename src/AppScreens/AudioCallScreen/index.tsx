@@ -1035,10 +1035,22 @@ const AudioCallScreen = () => {
       }
     };
     agoraRtmCallService.setOnLocalInvitationAccepted(clearNoAnswerTimer);
+    
+    // Handle callee declining the call - close caller's screen
+    const handleCalleeDeclined = () => {
+      console.log('[AudioCallScreen] 📞 Callee declined the call - closing caller screen');
+      setCallActive(false);
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+      }
+    };
+    agoraRtmCallService.setOnLocalInvitationRefused(handleCalleeDeclined);
+    
     return () => {
       agoraRtmCallService.setOnLocalInvitationAccepted(null);
+      agoraRtmCallService.setOnLocalInvitationRefused(null);
     };
-  }, [isReceiver, callAccepted]);
+  }, [isReceiver, callAccepted, navigation]);
 
   // Caller: auto-end call when receiver doesn't pick up within 30 seconds (only while still waiting)
   // Note: Timeout is only active when call hasn't been accepted yet
@@ -1293,6 +1305,15 @@ const AudioCallScreen = () => {
     setCallActive(false);
     const notifyRemote = options?.notifyRemote !== false;
 
+    // If caller ends call before receiver picks up, cancel the RTM invitation
+    // This will trigger RemoteInvitationCanceled on receiver side to dismiss overlay
+    if (!isReceiver && !hasRemoteEverJoinedThisCallRef.current && !rtmInvitationAcceptedRef.current) {
+      console.log('[AudioCallScreen] 📞 Caller ending call before pickup - canceling RTM invitation');
+      agoraRtmCallService.cancelLocalInvitation().catch((err) => {
+        console.warn('[AudioCallScreen] Failed to cancel RTM invitation:', err);
+      });
+    }
+
     // Send call ended event to notify the receiver immediately
     if (callId && otherUserId && chatSocket.isSocketConnected()) {
       chatSocket.sendCallEndedToChat({
@@ -1307,7 +1328,7 @@ const AudioCallScreen = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
-  }, [navigation, callId, otherUserId, currentUserId, chatId]);
+  }, [navigation, callId, otherUserId, currentUserId, chatId, isReceiver]);
 
   // Listen for call ended event from the OTHER user (works for both caller and receiver)
   // This ensures when one user ends the call, the other user's screen also closes

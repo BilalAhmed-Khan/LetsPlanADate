@@ -16,13 +16,20 @@ const apiErrorHandler = (store: any) => (next: any) => (action: any) => {
             return next(action);
         }
         
+        // Get endpoint name from RTK Query action meta
+        const endpointName = action?.meta?.arg?.endpointName || '';
+        
         // Skip showing error toast for HomePage and ChatScreen API calls
         // These screens handle errors gracefully in their UI
-        if (
-            action.type.includes('searchProfiles') ||
-            action.type.includes('getSubscriptionLogs') ||
-            action.type.includes('getChatList')
-        ) {
+        const silentEndpoints = [
+            'searchProfiles',
+            'getSubscriptionLogs',
+            'getChatList',
+            'getUserProfile',
+            'getNotifications',
+        ];
+        
+        if (silentEndpoints.includes(endpointName)) {
             return next(action);
         }
         

@@ -41,6 +41,8 @@ let onIncomingCallCallback: ((remoteInvitation: RemoteInvitation) => void) | nul
 let onInvitationEndedCallback: (() => void) | null = null;
 /** Caller only: called when LocalInvitationAccepted fires so UI can clear no-answer timeout immediately. */
 let onLocalInvitationAcceptedCallback: (() => void) | null = null;
+/** Caller only: called when LocalInvitationRefused fires (callee declined) so caller UI can close. */
+let onLocalInvitationRefusedCallback: (() => void) | null = null;
 
 const subscriptions: Array<{ remove: () => void }> = [];
 
@@ -172,6 +174,15 @@ export async function initAgoraRtm(
       (_localInvitation: LocalInvitation) => {
         console.log(TAG, 'Callee refused the call');
         currentLocalInvitation = null;
+        // Notify caller UI that callee declined
+        if (onLocalInvitationRefusedCallback) {
+          try {
+            onLocalInvitationRefusedCallback();
+            console.log(TAG, '✅ onLocalInvitationRefusedCallback executed successfully');
+          } catch (err) {
+            console.error(TAG, '❌ Error in onLocalInvitationRefusedCallback:', err);
+          }
+        }
       }
     );
     subscriptions.push(subLocalRefused);
@@ -219,6 +230,15 @@ export async function initAgoraRtm(
  */
 export function setOnLocalInvitationAccepted(callback: (() => void) | null): void {
   onLocalInvitationAcceptedCallback = callback;
+}
+
+/**
+ * Caller only: set a callback to run when the callee declines (LocalInvitationRefused).
+ * Use this to close the caller's call screen when the receiver declines the call.
+ * Pass null to unregister.
+ */
+export function setOnLocalInvitationRefused(callback: (() => void) | null): void {
+  onLocalInvitationRefusedCallback = callback;
 }
 
 /**
@@ -358,6 +378,8 @@ export async function releaseAgoraRtm(): Promise<void> {
   currentLocalInvitation = null;
   onIncomingCallCallback = null;
   onInvitationEndedCallback = null;
+  onLocalInvitationAcceptedCallback = null;
+  onLocalInvitationRefusedCallback = null;
   isInitialized = false;
   if (rtmEngine) {
     await rtmEngine.release();
@@ -385,6 +407,7 @@ export function isLocalInvitationAccepted(): boolean {
 export default {
   initAgoraRtm,
   setOnLocalInvitationAccepted,
+  setOnLocalInvitationRefused,
   getCurrentRemoteInvitation,
   acceptRemoteInvitation,
   refuseRemoteInvitation,
