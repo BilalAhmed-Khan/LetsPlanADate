@@ -1,14 +1,10 @@
 import React from 'react';
-import {
-  MessageText,
-  Composer,
-  Bubble,
-} from 'react-native-gifted-chat';
-import type { IMessage } from 'react-native-gifted-chat';
-import { Image, Platform, TouchableOpacity, View } from 'react-native';
-import { heightPixel, vh, vw, widthPixel } from '../../Utils/helpers';
-import { colors } from '../../Utils/color';
-import { images } from '../../Assets/Images';
+import {MessageText, Composer, Bubble} from 'react-native-gifted-chat';
+import type {IMessage} from 'react-native-gifted-chat';
+import {Image, Platform, TouchableOpacity, View} from 'react-native';
+import {heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
+import {colors} from '../../Utils/color';
+import {images} from '../../Assets/Images';
 import Text from '../../Components/Text';
 export const renderInputToolbar = (
   props: any,
@@ -19,7 +15,7 @@ export const renderInputToolbar = (
   currentUserName?: string,
 ) => {
   return (
-    // <KeyboardAvoidingView 
+    // <KeyboardAvoidingView
     //   behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     //   keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
     // style={{flex: 1}}
@@ -50,7 +46,7 @@ export const renderInputToolbar = (
             width: widthPixel(14),
             height: heightPixel(14),
             resizeMode: 'contain',
-            tintColor: 'black'
+            tintColor: 'black',
           }}
         />
       </TouchableOpacity>
@@ -83,7 +79,10 @@ export const renderInputToolbar = (
                 _id: Date.now(),
                 text,
                 createdAt: new Date(),
-                user: { _id: String(currentUserId ?? 0), name: currentUserName ?? 'You' },
+                user: {
+                  _id: String(currentUserId ?? 0),
+                  name: currentUserName ?? 'You',
+                },
               },
             ]);
             setText('');
@@ -128,20 +127,44 @@ export const renderComposer = (props: any) => (
 );
 console.log();
 
-export const renderMessageText = (props: any) => (
-  <MessageText
-    {...props}
-    textStyle={{
-      left: { color: 'black' },
-      right: { color: colors.secondary },
-    }}
-  />
-);
+export const renderMessageText = (props: any) => {
+  // Check if message is a call_invite JSON and display "Audio Call" or "Video Call"
+  let displayText = props.currentMessage?.text ?? '';
+  try {
+    const parsed = JSON.parse(displayText);
+    if (parsed?.type === 'call_invite' && parsed?.callType) {
+      displayText = parsed.callType === 'audio' ? 'Audio Call' : 'Video Call';
+    }
+  } catch (e) {
+    // Not a JSON message, use as-is
+  }
+
+  // If the text was modified, create a modified message object
+  const modifiedProps = displayText !== props.currentMessage?.text
+    ? {
+        ...props,
+        currentMessage: {
+          ...props.currentMessage,
+          text: displayText,
+        },
+      }
+    : props;
+
+  return (
+    <MessageText
+      {...modifiedProps}
+      textStyle={{
+        left: {color: 'black'},
+        right: {color: colors.secondary},
+      }}
+    />
+  );
+};
 export const renderBubble = (props: any) => {
   const isRight = props.position === 'right';
 
   return (
-    <View style={{ marginBottom: vh }}>
+    <View style={{marginBottom: vh}}>
       <Bubble
         {...props}
         // Do NOT render time inside bubble; we'll place it outside below
@@ -174,14 +197,12 @@ export const renderBubble = (props: any) => {
           paddingHorizontal: vw * 3,
           width: '100%',
           alignItems: isRight ? 'flex-end' : 'flex-start',
-        }}
-      >
+        }}>
         <Text
           style={{
             color: colors.darkGray,
             fontSize: 10,
-          }}
-        >
+          }}>
           {new Date(props.currentMessage.createdAt).toLocaleTimeString([], {
             hour: '2-digit',
             minute: '2-digit',
@@ -217,7 +238,7 @@ const renderTime = (props: any) => {
 };
 
 const renderMessage = (props: any) => (
-  <Text style={{ fontSize: 14, color: colors.darkBlack, lineHeight: vh * 2.2 }}>
+  <Text style={{fontSize: 14, color: colors.darkBlack, lineHeight: vh * 2.2}}>
     {props.currentMessage.text}
   </Text>
 );
