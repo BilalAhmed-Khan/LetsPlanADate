@@ -1,6 +1,4 @@
-import { Platform, NativeModules, Vibration } from 'react-native';
-
-const { RingtoneModule } = NativeModules;
+import { Vibration } from 'react-native';
 
 /** Vibration pattern for incoming call when RingtoneModule is not available (repeat every 2s) */
 const RING_VIBRATION_PATTERN = [0, 400, 200, 400];
@@ -10,44 +8,16 @@ class CallRingtoneManager {
   private isRinging: boolean = false;
 
   /**
-   * Start playing the ringtone in a loop (native ringtone or vibration fallback)
+   * Start vibration for incoming call (sound disabled - vibration only)
    */
   startRinging(): void {
     if (this.isRinging) {
       return;
     }
 
-    try {
-      if (RingtoneModule) {
-        if (Platform.OS === 'android') {
-          RingtoneModule.startRinging()
-            .then(() => {
-              this.isRinging = true;
-              console.log('[CallRingtoneManager] ✅ Ringtone started (device default)');
-            })
-            .catch((error: any) => {
-              console.warn('[CallRingtoneManager] Native ringtone failed, using vibration:', error);
-              this.startVibrationFallback();
-            });
-        } else {
-          RingtoneModule.startRinging()
-            .then(() => {
-              this.isRinging = true;
-              console.log('[CallRingtoneManager] ✅ Ringtone started (iOS)');
-            })
-            .catch((error: any) => {
-              console.warn('[CallRingtoneManager] Native ringtone failed, using vibration:', error);
-              this.startVibrationFallback();
-            });
-        }
-      } else {
-        console.warn('[CallRingtoneManager] RingtoneModule not available, using vibration');
-        this.startVibrationFallback();
-      }
-    } catch (error) {
-      console.warn('[CallRingtoneManager] Ringtone init error, using vibration:', error);
-      this.startVibrationFallback();
-    }
+    // Only use vibration, no sound
+    console.log('[CallRingtoneManager] ✅ Starting vibration only (sound disabled)');
+    this.startVibrationFallback();
   }
 
   private startVibrationFallback(): void {
@@ -65,7 +35,7 @@ class CallRingtoneManager {
   }
 
   /**
-   * Stop playing the ringtone
+   * Stop vibration
    */
   stopRinging(): void {
     if (!this.isRinging) {
@@ -80,22 +50,8 @@ class CallRingtoneManager {
       Vibration.cancel();
     } catch (_) {}
 
-    try {
-      if (RingtoneModule) {
-        RingtoneModule.stopRinging()
-          .then(() => {
-            this.isRinging = false;
-            console.log('[CallRingtoneManager] ✅ Ringtone stopped');
-          })
-          .catch(() => {
-            this.isRinging = false;
-          });
-      } else {
-        this.isRinging = false;
-      }
-    } catch (_) {
-      this.isRinging = false;
-    }
+    this.isRinging = false;
+    console.log('[CallRingtoneManager] ✅ Vibration stopped');
   }
 
   /**

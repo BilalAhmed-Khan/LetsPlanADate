@@ -549,7 +549,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
                           styles.heading,
                           {color: male ? colors.darkPink : colors.gray},
                         ]}>
-                        Male
+                        Man
                       </Text>
                     </TouchableOpacity>
 
@@ -576,7 +576,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
                           styles.heading,
                           {color: female ? colors.darkPink : colors.gray},
                         ]}>
-                        Female
+                        Woman
                       </Text>
                     </TouchableOpacity>
                   </View>

@@ -1348,10 +1348,23 @@ const AudioCallScreen = () => {
       }
       // Only end if the event is from the OTHER user, not from ourselves
       const isOtherUser = data?.userId && String(data.userId) !== String(currentUserId);
-      // Only react to call-ended for the CURRENT call (ignore stale/duplicate events from other calls in same chat)
-      const isCurrentCall = !callId || data?.callId === callId;
+      // Be lenient with callId matching - if either side doesn't have callId, still accept
+      // This handles iOS decline where callId might be empty or different
+      const dataCallId = data?.callId || '';
+      const ourCallId = callId || '';
+      const isCurrentCall = !ourCallId || !dataCallId || dataCallId === ourCallId;
+      
+      console.log('[AudioCallScreen] 📞 Call ended event received:', { 
+        isOtherUser, 
+        isCurrentCall, 
+        dataCallId, 
+        ourCallId,
+        dataUserId: data?.userId,
+        currentUserId 
+      });
+      
       if (isOtherUser && isCurrentCall) {
-        console.log('[AudioCallScreen] 📞 Other user ended the call - closing screen', data);
+        console.log('[AudioCallScreen] 📞 Other user ended the call - closing screen');
         setCallActive(false);
         if (navigation.canGoBack()) {
           navigation.goBack();
@@ -1365,6 +1378,41 @@ const AudioCallScreen = () => {
       }
     };
   }, [chatId, callId, callActive, currentUserId, navigation]);
+
+  // Listen for call_declined message (fallback for iOS which can't use RTM)
+  // This uses the regular message channel which is more reliable
+  useEffect(() => {
+    if (!chatId || !callActive || isReceiver) return; // Only caller needs this
+
+    console.log('[AudioCallScreen] 👂 Setting up call_declined message listener for chat:', chatId);
+
+    const cleanupFn = chatSocket.onMessageReceived(String(chatId), (data: any) => {
+      try {
+        const messageText = data?.message || data?.text || '';
+        const parsed = JSON.parse(messageText);
+        
+        if (parsed?.type === 'call_declined') {
+          const declinedBy = parsed?.declinedBy || '';
+          // Make sure it's from the other user
+          if (declinedBy && String(declinedBy) !== String(currentUserId)) {
+            console.log('[AudioCallScreen] 📞 Received call_declined message from:', declinedBy);
+            setCallActive(false);
+            if (navigation.canGoBack()) {
+              navigation.goBack();
+            }
+          }
+        }
+      } catch (_) {
+        // Not a JSON message, ignore
+      }
+    });
+
+    return () => {
+      if (cleanupFn) {
+        cleanupFn();
+      }
+    };
+  }, [chatId, callActive, isReceiver, currentUserId, navigation]);
 
   /* ---------------------------------- */
   /* Agora Callbacks                    */

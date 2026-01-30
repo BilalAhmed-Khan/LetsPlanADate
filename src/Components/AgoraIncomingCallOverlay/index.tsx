@@ -10,6 +10,9 @@ import agoraRtmCallService from '../../Services/agoraRtmCallService';
 import callRingtoneManager from '../../Services/callRingtoneManager';
 import { navigate } from '../../Utils/navigation';
 import Text from '../Text';
+import chatSocket from '../../Services/socket';
+import useAppSelector from '../../Hooks/useAppSelector';
+import { selectUser } from '../../Redux/Slice/AuthSlice';
 
 const { width: screenWidth } = Dimensions.get('window');
 
@@ -25,6 +28,8 @@ const AUTO_DECLINE_SECONDS = 10;
 const AgoraIncomingCallOverlay: React.FC = () => {
   const dispatch = useDispatch();
   const incomingCall = useSelector(selectAgoraIncomingCall);
+  const currentUser = useAppSelector(selectUser) as any;
+  const currentUserId = String(currentUser?.id ?? currentUser?.user_id ?? 0);
   const declineTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const vibrationIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -44,8 +49,16 @@ const AgoraIncomingCallOverlay: React.FC = () => {
     callRingtoneManager.startRinging();
 
     // Auto-decline if not picked up in 10 seconds
-    declineTimeoutRef.current = setTimeout(() => {
+    declineTimeoutRef.current = setTimeout(async () => {
       declineTimeoutRef.current = null;
+      
+      // Save call data before clearing
+      const chatId = incomingCall ? String(incomingCall.chatId || '') : '';
+      const callId = incomingCall?.callId || '';
+      const callType = incomingCall?.callType || 'audio';
+      
+      console.log('[AgoraIncomingCallOverlay] ⏰ Auto-declining after timeout:', { chatId, callId, callType });
+      
       callRingtoneManager.stopRinging();
       if (vibrationIntervalRef.current) {
         clearInterval(vibrationIntervalRef.current);
@@ -54,10 +67,32 @@ const AgoraIncomingCallOverlay: React.FC = () => {
       try {
         if (typeof Vibration.cancel === 'function') Vibration.cancel();
       } catch (_) {}
+      
+      agoraRtmCallService.markCallHandled();
       dispatch(clearAgoraIncomingCall());
-      // Always refuse RTM invitation to notify caller (works for both sources)
-      agoraRtmCallService.refuseRemoteInvitation().catch(() => {});
-      console.log('[AgoraIncomingCallOverlay] ⏰ Auto-declined after timeout');
+      
+      // Try RTM refuse
+      try {
+        await agoraRtmCallService.refuseRemoteInvitation();
+        console.log('[AgoraIncomingCallOverlay] ✅ RTM refused (auto-decline)');
+      } catch (_) {
+        console.warn('[AgoraIncomingCallOverlay] RTM refuse failed (auto-decline)');
+      }
+      
+      // ALWAYS send call-ended via socket
+      if (chatId) {
+        try {
+          if (chatSocket.isSocketConnected()) {
+            chatSocket.sendCallEndedToChat({
+              chat_id: chatId,
+              callId: callId,
+              userId: currentUserId,
+              callType: callType,
+            });
+            console.log('[AgoraIncomingCallOverlay] ✅ Socket call-ended sent (auto-decline)');
+          }
+        } catch (_) {}
+      }
     }, AUTO_DECLINE_SECONDS * 1000);
 
     return () => {
@@ -113,19 +148,82 @@ const AgoraIncomingCallOverlay: React.FC = () => {
   const handleDecline = async () => {
     if (!incomingCall) return;
     
+    // Save call data before clearing (needed for socket notification)
+    const chatId = String(incomingCall.chatId || '');
+    const callId = incomingCall.callId || '';
+    const callType = incomingCall.callType || 'audio';
+    const callerId = incomingCall.callerId || ''; // The caller's user ID
+    
+    console.log('[AgoraIncomingCallOverlay] 📞 Declining call:', { chatId, callId, callType, currentUserId, callerId });
+    
     // Mark call as handled FIRST to prevent duplicate overlays
     agoraRtmCallService.markCallHandled();
     
     callRingtoneManager.stopRinging();
     dispatch(clearAgoraIncomingCall());
     
-    // Always try to refuse the RTM invitation to notify the caller
-    // This works for both 'agora' and 'socket' sources since both use RTM signaling
+    // Try to refuse via RTM (may fail on iOS)
     try {
       await agoraRtmCallService.refuseRemoteInvitation();
-      console.log('[AgoraIncomingCallOverlay] ✅ Declined call - RTM invitation refused');
+      console.log('[AgoraIncomingCallOverlay] ✅ RTM invitation refused');
     } catch (err) {
-      console.error('[AgoraIncomingCallOverlay] Decline error:', err);
+      console.warn('[AgoraIncomingCallOverlay] RTM refuse failed (expected on iOS):', err);
+    }
+    
+    // Send call-ended via multiple socket methods to ensure caller receives it
+    const isConnected = chatSocket.isSocketConnected();
+    console.log('[AgoraIncomingCallOverlay] 📞 Socket connected:', isConnected);
+    
+    if (isConnected) {
+      // Method 1: Send to chat-specific event
+      if (chatId) {
+        try {
+          chatSocket.sendCallEndedToChat({
+            chat_id: chatId,
+            callId: callId,
+            userId: currentUserId,
+            callType: callType,
+          });
+          console.log('[AgoraIncomingCallOverlay] ✅ Socket sendCallEndedToChat sent');
+        } catch (err) {
+          console.warn('[AgoraIncomingCallOverlay] sendCallEndedToChat failed:', err);
+        }
+      }
+      
+      // Method 2: Send general callEnded event (may be handled differently by server)
+      if (callerId) {
+        try {
+          chatSocket.sendCallEnded({
+            callId: callId,
+            userId: currentUserId,
+            otherUserId: callerId,
+          });
+          console.log('[AgoraIncomingCallOverlay] ✅ Socket sendCallEnded sent to caller:', callerId);
+        } catch (err) {
+          console.warn('[AgoraIncomingCallOverlay] sendCallEnded failed:', err);
+        }
+      }
+      
+      // Method 3: Send a message to the chat indicating call was declined
+      // This uses the existing message infrastructure which is more reliable
+      try {
+        chatSocket.sendMessage(
+          JSON.stringify({
+            type: 'call_declined',
+            callId: callId,
+            callType: callType,
+            declinedBy: currentUserId,
+          }),
+          chatId,
+          currentUserId,
+          undefined
+        );
+        console.log('[AgoraIncomingCallOverlay] ✅ Socket call_declined message sent');
+      } catch (err) {
+        console.warn('[AgoraIncomingCallOverlay] sendMessage failed:', err);
+      }
+    } else {
+      console.warn('[AgoraIncomingCallOverlay] ⚠️ Socket not connected!');
     }
   };
 
