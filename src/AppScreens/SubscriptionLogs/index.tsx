@@ -1,4 +1,6 @@
-import { View, ActivityIndicator } from 'react-native';
+import { useCallback } from 'react';
+import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import SubscriptionCard from '../../Components/SubscriptionCard';
 import Text from '../../Components/Text';
@@ -19,11 +21,22 @@ interface Subscription {
 }
 
 const SubscriptionLogs = () => {
-  const { data: subscriptionsData, isLoading, error } = useGetUserSubscriptionsQuery();
+  const { data: subscriptionsData, isLoading, error, refetch, isFetching } = useGetUserSubscriptionsQuery();
+
+  // Refetch subscription details whenever user navigates to this screen
+  useFocusEffect(
+    useCallback(() => {
+      refetch();
+    }, [refetch])
+  );
+
+  const handleRefresh = useCallback(() => {
+    refetch();
+  }, [refetch]);
 
   if (isLoading) {
     return (
-      <AppWrapper scroll contentContainerStyle={{ paddingTop: 0 }}>
+      <AppWrapper scroll contentContainerStyle={[styles.loadingContainer, { paddingTop: 0, minHeight: '100%' }]}>
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color="#007AFF" />
           <Text size={16} style={styles.loadingText}>Loading subscriptions...</Text>
@@ -52,7 +65,17 @@ const SubscriptionLogs = () => {
   console.log('currentSubscriptions', currentSubscriptions);
 
   return (
-    <AppWrapper scroll contentContainerStyle={{ paddingTop: 0 }}>
+    <AppWrapper
+      scroll
+      contentContainerStyle={{ paddingTop: 0 }}
+      refreshing={isFetching && !isLoading}
+      onRefresh={handleRefresh}
+    >
+      {isFetching && (
+        <View style={localStyles.loaderOverlay} pointerEvents="none">
+          <ActivityIndicator size="large" color="#007AFF" />
+        </View>
+      )}
       <Text size={22} style={[styles.headers, { marginTop: 0 }]}>
         Current Subscription
       </Text>
@@ -105,4 +128,15 @@ const SubscriptionLogs = () => {
     </AppWrapper>
   );
 };
+
+const localStyles = StyleSheet.create({
+  loaderOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(255,255,255,0.6)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 10,
+  },
+});
+
 export default SubscriptionLogs;
