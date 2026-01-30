@@ -1,17 +1,17 @@
 import React from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import {ActivityIndicator, StyleSheet, View} from 'react-native';
 import CoinsCard from '../../Components/CoinsCard';
 import Button from '../../Components/Button';
 import Text from '../../Components/Text';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
-import { navigate } from '../../Utils/navigation';
-import { useGetCoinPackagesQuery } from '../../Redux/Apis/User';
-import { heightPixel } from '../../Utils/helpers';
+import {navigate} from '../../Utils/navigation';
+import {useGetCoinPackagesQuery} from '../../Redux/Apis/User';
+import {heightPixel} from '../../Utils/helpers';
 
-const goToGiftScreen = () => navigate('AppNavigation', { screen: 'MyPurchase' });
+const goToGiftScreen = () => navigate('AppNavigation', {screen: 'MyPurchase'});
 
 const CoinsStore = () => {
-  const { data, isLoading, isError } = useGetCoinPackagesQuery();
+  const {data, isLoading, isError} = useGetCoinPackagesQuery();
   const list = React.useMemo(() => {
     const arr = data?.data ?? [];
     return arr.map((p: any) => ({
@@ -30,15 +30,28 @@ const CoinsStore = () => {
     <AppWrapper scroll contentContainerStyle={styles.content}>
       {/* Card: content + two buttons side by side */}
       <View style={styles.cardBox}>
-        <Text family="JosefinSans" weight="bold" size={18} style={styles.headline}>
+        <Text
+          family="JosefinSans"
+          weight="bold"
+          size={18}
+          style={styles.headline}>
           Coin Based Rewards & Gifting System
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.subtext}>
-          By purchasing coins, you can buy gift cards and stickers, and then send them to your ideal match.
+          By purchasing coins, you can buy gift cards and stickers, and then
+          send them to your ideal match.
         </Text>
         <View style={styles.buttonsRow}>
-          <Button text="Buy Greeting Cards" onPress={goToGiftScreen} style={styles.btnHalf} />
-          <Button text="Buy Gifts" onPress={goToGiftScreen} style={styles.btnHalf} />
+          <Button
+            text="Buy Greeting Cards"
+            onPress={goToGiftScreen}
+            style={styles.btnHalf}
+          />
+          <Button
+            text="Buy Gifts"
+            onPress={goToGiftScreen}
+            style={styles.btnHalf}
+          />
         </View>
       </View>
 
@@ -48,25 +61,38 @@ const CoinsStore = () => {
           <ActivityIndicator />
         </View>
       ) : isError ? (
-        <CoinsCard text="Error loading coin packages" buttontext="" onPress={() => {}} />
+        <CoinsCard
+          text="Error loading coin packages"
+          buttontext=""
+          onPress={() => {}}
+        />
       ) : (
-        list.map((item: { id: string; text: string; buttonText: string; packageId: number; name: string; price: number }) => (
-          <CoinsCard
-            key={item.id}
-            text={item.text}
-            buttontext={item.buttonText}
-            onPress={() =>
-              navigate('AppNavigation', {
-                screen: 'CoinPaymentDetails',
-                params: {
-                  coin_package_id: item.packageId,
-                  name: item.name,
-                  price: item.price,
-                },
-              })
-            }
-          />
-        ))
+        list.map(
+          (item: {
+            id: string;
+            text: string;
+            buttonText: string;
+            packageId: number;
+            name: string;
+            price: number;
+          }) => (
+            <CoinsCard
+              key={item.id}
+              text={item.text}
+              buttontext={item.buttonText}
+              onPress={() =>
+                navigate('AppNavigation', {
+                  screen: 'CoinPaymentDetails',
+                  params: {
+                    coin_package_id: item.packageId,
+                    name: item.name,
+                    price: item.price,
+                  },
+                })
+              }
+            />
+          ),
+        )
       )}
     </AppWrapper>
   );
@@ -93,12 +119,12 @@ const styles = StyleSheet.create({
     lineHeight: heightPixel(20),
   },
   buttonsRow: {
-    flexDirection: 'row',
+    flexDirection: 'column',
     alignSelf: 'stretch',
-    gap: heightPixel(12),
   },
   btnHalf: {
     flex: 1,
+    marginBottom: heightPixel(1),
   },
   loadingWrap: {
     padding: heightPixel(24),

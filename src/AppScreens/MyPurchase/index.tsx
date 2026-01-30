@@ -47,7 +47,7 @@ interface GiftItem {
 }
 
 const Items: DropdownItem[] = [
-  {id: 1, title: 'Stickers', style: {}},
+  {id: 1, title: 'Gifts', style: {}},
   {id: 2, title: 'Greeting Card', style: {}},
   {id: 3, title: 'Perfumes', style: {}},
 ];
@@ -330,24 +330,8 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
         <View style={{alignSelf: 'center', justifyContent: 'center'}}>
           <TabButtons
             tabs={[
-              {
-                key: 'featured',
-                title:
-                  selectedthing?.title === 'Greeting Card'
-                    ? 'Buy Greeting Card'
-                    : selectedthing?.title === 'Perfumes'
-                    ? 'Buy Perfumes'
-                    : 'Buy sticker',
-              },
-              {
-                key: 'all',
-                title:
-                  selectedthing?.title === 'Greeting Card'
-                    ? 'My Greeting Card'
-                    : selectedthing?.title === 'Perfumes'
-                    ? 'My Perfumes'
-                    : 'My sticker',
-              },
+              {key: 'featured', title: 'Buy gifts'},
+              {key: 'all', title: 'My gifts'},
             ]}
             activeTab={activeTab}
             setActiveTab={setActiveTab}
