@@ -96,8 +96,10 @@ export interface IFilterValueSelectionPopup {
   subheading: string;
   status?: 'correct' | 'upload' | 'warning';
   onNext?: () => void;
-  onSelect?: (selected: string | string[] | null) => void;
+  onSelect?: (selected: string | string[] | null, showIfRanOut?: boolean) => void;
   initialValue?: string | string[] | null;
+  /** When true, the "Show Other People If I Run Out" toggle starts on. */
+  initialShowIfRanOut?: boolean;
   /**
    * When true, renders the popup content directly instead of using a native Modal.
    * Useful when this popup is used inside another Modal (e.g. iOS, where nested Modals can be problematic).

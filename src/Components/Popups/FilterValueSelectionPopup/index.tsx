@@ -25,9 +25,10 @@ export const FilterValueSelectionPopup: FC<IFilterValueSelectionPopup> = ({
   options,
   onSelect,
   initialValue,
+  initialShowIfRanOut = false,
   withinParentModal = false,
 }) => {
-  const [notifications, setNotifications] = useState(false);
+  const [showIfRanOut, setShowIfRanOut] = useState(initialShowIfRanOut);
   const [selectedValues, setSelectedValues] = useState<string | string[] | null>(
     initialValue || null,
   );
@@ -37,9 +38,16 @@ export const FilterValueSelectionPopup: FC<IFilterValueSelectionPopup> = ({
     setSelectedValues(initialValue || null);
   }, [initialValue, visible]);
 
+  // Sync "show if ran out" toggle when popup opens with saved value
+  useEffect(() => {
+    if (visible) {
+      setShowIfRanOut(initialShowIfRanOut);
+    }
+  }, [visible, initialShowIfRanOut]);
+
   const handleDone = () => {
     if (onSelect) {
-      onSelect(selectedValues);
+      onSelect(selectedValues, showIfRanOut);
     }
     onClose();
   };
@@ -106,10 +114,10 @@ export const FilterValueSelectionPopup: FC<IFilterValueSelectionPopup> = ({
 
               <View style={styles.lastContainer}>
                 <Switch
-                  value={notifications}
-                  onValueChange={() => setNotifications(prev => !prev)}
+                  value={showIfRanOut}
+                  onValueChange={() => setShowIfRanOut(prev => !prev)}
                   trackColor={{false: '#E5E5EA', true: '#34C759'}}
-                  thumbColor={notifications ? '#ffffff' : '#ffffff'}
+                  thumbColor={showIfRanOut ? '#ffffff' : '#ffffff'}
                   ios_backgroundColor="#E5E5EA"
                   style={styles.switch}
                 />

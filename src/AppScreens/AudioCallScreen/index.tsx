@@ -1318,7 +1318,10 @@ const AudioCallScreen = () => {
     
     const cleanupFn = chatSocket.onCallEndedByChat(String(chatId), (data: any) => {
       // Only end if the event is from the OTHER user, not from ourselves
-      if (data?.userId && String(data.userId) !== String(currentUserId)) {
+      const isOtherUser = data?.userId && String(data.userId) !== String(currentUserId);
+      // Only react to call-ended for the CURRENT call (ignore stale/duplicate events from other calls in same chat)
+      const isCurrentCall = !callId || data?.callId === callId;
+      if (isOtherUser && isCurrentCall) {
         console.log('[AudioCallScreen] 📞 Other user ended the call - closing screen', data);
         setCallActive(false);
         if (navigation.canGoBack()) {
@@ -1332,7 +1335,7 @@ const AudioCallScreen = () => {
         cleanupFn();
       }
     };
-  }, [chatId, callActive, currentUserId, navigation]);
+  }, [chatId, callId, callActive, currentUserId, navigation]);
 
   /* ---------------------------------- */
   /* Agora Callbacks                    */

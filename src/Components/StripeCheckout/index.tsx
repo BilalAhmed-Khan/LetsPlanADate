@@ -664,7 +664,6 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
             },
           ] : []),
         ]}
-        ]}
       />
     </AppWrapper>
   );

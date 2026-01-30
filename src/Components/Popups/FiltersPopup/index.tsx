@@ -126,6 +126,10 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
   const [selectedHobbies, setSelectedHobbies] = useState<string[]>([]);
   const [selectedChildren, setSelectedChildren] = useState<string>('');
   const [selectedCommunicationStyle, setSelectedCommunicationStyle] = useState<string[]>([]);
+  /** Per-filter "show if ran out" from the toggle in FilterValueSelectionPopup. Key = filter label (e.g. "What's Their Religion?"). */
+  const [ranOutByFilter, setRanOutByFilter] = useState<Record<string, boolean>>({});
+
+  const getRanOut = (filterLabel: string): boolean => ranOutByFilter[filterLabel] ?? false;
 
   const collectFilterData = (): SearchFiltersPayload => {
     const payload: SearchFiltersPayload = {};
@@ -150,18 +154,18 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
       };
     }
 
-    // All other filters: { data: string[], ran_out: false }
+    // All other filters: { data: string[], ran_out } from "Show if ran out" toggle
     if (selectedEducation) {
-      payload.education_level = { data: [selectedEducation], ran_out: false };
+      payload.education_level = { data: [selectedEducation], ran_out: getRanOut("What's Their Highest Education Level?") };
     }
     if (selectedOccupation) {
-      payload.occupation = { data: [selectedOccupation], ran_out: false };
+      payload.occupation = { data: [selectedOccupation], ran_out: getRanOut("What's Their Occupation?") };
     }
     if (selectedReligion) {
-      payload.religion = { data: [selectedReligion], ran_out: false };
+      payload.religion = { data: [selectedReligion], ran_out: getRanOut("What's Their Religion?") };
     }
     if (selectedPoliticalViews) {
-      payload.political_views = { data: [selectedPoliticalViews], ran_out: false };
+      payload.political_views = { data: [selectedPoliticalViews], ran_out: getRanOut('What Are Their Political Views?') };
     }
     if (selectedDrinking) {
       const drinkingMap: Record<string, string> = {
@@ -171,7 +175,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
       };
       payload.do_you_drink = {
         data: [drinkingMap[selectedDrinking] || selectedDrinking],
-        ran_out: false,
+        ran_out: getRanOut('Do They Drink?'),
       };
     }
     if (selectedSmoking) {
@@ -182,7 +186,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
       };
       payload.do_you_smoke_cigarettes = {
         data: [smokingMap[selectedSmoking] || 'No'],
-        ran_out: false,
+        ran_out: getRanOut('Do They Smoke Cigarettes?'),
       };
     }
     if (selectedWeed) {
@@ -193,11 +197,11 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
       };
       payload.do_you_smoke_week = {
         data: [weedMap[selectedWeed] || 'No'],
-        ran_out: false,
+        ran_out: getRanOut('Do They Smoke Weed?'),
       };
     }
     if (selectedExercise) {
-      payload.do_you_excercise = { data: [selectedExercise], ran_out: false };
+      payload.do_you_excercise = { data: [selectedExercise], ran_out: getRanOut('Do They Exercise?') };
     }
     if (selectedPets) {
       const petsMap: Record<string, string> = {
@@ -205,29 +209,29 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
       };
       payload.do_you_have_any_pets = {
         data: [petsMap[selectedPets] || selectedPets],
-        ran_out: false,
+        ran_out: getRanOut('Do They Have Any Pets?'),
       };
     }
     if (selectedChildren) {
-      payload.has_children = { data: [selectedChildren], ran_out: false };
+      payload.has_children = { data: [selectedChildren], ran_out: getRanOut('Do They Have Children?') };
     }
     if (selectedCommunicationStyle.length > 0) {
-      payload.communication_style = { data: selectedCommunicationStyle, ran_out: false };
+      payload.communication_style = { data: selectedCommunicationStyle, ran_out: getRanOut("What's Their Communication Style?") };
     }
 
-    // Hobbies by category - each as { data: string[], ran_out: false }
+    const hobbiesRanOut = getRanOut('Their Hobbies And Interests?');
     if (selectedHobbies.length > 0) {
       const outdoorSports = selectedHobbies.filter(h =>
         ['Sports'].some(cat => h.toLowerCase() === cat.toLowerCase())
       );
       if (outdoorSports.length > 0) {
-        payload.outdoor_and_sports_hobbies = { data: outdoorSports, ran_out: false };
+        payload.outdoor_and_sports_hobbies = { data: outdoorSports, ran_out: hobbiesRanOut };
       }
       const artisticCreative = selectedHobbies.filter(h =>
         ['Music', 'Movies & TV shows'].some(cat => h.toLowerCase() === cat.toLowerCase())
       );
       if (artisticCreative.length > 0) {
-        payload.artistic_and_creative_hobbies = { data: artisticCreative, ran_out: false };
+        payload.artistic_and_creative_hobbies = { data: artisticCreative, ran_out: hobbiesRanOut };
       }
       const intellectualEducational = selectedHobbies.filter(h =>
         ['Reading'].some(cat => h.toLowerCase() === cat.toLowerCase())
@@ -235,20 +239,20 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
       if (intellectualEducational.length > 0) {
         payload.intellectual_and_educational_hobbies = {
           data: intellectualEducational,
-          ran_out: false,
+          ran_out: hobbiesRanOut,
         };
       }
       const culinaryLifestyle = selectedHobbies.filter(h =>
         ['Cooking'].some(cat => h.toLowerCase() === cat.toLowerCase())
       );
       if (culinaryLifestyle.length > 0) {
-        payload.culinary_and_lifestyle_hobbies = { data: culinaryLifestyle, ran_out: false };
+        payload.culinary_and_lifestyle_hobbies = { data: culinaryLifestyle, ran_out: hobbiesRanOut };
       }
       const fitnessWellness = selectedHobbies.filter(h =>
         ['Fitness'].some(cat => h.toLowerCase() === cat.toLowerCase())
       );
       if (fitnessWellness.length > 0) {
-        payload.fitness_and_wellness_hobbies = { data: fitnessWellness, ran_out: false };
+        payload.fitness_and_wellness_hobbies = { data: fitnessWellness, ran_out: hobbiesRanOut };
       }
       const adventureExploration = selectedHobbies.filter(h =>
         ['Travel'].some(cat => h.toLowerCase() === cat.toLowerCase())
@@ -256,14 +260,14 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
       if (adventureExploration.length > 0) {
         payload.adventure_and_exploration_hobbies = {
           data: adventureExploration,
-          ran_out: false,
+          ran_out: hobbiesRanOut,
         };
       }
       const technologyGaming = selectedHobbies.filter(h =>
         ['Gaming'].some(cat => h.toLowerCase() === cat.toLowerCase())
       );
       if (technologyGaming.length > 0) {
-        payload.technology_and_gaming_hobbies = { data: technologyGaming, ran_out: false };
+        payload.technology_and_gaming_hobbies = { data: technologyGaming, ran_out: hobbiesRanOut };
       }
     }
 
@@ -303,6 +307,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
     setGenderChanged(false);
     setDistanceChanged(false);
     setAgeChanged(false);
+    setRanOutByFilter({});
     
     // Make API call with empty payload
     if (onApplyFilters) {
@@ -311,10 +316,13 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
     onClose();
   };
 
-  const handleFilterSelect = (selected: string | string[] | null) => {
+  const handleFilterSelect = (selected: string | string[] | null, showIfRanOut?: boolean) => {
     if (!selectedFilterValue) return;
     
     const filterLabel = selectedFilterValue;
+    if (showIfRanOut !== undefined) {
+      setRanOutByFilter(prev => ({ ...prev, [filterLabel]: showIfRanOut }));
+    }
     const isMultiSelect = filterLabel === 'Their Hobbies And Interests?' || 
                          filterLabel === "What's Their Communication Style?";
     
@@ -663,6 +671,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
             onClose={() => setSelectedFilter(false)}
             options={optionsss || []}
             onSelect={handleFilterSelect}
+            initialShowIfRanOut={selectedFilterValue ? (ranOutByFilter[selectedFilterValue] ?? false) : false}
             withinParentModal
             initialValue={
               selectedFilterValue === "What's Their Highest Education Level?" ? selectedEducation :
