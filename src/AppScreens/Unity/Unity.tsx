@@ -18,7 +18,7 @@ const USER_DATA_FILE = 'userData.json';
 
 function getUnityUserDataPath(): string {
   if (Platform.OS === 'android') {
-    return `${RNFS.ExternalStorageDirectoryPath}/Android/data/${ANDROID_PACKAGE}/files/${USER_DATA_FILE}`;
+    return `${RNFS.ExternalStorageDirectoryPath}/Android/data/${ANDROID_PACKAGE}/MyGameSaves/${USER_DATA_FILE}`;
   }
   return `${RNFS.DocumentDirectoryPath}/${USER_DATA_FILE}`;
 }
