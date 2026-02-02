@@ -18,7 +18,7 @@ const USER_DATA_FILE = 'userData.json';
 
 function getUnityUserDataPath(): string {
   if (Platform.OS === 'android') {
-    return `${RNFS.ExternalStorageDirectoryPath}/Android/data/${ANDROID_PACKAGE}/MyGameSaves/${USER_DATA_FILE}`;
+    return `${RNFS.ExternalStorageDirectoryPath}/Android/data/${ANDROID_PACKAGE}/files/MyGameSaves/${USER_DATA_FILE}`;
   }
   return `${RNFS.DocumentDirectoryPath}/${USER_DATA_FILE}`;
 }
@@ -50,18 +50,18 @@ async function saveUserDataToFile(
   const data = {user_id: userId, chat_id: chatId};
   const json = JSON.stringify(data);
   const path = getUnityUserDataPath();
-  
+
   console.log('[Unity] ========== SAVING USER DATA ==========');
   console.log('[Unity] user_id:', userId);
   console.log('[Unity] chat_id:', chatId);
   console.log('[Unity] File path:', path);
   console.log('[Unity] Data to save:', json);
-  
+
   try {
     await ensureDirForFile(path);
     await RNFS.writeFile(path, json, 'utf8');
     console.log('[Unity] ✅ SUCCESS: userData.json saved successfully!');
-    
+
     // Verify the file was written by reading it back
     const savedContent = await RNFS.readFile(path, 'utf8');
     console.log('[Unity] ✅ VERIFIED: File content:', savedContent);
@@ -90,7 +90,12 @@ const Unity = () => {
 
   const sendUserDataToUnity = useCallback(() => {
     if (!userId || !chatId || !unityRef?.current) {
-      console.log('[Unity] ⚠️ Cannot send to Unity - missing:', !userId ? 'userId' : '', !chatId ? 'chatId' : '', !unityRef?.current ? 'unityRef' : '');
+      console.log(
+        '[Unity] ⚠️ Cannot send to Unity - missing:',
+        !userId ? 'userId' : '',
+        !chatId ? 'chatId' : '',
+        !unityRef?.current ? 'unityRef' : '',
+      );
       return;
     }
     const payload = JSON.stringify({user_id: userId, chat_id: chatId});
@@ -102,9 +107,16 @@ const Unity = () => {
   }, [userId, chatId]);
 
   useEffect(() => {
-    console.log('[Unity] useEffect triggered - userId:', userId, 'chatId:', chatId);
+    console.log(
+      '[Unity] useEffect triggered - userId:',
+      userId,
+      'chatId:',
+      chatId,
+    );
     if (!userId || !chatId) {
-      console.log('[Unity] ⚠️ Missing data - userId or chatId is empty, skipping save');
+      console.log(
+        '[Unity] ⚠️ Missing data - userId or chatId is empty, skipping save',
+      );
       return;
     }
     saveUserDataToFile(userId, chatId);
