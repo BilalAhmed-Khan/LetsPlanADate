@@ -285,6 +285,7 @@ export type GeneralParamList = {
     | 'SubscriptonFeatureStack'
     | 'AboutUsStack'
     | 'SubscriptionStack'
+    | 'GiftStoreStack'
     | 'CoinStore'
     | 'ReferAFriend'
     | 'BlockStack'
@@ -374,6 +375,7 @@ export type GeneralParamList = {
   CoinStoreStack: undefined;
   ReferAFriendStack: undefined;
   SubscriptionStack: undefined;
+  GiftStoreStack: undefined;
 };
 
 export type GeneralScreenProps<T extends keyof GeneralParamList> =

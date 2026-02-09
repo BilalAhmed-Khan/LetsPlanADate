@@ -173,6 +173,39 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
 
   const isGreetingSelected = selectedthing?.title === 'Greeting Card';
 
+  // Dynamic tab titles based on selected item
+  const getTabTitles = () => {
+    if (selectedthing?.title === 'Greeting Card') {
+      return {
+        buy: 'Buy Greeting Cards',
+        my: 'My Greeting Cards',
+      };
+    }
+    if (selectedthing?.title === 'Perfumes') {
+      return {
+        buy: 'Buy Perfumes',
+        my: 'My Perfumes',
+      };
+    }
+    return {
+      buy: 'Buy gifts',
+      my: 'My gifts',
+    };
+  };
+
+  const tabTitles = getTabTitles();
+
+  // Dynamic search placeholder based on selected item
+  const getSearchPlaceholder = () => {
+    if (selectedthing?.title === 'Greeting Card') {
+      return 'Search Greeting Card';
+    }
+    if (selectedthing?.title === 'Perfumes') {
+      return 'Search Perfume';
+    }
+    return 'Search Gift';
+  };
+
   // Dynamic data from API based on selected gift type
   const gifts = isGreetingSelected
     ? greetingCardsData?.data || []
@@ -330,8 +363,8 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
         <View style={{alignSelf: 'center', justifyContent: 'center'}}>
           <TabButtons
             tabs={[
-              {key: 'featured', title: 'Buy gifts'},
-              {key: 'all', title: 'My gifts'},
+              {key: 'featured', title: tabTitles.buy},
+              {key: 'all', title: tabTitles.my},
             ]}
             activeTab={activeTab}
             setActiveTab={setActiveTab}
@@ -341,7 +374,7 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
         <View style={styles.container}>
           <TextInput
             style={styles.input}
-            placeholder="Search Gift"
+            placeholder={getSearchPlaceholder()}
             placeholderTextColor="#999"
             value={searchText}
             onChangeText={setSearchText}

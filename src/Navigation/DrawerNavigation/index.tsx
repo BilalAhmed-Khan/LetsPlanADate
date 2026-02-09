@@ -12,6 +12,7 @@ import SettingsStack from '../StackNavigation/SettingsStack';
 import Notifications from '../../AppScreens/Notifications';
 import SubscriptionFeature from '../../AppScreens/SubscriptionFeature';
 import SubscriptonFeatureStack from '../StackNavigation/SubscriptonFeatureStack';
+import GiftStoreStack from '../StackNavigation/GiftStoreStack';
 
 const Drawer = createDrawerNavigator<GeneralParamList>();
 
@@ -64,6 +65,16 @@ const DrawerNavigator: FC = () => {
         {props => (
           <DrawerWrapper>
             <CoinStoreStack {...props} />
+          </DrawerWrapper>
+        )}
+      </Drawer.Screen>
+      <Drawer.Screen
+        name="GiftStoreStack"
+        options={{ title: 'Gifts Store' }}
+      >
+        {props => (
+          <DrawerWrapper>
+            <GiftStoreStack {...props} />
           </DrawerWrapper>
         )}
       </Drawer.Screen>
