@@ -26,7 +26,6 @@ type DropdownItem = {
   style: object;
 };
 
-// ✅ Validation schema
 const signupValidation = Yup.object().shape({
   fullname: Yup.string().required('Full name is required'),
   email: Yup.string().email('Enter valid email').required('Email is required'),
@@ -39,7 +38,9 @@ const signupValidation = Yup.object().shape({
     .required('Confirm password is required'),
   language: Yup.object().nullable().required('Please select a language'),
   terms: Yup.boolean().oneOf([true], 'You must accept the terms & conditions'),
-  image: Yup.mixed().nullable(),
+  image: Yup.mixed()
+    .nullable()
+    .required('Profile image is required'),
 });
 
 const Signup = () => {
@@ -135,6 +136,7 @@ const Signup = () => {
           setFieldValue,
           touched,
           errors,
+          submitCount,
         }) => (
           <>
             <View style={{ alignItems: 'center', justifyContent: 'center' }}>
@@ -153,7 +155,7 @@ const Signup = () => {
                 onPress={() => pickImage(setFieldValue)}>
                 <Image source={images.icons.camera} style={styles.camera} />
               </TouchableOpacity>
-              {touched.image && errors.image && (
+              {(touched.image || submitCount > 0) && errors.image && (
                 <Text style={{ color: 'red', fontSize: 12 }}>{errors.image}</Text>
               )}
             </View>
