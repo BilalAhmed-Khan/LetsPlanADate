@@ -1,11 +1,16 @@
-import React, {useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {ActivityIndicator, Modal, View} from 'react-native';
+import {useFocusEffect} from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import Text from '../../Components/Text';
 import {styles} from './styles';
 import Row from '../../Components/Row';
 import ToggleSwitch from 'toggle-switch-react-native';
-import {useHideProfileToggleMutation} from '../../Redux/Apis/User';
+import {
+  useGetUserProfileQuery,
+  useHideProfileToggleMutation,
+} from '../../Redux/Apis/User';
 import Toast from 'react-native-toast-message';
 import {DialogBox} from '../../Components/Popups/DialogBox';
 import {heightPixel, widthPixel} from '../../Utils/helpers';
@@ -13,14 +18,60 @@ import {colors} from '../../Utils/color';
 
 const HideProfile = () => {
   const [isProfileHidden, setIsProfileHidden] = useState(false);
+  const {
+    data: profileData,
+    refetch: refetchProfile,
+  } = useGetUserProfileQuery();
   const [hideProfileToggle, {isLoading}] = useHideProfileToggleMutation();
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
 
+  // Load locally persisted state on mount so toggle stays on even if API
+  // does not immediately return the latest value.
+  useEffect(() => {
+    const loadLocalState = async () => {
+      try {
+        const stored = await AsyncStorage.getItem('hide_profile_state');
+        if (stored !== null) {
+          setIsProfileHidden(stored === 'true');
+        } else if (profileData) {
+          const apiIsHidden =
+            (profileData as any)?.data?.is_hide ??
+            (profileData as any)?.is_hide;
+          if (typeof apiIsHidden === 'boolean' || typeof apiIsHidden === 'number') {
+            setIsProfileHidden(Boolean(apiIsHidden));
+          }
+        }
+      } catch (e) {
+        // If AsyncStorage fails, silently fall back to API value / default.
+      }
+    };
+    loadLocalState();
+  }, [profileData]);
+
+  // Always refresh profile whenever HideProfile screen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      refetchProfile();
+    }, [refetchProfile]),
+  );
+
   const handleToggle = async (isOn: boolean) => {
     try {
       const response = await hideProfileToggle().unwrap();
-      setIsProfileHidden(response?.data?.is_hide ?? isOn);
+      const apiIsHidden =
+        (response as any)?.data?.is_hide ?? (response as any)?.is_hide;
+      const nextValue =
+        typeof apiIsHidden === 'boolean' || typeof apiIsHidden === 'number'
+          ? Boolean(apiIsHidden)
+          : isOn;
+
+      setIsProfileHidden(nextValue);
+      // Persist locally so it survives navigation / app restarts even if the
+      // profile endpoint does not expose this flag reliably.
+      AsyncStorage.setItem('hide_profile_state', nextValue ? 'true' : 'false').catch(
+        () => {},
+      );
       setSuccessMessage(response?.data?.message ?? 'Profile visibility updated successfully.');
       setShowSuccessModal(true);
     } catch (err) {
