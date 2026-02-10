@@ -46,10 +46,10 @@ interface GiftItem {
   image?: string | {path?: string};
 }
 
+// Only show Gifts and Greeting Cards in the dropdown
 const Items: DropdownItem[] = [
   {id: 1, title: 'Gifts', style: {}},
   {id: 2, title: 'Greeting Card', style: {}},
-  {id: 3, title: 'Perfumes', style: {}},
 ];
 
 const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
@@ -195,12 +195,6 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
         my: 'My Greeting Cards',
       };
     }
-    if (selectedthing?.title === 'Perfumes') {
-      return {
-        buy: 'Buy Perfumes',
-        my: 'My Perfumes',
-      };
-    }
     return {
       buy: 'Buy gifts',
       my: 'My gifts',
@@ -213,9 +207,6 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
   const getSearchPlaceholder = () => {
     if (selectedthing?.title === 'Greeting Card') {
       return 'Search Greeting Card';
-    }
-    if (selectedthing?.title === 'Perfumes') {
-      return 'Search Perfume';
     }
     return 'Search Gift';
   };
