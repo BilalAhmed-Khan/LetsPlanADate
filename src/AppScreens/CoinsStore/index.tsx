@@ -41,7 +41,7 @@ const CoinsStore = () => {
           By purchasing coins, you can buy gift cards and stickers, and then
           send them to your ideal match.
         </Text>
-        <View style={styles.buttonsRow}>
+        {/* <View style={styles.buttonsRow}>
           <Button
             text="Buy Greeting Cards"
             onPress={goToGiftScreen}
@@ -52,7 +52,7 @@ const CoinsStore = () => {
             onPress={goToGiftScreen}
             style={styles.btnHalf}
           />
-        </View>
+        </View> */}
       </View>
 
       {/* Coins list below the card */}
