@@ -95,6 +95,7 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
   const {
     data: giftsData,
     isLoading: isLoadingVirtual,
+    isFetching: isFetchingVirtual,
     error: errorVirtual,
     refetch: refetchVirtual,
   } = useGetVirtualGiftsQuery();
@@ -102,6 +103,7 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
   const {
     data: greetingCardsData,
     isLoading: isLoadingGreeting,
+    isFetching: isFetchingGreeting,
     error: errorGreeting,
     refetch: refetchGreeting,
   } = useGetGreetingCardsQuery();
@@ -109,6 +111,7 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
   const {
     data: myVirtualGiftsData,
     isLoading: isLoadingMyVirtual,
+    isFetching: isFetchingMyVirtual,
     error: errorMyVirtual,
     refetch: refetchMyVirtual,
   } = useGetMyVirtualGiftsQuery();
@@ -116,18 +119,29 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
   const {
     data: myGreetingCardsData,
     isLoading: isLoadingMyGreeting,
+    isFetching: isFetchingMyGreeting,
     error: errorMyGreeting,
     refetch: refetchMyGreeting,
   } = useGetMyGreetingCardsQuery();
 
-  // Always refetch latest "My Greeting Cards" data whenever this screen gains focus
+  // Always refetch latest "My" data whenever this screen gains focus
   useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => {
       refetchMyGreeting();
+      refetchMyVirtual();
     });
 
     return unsubscribe;
-  }, [navigation, refetchMyGreeting]);
+  }, [navigation, refetchMyGreeting, refetchMyVirtual]);
+
+  // Whenever user navigates to the "My" tab (My Greeting Cards / My Gifts)
+  // OR changes type while already on that tab, refetch both "my" APIs
+  useEffect(() => {
+    if (activeTab === 'all') {
+      refetchMyGreeting();
+      refetchMyVirtual();
+    }
+  }, [activeTab, isGreetingSelected, refetchMyGreeting, refetchMyVirtual]);
 
   useEffect(() => {
     if (route?.params && route?.params?.type) {
@@ -391,11 +405,11 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
 
       {(activeTab === 'featured'
         ? isGreetingSelected
-          ? isLoadingGreeting
-          : isLoadingVirtual
+          ? isLoadingGreeting || isFetchingGreeting
+          : isLoadingVirtual || isFetchingVirtual
         : isGreetingSelected
-        ? isLoadingMyGreeting
-        : isLoadingMyVirtual) ? (
+        ? isLoadingMyGreeting || isFetchingMyGreeting
+        : isLoadingMyVirtual || isFetchingMyVirtual) ? (
         <View
           style={{
             flex: 1,
@@ -455,22 +469,27 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
           refreshing={
             activeTab === 'featured'
               ? isGreetingSelected
-                ? !!isLoadingGreeting
-                : !!isLoadingVirtual
+                ? !!(isLoadingGreeting || isFetchingGreeting)
+                : !!(isLoadingVirtual || isFetchingVirtual)
               : isGreetingSelected
-              ? !!isLoadingMyGreeting
-              : !!isLoadingMyVirtual
+              ? !!(isLoadingMyGreeting || isFetchingMyGreeting)
+              : !!(isLoadingMyVirtual || isFetchingMyVirtual)
           }
           onRefresh={() => {
             if (activeTab === 'featured') {
-              // Always refetch store data
+              // Refetch store data
               refetchVirtual();
               refetchGreeting();
             } else {
-              // Always refetch "my" data (this includes my-greeting-card)
+              // Refetch "my" tab visible data
               refetchMyVirtual();
               refetchMyGreeting();
             }
+
+            // Additionally, always refetch both "my" APIs on every refresh,
+            // regardless of the active tab, as requested.
+            refetchMyVirtual();
+            refetchMyGreeting();
           }}
           renderItem={({item}) => (
             <StickerCard

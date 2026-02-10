@@ -10,6 +10,12 @@ const GiftStoreStack = () => (
     <Stack.Screen
       name="MyPurchase"
       component={MyPurchase}
+      initialParams={{
+        // Flag used in header config to know this instance
+        // of MyPurchase was opened from the side drawer and
+        // should show the drawer (hamburger) icon on the left.
+        forceDrawerLeft: true,
+      }}
       options={StackOptions}
     />
   </Stack.Navigator>

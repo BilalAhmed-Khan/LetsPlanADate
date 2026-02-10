@@ -88,6 +88,10 @@ const routes = [
     route_name: 'MyPurchase',
     title: 'Gift Shop',
     back: true,
+    // When opened from the side drawer (root of GiftStoreStack),
+    // we want to show the drawer (hamburger) icon like other drawer screens.
+    // When pushed from somewhere else (e.g. another stack), we still want back.
+    drawer: true,
     filter: true,
   },
   {
@@ -259,9 +263,35 @@ const routes = [
 ];
 
 const renderLeft = (props: any) => {
-  let route = routes.find(item => item.route_name === props?.route?.name);
+  const routeConfig = routes.find(item => item.route_name === props?.route?.name);
+  const nav = props?.navigation;
 
-  if (route?.back) {
+  // In nested navigators, `canGoBack()` can be true because the PARENT
+  // navigator can go back, even when this screen is the first one in
+  // its own Stack. We only want to show the back arrow when this screen
+  // is NOT the first one in its OWN stack.
+  const state = nav?.getState?.();
+  const isFirstInOwnStack = state?.type === 'stack' ? state.index === 0 : false;
+
+  // If a screen explicitly asks to force the drawer icon on the left
+  // (e.g. MyPurchase when opened from the side drawer as root of GiftStoreStack),
+  // always show hamburger.
+  if (props?.route?.params?.forceDrawerLeft) {
+    return (
+      <TouchableOpacity style={styles.icon_box} onPress={toggleDrawer}>
+        <Image
+          style={styles.icon}
+          tintColor={colors.secondary}
+          source={images.icons.icon}
+        />
+      </TouchableOpacity>
+    );
+  }
+
+  // Show back ONLY when:
+  //  - the route is marked as `back`
+  //  - and this screen is NOT the first in its own stack
+  if (routeConfig?.back && !isFirstInOwnStack) {
     return (
       <TouchableOpacity
         style={styles.icon_box_back}
@@ -273,7 +303,10 @@ const renderLeft = (props: any) => {
         />
       </TouchableOpacity>
     );
-  } else if (route?.drawer) {
+  }
+
+  // Otherwise, if the route is marked as drawer, show hamburger
+  if (routeConfig?.drawer) {
     return (
       <TouchableOpacity style={styles.icon_box} onPress={toggleDrawer}>
         <Image
@@ -284,6 +317,7 @@ const renderLeft = (props: any) => {
       </TouchableOpacity>
     );
   }
+
   return null;
 };
 
