@@ -15,10 +15,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: widthPixel(10),
     padding: widthPixel(10),
-    width: widthPixel(130),
+    width: widthPixel(150),
     marginTop: Platform.OS === 'ios' ? heightPixel(80) : heightPixel(50),
     marginRight: widthPixel(20),
-    maxHeight: heightPixel(280),
+    maxHeight: heightPixel(350),
   },
   item: { paddingVertical: heightPixel(6), borderBottomWidth: 1.5, borderBottomColor: '#2022264D' },
   text: {

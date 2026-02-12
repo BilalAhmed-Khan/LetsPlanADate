@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   Platform,
   SafeAreaView,
+  ScrollView,
 } from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import chatSocket from '../../Services/socket';
@@ -25,7 +26,6 @@ import {heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
 import Row from '../../Components/Row';
 import Text from '../../Components/Text';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
-import OptionsMenu from '../../Components/MenuPopup';
 import {DialogBox} from '../../Components/Popups/DialogBox';
 import {ReasonBox} from '../../Components/Popups/ReasonBox';
 import IncomingCallModal from '../../Components/IncomingCallModal';
@@ -870,6 +870,18 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
     />
   );
 
+  const MENU_OPTIONS = [
+    'Report user',
+    'Play game',
+    'Un match',
+    'Greeting cards',
+    'Block',
+    'Reminders',
+    'Send request for the private content',
+    'Add/Remove private content access',
+    'Watch together',
+  ];
+
   const handleMenuSelect = (option: string) => {
     setMenuVisible(false);
     if (option === 'Block') {
@@ -926,7 +938,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
   };
 
   const handleDotsPress = () => {
-    setMenuVisible(true);
+    setMenuVisible(prev => !prev);
   };
 
   return (
@@ -1249,6 +1261,64 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
           />
         </View>
       </AppWrapper>
+
+      {/* Dropdown-style options menu anchored to the header three-dots icon */}
+      {menuVisible && (
+        <TouchableOpacity
+          activeOpacity={1}
+          onPress={() => setMenuVisible(false)}
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            justifyContent: 'flex-start',
+            alignItems: 'flex-end',
+          }}>
+          <TouchableOpacity
+            activeOpacity={1}
+            onPress={() => {}}
+            style={{
+              // Position dropdown clearly below the header (no overlap)
+              marginTop:
+                Platform.OS === 'ios' ? heightPixel(100) : heightPixel(90),
+              marginRight: widthPixel(20),
+            }}>
+            <View
+              style={{
+                backgroundColor: '#fff',
+                borderRadius: widthPixel(10),
+                padding: widthPixel(10),
+                width: widthPixel(150),
+                maxHeight: heightPixel(350),
+              }}>
+              <ScrollView showsVerticalScrollIndicator={false}>
+                {MENU_OPTIONS.map((option, index) => (
+                  <TouchableOpacity
+                    key={option}
+                    onPress={() => handleMenuSelect(option)}
+                    style={{
+                      paddingVertical: heightPixel(6),
+                      borderBottomWidth:
+                        index < MENU_OPTIONS.length - 1 ? 1.5 : 0,
+                      borderBottomColor: '#2022264D',
+                    }}>
+                    <Text
+                      style={{textAlign: 'center', color: colors.black}}
+                      family="PlusJakartaSans"
+                      size={11}
+                      weight="semibold">
+                      {option}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            </View>
+          </TouchableOpacity>
+        </TouchableOpacity>
+      )}
+
       {(isLoading || isSending || isBlocking || isUnmatching) && (
         <View
           style={{
@@ -1264,11 +1334,6 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
           <ActivityIndicator size="large" color={'#000'} />
         </View>
       )}
-      <OptionsMenu
-        visible={menuVisible}
-        onClose={() => setMenuVisible(false)}
-        onSelect={handleMenuSelect}
-      />
       <DialogBox
         visible={blockErrorDialogVisible}
         heading="Block Failed"
