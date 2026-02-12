@@ -56,9 +56,11 @@ export const LanguageSelectionModal: FC<ILanguageSelectionModal> = ({
     if (visible) {
       const langMap: Record<string, boolean> = {};
       if (initialValue && initialValue.length > 0) {
-        initialValue.forEach((lang: string) => {
-          langMap[lang] = true;
-        });
+        // For single-select behavior, only respect the first initial value
+        const firstLang = initialValue[0];
+        if (firstLang) {
+          langMap[firstLang] = true;
+        }
       }
       setSelectedLanguages(langMap);
       setKey(prev => prev + 1); // Force re-render
@@ -135,15 +137,14 @@ const LanguageSelection: React.FC<{
   onSelectionChange: (selected: Record<string, boolean>) => void;
 }> = ({ data, selectedLanguages, onSelectionChange }) => {
   const [internalSelected, setInternalSelected] = useState<Record<string, boolean>>(selectedLanguages);
-
   useEffect(() => {
     setInternalSelected(selectedLanguages);
   }, [selectedLanguages]);
 
   const handleSelect = (option: string): void => {
-    const updated = {
-      ...internalSelected,
-      [option]: !internalSelected[option],
+    // Enforce single-select: selecting an option will select only that one
+    const updated: Record<string, boolean> = {
+      [option]: true,
     };
     setInternalSelected(updated);
     onSelectionChange(updated);

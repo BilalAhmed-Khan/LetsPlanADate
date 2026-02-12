@@ -49,6 +49,7 @@ import {
   petsOptions,
   whatMakesThemOptions,
   communicationStyleOptions,
+  loveLanguageOptions,
   educationOptions,
   zodiacSignOptions,
   childrenOptions,
@@ -947,6 +948,7 @@ const EditProfile = () => {
     { id: '6', title: 'What makes you, you?', answer: display(user?.about) },
     { id: '7', title: 'What\'s your communication style?', answer: display(profile?.communication_style) },
     { id: '8', title: 'What\'s your highest education level?', answer: display(profile?.education_level) },
+    { id: '22', title: 'What\'s your love language?', answer: display(profile?.love_language) },
     { id: '9', title: 'What languages do you speak?', answer: display(profile?.languages_spoken) },
     { id: '10', title: 'Who do you want to plan a date with?', answer: display(profile?.type_of_relationship) },
     { id: '11', title: "What's your zodiac sign?", answer: display(profile?.zodiac_sign) },
@@ -972,6 +974,8 @@ const EditProfile = () => {
         case '6': return { field: 'about', heading: 'What makes you, you?', isText: true };
         case '7': return { options: communicationStyleOptions, field: 'communication_style', heading: "What's your communication style?", multiSelect: true, isText: false };
         case '8': return { options: educationOptions, field: 'education_level', heading: "What's your highest education level?", isText: false };
+        // Include capitalized "Love Language" so FilterValueSelectionPopup treats it as multi-select
+        case '22': return { options: loveLanguageOptions, field: 'love_language', heading: "What's Your Love Language?", isText: false };
         case '9': return { field: 'languages_spoken', heading: 'What languages do you speak?', isLanguage: true };
         case '10': return { options: relationshipTypeOptions, field: 'type_of_relationship', heading: 'Who do you want to plan a date with?', isText: false };
         case '11': return { options: zodiacSignOptions, field: 'zodiac_sign', heading: "What's your zodiac sign?", isText: false };
@@ -1362,19 +1366,23 @@ const EditProfile = () => {
   const handleFilterSelect = async (selected: string | string[] | null) => {
     if (currentFilterField && selected !== null) {
       try {
-        let valueToSend: any = selected;
-        
-        // Handle preferences field (gender) - needs to be wrapped in preferences object
+        // Special handling based on field type
         if (currentFilterField === 'gender') {
-          // For gender, we need to send it as preferences object
+          // Preferences field (gender) - needs to be wrapped in preferences object
           const preferencesPayload = {
             preferences: {
               gender: selected,
             },
           };
           await updateSingleField('preferences', preferencesPayload);
+        } else if (currentFilterField === 'love_language') {
+          // Backend expects a string, but UI allows multi-select -> join as comma-separated string
+          const selectedArray = Array.isArray(selected) ? selected : (selected ? [selected] : []);
+          const valueToSend = selectedArray.join(', ');
+          await updateSingleField('love_language', valueToSend);
         } else {
-          // Call API immediately with just this field
+          // Default: send value as-is (string or string[])
+          const valueToSend: any = selected;
           await updateSingleField(currentFilterField, valueToSend);
         }
         setFilterModalVisible(false);

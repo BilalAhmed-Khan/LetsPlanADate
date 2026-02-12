@@ -446,7 +446,9 @@ const ViewProfile = ({ route }: { route: any }) => {
     {
       id: '9',
       title: 'What\'s your love language?',
-      answer: userProfile?.profile?.love_language || 'Not specified',
+      answer: Array.isArray(userProfile?.profile?.love_language)
+        ? userProfile.profile.love_language.join(', ')
+        : userProfile?.profile?.love_language || 'Not specified',
     },
     {
       id: '10',

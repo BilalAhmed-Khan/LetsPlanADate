@@ -339,6 +339,13 @@ const MyProfile = () => {
     { id: '6', title: 'What makes you, you?', answer: user?.about || '' },
     { id: '7', title: "What's your communication style?", answer: profile?.communication_style || '' },
     { id: '8', title: "What's your highest education level?", answer: profile?.education_level || '' },
+    {
+      id: '22',
+      title: "What's your love language?",
+      answer: Array.isArray(profile?.love_language)
+        ? profile.love_language.join(', ')
+        : (profile?.love_language || ''),
+    },
     { id: '9', title: 'What languages do you speak?', answer: Array.isArray(profile?.languages_spoken) ? profile.languages_spoken.join(', ') : (profile?.languages_spoken || '') },
     { id: '10', title: 'Who do you want to plan a date with?', answer: profile?.type_of_relationship || '' },
     { id: '11', title: "What's your zodiac sign?", answer: profile?.zodiac_sign || '' },
