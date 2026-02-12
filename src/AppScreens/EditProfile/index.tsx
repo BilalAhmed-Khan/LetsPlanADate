@@ -1366,7 +1366,6 @@ const EditProfile = () => {
   const handleFilterSelect = async (selected: string | string[] | null) => {
     if (currentFilterField && selected !== null) {
       try {
-        // Special handling based on field type
         if (currentFilterField === 'gender') {
           // Preferences field (gender) - needs to be wrapped in preferences object
           const preferencesPayload = {
@@ -1375,11 +1374,6 @@ const EditProfile = () => {
             },
           };
           await updateSingleField('preferences', preferencesPayload);
-        } else if (currentFilterField === 'love_language') {
-          // Backend expects a string, but UI allows multi-select -> join as comma-separated string
-          const selectedArray = Array.isArray(selected) ? selected : (selected ? [selected] : []);
-          const valueToSend = selectedArray.join(', ');
-          await updateSingleField('love_language', valueToSend);
         } else {
           // Default: send value as-is (string or string[])
           const valueToSend: any = selected;
