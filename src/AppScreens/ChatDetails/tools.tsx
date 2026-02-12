@@ -6,6 +6,7 @@ import {heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
 import {colors} from '../../Utils/color';
 import {images} from '../../Assets/Images';
 import Text from '../../Components/Text';
+
 export const renderInputToolbar = (
   props: any,
   text: string,
@@ -37,9 +38,16 @@ export const renderInputToolbar = (
           justifyContent: 'center',
           marginRight: vw * 2,
         }}
-        onPress={() => {
-          console.log('Plus icon pressed');
-        }}>
+        // onPress={() => {
+        //   const plusHandler = (renderInputToolbar as any)
+        //     .plusHandler as (() => void) | undefined;
+        //   if (plusHandler) {
+        //     plusHandler();
+        //     return;
+        //   }
+        //   console.log('Plus icon pressed');
+        // }}
+        >
         <Image
           source={images.icons.plus}
           style={{
@@ -128,31 +136,106 @@ export const renderComposer = (props: any) => (
 console.log();
 
 export const renderMessageText = (props: any) => {
-  // Check if message is a call_invite JSON and display "Audio Call" or "Video Call"
-  let displayText = props.currentMessage?.text ?? '';
-  try {
-    const parsed = JSON.parse(displayText);
-    if (parsed?.type === 'call_invite' && parsed?.callType) {
-      displayText = parsed.callType === 'audio' ? 'Audio Call' : 'Video Call';
-    }
-  } catch (e) {
-    // Not a JSON message, use as-is
-  }
+  const rawText = props.currentMessage?.text ?? '';
 
-  // If the text was modified, create a modified message object
-  const modifiedProps = displayText !== props.currentMessage?.text
-    ? {
+  // Try to parse JSON-based special message types
+  try {
+    const parsed = JSON.parse(rawText);
+
+    // 1) Call invite messages -> render as simple label
+    if (parsed?.type === 'call_invite' && parsed?.callType) {
+      const displayText =
+        parsed.callType === 'audio' ? 'Audio Call' : 'Video Call';
+
+      const modifiedProps = {
         ...props,
         currentMessage: {
           ...props.currentMessage,
           text: displayText,
         },
-      }
-    : props;
+      };
 
+      return (
+        <MessageText
+          {...modifiedProps}
+          textStyle={{
+            left: {color: 'black'},
+            right: {color: colors.secondary},
+          }}
+        />
+      );
+    }
+
+    // 2) Gift / greeting card sticker messages -> render as visual card
+    if (parsed?.type === 'gift_sticker') {
+      const title = parsed.title || 'Gift';
+      const imageUri = parsed.image || '';
+
+      return (
+        <View
+          style={{
+            width: widthPixel(140),
+            borderRadius: widthPixel(16),
+            overflow: 'hidden',
+            backgroundColor: 'white',
+          }}>
+          <View
+            style={{
+              width: '100%',
+              height: widthPixel(120),
+              backgroundColor: '#F5F5F5',
+            }}>
+            {imageUri ? (
+              <Image
+                source={{uri: imageUri}}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  resizeMode: 'cover',
+                }}
+              />
+            ) : (
+              <View
+                style={{
+                  flex: 1,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}>
+                <Text
+                  family="PlusJakartaSans"
+                  size={12}
+                  weight="medium"
+                  style={{color: colors.darkGray, textAlign: 'center'}}>
+                  Gift
+                </Text>
+              </View>
+            )}
+          </View>
+          <View
+            style={{
+              paddingHorizontal: widthPixel(8),
+              paddingVertical: heightPixel(6),
+            }}>
+            <Text
+              family="PlusJakartaSans"
+              size={12}
+              weight="semibold"
+              numberOfLines={1}
+              style={{color: colors.darkBlack}}>
+              {title}
+            </Text>
+          </View>
+        </View>
+      );
+    }
+  } catch (e) {
+    // Not a JSON message, fall back to default handling
+  }
+
+  // Default: normal text message
   return (
     <MessageText
-      {...modifiedProps}
+      {...props}
       textStyle={{
         left: {color: 'black'},
         right: {color: colors.secondary},

@@ -40,6 +40,7 @@ import AudioCallScreen from '../../AppScreens/AudioCallScreen';
 import VoiceRecorder from '../../AuthScreens/VoiceRecorder';
 import IntroductionPlayer from '../../AuthScreens/IntroductionPlayer';
 import Unity from '../../AppScreens/Unity/Unity';
+import StickerPicker from '../../AppScreens/StickerPicker';
 
 const Stack = createStackNavigator<GeneralParamList>();
 
@@ -100,6 +101,11 @@ const AppNavigator: FC<GeneralScreenProps<'AppNavigation'>> = ({}) => {
         name="ChatDetails"
         component={ChatDetails}
         options={{headerShown: false}}
+      />
+      <Stack.Screen
+        name="StickerPicker"
+        component={StickerPicker}
+        options={StackOptions}
       />
       <Stack.Screen
         name="CallScreen"

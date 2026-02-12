@@ -1,15 +1,6 @@
 import React, {useState, useEffect, useCallback, FC} from 'react';
 import {GiftedChat, Avatar, IMessage} from 'react-native-gifted-chat';
-import {
-  Image,
-  StatusBar,
-  TouchableOpacity,
-  View,
-  ActivityIndicator,
-  Platform,
-  SafeAreaView,
-  ScrollView,
-} from 'react-native';
+import {Image, StatusBar, TouchableOpacity, View, ActivityIndicator, Platform, ScrollView} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import chatSocket from '../../Services/socket';
 import agoraRtmCallService from '../../Services/agoraRtmCallService';
@@ -104,6 +95,34 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
   // Track recent message IDs and hashes to prevent duplicates
   const recentMessagesRef = React.useRef<Set<string>>(new Set());
   const previousChatIdRef = React.useRef<string | null>(null);
+
+  // Simple helpers to map API image field into a usable URI
+  const getGiftImageUri = React.useCallback((image: any): string => {
+    if (typeof image === 'string' && image.trim() !== '') {
+      return image;
+    }
+    if (
+      image &&
+      typeof image === 'object' &&
+      typeof image.path === 'string' &&
+      image.path.trim() !== ''
+    ) {
+      return image.path;
+    }
+    return '';
+  }, []);
+
+  const handleOpenGiftPicker = () => {
+    if (isBlocked) {
+      return;
+    }
+    navigate('AppNavigation', {
+      screen: 'StickerPicker',
+      params: {chatId, name, image, user_id},
+    });
+  };
+
+  (renderInputToolbar as any).plusHandler = handleOpenGiftPicker;
 
   // Reset initialLoadDone when chatId changes
   useEffect(() => {
