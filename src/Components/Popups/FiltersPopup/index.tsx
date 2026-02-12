@@ -124,7 +124,8 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
   const [selectedExercise, setSelectedExercise] = useState<string>('');
   const [selectedPets, setSelectedPets] = useState<string>('');
   const [selectedHobbies, setSelectedHobbies] = useState<string[]>([]);
-  const [selectedChildren, setSelectedChildren] = useState<string>('');
+  const [selectedLoveLanguage, setSelectedLoveLanguage] = useState<string[]>([]);
+  const [selectedChildren, setSelectedChildren] = useState<string[]>([]);
   const [selectedCommunicationStyle, setSelectedCommunicationStyle] = useState<string[]>([]);
   /** Per-filter "show if ran out" from the toggle in FilterValueSelectionPopup. Key = filter label (e.g. "What's Their Religion?"). */
   const [ranOutByFilter, setRanOutByFilter] = useState<Record<string, boolean>>({});
@@ -212,8 +213,14 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
         ran_out: getRanOut('Do They Have Any Pets?'),
       };
     }
-    if (selectedChildren) {
-      payload.has_children = { data: [selectedChildren], ran_out: getRanOut('Do They Have Children?') };
+    if (selectedChildren.length > 0) {
+      payload.has_children = { data: selectedChildren, ran_out: getRanOut('Do They Have Children?') };
+    }
+    if (selectedLoveLanguage.length > 0) {
+      payload.love_language = {
+        data: selectedLoveLanguage,
+        ran_out: getRanOut("What's Their Love Language?"),
+      };
     }
     if (selectedCommunicationStyle.length > 0) {
       payload.communication_style = { data: selectedCommunicationStyle, ran_out: getRanOut("What's Their Communication Style?") };
@@ -300,7 +307,8 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
     setSelectedExercise('');
     setSelectedPets('');
     setSelectedHobbies([]);
-    setSelectedChildren('');
+    setSelectedLoveLanguage([]);
+    setSelectedChildren([]);
     setSelectedCommunicationStyle([]);
     
     // Reset change tracking flags
@@ -324,7 +332,9 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
       setRanOutByFilter(prev => ({ ...prev, [filterLabel]: showIfRanOut }));
     }
     const isMultiSelect = filterLabel === 'Their Hobbies And Interests?' || 
-                         filterLabel === "What's Their Communication Style?";
+                         filterLabel === "What's Their Communication Style?" ||
+                         filterLabel === "What's Their Love Language?" ||
+                         filterLabel === 'Do They Have Children?';
     
     // For single-select filters, only update if a value is selected
     // For multi-select filters, update even if null (to allow deselecting)
@@ -354,7 +364,9 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
     } else if (filterLabel === "What's Their Communication Style?") {
       setSelectedCommunicationStyle(Array.isArray(selected) ? selected : (selected ? [selected] : []));
     } else if (filterLabel === 'Do They Have Children?') {
-      setSelectedChildren(Array.isArray(selected) ? selected[0] : (selected || ''));
+      setSelectedChildren(Array.isArray(selected) ? selected : (selected ? [selected] : []));
+    } else if (filterLabel === "What's Their Love Language?") {
+      setSelectedLoveLanguage(Array.isArray(selected) ? selected : (selected ? [selected] : []));
     }
     
     // For single-select filters, close the popup after selection
@@ -684,6 +696,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
               selectedFilterValue === 'Do They Exercise?' ? selectedExercise :
               selectedFilterValue === 'Do They Have Any Pets?' ? selectedPets :
               selectedFilterValue === 'Their Hobbies And Interests?' ? selectedHobbies :
+              selectedFilterValue === "What's Their Love Language?" ? selectedLoveLanguage :
               selectedFilterValue === "What's Their Communication Style?" ? selectedCommunicationStyle :
               selectedFilterValue === 'Do They Have Children?' ? selectedChildren :
               null

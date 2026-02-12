@@ -49,7 +49,7 @@ interface GiftItem {
 // Only show Gifts and Greeting Cards in the dropdown
 const Items: DropdownItem[] = [
   {id: 1, title: 'Gifts', style: {}},
-  {id: 2, title: 'Greeting Card', style: {}},
+  {id: 2, title: 'Greeting Cards', style: {}},
 ];
 
 const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
@@ -185,11 +185,11 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
     });
   }, [navigation]);
 
-  const isGreetingSelected = selectedthing?.title === 'Greeting Card';
+  const isGreetingSelected = selectedthing?.title === 'Greeting Cards';
 
   // Dynamic tab titles based on selected item
   const getTabTitles = () => {
-    if (selectedthing?.title === 'Greeting Card') {
+    if (selectedthing?.title === 'Greeting Cards') {
       return {
         buy: 'Buy Greeting Cards',
         my: 'My Greeting Cards',
@@ -205,8 +205,8 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
 
   // Dynamic search placeholder based on selected item
   const getSearchPlaceholder = () => {
-    if (selectedthing?.title === 'Greeting Card') {
-      return 'Search Greeting Card';
+    if (selectedthing?.title === 'Greeting Cards') {
+      return 'Search Greeting Cards';
     }
     return 'Search Gift';
   };
@@ -249,29 +249,36 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
 
   // Helper function to sort data based on filters
   const sortData = (data: any[]) => {
-    let sorted = [...data];
+    const sorted = [...data];
 
-    // Sort by price
-    if (filters.priceRange === 'Low to high') {
-      sorted.sort((a, b) => (a.price || 0) - (b.price || 0));
-    } else if (filters.priceRange === 'High to low') {
-      sorted.sort((a, b) => (b.price || 0) - (a.price || 0));
-    }
+    sorted.sort((a, b) => {
+      const priceA = a.price || 0;
+      const priceB = b.price || 0;
 
-    // Sort by title/name (A to Z or Z to A)
-    if (filters.order === 'A TO Z') {
-      sorted.sort((a, b) => {
-        const titleA = (a.title || '').toLowerCase();
-        const titleB = (b.title || '').toLowerCase();
+      // 1) Primary sort: price / coins
+      if (filters.priceRange === 'Low to high') {
+        if (priceA !== priceB) {
+          return priceA - priceB;
+        }
+      } else if (filters.priceRange === 'High to low') {
+        if (priceA !== priceB) {
+          return priceB - priceA;
+        }
+      }
+
+      // 2) Secondary sort: title/name, ONLY when prices are equal
+      const titleA = (a.title || '').toLowerCase();
+      const titleB = (b.title || '').toLowerCase();
+
+      if (filters.order === 'A TO Z') {
         return titleA.localeCompare(titleB);
-      });
-    } else if (filters.order === 'Z TO A') {
-      sorted.sort((a, b) => {
-        const titleA = (a.title || '').toLowerCase();
-        const titleB = (b.title || '').toLowerCase();
+      } else if (filters.order === 'Z TO A') {
         return titleB.localeCompare(titleA);
-      });
-    }
+      }
+
+      // If no order filter is applied, keep current relative order
+      return 0;
+    });
 
     return sorted;
   };

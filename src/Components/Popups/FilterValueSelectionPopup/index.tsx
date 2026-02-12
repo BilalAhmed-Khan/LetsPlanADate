@@ -103,7 +103,9 @@ export const FilterValueSelectionPopup: FC<IFilterValueSelectionPopup> = ({
                 multiSelect={
                   heading?.includes('Communication Style') ||
                   heading?.includes('Hobbies And Interests') ||
-                  heading?.includes('Hobbies and Interests')
+                  heading?.includes('Hobbies and Interests') ||
+                  heading?.includes('Love Language') ||
+                  heading?.includes('Have Children')
                 }
                 initialValue={initialValue}
                 onChange={selected => {
