@@ -105,6 +105,8 @@ export interface IFilterValueSelectionPopup {
    * Useful when this popup is used inside another Modal (e.g. iOS, where nested Modals can be problematic).
    */
   withinParentModal?: boolean;
+  /** When true, allows selecting multiple options. When false/undefined, uses heading-based detection. */
+  multiSelect?: boolean;
 }
 
 export interface IDialoxgBox {

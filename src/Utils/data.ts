@@ -74,6 +74,31 @@ export const filtersOptionss = [
     label: "What's Their Occupation?",
     value: "What's their occupation?",
   },
+  {
+    id: 16,
+    label: "What's Their Ethnicity?",
+    value: "What's their ethnicity?",
+  },
+  {
+    id: 17,
+    label: 'What Type Of Relationship Are They Looking For?',
+    value: 'What type of relationship are they looking for?',
+  },
+  {
+    id: 18,
+    label: 'What Language(s) Do They Speak?',
+    value: "What language(s) do they speak?",
+  },
+  {
+    id: 19,
+    label: "What's Their Body Type?",
+    value: "What's their body type?",
+  },
+  {
+    id: 20,
+    label: "What's Their Relationship Status?",
+    value: "What's their relationship status?",
+  },
 ];
 
 export const childrenOptions = [
@@ -206,6 +231,64 @@ export const occupationOptions = [
   'Service industry',
   'Retired',
   'Other',
+];
+
+export const ethnicityOptions = [
+  'Asian',
+  'Black/African descent',
+  'Hispanic/Latino',
+  'Middle Eastern',
+  'Native American',
+  'Pacific Islander',
+  'South Asian',
+  'White/Caucasian',
+  'Mixed',
+  'Other',
+];
+
+export const relationshipTypeOptions = [
+  'Long-term relationship',
+  'Short-term dating',
+  'Friends first',
+  'Activity partner',
+  'Casual dating',
+  'Marriage',
+  'Open to exploring',
+];
+
+export const languagesSpokenOptions = [
+  'English',
+  'Spanish',
+  'Mandarin',
+  'Hindi/Urdu',
+  'Arabic',
+  'French',
+  'German',
+  'Portuguese',
+  'Russian',
+  'Japanese',
+  'Korean',
+  'Other',
+];
+
+export const bodyTypeOptions = [
+  'Slim',
+  'Athletic',
+  'Average',
+  'Curvy',
+  'A few extra pounds',
+  'Plus size',
+  'Prefer not to say',
+];
+
+export const relationshipStatusOptions = [
+  'Single',
+  'In a relationship',
+  'Married',
+  'Separated',
+  'Divorced',
+  'Widowed',
+  'It’s complicated',
 ];
 
 export const genderPreferenceOptions = [

@@ -30,6 +30,8 @@ export const OptionsSelectionFilter: React.FC<OptionsSelectionFilterProps> = ({
   // Initialize with initialValue when it changes (e.g., when popup opens)
   useEffect(() => {
     if (multiSelect) {
+      // Reset single-select state when switching to multi-select
+      setSelectedOption(null);
       if (Array.isArray(initialValue) && initialValue.length > 0) {
         const initialOptions: Record<string, boolean> = {};
         initialValue.forEach(option => {
@@ -40,6 +42,8 @@ export const OptionsSelectionFilter: React.FC<OptionsSelectionFilterProps> = ({
         setSelectedOptions({});
       }
     } else {
+      // Reset multi-select state when switching to single-select
+      setSelectedOptions({});
       setSelectedOption(initialValue && !Array.isArray(initialValue) ? initialValue : null);
     }
   }, [initialValue, multiSelect]);

@@ -27,11 +27,29 @@ export const FilterValueSelectionPopup: FC<IFilterValueSelectionPopup> = ({
   initialValue,
   initialShowIfRanOut = false,
   withinParentModal = false,
+  multiSelect: multiSelectProp,
 }) => {
   const [showIfRanOut, setShowIfRanOut] = useState(initialShowIfRanOut);
   const [selectedValues, setSelectedValues] = useState<string | string[] | null>(
     initialValue || null,
   );
+
+  // Use explicit prop when provided; otherwise determine from heading (for EditProfile etc.)
+  const isMultiSelectFilter =
+    multiSelectProp !== undefined
+      ? multiSelectProp
+      : (heading === "What's Their Communication Style?" ||
+          heading === 'Their Hobbies And Interests?' ||
+          heading === "What's Their Love Language?" ||
+          heading === 'Do They Have Children?' ||
+          heading === 'Do They Exercise?' ||
+          heading === 'Do They Have Any Pets?' ||
+          heading === 'What Makes Them, Them?' ||
+          heading === "What's Their Ethnicity?" ||
+          heading === 'What Type Of Relationship Are They Looking For?' ||
+          heading === 'What Language(s) Do They Speak?' ||
+          heading === "What's Their Body Type?" ||
+          heading === "What's Their Relationship Status?");
 
   // Update selectedValues when initialValue changes (when popup opens with new filter)
   useEffect(() => {
@@ -89,6 +107,7 @@ export const FilterValueSelectionPopup: FC<IFilterValueSelectionPopup> = ({
 
             <View style={styles.optionsContainer}>
               <OptionsSelectionFilter
+                key={heading}
                 data={options || []}
                 title="Creative and Artistic Hobbies:"
                 id={options}
@@ -100,13 +119,7 @@ export const FilterValueSelectionPopup: FC<IFilterValueSelectionPopup> = ({
                   paddingBottom: 0,
                 }}
                 length={options?.length}
-                multiSelect={
-                  heading?.includes('Communication Style') ||
-                  heading?.includes('Hobbies And Interests') ||
-                  heading?.includes('Hobbies and Interests') ||
-                  heading?.includes('Love Language') ||
-                  heading?.includes('Have Children')
-                }
+                multiSelect={isMultiSelectFilter}
                 initialValue={initialValue}
                 onChange={selected => {
                   // Only update local state, don't call onSelect yet

@@ -31,6 +31,11 @@ import {
   petsOptions,
   politicalViewsOptions,
   religionOptions,
+  ethnicityOptions,
+  relationshipTypeOptions,
+  languagesSpokenOptions,
+  bodyTypeOptions,
+  relationshipStatusOptions,
   weedSmokingOptions,
   whatMakesThemOptions,
   zodiacSignOptions,
@@ -66,6 +71,7 @@ export interface SearchFiltersPayload {
   height?: { data: number[]; ran_out?: boolean };
   type_of_relationship?: { data: string[]; ran_out?: boolean };
   languages_spoken?: { data: string[]; ran_out?: boolean };
+  what_makes_them?: { data: string[]; ran_out?: boolean };
   outdoor_and_sports_hobbies?: { data: string[]; ran_out?: boolean };
   artistic_and_creative_hobbies?: { data: string[]; ran_out?: boolean };
   intellectual_and_educational_hobbies?: { data: string[]; ran_out?: boolean };
@@ -121,12 +127,18 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
   const [selectedDrinking, setSelectedDrinking] = useState<string>('');
   const [selectedSmoking, setSelectedSmoking] = useState<string>('');
   const [selectedWeed, setSelectedWeed] = useState<string>('');
-  const [selectedExercise, setSelectedExercise] = useState<string>('');
-  const [selectedPets, setSelectedPets] = useState<string>('');
+  const [selectedExercise, setSelectedExercise] = useState<string[]>([]);
+  const [selectedPets, setSelectedPets] = useState<string[]>([]);
   const [selectedHobbies, setSelectedHobbies] = useState<string[]>([]);
   const [selectedLoveLanguage, setSelectedLoveLanguage] = useState<string[]>([]);
   const [selectedChildren, setSelectedChildren] = useState<string[]>([]);
   const [selectedCommunicationStyle, setSelectedCommunicationStyle] = useState<string[]>([]);
+  const [selectedWhatMakesThem, setSelectedWhatMakesThem] = useState<string[]>([]);
+  const [selectedEthnicity, setSelectedEthnicity] = useState<string[]>([]);
+  const [selectedRelationshipTypes, setSelectedRelationshipTypes] = useState<string[]>([]);
+  const [selectedLanguagesSpoken, setSelectedLanguagesSpoken] = useState<string[]>([]);
+  const [selectedBodyTypes, setSelectedBodyTypes] = useState<string[]>([]);
+  const [selectedRelationshipStatus, setSelectedRelationshipStatus] = useState<string[]>([]);
   /** Per-filter "show if ran out" from the toggle in FilterValueSelectionPopup. Key = filter label (e.g. "What's Their Religion?"). */
   const [ranOutByFilter, setRanOutByFilter] = useState<Record<string, boolean>>({});
 
@@ -201,15 +213,16 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
         ran_out: getRanOut('Do They Smoke Weed?'),
       };
     }
-    if (selectedExercise) {
-      payload.do_you_excercise = { data: [selectedExercise], ran_out: getRanOut('Do They Exercise?') };
+    if (selectedExercise.length > 0) {
+      payload.do_you_excercise = { data: selectedExercise, ran_out: getRanOut('Do They Exercise?') };
     }
-    if (selectedPets) {
+    if (selectedPets.length > 0) {
       const petsMap: Record<string, string> = {
         'No pets': 'No',
       };
+      const mappedPets = selectedPets.map(p => petsMap[p] || p);
       payload.do_you_have_any_pets = {
-        data: [petsMap[selectedPets] || selectedPets],
+        data: mappedPets,
         ran_out: getRanOut('Do They Have Any Pets?'),
       };
     }
@@ -224,6 +237,35 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
     }
     if (selectedCommunicationStyle.length > 0) {
       payload.communication_style = { data: selectedCommunicationStyle, ran_out: getRanOut("What's Their Communication Style?") };
+    }
+
+    if (selectedEthnicity.length > 0) {
+      payload.ethnicity = { data: selectedEthnicity, ran_out: getRanOut("What's Their Ethnicity?") };
+    }
+
+    if (selectedRelationshipTypes.length > 0) {
+      payload.type_of_relationship = {
+        data: selectedRelationshipTypes,
+        ran_out: getRanOut('What Type Of Relationship Are They Looking For?'),
+      };
+    }
+
+    if (selectedLanguagesSpoken.length > 0) {
+      payload.languages_spoken = {
+        data: selectedLanguagesSpoken,
+        ran_out: getRanOut('What Language(s) Do They Speak?'),
+      };
+    }
+
+    if (selectedBodyTypes.length > 0) {
+      payload.body_type = { data: selectedBodyTypes, ran_out: getRanOut("What's Their Body Type?") };
+    }
+
+    if (selectedRelationshipStatus.length > 0) {
+      payload.relationship_status = {
+        data: selectedRelationshipStatus,
+        ran_out: getRanOut("What's Their Relationship Status?"),
+      };
     }
 
     const hobbiesRanOut = getRanOut('Their Hobbies And Interests?');
@@ -278,6 +320,13 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
       }
     }
 
+    if (selectedWhatMakesThem.length > 0) {
+      payload.what_makes_them = {
+        data: selectedWhatMakesThem,
+        ran_out: getRanOut('What Makes Them, Them?'),
+      };
+    }
+
     return payload;
   };
 
@@ -304,12 +353,18 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
     setSelectedDrinking('');
     setSelectedSmoking('');
     setSelectedWeed('');
-    setSelectedExercise('');
-    setSelectedPets('');
+    setSelectedExercise([]);
+    setSelectedPets([]);
     setSelectedHobbies([]);
     setSelectedLoveLanguage([]);
     setSelectedChildren([]);
     setSelectedCommunicationStyle([]);
+    setSelectedWhatMakesThem([]);
+    setSelectedEthnicity([]);
+    setSelectedRelationshipTypes([]);
+    setSelectedLanguagesSpoken([]);
+    setSelectedBodyTypes([]);
+    setSelectedRelationshipStatus([]);
     
     // Reset change tracking flags
     setGenderChanged(false);
@@ -331,10 +386,19 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
     if (showIfRanOut !== undefined) {
       setRanOutByFilter(prev => ({ ...prev, [filterLabel]: showIfRanOut }));
     }
-    const isMultiSelect = filterLabel === 'Their Hobbies And Interests?' || 
-                         filterLabel === "What's Their Communication Style?" ||
-                         filterLabel === "What's Their Love Language?" ||
-                         filterLabel === 'Do They Have Children?';
+    const isMultiSelect =
+      filterLabel === 'Their Hobbies And Interests?' ||
+      filterLabel === "What's Their Communication Style?" ||
+      filterLabel === "What's Their Love Language?" ||
+      filterLabel === 'Do They Have Children?' ||
+      filterLabel === 'Do They Exercise?' ||
+      filterLabel === 'Do They Have Any Pets?' ||
+      filterLabel === 'What Makes Them, Them?' ||
+      filterLabel === "What's Their Ethnicity?" ||
+      filterLabel === 'What Type Of Relationship Are They Looking For?' ||
+      filterLabel === 'What Language(s) Do They Speak?' ||
+      filterLabel === "What's Their Body Type?" ||
+      filterLabel === "What's Their Relationship Status?";
     
     // For single-select filters, only update if a value is selected
     // For multi-select filters, update even if null (to allow deselecting)
@@ -356,9 +420,9 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
     } else if (filterLabel === 'Do They Smoke Weed?') {
       setSelectedWeed(Array.isArray(selected) ? selected[0] : (selected || ''));
     } else if (filterLabel === 'Do They Exercise?') {
-      setSelectedExercise(Array.isArray(selected) ? selected[0] : (selected || ''));
+      setSelectedExercise(Array.isArray(selected) ? selected : (selected ? [selected] : []));
     } else if (filterLabel === 'Do They Have Any Pets?') {
-      setSelectedPets(Array.isArray(selected) ? selected[0] : (selected || ''));
+      setSelectedPets(Array.isArray(selected) ? selected : (selected ? [selected] : []));
     } else if (filterLabel === 'Their Hobbies And Interests?') {
       setSelectedHobbies(Array.isArray(selected) ? selected : (selected ? [selected] : []));
     } else if (filterLabel === "What's Their Communication Style?") {
@@ -367,6 +431,18 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
       setSelectedChildren(Array.isArray(selected) ? selected : (selected ? [selected] : []));
     } else if (filterLabel === "What's Their Love Language?") {
       setSelectedLoveLanguage(Array.isArray(selected) ? selected : (selected ? [selected] : []));
+    } else if (filterLabel === 'What Makes Them, Them?') {
+      setSelectedWhatMakesThem(Array.isArray(selected) ? selected : (selected ? [selected] : []));
+    } else if (filterLabel === "What's Their Ethnicity?") {
+      setSelectedEthnicity(Array.isArray(selected) ? selected : (selected ? [selected] : []));
+    } else if (filterLabel === 'What Type Of Relationship Are They Looking For?') {
+      setSelectedRelationshipTypes(Array.isArray(selected) ? selected : (selected ? [selected] : []));
+    } else if (filterLabel === 'What Language(s) Do They Speak?') {
+      setSelectedLanguagesSpoken(Array.isArray(selected) ? selected : (selected ? [selected] : []));
+    } else if (filterLabel === "What's Their Body Type?") {
+      setSelectedBodyTypes(Array.isArray(selected) ? selected : (selected ? [selected] : []));
+    } else if (filterLabel === "What's Their Relationship Status?") {
+      setSelectedRelationshipStatus(Array.isArray(selected) ? selected : (selected ? [selected] : []));
     }
     
     // For single-select filters, close the popup after selection
@@ -407,6 +483,16 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
       ? religionOptions
       : selectedFilterValue == "What's Their Occupation?"
       ? occupationOptions
+      : selectedFilterValue == "What's Their Ethnicity?"
+      ? ethnicityOptions
+      : selectedFilterValue == 'What Type Of Relationship Are They Looking For?'
+      ? relationshipTypeOptions
+      : selectedFilterValue == 'What Language(s) Do They Speak?'
+      ? languagesSpokenOptions
+      : selectedFilterValue == "What's Their Body Type?"
+      ? bodyTypeOptions
+      : selectedFilterValue == "What's Their Relationship Status?"
+      ? relationshipStatusOptions
       : null;
   return (
     <>
@@ -483,7 +569,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
                     {color: advance ? 'white' : colors.orange},
                   ]}
                   weight="medium">
-                  Advance
+                  Advanced
                 </Text>
               </TouchableOpacity>
             </View>
@@ -685,6 +771,20 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
             onSelect={handleFilterSelect}
             initialShowIfRanOut={selectedFilterValue ? (ranOutByFilter[selectedFilterValue] ?? false) : false}
             withinParentModal
+            multiSelect={
+              selectedFilterValue === 'Their Hobbies And Interests?' ||
+              selectedFilterValue === "What's Their Communication Style?" ||
+              selectedFilterValue === "What's Their Love Language?" ||
+              selectedFilterValue === 'Do They Have Children?' ||
+              selectedFilterValue === 'Do They Exercise?' ||
+              selectedFilterValue === 'Do They Have Any Pets?' ||
+              selectedFilterValue === 'What Makes Them, Them?' ||
+              selectedFilterValue === "What's Their Ethnicity?" ||
+              selectedFilterValue === 'What Type Of Relationship Are They Looking For?' ||
+              selectedFilterValue === 'What Language(s) Do They Speak?' ||
+              selectedFilterValue === "What's Their Body Type?" ||
+              selectedFilterValue === "What's Their Relationship Status?"
+            }
             initialValue={
               selectedFilterValue === "What's Their Highest Education Level?" ? selectedEducation :
               selectedFilterValue === "What's Their Occupation?" ? selectedOccupation :
@@ -699,6 +799,12 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
               selectedFilterValue === "What's Their Love Language?" ? selectedLoveLanguage :
               selectedFilterValue === "What's Their Communication Style?" ? selectedCommunicationStyle :
               selectedFilterValue === 'Do They Have Children?' ? selectedChildren :
+              selectedFilterValue === "What's Their Ethnicity?" ? selectedEthnicity :
+              selectedFilterValue === 'What Type Of Relationship Are They Looking For?' ? selectedRelationshipTypes :
+              selectedFilterValue === 'What Language(s) Do They Speak?' ? selectedLanguagesSpoken :
+              selectedFilterValue === "What's Their Body Type?" ? selectedBodyTypes :
+              selectedFilterValue === "What's Their Relationship Status?" ? selectedRelationshipStatus :
+              selectedFilterValue === 'What Makes Them, Them?' ? selectedWhatMakesThem :
               null
             }
           />

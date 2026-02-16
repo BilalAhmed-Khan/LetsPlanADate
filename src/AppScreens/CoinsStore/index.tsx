@@ -38,8 +38,7 @@ const CoinsStore = () => {
           Coin Based Rewards & Gifting System
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.subtext}>
-          By purchasing coins, you can buy gift cards and stickers, and then
-          send them to your ideal match.
+        By purchasing coins, you can buy gifts and greeting cards and send them to your matches
         </Text>
         {/* <View style={styles.buttonsRow}>
           <Button

@@ -210,7 +210,7 @@ export const styles = StyleSheet.create({
   },
   para1: {
     textAlign: 'left',
-    paddingTop: heightPixel(5),
+    paddingTop: heightPixel(9),
     lineHeight: 22,
   },
   Res: {

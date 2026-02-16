@@ -1,6 +1,7 @@
 import React, { FC, useLayoutEffect, useState, useEffect, useCallback } from 'react';
 import { Image, TouchableOpacity, View, ActivityIndicator } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { images } from '../../Assets/Images';
 import HomeCard from '../../Components/HomeCard';
 import Row from '../../Components/Row';
@@ -10,7 +11,8 @@ import { goBack, navigate } from '../../Utils/navigation';
 import { styles } from './styles';
 import { colors } from '../../Utils/color';
 import { FiltersPopup, SearchFiltersPayload } from '../../Components/Popups/FiltersPopup';
-import { useSearchProfilesMutation, useGetSubscriptionLogsQuery } from '../../Redux/Apis/User';
+import { DialogBox } from '../../Components/Popups/DialogBox';
+import { useSearchProfilesMutation, useGetSubscriptionLogsQuery, useGetUserProfileQuery } from '../../Redux/Apis/User';
 import { IProfile } from '../../Interfaces';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../Redux/Store';
@@ -25,6 +27,8 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
   const [currentFilters, setCurrentFilters] = useState<SearchFiltersPayload>({})
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [hasSubscription, setHasSubscription] = useState<boolean | null>(null)
+  const [showVerifyModal, setShowVerifyModal] = useState(false)
+  const [hasDismissedVerifyModal, setHasDismissedVerifyModal] = useState<boolean | null>(null)
 
   const user = useSelector((state: RootState) => state.auth.user);
   const primaryLocation = user?.locations?.find((l: any) => l?.type === 'primary') || user?.locations?.[0];
@@ -35,14 +39,35 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
 
   const [searchProfiles, { isLoading, error }] = useSearchProfilesMutation()
   const { data: subscriptionLogsData, refetch: refetchSubscriptionLogs } = useGetSubscriptionLogsQuery()
+  const { data: profileData, refetch: refetchProfile } = useGetUserProfileQuery(undefined, { refetchOnFocus: true })
+  const isFocused = useIsFocused();
 
-  // Refetch subscription logs when user arrives on the home screen
+  const VERIFY_MODAL_DISMISSED_KEY = 'verify_profile_modal_dismissed';
+
+  // Refetch when user arrives; load whether user has dismissed verify modal; hide modal on leave
   useFocusEffect(
     useCallback(() => {
-      // Refetch subscription logs to check if user has purchased a subscription
       refetchSubscriptionLogs();
-    }, [refetchSubscriptionLogs])
+      refetchProfile();
+      AsyncStorage.getItem(VERIFY_MODAL_DISMISSED_KEY).then((val) => {
+        setHasDismissedVerifyModal(val === 'true');
+      });
+      return () => {
+        setShowVerifyModal(false);
+      };
+    }, [refetchSubscriptionLogs, refetchProfile])
   );
+
+  // Show verify profile modal only once: when on home, not verified, and user hasn't dismissed it
+  useEffect(() => {
+    if (!isFocused || hasDismissedVerifyModal !== false) return;
+    if (profileData?.data) {
+      const isVerified = profileData.data.is_verified ?? profileData.data.is_verfied;
+      if (isVerified === 0 || isVerified === false) {
+        setShowVerifyModal(true);
+      }
+    }
+  }, [isFocused, profileData, hasDismissedVerifyModal]);
 
   useEffect(() => {
     fetchProfiles()
@@ -230,6 +255,29 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
         onClose={() => setFiltersShow(false)}
         onApplyFilters={handleApplyFilters}
         userLocation={userLocation}
+      />
+
+      <DialogBox
+        visible={showVerifyModal}
+        onClose={() => {
+          setShowVerifyModal(false);
+          setHasDismissedVerifyModal(true);
+          AsyncStorage.setItem(VERIFY_MODAL_DISMISSED_KEY, 'true').catch(() => {});
+        }}
+        heading="Verify your profile"
+        subheading={'Take a minute to verify your identity today and show matches you\'re serious about making real connections.'}
+        status="correct"
+        button={[
+          {
+            text: 'Verify Profile',
+            onPress: () => {
+              setShowVerifyModal(false);
+              setHasDismissedVerifyModal(true);
+              AsyncStorage.setItem(VERIFY_MODAL_DISMISSED_KEY, 'true').catch(() => {});
+              navigate('VerifyYourProfile');
+            },
+          },
+        ]}
       />
     </>
   );
