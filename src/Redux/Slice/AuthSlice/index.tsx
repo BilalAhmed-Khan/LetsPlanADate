@@ -10,6 +10,7 @@ const AuthSlice = createSlice({
     token: null,
     user: null,
     rememberedCredentials: { isRemembered: false, email: '', password: '' },
+    hasShownVerifyModalThisSession: false,
   },
 
   reducers: {
@@ -17,6 +18,9 @@ const AuthSlice = createSlice({
       state.isLoggedIn = false;
       state.token = null;
       state.user = null;
+    },
+    setVerifyModalShownThisSession: state => {
+      state.hasShownVerifyModalThisSession = true;
     },
     rememberCredentials: (state, action) => {
       state.rememberedCredentials = action.payload;
@@ -32,6 +36,7 @@ const AuthSlice = createSlice({
         state.user = action?.payload?.data?.user;
         state.token = action?.payload?.data?.token;
         state.isLoggedIn = true;
+        state.hasShownVerifyModalThisSession = false;
       },
     );
     builder.addMatcher(
@@ -41,12 +46,13 @@ const AuthSlice = createSlice({
 
         state.user = action?.payload?.data?.user;
         state.token = action?.payload?.data?.token;
+        state.hasShownVerifyModalThisSession = false;
       },
     );
   },
 });
 
-export const { logOut, rememberCredentials } =
+export const { logOut, rememberCredentials, setVerifyModalShownThisSession } =
   AuthSlice.actions;
 
 export default AuthSlice.reducer;

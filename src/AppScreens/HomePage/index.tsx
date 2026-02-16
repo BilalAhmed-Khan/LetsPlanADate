@@ -1,6 +1,5 @@
 import React, { FC, useLayoutEffect, useState, useEffect, useCallback } from 'react';
 import { Image, TouchableOpacity, View, ActivityIndicator } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { images } from '../../Assets/Images';
 import HomeCard from '../../Components/HomeCard';
@@ -14,8 +13,9 @@ import { FiltersPopup, SearchFiltersPayload } from '../../Components/Popups/Filt
 import { DialogBox } from '../../Components/Popups/DialogBox';
 import { useSearchProfilesMutation, useGetSubscriptionLogsQuery, useGetUserProfileQuery } from '../../Redux/Apis/User';
 import { IProfile } from '../../Interfaces';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '../../Redux/Store';
+import { setVerifyModalShownThisSession } from '../../Redux/Slice/AuthSlice';
 
 const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
 
@@ -28,7 +28,10 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [hasSubscription, setHasSubscription] = useState<boolean | null>(null)
   const [showVerifyModal, setShowVerifyModal] = useState(false)
-  const [hasDismissedVerifyModal, setHasDismissedVerifyModal] = useState<boolean | null>(null)
+  const dispatch = useDispatch()
+  const hasShownVerifyModalThisSession = useSelector(
+    (state: RootState) => state.auth.hasShownVerifyModalThisSession
+  )
 
   const user = useSelector((state: RootState) => state.auth.user);
   const primaryLocation = user?.locations?.find((l: any) => l?.type === 'primary') || user?.locations?.[0];
@@ -42,32 +45,28 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
   const { data: profileData, refetch: refetchProfile } = useGetUserProfileQuery(undefined, { refetchOnFocus: true })
   const isFocused = useIsFocused();
 
-  const VERIFY_MODAL_DISMISSED_KEY = 'verify_profile_modal_dismissed';
-
-  // Refetch when user arrives; load whether user has dismissed verify modal; hide modal on leave
+  // Refetch when user arrives; hide modal when leaving home
   useFocusEffect(
     useCallback(() => {
       refetchSubscriptionLogs();
       refetchProfile();
-      AsyncStorage.getItem(VERIFY_MODAL_DISMISSED_KEY).then((val) => {
-        setHasDismissedVerifyModal(val === 'true');
-      });
       return () => {
         setShowVerifyModal(false);
       };
     }, [refetchSubscriptionLogs, refetchProfile])
   );
 
-  // Show verify profile modal only once: when on home, not verified, and user hasn't dismissed it
+  // Show verify profile modal only once per login: when on home, not verified, and not yet shown this session
   useEffect(() => {
-    if (!isFocused || hasDismissedVerifyModal !== false) return;
+    if (!isFocused || hasShownVerifyModalThisSession) return;
     if (profileData?.data) {
       const isVerified = profileData.data.is_verified ?? profileData.data.is_verfied;
       if (isVerified === 0 || isVerified === false) {
         setShowVerifyModal(true);
+        dispatch(setVerifyModalShownThisSession());
       }
     }
-  }, [isFocused, profileData, hasDismissedVerifyModal]);
+  }, [isFocused, profileData, hasShownVerifyModalThisSession, dispatch]);
 
   useEffect(() => {
     fetchProfiles()
@@ -261,8 +260,7 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
         visible={showVerifyModal}
         onClose={() => {
           setShowVerifyModal(false);
-          setHasDismissedVerifyModal(true);
-          AsyncStorage.setItem(VERIFY_MODAL_DISMISSED_KEY, 'true').catch(() => {});
+          dispatch(setVerifyModalShownThisSession());
         }}
         heading="Verify your profile"
         subheading={'Take a minute to verify your identity today and show matches you\'re serious about making real connections.'}
@@ -272,8 +270,7 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
             text: 'Verify Profile',
             onPress: () => {
               setShowVerifyModal(false);
-              setHasDismissedVerifyModal(true);
-              AsyncStorage.setItem(VERIFY_MODAL_DISMISSED_KEY, 'true').catch(() => {});
+              dispatch(setVerifyModalShownThisSession());
               navigate('VerifyYourProfile');
             },
           },
