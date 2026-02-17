@@ -1,4 +1,5 @@
 import './src/i18n';
+import { ensureLTRLayout } from './src/i18n/forceLTR';
 import {DefaultTheme, NavigationContainer} from '@react-navigation/native';
 import {useEffect} from 'react';
 import {StatusBar, View} from 'react-native';
@@ -22,6 +23,7 @@ const theme = {
 };
 function App() {
   useEffect(() => {
+    ensureLTRLayout();
     BootSplash.hide({fade: true});
     startNetworkLogging();
   }, []);
