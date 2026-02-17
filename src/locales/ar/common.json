@@ -1,0 +1,10 @@
+{
+  "buttons": {
+    "continue": "متابعة",
+    "done": "تم",
+    "update": "تحديث"
+  },
+  "languageModal": {
+    "whatLanguagesSpeak": "ما اللغات التي تتحدثها؟"
+  }
+}

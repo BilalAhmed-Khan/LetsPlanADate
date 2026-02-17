@@ -1,0 +1,15 @@
+{
+  "nav": {
+    "home": "الرئيسية",
+    "settings": "الإعدادات",
+    "chat": "المحادثة",
+    "profile": "الملف الشخصي"
+  },
+  "appLanguage": {
+    "title": "لغة التطبيق",
+    "en": "English",
+    "es": "Español",
+    "ar": "العربية",
+    "tr": "Türkçe"
+  }
+}

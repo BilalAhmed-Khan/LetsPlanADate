@@ -1,3 +1,4 @@
+import './src/i18n';
 import {DefaultTheme, NavigationContainer} from '@react-navigation/native';
 import {useEffect} from 'react';
 import {StatusBar, View} from 'react-native';

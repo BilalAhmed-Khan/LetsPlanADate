@@ -1,0 +1,15 @@
+{
+  "nav": {
+    "home": "Ana Sayfa",
+    "settings": "Ayarlar",
+    "chat": "Sohbet",
+    "profile": "Profil"
+  },
+  "appLanguage": {
+    "title": "Uygulama Dili",
+    "en": "English",
+    "es": "Español",
+    "ar": "Arapça",
+    "tr": "Türkçe"
+  }
+}

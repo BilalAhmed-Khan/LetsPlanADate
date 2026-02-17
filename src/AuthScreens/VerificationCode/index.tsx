@@ -18,8 +18,10 @@ import {
 } from '../../Redux/Apis/Auth';
 import { verificationSchema } from '../../Utils/validators';
 import Toast from 'react-native-toast-message';
+import { useTranslation } from 'react-i18next';
 
 const VerificationCode = ({ route }) => {
+  const { t } = useTranslation('auth');
   const { email } = route.params;
 
   const [countdown, setCountdown] = useState(50);
@@ -43,10 +45,10 @@ const VerificationCode = ({ route }) => {
     if (response?.data?.status) {
       Toast.show({
         type: 'success',
-        text1: 'Code sent successfully',
+        text1: t('verificationCode.codeSentSuccess'),
       });
     }
-  }, []);
+  }, [t]);
 
   const handleVerifyCode = async (values: { verification: string }) => {
     try {
@@ -69,9 +71,9 @@ const VerificationCode = ({ route }) => {
     <AppWrapper contentContainerStyle={{ paddingTop: '25%' }}>
       <View>
         <Header
-          heading="Enter Verification Code"
+          heading={t('verificationCode.title')}
           headingSize={30}
-          subheading="Enter verification code sent to your email address"
+          subheading={t('verificationCode.subheading')}
         />
       </View>
       <Formik
@@ -90,8 +92,8 @@ const VerificationCode = ({ route }) => {
             <InputField
               returnKeyType="done"
               name="verification"
-              label="Verification Code"
-              placeholder="Enter verification code"
+              label={t('verificationCode.label')}
+              placeholder={t('verificationCode.placeholder')}
               placeholderTextColor={colors.darkBlue}
               required
               editable={!isLoading}
@@ -116,7 +118,7 @@ const VerificationCode = ({ route }) => {
                     weight="semibold"
                     size={16}
                     style={styles.forget}>
-                    Resend Code
+                    {t('verificationCode.resendCode')}
                   </Text>
                 </TouchableOpacity>
               )}
@@ -125,7 +127,7 @@ const VerificationCode = ({ route }) => {
             <Button
               weight="bold"
               size={16}
-              text="Continue"
+              text={t('verificationCode.continue')}
               isLoading={isLoading}
               onPress={handleSubmit}
               style={{ marginTop: vh * 3 }}
@@ -140,7 +142,7 @@ const VerificationCode = ({ route }) => {
                 weight="semibold"
                 size={16}
                 style={styles.backtologin}>
-                Back to login
+                {t('verificationCode.backToLogin')}
               </Text>
             </TouchableOpacity>
           </>

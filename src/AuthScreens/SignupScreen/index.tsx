@@ -17,8 +17,9 @@ import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
 import { navigate } from '../../Utils/navigation';
 import { useSignupMutation } from '../../Redux/Apis/Auth';
 import { Formik } from 'formik';
-import * as Yup from 'yup';
 import ImagePicker from 'react-native-image-crop-picker';
+import { useTranslation } from 'react-i18next';
+import { signupValidation } from '../../Utils/validators';
 
 type DropdownItem = {
   id: number;
@@ -26,24 +27,8 @@ type DropdownItem = {
   style: object;
 };
 
-const signupValidation = Yup.object().shape({
-  fullname: Yup.string().required('Full name is required'),
-  email: Yup.string().email('Enter valid email').required('Email is required'),
-  phone: Yup.string().required('Phone number is required'),
-  password: Yup.string()
-    .min(6, 'Password must be at least 6 characters')
-    .required('Password is required'),
-  confirmPassword: Yup.string()
-    .oneOf([Yup.ref('password')], 'Passwords do not match')
-    .required('Confirm password is required'),
-  language: Yup.object().nullable().required('Please select a language'),
-  terms: Yup.boolean().oneOf([true], 'You must accept the terms & conditions'),
-  image: Yup.mixed()
-    .nullable()
-    .required('Profile image is required'),
-});
-
 const Signup = () => {
+  const { t } = useTranslation('auth');
   const [isDialogVisible, setDialogVisible] = useState(false);
   const [signUp, { isLoading }] = useSignupMutation();
 
@@ -107,8 +92,8 @@ const Signup = () => {
   return (
     <AppWrapper contentContainerStyle={{ paddingTop: '20%' }} scroll>
       <Header
-        heading="Sign Up"
-        subheading="Enter your details to register your account"
+        heading={t('signup.title')}
+        subheading={t('signup.subheading')}
       />
 
       <Formik
@@ -163,8 +148,8 @@ const Signup = () => {
             <InputField
               returnKeyType="next"
               name="fullname"
-              label="Full Name"
-              placeholder="Enter full name"
+              label={t('signup.fullName')}
+              placeholder={t('signup.fullNamePlaceholder')}
               placeholderTextColor={colors.darkBlue}
               required
               value={values.fullname}
@@ -176,9 +161,9 @@ const Signup = () => {
             <InputField
               returnKeyType="next"
               name="email"
-              label="Email"
+              label={t('signup.email')}
               keyboardType='email-address'
-              placeholder="Enter email"
+              placeholder={t('signup.emailPlaceholder')}
               placeholderTextColor={colors.darkBlue}
               required
               value={values.email}
@@ -188,7 +173,7 @@ const Signup = () => {
             />
 
             <PhoneNumberTextInput
-              label="Phone Number"
+              label={t('signup.phoneNumber')}
               value={values.phone}
               onChangeText={text => setFieldValue('phone', text)}
               onChangeCountry={(countryCode, dialCode) => {
@@ -202,8 +187,8 @@ const Signup = () => {
             <InputField
               returnKeyType="next"
               name="password"
-              label="Password"
-              placeholder="Enter password"
+              label={t('signup.password')}
+              placeholder={t('signup.passwordPlaceholder')}
               placeholderTextColor={colors.darkBlue}
               required
               secureTextEntry
@@ -216,8 +201,8 @@ const Signup = () => {
             <InputField
               returnKeyType="next"
               name="confirmPassword"
-              label="Confirm Password"
-              placeholder="Confirm password"
+              label={t('signup.confirmPassword')}
+              placeholder={t('signup.confirmPasswordPlaceholder')}
               placeholderTextColor={colors.darkBlue}
               required
               secureTextEntry
@@ -229,12 +214,12 @@ const Signup = () => {
 
             <Dropdown
               labelStyle={{ marginLeft: widthPixel(35) }}
-              label="Select Language"
+              label={t('signup.selectLanguage')}
               required
               items={Language}
               selectedItem={values.language}
               onItemSelect={item => setFieldValue('language', item)}
-              placeholder="Select language"
+              placeholder={t('signup.selectLanguagePlaceholder')}
               style={{
                 marginRight: vh * 3,
                 width: widthPixel(340),
@@ -246,8 +231,8 @@ const Signup = () => {
             <InputField
               returnKeyType="next"
               name="referalcode"
-              label="Referral Code"
-              placeholder="Enter referral code (Optional)"
+              label={t('signup.referralCode')}
+              placeholder={t('signup.referralCodePlaceholder')}
               placeholderTextColor={colors.darkBlue}
               value={values.referalcode}
               onBlur={handleBlur('referalcode')}
@@ -257,8 +242,8 @@ const Signup = () => {
             <InputField
               returnKeyType="done"
               name="affiliateCode"
-              label="Affiliate Code"
-              placeholder="Enter affiliate code (Optional)"
+              label={t('signup.affiliateCode')}
+              placeholder={t('signup.affiliateCodePlaceholder')}
               placeholderTextColor={colors.darkBlue}
               value={values.affiliateCode}
               onBlur={handleBlur('affiliateCode')}
@@ -277,7 +262,7 @@ const Signup = () => {
                       size={13}
                       style={styles.rememberText}
                       family="JosefinSans">
-                      I have read and agree to the terms and conditions.
+                      {t('signup.termsAgree')}
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -296,21 +281,21 @@ const Signup = () => {
             )}
 
             <Button
-              text="Sign Up"
+              text={t('signup.signUp')}
               onPress={handleSubmit}
               isLoading={isLoading}
             />
 
             <Row>
               <Text size={14} weight="medium">
-                Already have an account?
+                {t('signup.alreadyHaveAccount')}
               </Text>
               <TouchableOpacity
                 onPress={() => {
                   navigate('Login');
                 }}>
                 <Text size={14} weight="bold" style={styles.login}>
-                  Login
+                  {t('signup.login')}
                 </Text>
               </TouchableOpacity>
             </Row>
@@ -324,8 +309,8 @@ const Signup = () => {
           setDialogVisible(false);
           navigate('UsernameScreen');
         }}
-        heading="Successful"
-        subheading="Account registered successfully!"
+        heading={t('signup.successTitle')}
+        subheading={t('signup.successMessage')}
         status="correct"
       />
     </AppWrapper>

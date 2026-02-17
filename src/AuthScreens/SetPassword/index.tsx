@@ -14,10 +14,11 @@ import Header from '../../Components/Header';
 import { navigate } from '../../Utils/navigation';
 import { recoverSchema } from '../../Utils/validators';
 import { useResetPasswordMutation } from '../../Redux/Apis/Auth';
+import { useTranslation } from 'react-i18next';
 
 const SetPassword = ({ route }) => {
-
-  const { email, token } = route?.params
+  const { t } = useTranslation('auth');
+  const { email, token } = route?.params;
 
   const [isDialogVisible, setDialogVisible] = useState(false);
 
@@ -45,12 +46,12 @@ const SetPassword = ({ route }) => {
     <AppWrapper contentContainerStyle={{ paddingTop: '27%' }}>
       <View style={{ alignSelf: 'flex-start' }}>
         <Header
-          heading="Set Password"
-          subheading="Set new password for your account"
+          heading={t('setPassword.title')}
+          subheading={t('setPassword.subheading')}
         />
       </View>
       <Formik
-        validatinoSchema={recoverSchema}
+        validationSchema={recoverSchema}
         initialValues={{ password: '', password_confirmation: '' }}
         onSubmit={handleResetPassword}>
         {({
@@ -65,8 +66,8 @@ const SetPassword = ({ route }) => {
             <InputField
               returnKeyType="done"
               name="password"
-              label="New Password"
-              placeholder="Enter new password"
+              label={t('setPassword.newPassword')}
+              placeholder={t('setPassword.newPasswordPlaceholder')}
               placeholderTextColor={colors.darkBlue}
               required
               secureTextEntry
@@ -82,8 +83,8 @@ const SetPassword = ({ route }) => {
             <InputField
               returnKeyType="done"
               name="password_confirmation"
-              label="Confirm Password"
-              placeholder="Confirm password"
+              label={t('setPassword.confirmPassword')}
+              placeholder={t('setPassword.confirmPasswordPlaceholder')}
               placeholderTextColor={colors.darkBlue}
               required
               secureTextEntry
@@ -100,7 +101,7 @@ const SetPassword = ({ route }) => {
             <Button
               weight="bold"
               size={16}
-              text="Update"
+              text={t('setPassword.update')}
               onPress={handleSubmit}
               isLoading={isLoading}
               style={{ marginTop: vh * 3 }}
@@ -115,7 +116,7 @@ const SetPassword = ({ route }) => {
                 weight="semibold"
                 size={16}
                 style={styles.forget}>
-                Back to login
+                {t('setPassword.backToLogin')}
               </Text>
             </TouchableOpacity>
           </>
@@ -127,8 +128,8 @@ const SetPassword = ({ route }) => {
           setDialogVisible(false);
           navigate('Login');
         }}
-        heading="Successful"
-        subheading="Password updated successfully!"
+        heading={t('setPassword.successTitle')}
+        subheading={t('setPassword.successMessage')}
         status="correct"
       />
     </AppWrapper>

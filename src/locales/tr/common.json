@@ -1,0 +1,10 @@
+{
+  "buttons": {
+    "continue": "Devam",
+    "done": "Tamam",
+    "update": "Güncelle"
+  },
+  "languageModal": {
+    "whatLanguagesSpeak": "Hangi dilleri konuşuyorsunuz?"
+  }
+}

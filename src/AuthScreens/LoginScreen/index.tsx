@@ -23,10 +23,25 @@ import {
 } from '../../Redux/Slice/AuthSlice';
 import useAppSelector from '../../Hooks/useAppSelector';
 import { DialogBox } from '../../Components/Popups/DialogBox';
+import { useTranslation } from 'react-i18next';
+import Dropdown from '../../Components/DropDown';
+import { changeAppLanguage } from '../../i18n/changeAppLanguage';
+
+const APP_LANGUAGE_OPTIONS = [
+  { id: 'en', title: 'English', style: {} as const },
+  { id: 'es', title: 'Spanish', style: {} as const },
+  { id: 'ar', title: 'Arabic', style: {} as const },
+  { id: 'tr', title: 'Turkish', style: {} as const },
+];
 
 const LoginScreen = () => {
+  const { t, i18n } = useTranslation('auth');
   const dispatch = useAppDispatch();
   const rememberedCredentials = useAppSelector(getRememberedCredetials);
+
+  const selectedAppLanguage =
+    APP_LANGUAGE_OPTIONS.find((o) => o.id === i18n.language) ??
+    APP_LANGUAGE_OPTIONS[0];
 
   const [check, setCheck] = useState(
     rememberedCredentials?.isRemembered || false,
@@ -36,7 +51,7 @@ const LoginScreen = () => {
   const [errorModalMessage, setErrorModalMessage] = useState('');
 
   const getLoginErrorMessage = (err: any): string => {
-    if (!err) return 'Invalid email or password. Please try again.';
+    if (!err) return t('login.invalidCredentials');
     const d = err?.data;
     if (d) {
       return (
@@ -49,11 +64,11 @@ const LoginScreen = () => {
       );
     }
     if (err?.status === 'FETCH_ERROR') {
-      return err?.error || 'Network error. Please check your internet connection.';
+      return err?.error || t('login.networkError');
     }
-    if (err?.status === 401) return 'Invalid email or password. Please try again.';
+    if (err?.status === 401) return t('login.invalidCredentials');
     if (err?.message) return err.message;
-    return 'Invalid email or password. Please try again.';
+    return t('login.invalidCredentials');
   };
 
   const onLogin = async (values: { email: string; password: string }) => {
@@ -81,9 +96,24 @@ const LoginScreen = () => {
   return (
     <AppWrapper contentContainerStyle={{ paddingTop: '27%' }}>
       <Header
-        heading="Login"
-        subheading="Enter your details to log into your account"
+        heading={t('login.title')}
+        subheading={t('login.subheading')}
       />
+
+      {/* Testing only: switch app language from Login screen */}
+      <View style={{ width: '100%', marginBottom: heightPixel(16) }}>
+        <Text size={12} family="JosefinSans" style={{ marginBottom: 4 }} color={colors.darkBlue}>
+          App language (testing only)
+        </Text>
+        <Dropdown
+          label=""
+          placeholder="Select language"
+          items={APP_LANGUAGE_OPTIONS}
+          selectedItem={selectedAppLanguage}
+          onItemSelect={(item) => changeAppLanguage(String(item.id))}
+          style={{ width: '100%' }}
+        />
+      </View>
 
       <Formik
         initialValues={{
@@ -104,8 +134,8 @@ const LoginScreen = () => {
             <InputField
               returnKeyType="next"
               name="email"
-              label="Email Address"
-              placeholder="Enter email address"
+              label={t('login.emailLabel')}
+              placeholder={t('login.emailPlaceholder')}
               placeholderTextColor={colors.darkBlue}
               required
               editable={!isLoading}
@@ -119,8 +149,8 @@ const LoginScreen = () => {
             <InputField
               returnKeyType="done"
               name="password"
-              label="Password"
-              placeholder="Enter password"
+              label={t('login.passwordLabel')}
+              placeholder={t('login.passwordPlaceholder')}
               placeholderTextColor={colors.darkBlue}
               required
               editable={!isLoading}
@@ -141,7 +171,7 @@ const LoginScreen = () => {
                 />
 
                 <Text style={styles.rememberText} family="JosefinSans">
-                  Remember Me
+                  {t('login.rememberMe')}
                 </Text>
                 {/* </View> */}
               </Row>
@@ -154,7 +184,7 @@ const LoginScreen = () => {
                   family="JosefinSans"
                   weight="semibold"
                   style={styles.forget}>
-                  Forgot Password?
+                  {t('login.forgotPassword')}
                 </Text>
               </TouchableOpacity>
             </Row>
@@ -162,17 +192,17 @@ const LoginScreen = () => {
               weight="bold"
               size={16}
               isLoading={isLoading}
-              text="Sign In"
+              text={t('login.signIn')}
               onPress={handleSubmit}
             />
             <Row style={{ marginTop: heightPixel(210) }}>
-              <Text>Dont' have an account? </Text>
+              <Text>{t('login.noAccount')} </Text>
               <TouchableOpacity
                 disabled={isLoading}
                 onPress={() => {
                   navigate('Signup');
                 }}>
-                <Text style={styles.forget2}>Signup</Text>
+                <Text style={styles.forget2}>{t('login.signup')}</Text>
               </TouchableOpacity>
             </Row>
             {/* <TouchableOpacity
@@ -194,8 +224,8 @@ const LoginScreen = () => {
             <DialogBox
               visible={errorModalVisible}
               onClose={() => setErrorModalVisible(false)}
-              heading="Error"
-              subheading={errorModalMessage || 'Something went wrong. Please try again.'}
+              heading={t('login.errorTitle')}
+              subheading={errorModalMessage || t('login.somethingWrong')}
               status="warning"
             />
           </>

@@ -15,8 +15,11 @@ import {
 import useAppDispatch from '../../Hooks/useAppDispatch';
 import {logOut} from '../../Redux/Slice/AuthSlice';
 import {useLogoutMutation} from '../../Redux/Apis/Auth';
+import {AppLanguageModal} from '../../Components/Popups/AppLanguageModal';
+import {useTranslation} from 'react-i18next';
 
 const cardData = [
+  {id: '0', txt: 'App Language'},
   {id: '1', txt: 'Boost Your Profile'},
   {id: '2', txt: 'Become An Affiliate'},
   {id: '3', txt: 'Who Can View My Profile'},
@@ -29,8 +32,10 @@ const cardData = [
 ];
 
 const Setting = () => {
+  const {t} = useTranslation('profile');
   const dispatch = useAppDispatch();
   const {data: profileData, refetch: refetchProfile} = useGetUserProfileQuery();
+  const [appLanguageModalVisible, setAppLanguageModalVisible] = useState(false);
   const [triggerLogout, {isLoading: isLoggingOut}] = useLogoutMutation();
   const [triggerDeactivateAccount, {isLoading: isDeactivatingAccount}] =
     userApi.useLazyDeactivateAccountQuery();
@@ -74,7 +79,9 @@ const Setting = () => {
     txt: string;
     isDanger?: boolean;
   }) => {
-    if (item.txt === 'Deactivate My Account') {
+    if (item.txt === 'App Language') {
+      setAppLanguageModalVisible(true);
+    } else if (item.txt === 'Deactivate My Account') {
       setVisibleModal('DeactivateModal'); // Show DeleteModal first
     } else if (item.txt === 'Become An Affiliate') {
       setVisibleModal('affiliateWarning');
@@ -384,6 +391,10 @@ const Setting = () => {
         onPress={() => {
           setVisibleModal('confirm'); // After DeleteModal, show confirm DialogBox
         }}
+      />
+      <AppLanguageModal
+        visible={appLanguageModalVisible}
+        onClose={() => setAppLanguageModalVisible(false)}
       />
     </AppWrapper>
   );

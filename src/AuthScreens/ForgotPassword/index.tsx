@@ -12,9 +12,10 @@ import Header from '../../Components/Header';
 import { navigate } from '../../Utils/navigation';
 import { forgotEmailValidation } from '../../Utils/validators';
 import { useForgotPasswordMutation } from '../../Redux/Apis/Auth';
+import { useTranslation } from 'react-i18next';
 
 const ForgotPassword = () => {
-
+  const { t } = useTranslation('auth');
   const [forgotPassword, { isLoading }] = useForgotPasswordMutation();
 
   const handleForgotPassword = async (values: { email: string }) => {
@@ -37,8 +38,8 @@ const ForgotPassword = () => {
     <AppWrapper contentContainerStyle={{ paddingTop: '27%' }}>
       <View>
         <Header
-          heading="Enter Email Address"
-          subheading="Enter your email address. You will receive a verification code shortly."
+          heading={t('forgotPassword.title')}
+          subheading={t('forgotPassword.subheading')}
           subheadingSize={15}
         />
       </View>
@@ -58,8 +59,8 @@ const ForgotPassword = () => {
             <InputField
               returnKeyType="next"
               name="email"
-              label="Email Address"
-              placeholder="Enter email address"
+              label={t('forgotPassword.emailLabel')}
+              placeholder={t('forgotPassword.emailPlaceholder')}
               placeholderTextColor={colors.darkBlue}
               required
               leftIcon={images.icons.mail}
@@ -73,7 +74,7 @@ const ForgotPassword = () => {
             <Button
               weight="bold"
               size={16}
-              text="Continue"
+              text={t('forgotPassword.continue')}
               onPress={handleSubmit}
               isLoading={isLoading}
               style={{ marginTop: vh * 3 }}
@@ -88,7 +89,7 @@ const ForgotPassword = () => {
                 weight="semibold"
                 size={16}
                 style={styles.forget}>
-                Back to login
+                {t('verificationCode.backToLogin')}
               </Text>
             </TouchableOpacity>
           </>

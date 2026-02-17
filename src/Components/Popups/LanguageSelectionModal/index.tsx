@@ -1,6 +1,7 @@
 import { BlurView } from '@react-native-community/blur';
 import React, { FC, useState, useEffect } from 'react';
 import { Image, Modal, TouchableOpacity, View, ScrollView } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { images } from '../../../Assets/Images';
 import { colors } from '../../../Utils/color';
 import { heightPixel, vh, vw, widthPixel } from '../../../Utils/helpers';
@@ -48,6 +49,7 @@ export const LanguageSelectionModal: FC<ILanguageSelectionModal> = ({
   initialValue = [],
   onSave,
 }) => {
+  const { t } = useTranslation('common');
   const [selectedLanguages, setSelectedLanguages] = useState<Record<string, boolean>>({});
   const [key, setKey] = useState(0); // Key to force re-render
 
@@ -113,12 +115,13 @@ export const LanguageSelectionModal: FC<ILanguageSelectionModal> = ({
               data={LANGUAGE_OPTIONS}
               selectedLanguages={selectedLanguages}
               onSelectionChange={setSelectedLanguages}
+              title={t('languageModal.whatLanguagesSpeak')}
             />
           </ScrollView>
 
           <View style={styles.buttonContainer}>
             <Button
-              text="Done"
+              text={t('buttons.done')}
               onPress={handleSave}
               style={styles.doneButton}
               rightIcon={false}
@@ -135,7 +138,8 @@ const LanguageSelection: React.FC<{
   data: string[];
   selectedLanguages: Record<string, boolean>;
   onSelectionChange: (selected: Record<string, boolean>) => void;
-}> = ({ data, selectedLanguages, onSelectionChange }) => {
+  title: string;
+}> = ({ data, selectedLanguages, onSelectionChange, title }) => {
   const [internalSelected, setInternalSelected] = useState<Record<string, boolean>>(selectedLanguages);
   useEffect(() => {
     setInternalSelected(selectedLanguages);
@@ -157,7 +161,7 @@ const LanguageSelection: React.FC<{
         family="JosefinSans"
         weight="semibold"
         style={styles.title}>
-        What languages do you speak?
+        {title}
       </Text>
       <View style={styles.optionList}>
         {data.map((option: string) => {

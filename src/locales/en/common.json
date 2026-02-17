@@ -1,0 +1,10 @@
+{
+  "buttons": {
+    "continue": "Continue",
+    "done": "Done",
+    "update": "Update"
+  },
+  "languageModal": {
+    "whatLanguagesSpeak": "What languages do you speak?"
+  }
+}

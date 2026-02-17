@@ -1,0 +1,15 @@
+{
+  "nav": {
+    "home": "Home",
+    "settings": "Settings",
+    "chat": "Chat",
+    "profile": "Profile"
+  },
+  "appLanguage": {
+    "title": "App Language",
+    "en": "English",
+    "es": "Spanish",
+    "ar": "Arabic",
+    "tr": "Turkish"
+  }
+}
