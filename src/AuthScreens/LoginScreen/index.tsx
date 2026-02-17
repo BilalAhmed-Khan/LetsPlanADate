@@ -1,4 +1,4 @@
-import { TouchableOpacity, View } from 'react-native';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
 import { images } from '../../Assets/Images';
 import InputField from '../../Components/InputField';
 import Text from '../../Components/Text';
@@ -94,7 +94,7 @@ const LoginScreen = () => {
   };
 
   return (
-    <AppWrapper contentContainerStyle={{ paddingTop: '27%' }}>
+  <AppWrapper contentContainerStyle={{ paddingTop: '27%' }}>
       <Header
         heading={t('login.title')}
         subheading={t('login.subheading')}
@@ -114,6 +114,59 @@ const LoginScreen = () => {
           style={{ width: '100%' }}
         />
       </View>
+
+      {/* Testing only: quick navigation to onboarding flow screens */}
+      {__DEV__ && (
+        <View style={{ width: '100%', marginBottom: heightPixel(16) }}>
+          <Text
+            size={12}
+            family="JosefinSans"
+            style={{ marginBottom: 4 }}
+            color={colors.darkBlue}>
+            Onboarding test navigation (dev only)
+          </Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ paddingVertical: 4 }}>
+            {[
+              { label: 'Username', route: 'UsernameScreen' },
+              { label: 'DOB', route: 'DateofBirth' },
+              { label: 'Gender', route: 'GenderScreen' },
+              { label: 'Gender Pref', route: 'GenderPrefrence' },
+              { label: 'Distance', route: 'DistancePrefernce' },
+              { label: 'About Me', route: 'AboutMe' },
+              { label: 'Options', route: 'OptionsScreen' },
+              { label: 'Relationship', route: 'RelationshipScreen' },
+              { label: 'Hobbies', route: 'HobbiesScreen' },
+              { label: 'Lifestyle', route: 'LifeStyleScreen' },
+              { label: 'Pictures', route: 'RecentPictures' },
+              { label: 'Videos', route: 'AddVideos' },
+              { label: 'Voice Intro', route: 'VoiceRecorder' },
+              { label: 'Intro Player', route: 'IntroductionPlayer' },
+              { label: 'Location', route: 'PrimaryLocation' },
+            ].map(item => (
+              <TouchableOpacity
+                key={item.route}
+                disabled={isLoading}
+                onPress={() => navigate(item.route as never)}
+                style={{
+                  paddingHorizontal: 10,
+                  paddingVertical: 6,
+                  borderRadius: 8,
+                  borderWidth: 1,
+                  borderColor: colors.orange,
+                  marginRight: 8,
+                  backgroundColor: 'rgba(255, 165, 0, 0.08)',
+                }}>
+                <Text size={11} family="PlusJakartaSans" style={{ color: colors.orange }}>
+                  {item.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      )}
 
       <Formik
         initialValues={{

@@ -24,14 +24,21 @@
     "heading": "What's Your Gender?",
     "toastSelect": "Please select a gender to proceed!",
     "popupHeading": "Add More about gender preference",
-    "popupSubheading": "James Harper has been unmatched successfully!"
+    "popupSubheading": "James Harper has been unmatched successfully!",
+    "man": "Man",
+    "woman": "Woman",
+    "nonBinary": "Non Binary"
   },
   "genderPreference": {
     "heading": "What's Your Gender Preference",
     "subheading": "You can choose more than one option and can change anytime",
     "agePreference": "Age preference",
     "popupHeading": "Add More about gender preference",
-    "popupSubheading": "James Harper has been unmatched successfully!"
+    "popupSubheading": "James Harper has been unmatched successfully!",
+    "genderFluid": "Gender fluid",
+    "nonBinaryMen": "Non binary men",
+    "nonBinaryWomen": "Non binary women",
+    "pansexual": "Pansexual"
   },
   "dateOfBirth": {
     "heading": "Your Birth Date",
@@ -68,6 +75,7 @@
     "languagesSpoken": "What languages do you speak?",
     "relationshipStatus": "What's your relationship status?",
     "bodyType": "What's your body type?",
+    "heightQuestion": "What's your height?",
     "validationCommunicationStyle": "Communication style is required",
     "validationLoveLanguage": "Love language is required",
     "validationEducationLevel": "Education level is required",
@@ -81,7 +89,135 @@
     "validationRelationshipStatus": "Relationship status is required",
     "validationBodyType": "Body type is required",
     "validationHeightShort": "Height too short",
-    "validationHeightRequired": "Height is required"
+    "validationHeightRequired": "Height is required",
+    "communicationStyleOptions": {
+      "texter": "Texter",
+      "badTexter": "Bad texter",
+      "betterInPerson": "Better in person",
+      "phoneCaller": "Phone caller",
+      "videoChatter": "Video chatter"
+    },
+    "loveLanguageOptions": {
+      "physicalTouch": "Physical touch",
+      "qualityTime": "Quality time",
+      "actsOfService": "Acts of service",
+      "giftGiving": "Gift giving",
+      "receivingGifts": "Receiving gifts",
+      "wordsOfAffirmation": "Words of affirmation"
+    },
+    "educationLevelOptions": {
+      "highSchool": "High school",
+      "someCollege": "Some college",
+      "bachelorsDegree": "Bachelors degree",
+      "doctorateDegree": "Doctorate degree",
+      "graduateDegree": "Graduate degree",
+      "associatesDegree": "Associates degree"
+    },
+    "hasChildrenOptions": {
+      "yes": "Yes",
+      "yesWantMore": "Yes and I want more",
+      "yesDontWantMore": "Yes and I don't want more",
+      "noButWantSomeday": "No, but I want someday",
+      "noButPartnerOk": "No, but fine if partner has children",
+      "noDontWantAny": "No, and I don't want any",
+      "noSimple": "No"
+    },
+    "politicalViewsOptions": {
+      "veryConservative": "Very conservative",
+      "somewhatConservative": "Somewhat conservative",
+      "moderate": "Moderate",
+      "somewhatLiberal": "Somewhat liberal",
+      "veryLiberal": "Very liberal",
+      "preferNotToSay": "Prefer not to say",
+      "iHatePolitics": "I hate politics"
+    },
+    "religionOptions": {
+      "agnostic": "Agnostic",
+      "atheist": "Atheist",
+      "buddhistTaoist": "Buddhist/Taoist",
+      "christian": "Christian",
+      "christianCatholic": "Christian/Catholic",
+      "christianLds": "Christian/LDS",
+      "christianProtestant": "Christian/Protestant",
+      "christianOther": "Christian/Other",
+      "hindu": "Hindu",
+      "jewish": "Jewish",
+      "muslimIslam": "Muslim/Islam",
+      "methodist": "Methodist",
+      "presbyterian": "Presbyterian",
+      "pagan": "Pagan",
+      "noReligion": "No religion",
+      "scientology": "Scientology",
+      "spiritualNotReligious": "Spiritual, but not religious",
+      "other": "Other"
+    },
+    "ethnicityOptions": {
+      "asian": "Asian",
+      "blackAfricanDescent": "Black/African Descent",
+      "caribbean": "Caribbean",
+      "caucasianWhite": "Caucasian/White",
+      "eastIndian": "East Indian",
+      "hispanicLatino": "Hispanic/latino",
+      "middleEastern": "Middle Eastern",
+      "mixedRace": "Mixed race",
+      "nativeAmerican": "Native American",
+      "pacificIslander": "Pacific Islander",
+      "southAsian": "South Asian"
+    },
+    "relationshipStatusOptions": {
+      "married": "Married",
+      "divorced": "Divorced",
+      "widowed": "Widowed",
+      "separated": "Separated",
+      "single": "Single",
+      "inRelationship": "In a relationship",
+      "preferNotToSay": "Prefer not to say"
+    },
+    "bodyTypeOptions": {
+      "slim": "Slim",
+      "athletic": "Athletic",
+      "average": "Average",
+      "curvy": "Curvy",
+      "fullFigured": "Full figured",
+      "petite": "Petite",
+      "heavySet": "Heavy set"
+    },
+    "zodiacOptions": {
+      "aries": "Aries",
+      "taurus": "Taurus",
+      "gemini": "Gemini",
+      "cancer": "Cancer",
+      "leo": "Leo",
+      "virgo": "Virgo",
+      "libra": "Libra",
+      "scorpio": "Scorpio",
+      "sagittarius": "Sagittarius",
+      "capricorn": "Capricorn",
+      "aquarius": "Aquarius",
+      "pisces": "Pisces"
+    },
+    "languageOptions": {
+      "english": "English",
+      "chinese": "Chinese",
+      "czech": "Czech",
+      "danish": "Danish",
+      "dutch": "Dutch",
+      "french": "French",
+      "german": "German",
+      "greek": "Greek",
+      "hebrew": "Hebrew",
+      "italian": "Italian",
+      "japanese": "Japanese",
+      "korean": "Korean",
+      "norwegian": "Norwegian",
+      "polish": "Polish",
+      "portuguese": "Portuguese",
+      "russian": "Russian",
+      "signLanguage": "Sign language",
+      "spanish": "Spanish",
+      "swedish": "Swedish",
+      "other": "Other"
+    }
   },
   "relationship": {
     "heading": "The Type Of Relationship I'm Looking For.",

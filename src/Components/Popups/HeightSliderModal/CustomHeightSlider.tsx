@@ -4,6 +4,7 @@ import Slider from '@react-native-community/slider';
 import Text from '../../Text';
 import { heightPixel, vh, vw, widthPixel } from '../../../Utils/helpers';
 import { colors } from '../../../Utils/color';
+import { useTranslation } from 'react-i18next';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const MIN_VALUE = 4.0; // 4 feet minimum (4'0")
@@ -23,6 +24,7 @@ interface CustomHeightSliderProps {
 }
 
 const CustomHeightSlider: React.FC<CustomHeightSliderProps> = ({ height: pHeight, setHeight: pSetHeight }) => {
+  const { t } = useTranslation('onboarding');
   const [currentValue, setCurrentValue] = useState<number>(() => {
     const initial = typeof pHeight === 'number' ? pHeight : 5.5;
     return Math.max(MIN_VALUE, Math.min(MAX_VALUE, initial));
@@ -58,7 +60,7 @@ const CustomHeightSlider: React.FC<CustomHeightSliderProps> = ({ height: pHeight
 
   return (
     <View style={sliderStyles.container}>
-      <Text size={20} weight='semibold' style={sliderStyles.label}>What's your height?</Text>
+      <Text size={20} weight='semibold' style={sliderStyles.label}>{t('options.heightQuestion')}</Text>
       <View style={sliderStyles.sliderWrapper}>
         <View style={sliderStyles.bubble}>
           <Text size={16} weight='bold' style={sliderStyles.bubbleText}>{displayValue}</Text>

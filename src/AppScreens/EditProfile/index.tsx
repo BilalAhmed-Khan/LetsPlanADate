@@ -41,6 +41,7 @@ import { TextInputModal } from '../../Components/Popups/TextInputModal';
 import { LocationInputModal } from '../../Components/Popups/LocationInputModal';
 import { LanguageSelectionModal } from '../../Components/Popups/LanguageSelectionModal';
 import { HeightSliderModal } from '../../Components/Popups/HeightSliderModal';
+import { useTranslation } from 'react-i18next';
 import {
   drinkingOptions,
   cigarettesSmokingOptions,
@@ -192,6 +193,7 @@ const LANGUAGE_OPTIONS = [
 ];
 
 const EditProfile = () => {
+  const { t } = useTranslation('onboarding');
   const route = useRoute<any>();
   const routeUser = route?.params?.user;
   
@@ -960,8 +962,8 @@ const EditProfile = () => {
     { id: '17', title: "What's your ethnicity?", answer: display(profile?.ethnicity) },
     { id: '19', title: "What's your relationship status?", answer: display(profile?.relationship_status) },
     { id: '20', title: "What's your body type?", answer: display(profile?.body_type) },
-    { id: '21', title: "What's your height?", answer: decimalToFeetInches(profile?.height ?? user?.height) },
-  ], [profile, user, preferences]);
+    { id: '21', title: t('options.heightQuestion'), answer: decimalToFeetInches(profile?.height ?? user?.height) },
+  ], [profile, user, preferences, t]);
 
   const renderQuestionItem = ({ item }: { item: any }) => {
     const getFilterOptions = (questionId: string) => {
@@ -987,7 +989,7 @@ const EditProfile = () => {
         case '17': return { options: ethnicityOptions, field: 'ethnicity', heading: "What's your ethnicity?", isText: false };
         case '19': return { options: relationshipStatusOptions, field: 'relationship_status', heading: "What's your relationship status?", isText: false };
         case '20': return { options: bodyTypeOptions, field: 'body_type', heading: "What's your body type?", isText: false };
-        case '21': return { field: 'height', heading: "What's your height?", isHeight: true };
+        case '21': return { field: 'height', heading: t('options.heightQuestion'), isHeight: true };
         default: return null;
       }
     };
@@ -1807,7 +1809,7 @@ const EditProfile = () => {
       <HeightSliderModal
         visible={heightModalVisible}
         onClose={() => setHeightModalVisible(false)}
-        heading="What's your height?"
+        heading={t('options.heightQuestion')}
         initialValue={currentHeight}
         onSave={handleHeightSave}
       />

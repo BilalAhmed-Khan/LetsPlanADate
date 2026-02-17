@@ -4,6 +4,7 @@ import styles from './styles';
 import Text from '../Text';
 import { images } from '../../Assets/Images';
 import { ToggleButton } from '../ToggleButton';
+import { useTranslation } from 'react-i18next';
 
 type Gender = 'man' | 'woman' | 'nonbinary';
 
@@ -62,6 +63,21 @@ const GenderCard = ({
   showCheckboxWhenSelected = false,
   useCheckboxOnly = false,
 }: Props) => {
+  const { t } = useTranslation('onboarding');
+
+  const getLabel = (value: Gender): string => {
+    switch (value) {
+      case 'man':
+        return t('gender.man');
+      case 'woman':
+        return t('gender.woman');
+      case 'nonbinary':
+        return t('gender.nonBinary');
+      default:
+        return '';
+    }
+  };
+
   return (
     <View>
       {/* Top row: Man and Woman */}
@@ -122,7 +138,7 @@ const GenderCard = ({
                           color: isSelected ? option.borderColor : '#000',
                         },
                       ]}>
-                      {option.label}
+                      {getLabel(option.value)}
                     </Text>
                   </View>
                 )
@@ -156,7 +172,7 @@ const GenderCard = ({
                         color: isSelected ? '#fff' : option.borderColor,
                       },
                     ]}>
-                    {option.label}
+                    {getLabel(option.value)}
                   </Text>
                 </View>
               )}
@@ -221,7 +237,7 @@ const GenderCard = ({
                           color: isSelected ? option.borderColor : '#000',
                         },
                       ]}>
-                      {option.label}
+                    {getLabel(option.value)}
                     </Text>
                   </View>
                 )
@@ -255,7 +271,7 @@ const GenderCard = ({
                         color: isSelected ? '#fff' : option.borderColor,
                       },
                     ]}>
-                    {option.label}
+                    {getLabel(option.value)}
                   </Text>
                 </View>
               )}

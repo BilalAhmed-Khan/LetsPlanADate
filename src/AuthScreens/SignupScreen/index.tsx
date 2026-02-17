@@ -34,7 +34,7 @@ const Signup = () => {
 
   const Language: DropdownItem[] = [
     { id: 1, title: 'English', style: {} },
-    { id: 2, title: 'French', style: {} },
+    { id: 2, title: 'Spanish', style: {} },
     { id: 3, title: 'Arabic', style: {} },
     { id: 4, title: 'Turkish', style: {} },
   ];

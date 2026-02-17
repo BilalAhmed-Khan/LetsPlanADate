@@ -21,8 +21,10 @@ import VideoPlayerModal from '../../Components/Popups/VideoPlayerModal';
 import ImageViewerModal from '../../Components/Popups/ImageViewerModal';
 import MyFavoritesModal from '../../Components/Popups/MyFavoritesModal';
 import FavouritedMeModal from '../../Components/Popups/FavouritedMeModal';
+import { useTranslation } from 'react-i18next';
 
 const MyProfile = () => {
+  const { t } = useTranslation('onboarding');
   const { data, isLoading, refetch } = useGetUserProfileQuery(undefined, { refetchOnFocus: true });
   const { data: coinsRes, isLoading: coinsLoading, isError: coinsError, refetch: refetchCoins } = useGetCoinsBalanceQuery(undefined, { refetchOnFocus: true });
   const { data: subscriptionLogsData } = useGetSubscriptionLogsQuery();
@@ -358,7 +360,7 @@ const MyProfile = () => {
     { id: '18', title: 'What languages do you prefer?', answer: user?.language || '' },
     { id: '19', title: "What's your relationship status?", answer: profile?.relationship_status || '' },
     { id: '20', title: "What's your body type?", answer: profile?.body_type || '' },
-    { id: '21', title: "What's your height?", answer: profile?.height || '' },
+    { id: '21', title: t('options.heightQuestion'), answer: profile?.height || '' },
 
   ];
 

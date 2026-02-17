@@ -4,6 +4,7 @@ import { widthPixel } from '../../Utils/helpers';
 import { OptionButton } from '../OptionButton';
 import Text from '../Text';
 import Row from '../Row';
+import { useTranslation } from 'react-i18next';
 
 interface OptionsSelectionFilterProps {
   title?: string;
@@ -24,6 +25,7 @@ export const OptionsSelectionFilter: React.FC<OptionsSelectionFilterProps> = ({
   multiSelect = false,
   initialValue,
 }) => {
+  const { t } = useTranslation('onboarding');
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [selectedOptions, setSelectedOptions] = useState<Record<string, boolean>>({});
 
@@ -66,6 +68,21 @@ export const OptionsSelectionFilter: React.FC<OptionsSelectionFilterProps> = ({
 
   const isVerticalLayout = multiSelect;
 
+  const getTranslatedOption = (option: string): string => {
+    switch (option) {
+      case 'Gender fluid':
+        return t('genderPreference.genderFluid');
+      case 'Non binary men':
+        return t('genderPreference.nonBinaryMen');
+      case 'Non binary women':
+        return t('genderPreference.nonBinaryWomen');
+      case 'Pansexual':
+        return t('genderPreference.pansexual');
+      default:
+        return option;
+    }
+  };
+
   return (
     <View style={[styles.container, containerStyle]}>
       <View style={[styles.optionList, isVerticalLayout && styles.optionListVertical]}>
@@ -89,7 +106,7 @@ export const OptionsSelectionFilter: React.FC<OptionsSelectionFilterProps> = ({
                   size={14}
                   family="PlusJakartaSans"
                   style={styles.optionText}>
-                  {option}
+                  {getTranslatedOption(option)}
                 </Text>
               </View>
             </TouchableOpacity>

@@ -5,6 +5,7 @@ import { styles } from './styles';
 import Text from '../Text';
 import { heightPixel } from '../../Utils/helpers';
 import { colors } from '../../Utils/color';
+import { useTranslation } from 'react-i18next';
 
 // Helper to convert decimal feet to feet and inches string
 const feetToFeetInches = (value: number) => {
@@ -14,6 +15,7 @@ const feetToFeetInches = (value: number) => {
 };
 
 const HeightSlider = ({ height: pHeight, setHeight: pSetHeight }) => {
+  const { t } = useTranslation('onboarding');
   // keep internal state; sync from prop only when it actually changes
   const [height, setHeight] = useState(4.1);
   const isControlled = useMemo(() => typeof pHeight === 'number', [pHeight]);
@@ -55,7 +57,7 @@ const HeightSlider = ({ height: pHeight, setHeight: pSetHeight }) => {
 
   return (
     <View style={styles.container}>
-      <Text size={20} weight='semibold' style={styles.label}>What’s your height?</Text>
+      <Text size={20} weight='semibold' style={styles.label}>{t('options.heightQuestion')}</Text>
       <View style={styles.sliderWrapper}>
         <View style={styles.bubble}>
           <Text style={styles.bubbleText}>{feetToFeetInches(currentValue)}</Text>

@@ -4,6 +4,7 @@ import Slider from 'rn-range-slider';
 import Text from '../../Text';
 import { heightPixel, vh, vw, widthPixel } from '../../../Utils/helpers';
 import { colors } from '../../../Utils/color';
+import { useTranslation } from 'react-i18next';
 
 // Helper to convert decimal feet to feet and inches string
 const feetToFeetInches = (value: number) => {
@@ -18,6 +19,7 @@ interface EditProfileHeightSliderProps {
 }
 
 const EditProfileHeightSlider: React.FC<EditProfileHeightSliderProps> = ({ height: pHeight, setHeight: pSetHeight }) => {
+  const { t } = useTranslation('onboarding');
   // keep internal state; sync from prop only when it actually changes
   const [height, setHeight] = useState(4.1);
   const isControlled = useMemo(() => typeof pHeight === 'number', [pHeight]);
@@ -59,7 +61,7 @@ const EditProfileHeightSlider: React.FC<EditProfileHeightSliderProps> = ({ heigh
 
   return (
     <View style={sliderStyles.container}>
-      <Text size={20} weight='semibold' style={sliderStyles.label}>What's your height?</Text>
+      <Text size={20} weight='semibold' style={sliderStyles.label}>{t('options.heightQuestion')}</Text>
       <View style={sliderStyles.sliderWrapper}>
         <View style={sliderStyles.bubble}>
           <Text style={sliderStyles.bubbleText}>{feetToFeetInches(currentValue)}</Text>
