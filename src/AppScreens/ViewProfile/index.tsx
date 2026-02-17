@@ -18,6 +18,7 @@ import { navigate, goBack } from '../../Utils/navigation';
 import { DialogBox } from '../../Components/Popups/DialogBox';
 import TrackPlayer, { useProgress, usePlaybackState, Capability, State, Event } from 'react-native-track-player';
 import WaveformVisualizer from '../../Components/WaveformVisualizer';
+import { useTranslation } from 'react-i18next';
 
 interface ProfileQuestion {
   id: string;
@@ -26,6 +27,7 @@ interface ProfileQuestion {
 }
 
 const ViewProfile = ({ route }: { route: any }) => {
+  const { t } = useTranslation(['profile', 'onboarding']);
   const { userId, onRefresh } = route?.params || {};
   
   // State for like/pass actions
@@ -401,114 +403,118 @@ const ViewProfile = ({ route }: { route: any }) => {
     : [];
 
   const userAudio = userProfile?.audio;
+  const notSpecified = t('profile:viewProfile.notSpecified');
+
   // Dynamic profile questions based on API data
   const profileQuestions = [
     {
       id: '1',
-      title: 'Do you drink?',
-      answer: userProfile?.profile?.do_you_drink || 'Not specified',
+      title: t('profile:viewProfile.questions.doYouDrink'),
+      answer: userProfile?.profile?.do_you_drink || notSpecified,
     },
     {
       id: '2',
-      title: 'Do you smoke cigarettes?',
-      answer: userProfile?.profile?.do_you_smoke_cigarettes || 'Not specified',
+      title: t('profile:viewProfile.questions.doYouSmokeCigarettes'),
+      answer: userProfile?.profile?.do_you_smoke_cigarettes || notSpecified,
     },
     {
       id: '3',
-      title: 'Do you smoke weed?',
-      answer: userProfile?.profile?.do_you_smoke_week || 'Not specified',
+      title: t('profile:viewProfile.questions.doYouSmokeWeed'),
+      answer: userProfile?.profile?.do_you_smoke_week || notSpecified,
     },
     {
       id: '4',
-      title: 'Do you exercise?',
-      answer: userProfile?.profile?.do_you_excercise || 'Not specified',
+      title: t('profile:viewProfile.questions.doYouExercise'),
+      answer: userProfile?.profile?.do_you_excercise || notSpecified,
     },
     {
       id: '5',
-      title: 'Do you have any pets?',
-      answer: userProfile?.profile?.do_you_have_any_pets || 'Not specified',
+      title: t('profile:viewProfile.questions.doYouHavePets'),
+      answer: userProfile?.profile?.do_you_have_any_pets || notSpecified,
     },
     {
       id: '6',
-      title: 'What makes you, you?',
+      title: t('profile:viewProfile.questions.whatMakesYouYou'),
       answer: userAbout,
     },
     {
       id: '7',
-      title: 'What\'s your communication style?',
-      answer: userProfile?.profile?.communication_style || 'Not specified',
+      title: t('profile:viewProfile.questions.communicationStyle'),
+      answer: userProfile?.profile?.communication_style || notSpecified,
     },
     {
       id: '8',
-      title: 'What\'s your highest education level?',
-      answer: userProfile?.profile?.education_level || 'Not specified',
+      title: t('profile:viewProfile.questions.educationLevel'),
+      answer: userProfile?.profile?.education_level || notSpecified,
     },
     {
       id: '9',
-      title: 'What\'s your love language?',
+      title: t('profile:viewProfile.questions.loveLanguage'),
       answer: Array.isArray(userProfile?.profile?.love_language)
         ? userProfile.profile.love_language.join(', ')
-        : userProfile?.profile?.love_language || 'Not specified',
+        : userProfile?.profile?.love_language || notSpecified,
     },
     {
       id: '10',
-      title: 'What\'s your zodiac sign?',
-      answer: userProfile?.profile?.zodiac_sign || 'Not specified',
+      title: t('profile:viewProfile.questions.zodiacSign'),
+      answer: userProfile?.profile?.zodiac_sign || notSpecified,
     },
     {
       id: '11',
-      title: 'Do you have children?',
-      answer: userProfile?.profile?.has_children || 'Not specified',
+      title: t('profile:viewProfile.questions.hasChildren'),
+      answer: userProfile?.profile?.has_children || notSpecified,
     },
     {
       id: '12',
-      title: 'What\'s your religion?',
-      answer: userProfile?.profile?.religion || 'Not specified',
+      title: t('profile:viewProfile.questions.religion'),
+      answer: userProfile?.profile?.religion || notSpecified,
     },
     {
       id: '13',
-      title: 'What\'s your occupation?',
-      answer: userProfile?.profile?.occupation || 'Not specified',
+      title: t('profile:viewProfile.questions.occupation'),
+      answer: userProfile?.profile?.occupation || notSpecified,
     },
     {
       id: '14',
-      title: 'Who do you want to plan a date with?',
+      title: t('profile:viewProfile.questions.whoToPlanDateWith'),
       answer: userAboutMatch,
     },
     {
       id: '15',
-      title: 'What are your political views?',
-      answer: userProfile?.profile?.political_views || 'Not specified',
+      title: t('profile:viewProfile.questions.politicalViews'),
+      answer: userProfile?.profile?.political_views || notSpecified,
     },
     {
       id: '16',
-      title: 'What\'s your ethnicity?',
-      answer: userProfile?.profile?.ethnicity || 'Not specified',
+      title: t('profile:viewProfile.questions.ethnicity'),
+      answer: userProfile?.profile?.ethnicity || notSpecified,
     },
     {
       id: '17',
-      title: 'What languages do you speak?',
-      answer: userProfile?.profile?.languages_spoken?.join(', ') || 'Not specified',
+      title: t('profile:viewProfile.questions.languagesSpoken'),
+      answer: userProfile?.profile?.languages_spoken?.join(', ') || notSpecified,
     },
     {
       id: '18',
-      title: 'What\'s your relationship status?',
-      answer: userProfile?.profile?.relationship_status || 'Not specified',
+      title: t('profile:viewProfile.questions.relationshipStatus'),
+      answer: userProfile?.profile?.relationship_status || notSpecified,
     },
     {
       id: '19',
-      title: 'What\'s your body type?',
-      answer: userProfile?.profile?.body_type || 'Not specified',
+      title: t('profile:viewProfile.questions.bodyType'),
+      answer: userProfile?.profile?.body_type || notSpecified,
     },
     {
       id: '20',
-      title: 'What type of relationship are you looking for?',
-      answer: userProfile?.profile?.type_of_relationship || 'Not specified',
+      title: t('profile:viewProfile.questions.relationshipType'),
+      answer: userProfile?.profile?.type_of_relationship || notSpecified,
     },
     {
       id: '21',
-      title: 'What\'s your height?',
-      answer: userProfile?.profile?.height ? `${userProfile.profile.height} ft` : 'Not specified',
+      title: t('onboarding:options.heightQuestion'),
+      answer: userProfile?.profile?.height
+        ? t('profile:viewProfile.heightWithUnit', { height: userProfile.profile.height })
+        : notSpecified,
     },
   ];
   const renderQuestionItem = ({ item }: { item: ProfileQuestion }) => (
@@ -537,7 +543,7 @@ const ViewProfile = ({ route }: { route: any }) => {
       <AppWrapper scroll>
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', height: 400 }}>
           <ActivityIndicator size="large" color={colors.orange} />
-          <Text style={{ marginTop: 10 }}>Loading profile...</Text>
+          <Text style={{ marginTop: 10 }}>{t('profile:viewProfile.loading')}</Text>
         </View>
       </AppWrapper>
     );
@@ -549,7 +555,7 @@ const ViewProfile = ({ route }: { route: any }) => {
       <AppWrapper scroll>
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', height: 400 }}>
           <Text style={{ color: 'red', textAlign: 'center' }}>
-            Error loading profile. Please try again.
+            {t('profile:viewProfile.error')}
           </Text>
         </View>
       </AppWrapper>
@@ -582,7 +588,7 @@ const ViewProfile = ({ route }: { route: any }) => {
                 paddingHorizontal: 20
               }}
             >
-              No image available
+              {t('profile:viewProfile.noImage')}
             </Text>
           </View>
         )}
@@ -604,20 +610,20 @@ const ViewProfile = ({ route }: { route: any }) => {
           </Text>
         </Row>
         <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-          About
+          {t('profile:viewProfile.about')}
         </Text>
         <Text family="PlusJakartaSans" style={styles.question}>
           {userAbout}
         </Text>
         <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-          Explore your hobbies and interests
+          {t('profile:viewProfile.hobbiesHeading')}
         </Text>
         <Text family="PlusJakartaSans" style={styles.question}>
           {userAboutMatch}
         </Text>
         <View style={{ alignSelf: 'flex-start' }}>
           <Header
-            heading="Lets talk about lifestyle habits"
+            heading={t('onboarding:lifestyle.heading')}
             family="JosefinSans"
             weight="regular"
             headingSize={20}
@@ -633,7 +639,7 @@ const ViewProfile = ({ route }: { route: any }) => {
       {userImages.length > 0 && (
         <>
           <View style={styles.divder}></View>
-          <ImageGallery title="Images" source={userImages} showDeleteIcon={false} />
+          <ImageGallery title={t('profile:viewProfile.imagesTitle')} source={userImages} showDeleteIcon={false} />
           <View style={styles.divder}></View>
         </>
       )}
@@ -641,7 +647,7 @@ const ViewProfile = ({ route }: { route: any }) => {
         <>
           <View style={styles.divder}></View>
           <VideoGallery
-            title="Videos"
+            title={t('profile:viewProfile.videosTitle')}
             source={userVideos}
             onPlayPress={index => console.log('Play video at index:', index)}
           />
@@ -650,7 +656,7 @@ const ViewProfile = ({ route }: { route: any }) => {
       {getAudioUrl() && (
         <>
           <Text family="PlusJakartaSans" size={14} style={styles.title1}>
-            Audio
+            {t('profile:viewProfile.audioTitle')}
           </Text>
           <Row>
             <View style={styles.buttoncontainer2}>
@@ -757,7 +763,11 @@ const ViewProfile = ({ route }: { route: any }) => {
                 textAlign: 'center',
                 color: colors.darkBlack
               }}>
-              {isFavoriting ? 'Adding to Favorites...' : isLiking ? 'Liking Profile...' : 'Passing Profile...'}
+              {isFavoriting
+                ? t('profile:viewProfile.loader.addingToFavorites')
+                : isLiking
+                ? t('profile:viewProfile.loader.likingProfile')
+                : t('profile:viewProfile.loader.passingProfile')}
             </Text>
           </View>
         </View>
@@ -766,19 +776,19 @@ const ViewProfile = ({ route }: { route: any }) => {
       <DialogBox
         visible={isSubscriptionModalVisible}
         onClose={() => setIsSubscriptionModalVisible(false)}
-        heading="Buy Subscription"
-        subheading="To like, pass, or star profiles, you need to purchase a subscription."
+        heading={t('profile:viewProfile.subscription.heading')}
+        subheading={t('profile:viewProfile.subscription.subheading')}
         status="warning"
         button={[
           {
-            text: 'Purchase',
+            text: t('profile:viewProfile.subscription.purchase'),
             onPress: () => {
               setIsSubscriptionModalVisible(false);
               navigate('AppNavigation', { screen: 'SubscrptionPlan' });
             },
           },
           {
-            text: 'Cancel',
+            text: t('profile:viewProfile.subscription.cancel'),
             onPress: () => {
               setIsSubscriptionModalVisible(false);
             },

@@ -11,5 +11,50 @@
     "es": "Español",
     "ar": "Arapça",
     "tr": "Türkçe"
+  },
+  "viewProfile": {
+    "loading": "Profil yükleniyor...",
+    "error": "Profil yüklenirken bir hata oluştu. Lütfen tekrar deneyin.",
+    "noImage": "Görüntü mevcut değil",
+    "about": "Hakkında",
+    "hobbiesHeading": "Hobilerini ve ilgi alanlarını keşfet",
+    "notSpecified": "Belirtilmedi",
+    "heightWithUnit": "{{height}} ft",
+    "imagesTitle": "Görseller",
+    "videosTitle": "Videolar",
+    "audioTitle": "Ses",
+    "questions": {
+      "doYouDrink": "Alkol kullanıyor musun?",
+      "doYouSmokeCigarettes": "Sigara içiyor musun?",
+      "doYouSmokeWeed": "Esrar kullanıyor musun?",
+      "doYouExercise": "Spor yapıyor musun?",
+      "doYouHavePets": "Evcil hayvanın var mı?",
+      "whatMakesYouYou": "Seni sen yapan şey nedir?",
+      "communicationStyle": "İletişim tarzın nedir?",
+      "educationLevel": "En yüksek eğitim seviyen nedir?",
+      "loveLanguage": "Aşk dilin nedir?",
+      "zodiacSign": "Burcun nedir?",
+      "hasChildren": "Çocuğun var mı?",
+      "religion": "Dinin nedir?",
+      "occupation": "Mesleğin nedir?",
+      "whoToPlanDateWith": "Kiminle randevu planlamak istiyorsun?",
+      "politicalViews": "Siyasi görüşlerin neler?",
+      "ethnicity": "Etnik kökenin nedir?",
+      "languagesSpoken": "Hangi dilleri konuşuyorsun?",
+      "relationshipStatus": "İlişki durumun nedir?",
+      "bodyType": "Vücut tipin nedir?",
+      "relationshipType": "Ne tür bir ilişki arıyorsun?"
+    },
+    "loader": {
+      "addingToFavorites": "Favorilere ekleniyor...",
+      "likingProfile": "Profil beğeniliyor...",
+      "passingProfile": "Profil geçiliyor..."
+    },
+    "subscription": {
+      "heading": "Abonelik Satın Al",
+      "subheading": "Profilleri beğenmek, geçmek veya yıldızlamak için bir abonelik satın alman gerekiyor.",
+      "purchase": "Satın al",
+      "cancel": "İptal"
+    }
   }
 }

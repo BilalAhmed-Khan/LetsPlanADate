@@ -11,5 +11,50 @@
     "es": "Español",
     "ar": "العربية",
     "tr": "Türkçe"
+  },
+  "viewProfile": {
+    "loading": "جارٍ تحميل الملف الشخصي...",
+    "error": "حدث خطأ أثناء تحميل الملف الشخصي. يرجى المحاولة مرة أخرى.",
+    "noImage": "لا توجد صورة متاحة",
+    "about": "نبذة",
+    "hobbiesHeading": "اكتشف الهوايات والاهتمامات",
+    "notSpecified": "غير مُحدد",
+    "heightWithUnit": "{{height}} قدم",
+    "imagesTitle": "الصور",
+    "videosTitle": "الفيديوهات",
+    "audioTitle": "الصوت",
+    "questions": {
+      "doYouDrink": "هل تشرب الكحول؟",
+      "doYouSmokeCigarettes": "هل تدخن السجائر؟",
+      "doYouSmokeWeed": "هل تدخن الحشيش؟",
+      "doYouExercise": "هل تمارس الرياضة؟",
+      "doYouHavePets": "هل لديك حيوانات أليفة؟",
+      "whatMakesYouYou": "ما الذي يجعلك أنت؟",
+      "communicationStyle": "ما هو أسلوب تواصلك؟",
+      "educationLevel": "ما هو أعلى مستوى تعليمي لديك؟",
+      "loveLanguage": "ما هي لغة الحب الخاصة بك؟",
+      "zodiacSign": "ما هو برجك؟",
+      "hasChildren": "هل لديك أطفال؟",
+      "religion": "ما هو دينك؟",
+      "occupation": "ما هي مهنتك؟",
+      "whoToPlanDateWith": "مع من تريد أن تخطط لموعد؟",
+      "politicalViews": "ما هي آراؤك السياسية؟",
+      "ethnicity": "ما هو عِرقك؟",
+      "languagesSpoken": "ما اللغات التي تتحدثها؟",
+      "relationshipStatus": "ما هي حالتك العاطفية؟",
+      "bodyType": "ما هو نوع جسمك؟",
+      "relationshipType": "ما نوع العلاقة التي تبحث عنها؟"
+    },
+    "loader": {
+      "addingToFavorites": "جاري الإضافة إلى المفضلة...",
+      "likingProfile": "جاري الإعجاب بالملف...",
+      "passingProfile": "جاري تخطي الملف..."
+    },
+    "subscription": {
+      "heading": "شراء اشتراك",
+      "subheading": "لإعجاب الملفات أو تخطيها أو تمييزها بنجمة، تحتاج إلى شراء اشتراك.",
+      "purchase": "شراء",
+      "cancel": "إلغاء"
+    }
   }
 }

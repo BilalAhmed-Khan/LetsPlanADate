@@ -11,5 +11,50 @@
     "es": "Spanish",
     "ar": "Arabic",
     "tr": "Turkish"
+  },
+  "viewProfile": {
+    "loading": "Loading profile...",
+    "error": "Error loading profile. Please try again.",
+    "noImage": "No image available",
+    "about": "About",
+    "hobbiesHeading": "Explore your hobbies and interests",
+    "notSpecified": "Not specified",
+    "heightWithUnit": "{{height}} ft",
+    "imagesTitle": "Images",
+    "videosTitle": "Videos",
+    "audioTitle": "Audio",
+    "questions": {
+      "doYouDrink": "Do you drink?",
+      "doYouSmokeCigarettes": "Do you smoke cigarettes?",
+      "doYouSmokeWeed": "Do you smoke weed?",
+      "doYouExercise": "Do you exercise?",
+      "doYouHavePets": "Do you have any pets?",
+      "whatMakesYouYou": "What makes you, you?",
+      "communicationStyle": "What's your communication style?",
+      "educationLevel": "What's your highest education level?",
+      "loveLanguage": "What's your love language?",
+      "zodiacSign": "What's your zodiac sign?",
+      "hasChildren": "Do you have children?",
+      "religion": "What's your religion?",
+      "occupation": "What's your occupation?",
+      "whoToPlanDateWith": "Who do you want to plan a date with?",
+      "politicalViews": "What are your political views?",
+      "ethnicity": "What's your ethnicity?",
+      "languagesSpoken": "What languages do you speak?",
+      "relationshipStatus": "What's your relationship status?",
+      "bodyType": "What's your body type?",
+      "relationshipType": "What type of relationship are you looking for?"
+    },
+    "loader": {
+      "addingToFavorites": "Adding to Favorites...",
+      "likingProfile": "Liking Profile...",
+      "passingProfile": "Passing Profile..."
+    },
+    "subscription": {
+      "heading": "Buy Subscription",
+      "subheading": "To like, pass, or star profiles, you need to purchase a subscription.",
+      "purchase": "Purchase",
+      "cancel": "Cancel"
+    }
   }
 }

@@ -11,5 +11,50 @@
     "es": "Español",
     "ar": "Árabe",
     "tr": "Turco"
+  },
+  "viewProfile": {
+    "loading": "Cargando perfil...",
+    "error": "Error al cargar el perfil. Inténtalo de nuevo.",
+    "noImage": "No hay imagen disponible",
+    "about": "Sobre la persona",
+    "hobbiesHeading": "Explora sus hobbies e intereses",
+    "notSpecified": "No especificado",
+    "heightWithUnit": "{{height}} ft",
+    "imagesTitle": "Imágenes",
+    "videosTitle": "Videos",
+    "audioTitle": "Audio",
+    "questions": {
+      "doYouDrink": "¿Bebes alcohol?",
+      "doYouSmokeCigarettes": "¿Fumas cigarrillos?",
+      "doYouSmokeWeed": "¿Fumas marihuana?",
+      "doYouExercise": "¿Haces ejercicio?",
+      "doYouHavePets": "¿Tienes mascotas?",
+      "whatMakesYouYou": "¿Qué te hace ser tú?",
+      "communicationStyle": "¿Cuál es tu estilo de comunicación?",
+      "educationLevel": "¿Cuál es tu nivel de estudios más alto?",
+      "loveLanguage": "¿Cuál es tu lenguaje del amor?",
+      "zodiacSign": "¿Cuál es tu signo del zodiaco?",
+      "hasChildren": "¿Tienes hijos?",
+      "religion": "¿Cuál es tu religión?",
+      "occupation": "¿Cuál es tu ocupación?",
+      "whoToPlanDateWith": "¿Con quién quieres planear una cita?",
+      "politicalViews": "¿Cuáles son tus opiniones políticas?",
+      "ethnicity": "¿Cuál es tu etnia?",
+      "languagesSpoken": "¿Qué idiomas hablas?",
+      "relationshipStatus": "¿Cuál es tu estado civil?",
+      "bodyType": "¿Cuál es tu tipo de cuerpo?",
+      "relationshipType": "¿Qué tipo de relación estás buscando?"
+    },
+    "loader": {
+      "addingToFavorites": "Añadiendo a favoritos...",
+      "likingProfile": "Dando like al perfil...",
+      "passingProfile": "Pasando el perfil..."
+    },
+    "subscription": {
+      "heading": "Comprar suscripción",
+      "subheading": "Para dar like, pasar o marcar como favorito los perfiles, necesitas comprar una suscripción.",
+      "purchase": "Comprar",
+      "cancel": "Cancelar"
+    }
   }
 }
