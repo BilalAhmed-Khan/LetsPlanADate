@@ -12,6 +12,20 @@
     "ar": "Arabic",
     "tr": "Turkish"
   },
+  "filters": {
+    "basicFiltersHeading": "Basic Filters",
+    "advancedFiltersHeading": "Advanced Filters",
+    "basicTab": "Basic",
+    "advancedTab": "Advanced",
+    "idealMatchHeading": "What's your ideal match?",
+    "genderLabel": "Gender",
+    "apply": "Apply",
+    "clear": "Clear",
+    "milesUnit": "miles",
+    "selectPreferences": "Select your preferences",
+    "showOthersIfRunOut": "Show other people if I run out",
+    "addThisToFilter": "Add this to filter"
+  },
   "viewProfile": {
     "loading": "Loading profile...",
     "error": "Error loading profile. Please try again.",

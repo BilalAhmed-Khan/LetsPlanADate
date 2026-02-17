@@ -14,6 +14,7 @@ import { childrenOptions } from '../../../Utils/data';
 import { OptionsSelectionFilter } from '../../OptionsSelectionFilter';
 import AppleToggle from '../../AppleToggle';
 import Button from '../../Button';
+import { useTranslation } from 'react-i18next';
 
 export const FilterValueSelectionPopup: FC<IFilterValueSelectionPopup> = ({
   visible,
@@ -29,6 +30,7 @@ export const FilterValueSelectionPopup: FC<IFilterValueSelectionPopup> = ({
   withinParentModal = false,
   multiSelect: multiSelectProp,
 }) => {
+  const { t } = useTranslation(['profile', 'common']);
   const [showIfRanOut, setShowIfRanOut] = useState(initialShowIfRanOut);
   const [selectedValues, setSelectedValues] = useState<string | string[] | null>(
     initialValue || null,
@@ -74,6 +76,56 @@ export const FilterValueSelectionPopup: FC<IFilterValueSelectionPopup> = ({
     return null;
   }
 
+  const getTranslatedHeading = (raw: string | undefined | null): string => {
+    if (!raw) return '';
+    switch (raw) {
+      case 'Do They Drink?':
+        return t('profile:viewProfile.questions.doYouDrink');
+      case 'Do They Smoke Cigarettes?':
+        return t('profile:viewProfile.questions.doYouSmokeCigarettes');
+      case 'Do They Smoke Weed?':
+        return t('profile:viewProfile.questions.doYouSmokeWeed');
+      case 'Do They Exercise?':
+        return t('profile:viewProfile.questions.doYouExercise');
+      case 'Do They Have Any Pets?':
+        return t('profile:viewProfile.questions.doYouHavePets');
+      case 'Do They Have Children?':
+        return t('profile:viewProfile.questions.hasChildren');
+      case 'Their Hobbies And Interests?':
+        return t('profile:viewProfile.hobbiesHeading');
+      case "What's Their Communication Style?":
+        return t('profile:viewProfile.questions.communicationStyle');
+      case "What's Their Highest Education Level?":
+        return t('profile:viewProfile.questions.educationLevel');
+      case "What's Their Love Language?":
+        return t('profile:viewProfile.questions.loveLanguage');
+      case "What's Their Zodiac Sign?":
+        return t('profile:viewProfile.questions.zodiacSign');
+      case 'What Are Their Political Views?':
+        return t('profile:viewProfile.questions.politicalViews');
+      case "What's Their Religion?":
+        return t('profile:viewProfile.questions.religion');
+      case "What's Their Occupation?":
+        return t('profile:viewProfile.questions.occupation');
+      case "What's Their Ethnicity?":
+        return t('profile:viewProfile.questions.ethnicity');
+      case 'What Type Of Relationship Are They Looking For?':
+        return t('profile:viewProfile.questions.relationshipType');
+      case 'What Language(s) Do They Speak?':
+        return t('profile:viewProfile.questions.languagesSpoken');
+      case "What's Their Body Type?":
+        return t('profile:viewProfile.questions.bodyType');
+      case "What's Their Relationship Status?":
+        return t('profile:viewProfile.questions.relationshipStatus');
+      case 'What Makes Them, Them?':
+        return t('profile:viewProfile.questions.whatMakesYouYou');
+      default:
+        return raw;
+    }
+  };
+
+  const translatedHeading = getTranslatedHeading(heading);
+
   const content = (
     <View style={styles.absoluteStyle} pointerEvents="box-none">
       <View style={styles.modalContainer} pointerEvents="box-none">
@@ -91,7 +143,7 @@ export const FilterValueSelectionPopup: FC<IFilterValueSelectionPopup> = ({
                     size={26}
                     weight="medium"
                     family="JosefinSans">
-                    {heading}
+                    {translatedHeading}
                   </Text>
                 </View>
               )}
@@ -109,7 +161,7 @@ export const FilterValueSelectionPopup: FC<IFilterValueSelectionPopup> = ({
               <OptionsSelectionFilter
                 key={heading}
                 data={options || []}
-                title="Creative and Artistic Hobbies:"
+                title={translatedHeading}
                 id={options}
                 containerStyle={{
                   backgroundColor: 'transparent',
@@ -141,14 +193,14 @@ export const FilterValueSelectionPopup: FC<IFilterValueSelectionPopup> = ({
                   weight="regular"
                   family="JosefinSans"
                   style={styles.lasttextStyle}>
-                  Show Other People If I Run Out
+                  {t('profile:filters.showOthersIfRunOut')}
                 </Text>
               </View>
             </View>
 
             <View style={styles.buttonContainer}>
               <Button
-                text="Done"
+                text={t('common:buttons.done')}
                 onPress={handleDone}
                 style={styles.doneButton}
                 rightIcon={false}

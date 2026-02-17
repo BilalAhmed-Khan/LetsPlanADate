@@ -12,6 +12,20 @@
     "ar": "Arapça",
     "tr": "Türkçe"
   },
+  "filters": {
+    "basicFiltersHeading": "Temel Filtreler",
+    "advancedFiltersHeading": "Gelişmiş Filtreler",
+    "basicTab": "Temel",
+    "advancedTab": "Gelişmiş",
+    "idealMatchHeading": "Nasıl bir eş idealin?",
+    "genderLabel": "Cinsiyet",
+    "apply": "Uygula",
+    "clear": "Temizle",
+    "milesUnit": "mil",
+    "selectPreferences": "Tercihlerini seç",
+    "showOthersIfRunOut": "Eşleşmeler biterse diğer kişileri göster",
+    "addThisToFilter": "Bunu filtreye ekle"
+  },
   "viewProfile": {
     "loading": "Profil yükleniyor...",
     "error": "Profil yüklenirken bir hata oluştu. Lütfen tekrar deneyin.",

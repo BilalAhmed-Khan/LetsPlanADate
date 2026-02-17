@@ -12,6 +12,20 @@
     "ar": "Árabe",
     "tr": "Turco"
   },
+  "filters": {
+    "basicFiltersHeading": "Filtros básicos",
+    "advancedFiltersHeading": "Filtros avanzados",
+    "basicTab": "Básico",
+    "advancedTab": "Avanzado",
+    "idealMatchHeading": "¿Cómo es tu pareja ideal?",
+    "genderLabel": "Género",
+    "apply": "Aplicar",
+    "clear": "Limpiar",
+    "milesUnit": "millas",
+    "selectPreferences": "Selecciona tus preferencias",
+    "showOthersIfRunOut": "Mostrar a otras personas si me quedo sin coincidencias",
+    "addThisToFilter": "Añadir esto al filtro"
+  },
   "viewProfile": {
     "loading": "Cargando perfil...",
     "error": "Error al cargar el perfil. Inténtalo de nuevo.",

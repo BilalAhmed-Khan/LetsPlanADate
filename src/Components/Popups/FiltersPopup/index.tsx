@@ -46,6 +46,7 @@ import DistanceSliderr from '../../DistanceSliderr';
 
 import PreciseRangeSlider from '../../../Components/AgeSlider';
 import AgeBetweenSlider from '../../AgeBetweenSlider';
+import { useTranslation } from 'react-i18next';
 
 /** API payload shape for user/search - each filter uses { data: string[] | number[], ran_out?: boolean } or age/location shape */
 export interface SearchFiltersPayload {
@@ -143,6 +144,8 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
   const [ranOutByFilter, setRanOutByFilter] = useState<Record<string, boolean>>({});
 
   const getRanOut = (filterLabel: string): boolean => ranOutByFilter[filterLabel] ?? false;
+
+  const { t } = useTranslation(['profile', 'onboarding', 'common']);
 
   const collectFilterData = (): SearchFiltersPayload => {
     const payload: SearchFiltersPayload = {};
@@ -523,7 +526,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
               </TouchableOpacity>
 
               <Text size={16} style={styles.heading}>
-                {basic ? 'Basic Filters' : 'Advanced Filters'}
+                {basic ? t('profile:filters.basicFiltersHeading') : t('profile:filters.advancedFiltersHeading')}
               </Text>
             </View>
 
@@ -546,7 +549,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
                     {color: basic ? 'white' : colors.orange},
                   ]}
                   weight="medium">
-                  Basic
+                  {t('profile:filters.basicTab')}
                 </Text>
               </TouchableOpacity>
 
@@ -569,7 +572,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
                     {color: advance ? 'white' : colors.orange},
                   ]}
                   weight="medium">
-                  Advanced
+                  {t('profile:filters.advancedTab')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -577,7 +580,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
               weight="semibold"
               size={20}
               style={styles.headlineText}>
-              What's your ideal match?
+              {t('profile:filters.idealMatchHeading')}
             </Text>
             {advance && (
               <FlatList
@@ -596,7 +599,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
                 ListFooterComponent={() => (
                   <>
                     <Button
-                      text="Apply"
+                      text={t('profile:filters.apply')}
                       style={{
                         width: '90%',
                         marginTop: heightPixel(20),
@@ -607,7 +610,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
                     />
 
                     <Button
-                      text="Clear"
+                      text={t('profile:filters.clear')}
                       style={{marginTop: heightPixel(5), width: '90%'}}
                       onPress={handleClearFilters}
                       rightIcon={false}
@@ -621,7 +624,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
               <>
                 <View style={styles.secondContainer}>
                   <Text weight="medium" size={18} style={styles.genderlabel}>
-                    Gender
+                    {t('profile:filters.genderLabel')}
                   </Text>
                   <View style={styles.buttonsParentContainer}>
                     <TouchableOpacity
@@ -647,7 +650,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
                           styles.heading,
                           {color: male ? colors.darkPink : colors.gray},
                         ]}>
-                        Man
+                        {t('onboarding:gender.man')}
                       </Text>
                     </TouchableOpacity>
 
@@ -674,7 +677,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
                           styles.heading,
                           {color: female ? colors.darkPink : colors.gray},
                         ]}>
-                        Woman
+                        {t('onboarding:gender.woman')}
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -706,7 +709,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
                         styles.heading,
                         {color: nonBinary ? colors.darkPink : colors.gray},
                       ]}>
-                      Non Binary
+                      {t('onboarding:gender.nonBinary')}
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -720,7 +723,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
                     min={1}
                     max={200}
                     step={1}
-                    unit="miles"
+                    unit={t('profile:filters.milesUnit')}
                   />
                 </View>
 
@@ -740,7 +743,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
                 </View>
 
                 <Button
-                  text="Apply"
+                  text={t('profile:filters.apply')}
                   style={{
                     width: '90%',
                     marginTop: heightPixel(20),
@@ -751,7 +754,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
                 />
 
                 <Button
-                  text="Clear"
+                  text={t('profile:filters.clear')}
                   style={{marginTop: heightPixel(5), width: '90%'}}
                   onPress={handleClearFilters}
                   rightIcon={false}
@@ -765,7 +768,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
             visible={selectedFilter}
             status="correct"
             heading={selectedFilterValue}
-            subheading="Select your preferences"
+            subheading={t('profile:filters.selectPreferences')}
             onClose={() => setSelectedFilter(false)}
             options={optionsss || []}
             onSelect={handleFilterSelect}

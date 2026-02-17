@@ -12,6 +12,20 @@
     "ar": "العربية",
     "tr": "Türkçe"
   },
+  "filters": {
+    "basicFiltersHeading": "الفلاتر الأساسية",
+    "advancedFiltersHeading": "الفلاتر المتقدمة",
+    "basicTab": "أساسي",
+    "advancedTab": "متقدم",
+    "idealMatchHeading": "ما هي مواصفات شريكك المثالي؟",
+    "genderLabel": "الجنس",
+    "apply": "تطبيق",
+    "clear": "مسح",
+    "milesUnit": "ميل",
+    "selectPreferences": "اختر تفضيلاتك",
+    "showOthersIfRunOut": "عرض أشخاص آخرين إذا انتهت التطابقات",
+    "addThisToFilter": "إضافة هذا إلى الفلتر"
+  },
   "viewProfile": {
     "loading": "جارٍ تحميل الملف الشخصي...",
     "error": "حدث خطأ أثناء تحميل الملف الشخصي. يرجى المحاولة مرة أخرى.",
