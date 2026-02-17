@@ -5,12 +5,14 @@ import Text from '../Text';
 import {heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
 import {colors} from '../../Utils/color';
 import {images} from '../../Assets/Images';
+import { useTranslation } from 'react-i18next';
 
 interface IAddMore {
   onPress: () => void;
 }
 
 export const AddMore: FC<IAddMore> = ({onPress}) => {
+  const { t } = useTranslation('onboarding');
   return (
     <TouchableOpacity onPress={onPress}>
       <Row>
@@ -18,7 +20,7 @@ export const AddMore: FC<IAddMore> = ({onPress}) => {
           <Image source={images.icons.black} style={styles.icon_style} />
         </View>
         <Text size={14} family="PlusJakartaSans" style={styles.text}>
-          Add More
+          {t('recentPictures.addMore')}
         </Text>
       </Row>
     </TouchableOpacity>

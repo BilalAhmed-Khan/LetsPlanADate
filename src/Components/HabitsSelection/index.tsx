@@ -27,7 +27,7 @@ export const HabitsSelection: React.FC<HabitsSelectionProps> = ({
   optionItemStyle,
   multi = false, // default is single
 }) => {
-  const { t } = useTranslation('onboarding');
+  const { t, i18n } = useTranslation('onboarding');
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [selectedOptions, setSelectedOptions] = useState<Record<string, boolean>>({});
 
@@ -74,6 +74,70 @@ export const HabitsSelection: React.FC<HabitsSelectionProps> = ({
         return t('options.languageOptions.swedish');
       case 'Other':
         return t('options.languageOptions.other');
+
+      // LifeStyleScreen: drink options
+      case 'Non drinker':
+        if (i18n.language === 'tr') return 'Alkol kullanmıyorum';
+        return t('lifestyle.drinkOptions.nonDrinker');
+      case 'Social drinker':
+        if (i18n.language === 'tr') return 'Sosyal içiciyim';
+        return t('lifestyle.drinkOptions.socialDrinker');
+      case 'Heavy drinker':
+        if (i18n.language === 'tr') return 'Sık içki içerim';
+        return t('lifestyle.drinkOptions.heavyDrinker');
+
+      // LifeStyleScreen: cigarette / weed options
+      case 'Non smoker':
+        if (i18n.language === 'tr') return 'Sigara kullanmıyorum';
+        return t('lifestyle.smokeOptions.nonSmoker');
+      case 'Social smoker':
+        if (i18n.language === 'tr') return 'Ara sıra / sosyal içiyorum';
+        return t('lifestyle.smokeOptions.socialSmoker');
+      case 'Heavy smoker':
+        if (i18n.language === 'tr') return 'Sık sigara içiyorum';
+        return t('lifestyle.smokeOptions.heavySmoker');
+
+      // LifeStyleScreen: exercise options
+      case 'Everyday':
+        if (i18n.language === 'tr') return 'Her gün';
+        return t('lifestyle.exerciseOptions.everyday');
+      case 'Often':
+        if (i18n.language === 'tr') return 'Sık sık';
+        return t('lifestyle.exerciseOptions.often');
+      case 'Sometimes':
+        if (i18n.language === 'tr') return 'Ara sıra';
+        return t('lifestyle.exerciseOptions.sometimes');
+      case 'Never':
+        if (i18n.language === 'tr') return 'Hiç';
+        return t('lifestyle.exerciseOptions.never');
+
+      // LifeStyleScreen: pet options
+      case 'Dog':
+        if (i18n.language === 'tr') return 'Köpek';
+        return t('lifestyle.petOptions.dog');
+      case 'Cat':
+        if (i18n.language === 'tr') return 'Kedi';
+        return t('lifestyle.petOptions.cat');
+      case 'Fish':
+        if (i18n.language === 'tr') return 'Balık';
+        return t('lifestyle.petOptions.fish');
+      case 'Turtle':
+        if (i18n.language === 'tr') return 'Kaplumbağa';
+        return t('lifestyle.petOptions.turtle');
+      case 'Want a pet':
+        if (i18n.language === 'tr') return 'Evcil hayvan istiyorum';
+        return t('lifestyle.petOptions.wantPet');
+      case 'No':
+        if (i18n.language === 'tr') return 'Hayır';
+        return t('lifestyle.petOptions.no');
+      case "Don't have, but love them":
+        if (i18n.language === 'tr') return 'Yok ama çok severim';
+        return t('lifestyle.petOptions.dontHaveButLove');
+      case 'Allergic to pets':
+        if (i18n.language === 'tr') return 'Evcil hayvanlara alerjim var';
+        return t('lifestyle.petOptions.allergic');
+      case 'Others':
+        return t('lifestyle.others');
       default:
         return option;
     }
