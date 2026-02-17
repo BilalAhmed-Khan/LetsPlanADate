@@ -6,5 +6,20 @@
   },
   "languageModal": {
     "whatLanguagesSpeak": "Hangi dilleri konuşuyorsunuz?"
+  },
+  "home": {
+    "header": "Mutluluğunla Etkileşime Geç",
+    "loadingProfiles": "Profiller yükleniyor...",
+    "errorLoadingProfiles": "Profiller yüklenirken bir hata oluştu. Lütfen tekrar deneyin.",
+    "noProfiles": "Şu anda görüntülenecek profil yok.",
+    "filters": {
+      "heading": "Filtreler",
+      "subheading": "Arama tercihlerini özelleştir"
+    },
+    "verify": {
+      "heading": "Profilini doğrula",
+      "subheading": "Kimliğini doğrulamak için bir dakikanı ayır ve eşleşmelerine gerçek bağlantılar kurmak istediğini göster.",
+      "button": "Profili doğrula"
+    }
   }
 }

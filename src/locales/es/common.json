@@ -6,5 +6,20 @@
   },
   "languageModal": {
     "whatLanguagesSpeak": "¿Qué idiomas hablas?"
+  },
+  "home": {
+    "header": "Conecta con tu felicidad",
+    "loadingProfiles": "Cargando perfiles...",
+    "errorLoadingProfiles": "Error al cargar los perfiles. Inténtalo de nuevo.",
+    "noProfiles": "No hay perfiles disponibles por el momento.",
+    "filters": {
+      "heading": "Filtros",
+      "subheading": "Personaliza tus preferencias de búsqueda"
+    },
+    "verify": {
+      "heading": "Verifica tu perfil",
+      "subheading": "Tómate un minuto para verificar tu identidad y demostrar a tus matches que hablas en serio sobre crear conexiones reales.",
+      "button": "Verificar perfil"
+    }
   }
 }

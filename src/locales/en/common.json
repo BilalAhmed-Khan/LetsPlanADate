@@ -6,5 +6,20 @@
   },
   "languageModal": {
     "whatLanguagesSpeak": "What languages do you speak?"
+  },
+  "home": {
+    "header": "Interact With Your Happiness",
+    "loadingProfiles": "Loading profiles...",
+    "errorLoadingProfiles": "Error loading profiles. Please try again.",
+    "noProfiles": "No profiles available at the moment.",
+    "filters": {
+      "heading": "Filters",
+      "subheading": "Customize your search preferences"
+    },
+    "verify": {
+      "heading": "Verify your profile",
+      "subheading": "Take a minute to verify your identity today and show matches you're serious about making real connections.",
+      "button": "Verify Profile"
+    }
   }
 }

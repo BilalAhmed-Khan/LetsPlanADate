@@ -22,15 +22,30 @@ import ImageViewerModal from '../../Components/Popups/ImageViewerModal';
 import MyFavoritesModal from '../../Components/Popups/MyFavoritesModal';
 import FavouritedMeModal from '../../Components/Popups/FavouritedMeModal';
 import { useTranslation } from 'react-i18next';
+import Dropdown from '../../Components/DropDown';
+import { changeAppLanguage } from '../../i18n/changeAppLanguage';
 
 const MyProfile = () => {
-  const { t } = useTranslation('onboarding');
+  const { t, i18n } = useTranslation(['onboarding', 'profile']);
   const { data, isLoading, refetch } = useGetUserProfileQuery(undefined, { refetchOnFocus: true });
   const { data: coinsRes, isLoading: coinsLoading, isError: coinsError, refetch: refetchCoins } = useGetCoinsBalanceQuery(undefined, { refetchOnFocus: true });
   const { data: subscriptionLogsData } = useGetSubscriptionLogsQuery();
   const user = data?.data; // API shape: { data: { ...user } }
   const profile = user?.profile ?? {};
   const preferences = user?.preferences ?? {};
+
+  const APP_LANGUAGE_OPTIONS = useMemo(
+    () => [
+      { id: 'en', title: t('profile:appLanguage.en'), style: {} as const },
+      { id: 'es', title: t('profile:appLanguage.es'), style: {} as const },
+      { id: 'ar', title: t('profile:appLanguage.ar'), style: {} as const },
+      { id: 'tr', title: t('profile:appLanguage.tr'), style: {} as const },
+    ],
+    [t],
+  );
+
+  const selectedAppLanguage =
+    APP_LANGUAGE_OPTIONS.find(o => o.id === i18n.language) ?? APP_LANGUAGE_OPTIONS[0];
 
   // Check if user has premium subscription
   const hasPremiumSubscription = useMemo(() => {
@@ -360,7 +375,7 @@ const MyProfile = () => {
     { id: '18', title: 'What languages do you prefer?', answer: user?.language || '' },
     { id: '19', title: "What's your relationship status?", answer: profile?.relationship_status || '' },
     { id: '20', title: "What's your body type?", answer: profile?.body_type || '' },
-    { id: '21', title: t('options.heightQuestion'), answer: profile?.height || '' },
+    { id: '21', title: t('onboarding:options.heightQuestion'), answer: profile?.height || '' },
 
   ];
 
@@ -410,6 +425,25 @@ const MyProfile = () => {
         refetch();
         refetchCoins();
       }}>
+      {/* App language selector (testing only, same as Login) */}
+      <View style={{ width: '100%', paddingHorizontal: '5%', marginBottom: heightPixel(8) }}>
+        <Text
+          size={12}
+          family="JosefinSans"
+          style={{ marginBottom: 4 }}
+          color={colors.darkBlue}>
+          {t('profile:appLanguage.title')}
+        </Text>
+        <Dropdown
+          label=""
+          placeholder="Select language"
+          items={APP_LANGUAGE_OPTIONS}
+          selectedItem={selectedAppLanguage}
+          onItemSelect={item => changeAppLanguage(String(item.id))}
+          style={{ width: '100%' }}
+        />
+      </View>
+
       <TouchableOpacity 
         onPress={handleProfileImagePress}
         style={{ alignSelf: 'center' }}

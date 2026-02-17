@@ -16,8 +16,11 @@ import { IProfile } from '../../Interfaces';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '../../Redux/Store';
 import { setVerifyModalShownThisSession } from '../../Redux/Slice/AuthSlice';
+import { useTranslation } from 'react-i18next';
 
 const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
+
+  const { t } = useTranslation('common');
 
   const [filtersShow , setFiltersShow] = useState(false)
   const [profiles, setProfiles] = useState<IProfile[]>([])
@@ -215,19 +218,19 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
             size={20}
             weight="semibold"
             style={styles.header}>
-            Interact With Your Happiness
+            {t('home.header')}
           </Text>
         </Row>
         
         {isLoading ? (
           <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', height: 400 }}>
             <ActivityIndicator size="large" color={colors.orange} />
-            <Text style={{ marginTop: 10 }}>Loading profiles...</Text>
+            <Text style={{ marginTop: 10 }}>{t('home.loadingProfiles')}</Text>
           </View>
         ) : error ? (
           <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', height: 400 }}>
             <Text style={{ color: 'red', textAlign: 'center' }}>
-              Error loading profiles. Please try again.
+              {t('home.errorLoadingProfiles')}
             </Text>
           </View>
         ) : currentProfile ? (
@@ -240,7 +243,7 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
         ) : (
           <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', height: 400 }}>
             <Text style={{ textAlign: 'center' }}>
-              No profiles available at the moment.
+              {t('home.noProfiles')}
             </Text>
           </View>
         )}
@@ -248,9 +251,9 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
 
       <FiltersPopup
         visible={filtersShow}
-        heading='Filters'
+        heading={t('home.filters.heading')}
         status="correct"
-        subheading="Customize your search preferences"
+        subheading={t('home.filters.subheading')}
         onClose={() => setFiltersShow(false)}
         onApplyFilters={handleApplyFilters}
         userLocation={userLocation}
@@ -262,12 +265,12 @@ const Homepage: FC<{ navigation: any }> = ({ navigation }) => {
           setShowVerifyModal(false);
           dispatch(setVerifyModalShownThisSession());
         }}
-        heading="Verify your profile"
-        subheading={'Take a minute to verify your identity today and show matches you\'re serious about making real connections.'}
+        heading={t('home.verify.heading')}
+        subheading={t('home.verify.subheading')}
         status="correct"
         button={[
           {
-            text: 'Verify Profile',
+            text: t('home.verify.button'),
             onPress: () => {
               setShowVerifyModal(false);
               dispatch(setVerifyModalShownThisSession());
