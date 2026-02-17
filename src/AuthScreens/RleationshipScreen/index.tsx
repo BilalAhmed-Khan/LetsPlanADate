@@ -9,9 +9,10 @@ import { heightPixel, widthPixel } from '../../Utils/helpers';
 import { useState } from 'react';
 import { useUpdateProfileMutation } from '../../Redux/Apis/User';
 import Toast from 'react-native-toast-message';
+import { useTranslation } from 'react-i18next';
 
 const RelationshipScreen = () => {
-
+  const { t } = useTranslation('onboarding');
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const relationshipOptions = [
     {
@@ -20,80 +21,18 @@ const RelationshipScreen = () => {
       containerBgColor: '#FFF0F0',
       conatainerBorder: '#FFB0B0',
       pictureBorder: '#FF4D4D',
+      textKey: 'serious' as const,
       text: 'Serious relationship',
     },
-    {
-      id: '2',
-      source: images.icons.R2,
-      containerBgColor: '#DDF1FF',
-      conatainerBorder: '#1B9EF6',
-      pictureBorder: '#1B9EF6',
-      text: 'Marriage',
-    },
-    {
-      id: '3',
-      source: images.icons.R3,
-      containerBgColor: '#FFFCED',
-      conatainerBorder: '#FFD001',
-      pictureBorder: '#FFD001',
-      text: 'Casual dating',
-    },
-    {
-      id: '4',
-      source: images.icons.R4,
-      containerBgColor: '#F3F0FF',
-      conatainerBorder: '#C6B7FF',
-      pictureBorder: '#806EFF',
-      text: 'Platonic friendships',
-    },
-    {
-      id: '5',
-      source: images.icons.R5,
-      containerBgColor: '#FFEDEF',
-      conatainerBorder: '#FF8989',
-      pictureBorder: '#FF8989',
-      text: 'Nothing serious',
-    },
-    {
-      id: '6',
-      source: images.icons.R6,
-      containerBgColor: '#DDF1FF',
-      conatainerBorder: '#1B9EF6',
-      pictureBorder: '#1B9EF6',
-      text: 'Monogamous',
-    },
-    {
-      id: '7',
-      source: images.icons.R7,
-      containerBgColor: '#FFFCED',
-      conatainerBorder: '#FFD001',
-      pictureBorder: '#FFD001',
-      text: 'Open to anything',
-    },
-    {
-      id: '8',
-      source: images.icons.R8,
-      containerBgColor: '#FAF5FF',
-      conatainerBorder: '#C488FF',
-      pictureBorder: '#C488FF',
-      text: 'Non-monogamous',
-    },
-    {
-      id: '9',
-      source: images.icons.R9,
-      containerBgColor: '#FFEDEF',
-      conatainerBorder: '#FF8989',
-      pictureBorder: '#FF8989',
-      text: 'No strings attached',
-    },
-    {
-      id: '10',
-      source: images.icons.R10,
-      containerBgColor: '#DDF1FF',
-      conatainerBorder: '#1B9EF6',
-      pictureBorder: '#1B9EF6',
-      text: 'Other',
-    },
+    { id: '2', source: images.icons.R2, containerBgColor: '#DDF1FF', conatainerBorder: '#1B9EF6', pictureBorder: '#1B9EF6', textKey: 'marriage' as const, text: 'Marriage' },
+    { id: '3', source: images.icons.R3, containerBgColor: '#FFFCED', conatainerBorder: '#FFD001', pictureBorder: '#FFD001', textKey: 'casual' as const, text: 'Casual dating' },
+    { id: '4', source: images.icons.R4, containerBgColor: '#F3F0FF', conatainerBorder: '#C6B7FF', pictureBorder: '#806EFF', textKey: 'platonic' as const, text: 'Platonic friendships' },
+    { id: '5', source: images.icons.R5, containerBgColor: '#FFEDEF', conatainerBorder: '#FF8989', pictureBorder: '#FF8989', textKey: 'nothingSerious' as const, text: 'Nothing serious' },
+    { id: '6', source: images.icons.R6, containerBgColor: '#DDF1FF', conatainerBorder: '#1B9EF6', pictureBorder: '#1B9EF6', textKey: 'monogamous' as const, text: 'Monogamous' },
+    { id: '7', source: images.icons.R7, containerBgColor: '#FFFCED', conatainerBorder: '#FFD001', pictureBorder: '#FFD001', textKey: 'openToAnything' as const, text: 'Open to anything' },
+    { id: '8', source: images.icons.R8, containerBgColor: '#FAF5FF', conatainerBorder: '#C488FF', pictureBorder: '#C488FF', textKey: 'nonMonogamous' as const, text: 'Non-monogamous' },
+    { id: '9', source: images.icons.R9, containerBgColor: '#FFEDEF', conatainerBorder: '#FF8989', pictureBorder: '#FF8989', textKey: 'noStrings' as const, text: 'No strings attached' },
+    { id: '10', source: images.icons.R10, containerBgColor: '#DDF1FF', conatainerBorder: '#1B9EF6', pictureBorder: '#1B9EF6', textKey: 'other' as const, text: 'Other' },
   ];
 
   const [updateProfile, { isLoading }] = useUpdateProfileMutation()
@@ -111,9 +50,8 @@ const RelationshipScreen = () => {
     <AppWrapper scroll={false} contentContainerStyle={{ paddingTop: '2%' }}>
       <View style={{ alignSelf: 'flex-start', marginBottom: widthPixel(10) }}>
         <Header
-          heading="The Type Of Relationship I'm Looking For."
+          heading={t('relationship.heading')}
           headingSize={28}
-        // subheading="Lorem ipsum dolor sit amet, consectetur adipiscing"
         />
       </View>
 
@@ -127,7 +65,7 @@ const RelationshipScreen = () => {
             containerBgColor={item.containerBgColor}
             conatainerBorder={item.conatainerBorder}
             pictureBorder={item.pictureBorder}
-            text={item.text}
+            text={t(`relationship.${item.textKey}`)}
             // onPress={() => {}}
             selected={selectedItem?.id === item.id}
             onPress={() => setSelectedItem(item)}
@@ -147,14 +85,14 @@ const RelationshipScreen = () => {
         showsVerticalScrollIndicator={false}
       />
       <Button
-        text="Next"
+        text={t('common.next')}
         isLoading={isLoading}
         onPress={() => {
           if (selectedItem?.id) {
             saveRelationship(selectedItem?.text)
           } else {
             Toast.show({
-              text2: 'Please select a type!',
+              text2: t('relationship.toastSelect'),
               type: 'info'
             })
           }

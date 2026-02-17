@@ -10,10 +10,12 @@ import { navigate } from '../../Utils/navigation';
 import { GenderPreferencePopup } from '../../Components/Popups/GenderPreferencePopup';
 import { genderPreferenceOptions } from '../../Utils/data';
 import { useUpdateProfileMutation } from '../../Redux/Apis/User';
+import { useTranslation } from 'react-i18next';
 
 type Gender = 'man' | 'woman' | 'non-binary' | 'gender-fluid' | 'non-binary-men' | 'non-binary-woman' | 'pansexual';
 
 const GenderPreference = () => {
+  const { t } = useTranslation('onboarding');
   const [selectedGender, setSelectedGender] = useState<
     Gender | null
   >(null);
@@ -53,9 +55,9 @@ const GenderPreference = () => {
     <>
       <AppWrapper scroll contentContainerStyle={{ paddingTop: '2%' }}>
         <Header
-          heading="What’s Your Gender Preference"
+          heading={t('genderPreference.heading')}
           headingSize={28}
-          subheading="You can choose more than one option and can change anytime"
+          subheading={t('genderPreference.subheading')}
         />
 
         <View>
@@ -67,11 +69,11 @@ const GenderPreference = () => {
           />
         </View>
         <View style={{ marginRight: vh * 13, marginBottom: vh }}>
-          <Header heading="Age preference" headingSize={28} showRequired />
+          <Header heading={t('genderPreference.agePreference')} headingSize={28} showRequired />
         </View>
         <PreciseRangeSlider minAge={minAge} maxAge={maxAge} setMinAge={setMinAge} setMaxAge={setMaxAge} />
         <Button
-          text="Next"
+          text={t('common.next')}
           isLoading={isLoading}
           onPress={() => {
             if (selectedGender) {
@@ -83,8 +85,8 @@ const GenderPreference = () => {
       <GenderPreferencePopup
         visible={selectedFilter}
         status="correct"
-        heading={'Add More about gender preference'}
-        subheading="James Harper has been unmatched successfully!"
+        heading={t('genderPreference.popupHeading')}
+        subheading={t('genderPreference.popupSubheading')}
         onClose={() => setSelectedFilter(false)}
         options={genderPreferenceOptions}
         onNext={(gender: Gender) => {

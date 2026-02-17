@@ -14,12 +14,16 @@ import arProfile from '../locales/ar/profile.json';
 import trAuth from '../locales/tr/auth.json';
 import trCommon from '../locales/tr/common.json';
 import trProfile from '../locales/tr/profile.json';
+import enOnboarding from '../locales/en/onboarding.json';
+import esOnboarding from '../locales/es/onboarding.json';
+import arOnboarding from '../locales/ar/onboarding.json';
+import trOnboarding from '../locales/tr/onboarding.json';
 
 const resources = {
-  en: { auth: enAuth, common: enCommon, profile: enProfile },
-  es: { auth: esAuth, common: esCommon, profile: esProfile },
-  ar: { auth: arAuth, common: arCommon, profile: arProfile },
-  tr: { auth: trAuth, common: trCommon, profile: trProfile },
+  en: { auth: enAuth, common: enCommon, profile: enProfile, onboarding: enOnboarding },
+  es: { auth: esAuth, common: esCommon, profile: esProfile, onboarding: esOnboarding },
+  ar: { auth: arAuth, common: arCommon, profile: arProfile, onboarding: arOnboarding },
+  tr: { auth: trAuth, common: trCommon, profile: trProfile, onboarding: trOnboarding },
 };
 
 i18n
@@ -29,7 +33,7 @@ i18n
     resources,
     fallbackLng: 'en',
     defaultNS: 'common',
-    ns: ['auth', 'common', 'profile'],
+    ns: ['auth', 'common', 'profile', 'onboarding'],
     interpolation: {
       escapeValue: false,
     },

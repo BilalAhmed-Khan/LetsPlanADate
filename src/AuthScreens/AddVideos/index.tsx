@@ -1,4 +1,3 @@
-// src/AuthScreens/AddVideos/index.tsx
 import React, { useState } from 'react';
 import { FlatList, View } from 'react-native';
 import Header from '../../Components/Header';
@@ -9,6 +8,7 @@ import { AddMore } from '../../Components/AddMore';
 import Button from '../../Components/Button';
 import { navigate } from '../../Utils/navigation';
 import { useUpdateProfileMediaMutation } from '../../Redux/Apis/User';
+import { useTranslation } from 'react-i18next';
 
 interface VideoItem {
   id: string;
@@ -23,6 +23,7 @@ const initialVideoData: VideoItem[] = [
 ];
 
 const AddVideos = () => {
+  const { t } = useTranslation('onboarding');
   const [videos, setVideos] = useState<VideoItem[]>(initialVideoData);
   const [deletedVideoIds, setDeletedVideoIds] = useState<string[]>([]);
 
@@ -107,9 +108,9 @@ const AddVideos = () => {
   return (
     <AppWrapper scroll={false} contentContainerStyle={{ paddingTop: '2%' }}>
       <Header
-        heading="Add Your Recent Videos"
+        heading={t('addVideos.heading')}
         headingSize={28}
-        subheading="These videos will be visible on your profile"
+        subheading={t('addVideos.subheading')}
       />
 
       <FlatList
@@ -139,7 +140,7 @@ const AddVideos = () => {
       />
 
       <Button
-        text="Next"
+        text={t('common.next')}
         onPress={handleNext}
         isLoading={isLoading}
         style={{ marginTop: '10%' }}

@@ -8,10 +8,12 @@ import { GenderPreferencePopup } from '../../Components/Popups/GenderPreferenceP
 import { genderPreferenceOptions } from '../../Utils/data';
 import { useUpdateProfileMutation } from '../../Redux/Apis/User';
 import Toast from 'react-native-toast-message';
+import { useTranslation } from 'react-i18next';
 
 type Gender = 'man' | 'woman' | 'non-binary' | 'gender-fluid' | 'non-binary-men' | 'non-binary-woman' | 'pansexual';
 
 const GenderScreen = () => {
+  const { t } = useTranslation('onboarding');
   const [selectedGender, setGender] = useState<
     Gender | null
   >(null);
@@ -39,20 +41,20 @@ const GenderScreen = () => {
   return (
     <>
       <AppWrapper contentContainerStyle={{ paddingTop: '2%' }}>
-        <Header heading="What's Your Gender?" showRequired headingSize={28} />
+        <Header heading={t('gender.heading')} showRequired headingSize={28} />
         <GenderCard
           selectedGender={selectedGender}
           onSelect={gender => gender === 'nonbinary' ? setSelectedFilter(true) : setGender(gender)}
         />
         <Button
           isLoading={isLoading}
-          text="Next"
+          text={t('common.next')}
           onPress={() => {
             if (selectedGender) {
               saveGender(selectedGender)
             } else {
               Toast.show({
-                text2: 'Please select a gender to proceed!',
+                text2: t('gender.toastSelect'),
                 type: 'info'
 
               })
@@ -63,8 +65,8 @@ const GenderScreen = () => {
       <GenderPreferencePopup
         visible={selectedFilter}
         status="correct"
-        heading={'Add More about gender preference'}
-        subheading="James Harper has been unmatched successfully!"
+        heading={t('gender.popupHeading')}
+        subheading={t('gender.popupSubheading')}
         onClose={() => setSelectedFilter(false)}
         options={genderPreferenceOptions}
         onSelect={(gender: Gender) => {

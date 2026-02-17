@@ -17,8 +17,10 @@ import MapView, { Marker, PROVIDER_GOOGLE, Region } from 'react-native-maps';
 import Geolocation from '@react-native-community/geolocation';
 import { useUpdateProfileMutation } from '../../Redux/Apis/User';
 import PlacesAutocompleteDropdown from '../../Components/PlacesAutocompleteDropdown';
+import { useTranslation } from 'react-i18next';
 
 const PrimaryLocation = () => {
+  const { t } = useTranslation('onboarding');
   type DropdownItem = {
     id: string | number;
     title: string;
@@ -279,12 +281,12 @@ const PrimaryLocation = () => {
   return (
     <AppWrapper scroll contentContainerStyle={{ paddingTop: '2%' }}>
       <View style={{ marginRight: vh * 2, marginBottom: vh }}>
-        <Header heading="Primary Location" headingSize={28} weight="bold" />
+        <Header heading={t('primaryLocation.heading')} headingSize={28} weight="bold" />
         <Text family="JosefinSans" weight="semibold" size={20} style={styles.text}>
-          City and state you are located in
+          {t('primaryLocation.subheading1')}
         </Text>
         <Text family="PlusJakartaSans" weight="medium" size={15}>
-          Set your location so you can find matches in your area
+          {t('primaryLocation.subheading2')}
         </Text>
       </View>
 
@@ -320,8 +322,8 @@ const PrimaryLocation = () => {
         <View style={{ width: widthPixel(293) }}>
           <PlacesAutocompleteDropdown
             apiKey={GOOGLE_PLACES_API_KEY}
-            placeholder="Enter city or address"
-            label="Address"
+            placeholder={t('primaryLocation.addressPlaceholder')}
+            label={t('primaryLocation.addressLabel')}
             value={address}
             onPlaceSelect={(data, details) => {
               handlePlaceSelect(data, details);
@@ -342,8 +344,8 @@ const PrimaryLocation = () => {
           <InputField
             returnKeyType="done"
             name="City"
-            label="City"
-            placeholder="Enter city"
+            label={t('primaryLocation.cityLabel')}
+            placeholder={t('primaryLocation.cityPlaceholder')}
             value={city}
             onChangeText={setCity}
             placeholderTextColor={colors.darkBlue}
@@ -360,8 +362,8 @@ const PrimaryLocation = () => {
           <InputField
             returnKeyType="done"
             name="State"
-            label="State"
-            placeholder="Enter state"
+            label={t('primaryLocation.stateLabel')}
+            placeholder={t('primaryLocation.statePlaceholder')}
             value={stateName}
             onChangeText={setStateName}
             placeholderTextColor={colors.darkBlue}
@@ -378,8 +380,8 @@ const PrimaryLocation = () => {
           <InputField
             returnKeyType="done"
             name="ZipCode"
-            label="Zip Code"
-            placeholder="Enter zip code"
+            label={t('primaryLocation.zipCodeLabel')}
+            placeholder={t('primaryLocation.zipCodePlaceholder')}
             value={zipCode}
             onChangeText={setZipCode}
             placeholderTextColor={colors.darkBlue}
@@ -395,11 +397,11 @@ const PrimaryLocation = () => {
         <View style={{ width: widthPixel(293) }}>
           <Dropdown
             required={false}
-            label="Country"
+            label={t('primaryLocation.countryLabel')}
             items={Country}
             selectedItem={selectedCountry}
             onItemSelect={item => setCountry(item)}
-            placeholder="Select country"
+            placeholder={t('primaryLocation.countryPlaceholder')}
             style={{
               width: widthPixel(293),
               height: heightPixel(48),
@@ -423,14 +425,14 @@ const PrimaryLocation = () => {
                 family="JosefinSans"
                 weight="semibold"
               >
-                Add Secondary Location
+                {t('primaryLocation.addSecondaryLocation')}
               </Text>
             </TouchableOpacity>
           </View>
         </View>
       </Row>
 
-      <Button text="Next" onPress={handleSubmit} isLoading={isLoading} />
+      <Button text={t('common.next')} onPress={handleSubmit} isLoading={isLoading} />
     </AppWrapper>
   );
 };

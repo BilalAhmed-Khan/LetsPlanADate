@@ -11,6 +11,8 @@ import { navigate } from '../../Utils/navigation';
 import InputField from '../../Components/InputField';
 import { colors } from '../../Utils/color';
 import { useUpdateProfileMutation } from '../../Redux/Apis/User';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 
 // ✅ Options
 const drinkOptions = ['Non drinker', 'Social drinker', 'Heavy drinker'];
@@ -30,15 +32,17 @@ const petOptions = [
 ];
 
 // ✅ Validation Schema
-const LifeStyleSchema = Yup.object().shape({
-  others: Yup.string().when('pets', {
-    is: (pets: string[]) => pets?.includes('Others'),
-    then: schema => schema.required('Please specify your pet in Others'),
-    otherwise: schema => schema.notRequired(),
-  }),
-});
+const getLifeStyleSchema = () =>
+  Yup.object().shape({
+    others: Yup.string().when('pets', {
+      is: (pets: string[]) => pets?.includes('Others'),
+      then: schema => schema.required(() => i18n.t('onboarding:lifestyle.validationOthersPet')),
+      otherwise: schema => schema.notRequired(),
+    }),
+  });
 
 const LifeStyleScreen = () => {
+  const { t } = useTranslation('onboarding');
   // single select states
   const [selectedDrink, setSelectedDrink] = useState<string | null>(null);
   const [selectedCigarettes, setSelectedCigarettes] = useState<string | null>(null);
@@ -60,7 +64,7 @@ const LifeStyleScreen = () => {
   return (
     <Formik
       initialValues={{ others: '' }}
-      validationSchema={LifeStyleSchema}
+      validationSchema={getLifeStyleSchema()}
       onSubmit={async (values) => {
         const payload = {
           do_you_drink: selectedDrink || '',
@@ -83,12 +87,12 @@ const LifeStyleScreen = () => {
     >
       {({ handleChange, handleBlur, handleSubmit, values, errors }) => (
         <AppWrapper scroll contentContainerStyle={{ paddingTop: '2%' }}>
-          <Header heading="Let's Talk About Lifestyle Habits" headingSize={28} />
+          <Header heading={t('lifestyle.heading')} headingSize={28} />
 
           <View style={{ marginBottom: vh }}>
             <HabitsSelection
               data={drinkOptions}
-              title="Do you drink?"
+              title={t('lifestyle.doYouDrink')}
               onChange={setSelectedDrink}
             />
           </View>
@@ -96,7 +100,7 @@ const LifeStyleScreen = () => {
           <View style={{ marginBottom: vh }}>
             <HabitsSelection
               data={cigaretteOptions}
-              title="Do you smoke cigarettes?"
+              title={t('lifestyle.doYouSmokeCigarettes')}
               onChange={setSelectedCigarettes}
             />
           </View>
@@ -104,7 +108,7 @@ const LifeStyleScreen = () => {
           <View style={{ marginBottom: vh }}>
             <HabitsSelection
               data={weedOptions}
-              title="Do you smoke weed?"
+              title={t('lifestyle.doYouSmokeWeed')}
               onChange={setSelectedWeed}
             />
           </View>
@@ -112,7 +116,7 @@ const LifeStyleScreen = () => {
           <View style={{ marginBottom: vh }}>
             <HabitsSelection
               data={exerciseOptions}
-              title="Do you exercise?"
+              title={t('lifestyle.doYouExercise')}
               onChange={setSelectedExercise}
             />
           </View>
@@ -120,17 +124,16 @@ const LifeStyleScreen = () => {
           <View style={{ marginBottom: vh }}>
             <HabitsSelection
               data={petOptions}
-              title="Do you have any pets?"
+              title={t('lifestyle.doYouHavePets')}
               onChange={setSelectedPets}
               multi
             />
           </View>
 
-          {/* ✅ Always visible */}
           <InputField
             name="others"
-            label="Others"
-            placeholder="Write here"
+            label={t('lifestyle.others')}
+            placeholder={t('lifestyle.othersPlaceholder')}
             placeholderTextColor={colors.darkBlue}
             multiline
             onChangeText={handleChange('others')}
@@ -144,7 +147,7 @@ const LifeStyleScreen = () => {
             }}
           />
 
-          <Button text="Next" isLoading={isLoading} onPress={handleSubmit as any} />
+          <Button text={t('common.next')} isLoading={isLoading} onPress={handleSubmit as any} />
         </AppWrapper>
       )}
     </Formik>

@@ -11,29 +11,31 @@ import { colors } from '../../Utils/color';
 import { vh } from '../../Utils/helpers';
 import { navigate } from '../../Utils/navigation';
 import { useUpdateProfileMutation } from '../../Redux/Apis/User';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 
-// ✅ Validation Schema
-const DateOfBirthSchema = Yup.object().shape({
-  month: Yup.number()
-    .typeError('Enter a valid month')
-    .min(1, 'Must be between 1 and 12')
-    .max(12, 'Must be between 1 and 12')
-    .required('Month is required'),
-  day: Yup.number()
-    .typeError('Enter a valid day')
-    .min(1, 'Must be between 1 and 31')
-    .max(31, 'Must be between 1 and 31')
-    .required('Day is required'),
-  year: Yup.number()
-    .typeError('Enter a valid year')
-    .min(1900, 'Enter a valid year')
-    .max(new Date().getFullYear(), 'Year cannot be in the future')
-    .required('Year is required'),
-});
+const getDateOfBirthSchema = () =>
+  Yup.object().shape({
+    month: Yup.number()
+      .typeError(() => i18n.t('onboarding:dateOfBirth.validationMonth'))
+      .min(1, () => i18n.t('onboarding:dateOfBirth.validationMonthRange'))
+      .max(12, () => i18n.t('onboarding:dateOfBirth.validationMonthRange'))
+      .required(() => i18n.t('onboarding:dateOfBirth.validationMonthRequired')),
+    day: Yup.number()
+      .typeError(() => i18n.t('onboarding:dateOfBirth.validationDayRange'))
+      .min(1, () => i18n.t('onboarding:dateOfBirth.validationDayRange'))
+      .max(31, () => i18n.t('onboarding:dateOfBirth.validationDayRange'))
+      .required(() => i18n.t('onboarding:dateOfBirth.validationDayRequired')),
+    year: Yup.number()
+      .typeError(() => i18n.t('onboarding:dateOfBirth.validationYear'))
+      .min(1900, () => i18n.t('onboarding:dateOfBirth.validationYear'))
+      .max(new Date().getFullYear(), () => i18n.t('onboarding:dateOfBirth.validationYearFuture'))
+      .required(() => i18n.t('onboarding:dateOfBirth.validationYearRequired')),
+  });
 
 const DateofBirth = () => {
-
-  const [updateProfile, { isLoading }] = useUpdateProfileMutation()
+  const { t } = useTranslation('onboarding');
+  const [updateProfile, { isLoading }] = useUpdateProfileMutation();
 
   const saveBirthDate = async (values: { month: string, day: string, year: string }) => {
     const response = await updateProfile({ date_of_birth: `${values.year}-${values.month}-${values.day}` })
@@ -48,17 +50,16 @@ const DateofBirth = () => {
     <AppWrapper contentContainerStyle={{ paddingTop: '2%' }}>
       <View style={{ marginLeft: vh, width: '100%' }}>
         <Header
-          heading="Your Birth Date"
-          subheading="Your profile will show your age not your date of birth"
+          heading={t('dateOfBirth.heading')}
+          subheading={t('dateOfBirth.subheading')}
           subheadingSize={17}
           showRequired
         />
       </View>
 
-      {/* ✅ Wrap in Formik */}
       <Formik
         initialValues={{ month: '', day: '', year: '' }}
-        validationSchema={DateOfBirthSchema}
+        validationSchema={getDateOfBirthSchema()}
         onSubmit={saveBirthDate}
       >
         {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
@@ -67,8 +68,8 @@ const DateofBirth = () => {
               <InputField
                 returnKeyType="next"
                 name="month"
-                label="Birth Date"
-                placeholder="MM"
+                label={t('dateOfBirth.birthDate')}
+                placeholder={t('dateOfBirth.placeholderMM')}
                 placeholderTextColor={colors.darkBlue}
                 required
                 value={values.month}
@@ -89,7 +90,7 @@ const DateofBirth = () => {
                 returnKeyType="next"
                 name="day"
                 label=" "
-                placeholder="DD"
+                placeholder={t('dateOfBirth.placeholderDD')}
                 placeholderTextColor={colors.darkBlue}
                 value={values.day}
                 onChangeText={handleChange('day')}
@@ -109,7 +110,7 @@ const DateofBirth = () => {
                 returnKeyType="next"
                 label=" "
                 name="year"
-                placeholder="YYYY"
+                placeholder={t('dateOfBirth.placeholderYYYY')}
                 placeholderTextColor={colors.darkBlue}
                 value={values.year}
                 onChangeText={handleChange('year')}
@@ -126,7 +127,7 @@ const DateofBirth = () => {
               />
             </Row>
 
-            <Button text="Next" isLoading={isLoading} onPress={handleSubmit} />
+            <Button text={t('common.next')} isLoading={isLoading} onPress={handleSubmit} />
           </>
         )}
       </Formik>

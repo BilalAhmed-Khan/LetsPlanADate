@@ -13,8 +13,10 @@ import AudioCard from '../../Components/AudioCard';
 import Row from '../../Components/Row';
 import { useProgress } from 'react-native-track-player';
 import { useRoute } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
 
 const VoiceRecorder = ({ navigation }) => {
+  const { t } = useTranslation('onboarding');
   const route = useRoute<any>();
   const returnTo = route?.params?.returnTo;
   const { state, onStartRecord, onStopRecord, onStartPlay, onPausePlay, discardRecording } = useAudio();
@@ -33,7 +35,7 @@ const VoiceRecorder = ({ navigation }) => {
             weight="medium"
             family="JosefinSans"
             style={styles.skip_text}>
-            Discard
+            {t('voiceIntroduction.discard')}
           </Text>
         </TouchableOpacity>
       ),
@@ -107,8 +109,8 @@ const VoiceRecorder = ({ navigation }) => {
     <AppWrapper scroll contentContainerStyle={{ paddingTop: '2%' }}>
       <View style={{ marginLeft: vh }}>
         <Header
-          heading="Voice Introduction"
-          subheading="This voice recording can be listened to on your profile"
+          heading={t('voiceIntroduction.heading')}
+          subheading={t('voiceIntroduction.subheading')}
         />
       </View>
       <TouchableOpacity
@@ -165,11 +167,11 @@ const VoiceRecorder = ({ navigation }) => {
           family="JosefinSans"
           weight="regular"
           style={styles.recordText}>
-          {'Record'}
+          {t('voiceIntroduction.record')}
         </Text>
       )}
       <Button
-        text={'Next'}
+        text={t('common.next')}
         disabled={!state.isRecording && !state.currentTrack}
         onPress={async () => {
           if (state.isRecording) {

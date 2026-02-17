@@ -10,6 +10,8 @@ import { colors } from '../../Utils/color';
 import Button from '../../Components/Button';
 import { navigate } from '../../Utils/navigation';
 import { useUpdateProfileMutation } from '../../Redux/Apis/User';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 
 // ✅ OPTIONS arrays
 const SPORT_OPTIONS = ['Swimming', 'Basketball', 'Soccer', 'Football', 'Tennis', 'Volleyball', 'Baseball',
@@ -55,6 +57,7 @@ const COMMUNITY_OPTIONS = ['Meetup groups', 'Charity work', 'Networking', 'Organ
 ];
 
 const HobbiesScreen = () => {
+  const { t } = useTranslation('onboarding');
   const [sports, setSports] = useState<Record<string, boolean>>({});
   const [artHobbies, setArtHobbies] = useState<Record<string, boolean>>({});
   const [intellect, setIntellect] = useState<Record<string, boolean>>({});
@@ -66,40 +69,39 @@ const HobbiesScreen = () => {
 
   const [updateProfile, { isLoading }] = useUpdateProfileMutation();
 
-  // ✅ Validation Schema (require "Other" if selected)
   const getValidationSchema = () =>
     Yup.object().shape({
       sportsOther: Yup.string().when([], {
         is: () => sports['Other'] === true,
-        then: (schema) => schema.required('Please specify your other sport'),
+        then: (schema) => schema.required(() => i18n.t('onboarding:hobbies.validationOtherSport')),
       }),
       artOther: Yup.string().when([], {
         is: () => artHobbies['Other'] === true,
-        then: (schema) => schema.required('Please specify your other art hobby'),
+        then: (schema) => schema.required(() => i18n.t('onboarding:hobbies.validationOtherArt')),
       }),
       intellectOther: Yup.string().when([], {
         is: () => intellect['Other'] === true,
-        then: (schema) => schema.required('Please specify your other intellect hobby'),
+        then: (schema) => schema.required(() => i18n.t('onboarding:hobbies.validationOtherIntellect')),
       }),
       culinaryOther: Yup.string().when([], {
         is: () => culinary['Other'] === true,
-        then: (schema) => schema.required('Please specify your other culinary hobby'),
+        then: (schema) => schema.required(() => i18n.t('onboarding:hobbies.validationOtherCulinary')),
       }),
       fitnessOther: Yup.string().when([], {
         is: () => fitness['Other'] === true,
-        then: (schema) => schema.required('Please specify your other fitness hobby'),
+        then: (schema) => schema.required(() => i18n.t('onboarding:hobbies.validationOtherFitness')),
       }),
       adventureOther: Yup.string().when([], {
         is: () => adventure['Other'] === true,
-        then: (schema) => schema.required('Please specify your other adventure hobby'),
+        then: (schema) => schema.required(() => i18n.t('onboarding:hobbies.validationOtherAdventure')),
       }),
       techGamingOther: Yup.string().when([], {
         is: () => techGaming['Other'] === true,
-        then: (schema) => schema.required('Please specify your other tech hobby'),
+        then: (schema) => schema.required(() => i18n.t('onboarding:hobbies.validationOtherTech')),
       }),
       communityOther: Yup.string().when([], {
         is: () => community['Other'] === true,
-        then: (schema) => schema.required('Please specify your other community hobby'),
+        then: (schema) => schema.required(() => i18n.t('onboarding:hobbies.validationOtherCommunity')),
       }),
     });
 
@@ -147,12 +149,11 @@ const HobbiesScreen = () => {
     >
       {({ handleChange, handleBlur, handleSubmit, values, errors }) => (
         <AppWrapper contentContainerStyle={{ paddingTop: '2%' }}>
-          <Header heading="Your Hobbies and Interests" headingSize={28} />
+          <Header heading={t('hobbies.heading')} headingSize={28} />
 
-          {/* Sports */}
           <OptionSelection
             data={SPORT_OPTIONS}
-            title="Outdoor and Sports Hobbies:"
+            title={t('hobbies.sports')}
             onChange={setSports}
             id={'SPORT_OPTIONS'}
             containerStyle={{
@@ -164,9 +165,10 @@ const HobbiesScreen = () => {
           />
           {sports['Other'] && (
             <InputField
+              returnKeyType="next"
               name="sportsOther"
-              label="Others"
-              placeholder="Write here"
+              label={t('hobbies.others')}
+              placeholder={t('hobbies.othersPlaceholder')}
               placeholderTextColor={colors.darkBlue}
               multiline
               onChangeText={handleChange('sportsOther')}
@@ -177,10 +179,9 @@ const HobbiesScreen = () => {
             />
           )}
 
-          {/* Arts */}
           <OptionSelection
             data={ART_HOBBY_OPTIONS}
-            title="Creative and Artistic Hobbies:"
+            title={t('hobbies.art')}
             onChange={setArtHobbies}
             id={'ART_HOBBY_OPTIONS'}
             containerStyle={{
@@ -192,9 +193,10 @@ const HobbiesScreen = () => {
           />
           {artHobbies['Other'] && (
             <InputField
+              returnKeyType="next"
               name="artOther"
-              label="Others"
-              placeholder="Write here"
+              label={t('hobbies.others')}
+              placeholder={t('hobbies.othersPlaceholder')}
               placeholderTextColor={colors.darkBlue}
               multiline
               onChangeText={handleChange('artOther')}
@@ -205,10 +207,9 @@ const HobbiesScreen = () => {
             />
           )}
 
-          {/* Intellect */}
           <OptionSelection
             data={INTELLECT_OPTIONS}
-            title="Intellectual and Educational Hobbies:"
+            title={t('hobbies.intellect')}
             onChange={setIntellect}
             id={'INTELLECT_OPTIONS'}
             containerStyle={{
@@ -221,8 +222,8 @@ const HobbiesScreen = () => {
           {intellect['Other'] && (
             <InputField
               name="intellectOther"
-              label="Others"
-              placeholder="Write here"
+              label={t('hobbies.others')}
+              placeholder={t('hobbies.othersPlaceholder')}
               placeholderTextColor={colors.darkBlue}
               multiline
               onChangeText={handleChange('intellectOther')}
@@ -236,7 +237,7 @@ const HobbiesScreen = () => {
           {/* Culinary */}
           <OptionSelection
             data={LIFESTYLE_OPTIONS}
-            title="Culinary and Lifestyle Hobbies:"
+            title={t('hobbies.culinary')}
             onChange={setCulinary}
             id={'LIFESTYLE_OPTIONS'}
             containerStyle={{
@@ -249,8 +250,8 @@ const HobbiesScreen = () => {
           {culinary['Other'] && (
             <InputField
               name="culinaryOther"
-              label="Others"
-              placeholder="Write here"
+              label={t('hobbies.others')}
+              placeholder={t('hobbies.othersPlaceholder')}
               placeholderTextColor={colors.darkBlue}
               multiline
               onChangeText={handleChange('culinaryOther')}
@@ -264,7 +265,7 @@ const HobbiesScreen = () => {
           {/* Fitness */}
           <OptionSelection
             data={FITNESS_OPTIONS}
-            title="Fitness and Wellness Hobbies:"
+            title={t('hobbies.fitness')}
             onChange={setFitness}
             id={'FITNESS_OPTIONS'}
             containerStyle={{
@@ -277,8 +278,8 @@ const HobbiesScreen = () => {
           {fitness['Other'] && (
             <InputField
               name="fitnessOther"
-              label="Others"
-              placeholder="Write here"
+              label={t('hobbies.others')}
+              placeholder={t('hobbies.othersPlaceholder')}
               placeholderTextColor={colors.darkBlue}
               multiline
               onChangeText={handleChange('fitnessOther')}
@@ -292,7 +293,7 @@ const HobbiesScreen = () => {
           {/* Adventure */}
           <OptionSelection
             data={ADVENTURE_OPTIONS}
-            title="Adventure and Exploration Hobbies:"
+            title={t('hobbies.adventure')}
             onChange={setAdventure}
             id={'ADVENTURE_OPTIONS'}
             containerStyle={{
@@ -305,8 +306,8 @@ const HobbiesScreen = () => {
           {adventure['Other'] && (
             <InputField
               name="adventureOther"
-              label="Others"
-              placeholder="Write here"
+              label={t('hobbies.others')}
+              placeholder={t('hobbies.othersPlaceholder')}
               placeholderTextColor={colors.darkBlue}
               multiline
               onChangeText={handleChange('adventureOther')}
@@ -320,7 +321,7 @@ const HobbiesScreen = () => {
           {/* Tech */}
           <OptionSelection
             data={TECH_GAMING_OPTIONS}
-            title="Technology and Gaming Hobbies:"
+            title={t('hobbies.techGaming')}
             onChange={setTechGaming}
             id={'TECH_GAMING_OPTIONS'}
             containerStyle={{
@@ -333,8 +334,8 @@ const HobbiesScreen = () => {
           {techGaming['Other'] && (
             <InputField
               name="techGamingOther"
-              label="Others"
-              placeholder="Write here"
+              label={t('hobbies.others')}
+              placeholder={t('hobbies.othersPlaceholder')}
               placeholderTextColor={colors.darkBlue}
               multiline
               onChangeText={handleChange('techGamingOther')}
@@ -348,7 +349,7 @@ const HobbiesScreen = () => {
           {/* Community */}
           <OptionSelection
             data={COMMUNITY_OPTIONS}
-            title="Social and Community Hobbies:"
+            title={t('hobbies.community')}
             onChange={setCommunity}
             id={'COMMUNITY_OPTIONS'}
             containerStyle={{
@@ -361,8 +362,8 @@ const HobbiesScreen = () => {
           {community['Other'] && (
             <InputField
               name="communityOther"
-              label="Others"
-              placeholder="Write here"
+              label={t('hobbies.others')}
+              placeholder={t('hobbies.othersPlaceholder')}
               placeholderTextColor={colors.darkBlue}
               multiline
               onChangeText={handleChange('communityOther')}
@@ -373,7 +374,7 @@ const HobbiesScreen = () => {
             />
           )}
 
-          <Button text="Next" onPress={handleSubmit as any} isLoading={isLoading} />
+          <Button text={t('common.next')} onPress={handleSubmit as any} isLoading={isLoading} />
         </AppWrapper>
       )}
     </Formik>

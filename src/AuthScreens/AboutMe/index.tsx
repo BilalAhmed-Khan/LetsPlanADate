@@ -9,32 +9,35 @@ import { navigate } from '../../Utils/navigation';
 import { useUpdateProfileMutation } from '../../Redux/Apis/User';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 
-// ✅ Validation Schema
-const AboutSchema = Yup.object().shape({
-  about: Yup.string()
-    .trim()
-    .min(10, 'Please write at least 10 characters')
-    .required('About me is required'),
-  about_match: Yup.string()
-    .trim()
-    .min(10, 'Please write at least 10 characters')
-    .required('About my match is required'),
-});
+const getAboutSchema = () =>
+  Yup.object().shape({
+    about: Yup.string()
+      .trim()
+      .min(10, () => i18n.t('onboarding:aboutMe.validationMin'))
+      .required(() => i18n.t('onboarding:aboutMe.validationAboutRequired')),
+    about_match: Yup.string()
+      .trim()
+      .min(10, () => i18n.t('onboarding:aboutMe.validationMin'))
+      .required(() => i18n.t('onboarding:aboutMe.validationAboutMatchRequired')),
+  });
 
 const AboutMe = () => {
+  const { t } = useTranslation('onboarding');
   const [updateProfile, { isLoading }] = useUpdateProfileMutation();
 
   return (
     <AppWrapper contentContainerStyle={{ paddingTop: '2%' }}>
       <Header
-        heading="About Me"
-        subheading="Share a brief introduction about yourself"
+        heading={t('aboutMe.heading')}
+        subheading={t('aboutMe.subheading')}
       />
 
       <Formik
         initialValues={{ about: '', about_match: '' }}
-        validationSchema={AboutSchema}
+        validationSchema={getAboutSchema()}
         onSubmit={async (values) => {
           try {
             const response = await updateProfile(values);
@@ -53,8 +56,8 @@ const AboutMe = () => {
             <InputField
               returnKeyType="next"
               name="about"
-              label="About"
-              placeholder="About me"
+              label={t('aboutMe.about')}
+              placeholder={t('aboutMe.aboutPlaceholder')}
               placeholderTextColor={colors.darkBlue}
               required
               multiline
@@ -73,8 +76,8 @@ const AboutMe = () => {
             <InputField
               returnKeyType="next"
               name="about_match"
-              label="About My Match"
-              placeholder="Tell us about your ideal match"
+              label={t('aboutMe.aboutMatch')}
+              placeholder={t('aboutMe.aboutMatchPlaceholder')}
               placeholderTextColor={colors.darkBlue}
               required
               multiline
@@ -90,7 +93,7 @@ const AboutMe = () => {
               editable={!isLoading}
             />
 
-            <Button text={'Next'} isLoading={isLoading} onPress={handleSubmit} />
+            <Button text={t('common.next')} isLoading={isLoading} onPress={handleSubmit} />
           </>
         )}
       </Formik>

@@ -13,8 +13,10 @@ import { goBack, navigate } from '../../Utils/navigation';
 import useAudio from '../../Hooks/useAudio';
 import AudioCard from '../../Components/AudioCard';
 import { useUpdateProfileMediaMutation } from '../../Redux/Apis/User';
+import { useTranslation } from 'react-i18next';
 
 const IntroductionPlayer = ({ navigation }) => {
+  const { t } = useTranslation('onboarding');
   const route = useRoute<any>();
   const passedTrack = route?.params?.track;
   const returnTo = route?.params?.returnTo;
@@ -35,7 +37,7 @@ const IntroductionPlayer = ({ navigation }) => {
             weight="medium"
             family="JosefinSans"
             style={styles.skip_text}>
-            Record Again
+            {t('voiceIntroduction.recordAgain')}
           </Text>
         </TouchableOpacity>
       ),
@@ -125,8 +127,8 @@ const IntroductionPlayer = ({ navigation }) => {
     <AppWrapper scroll contentContainerStyle={{ paddingTop: '2%' }}>
       <View style={{ marginLeft: vh }}>
         <Header
-          heading="Voice Introduction"
-          subheading="This voice recording can be listened to on your profile"
+          heading={t('voiceIntroduction.heading')}
+          subheading={t('voiceIntroduction.subheading')}
         />
       </View>
       <View style={{ alignSelf: 'center' }}>
@@ -135,7 +137,7 @@ const IntroductionPlayer = ({ navigation }) => {
         </View>
       </View>
       <Text size={28} family="JosefinSans" weight="regular" style={styles.text}>
-        {'Record'}
+        {t('voiceIntroduction.record')}
       </Text>
       <Row>
         <View style={styles.buttoncontainer2}>
@@ -164,7 +166,7 @@ const IntroductionPlayer = ({ navigation }) => {
         </View>
       </Row>
       <Button
-        text="Next"
+        text={t('common.next')}
         isLoading={isLoading}
         onPress={uploadIntroduction}
       />

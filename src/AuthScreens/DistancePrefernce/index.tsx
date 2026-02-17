@@ -6,9 +6,10 @@ import Button from '../../Components/Button';
 import { navigate } from '../../Utils/navigation';
 import { useUpdateProfileMutation } from '../../Redux/Apis/User';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 const DistancePrefernce = () => {
-
+  const { t } = useTranslation('onboarding');
   const [distance, setDistance] = useState(10);
 
   const [updateProfile, { isLoading }] = useUpdateProfileMutation()
@@ -26,16 +27,16 @@ const DistancePrefernce = () => {
     <AppWrapper contentContainerStyle={{ paddingTop: '2%' }}>
       <View style={{ width: '100%' }}>
         <Header
-          heading="Your Distance Preference "
+          heading={t('distance.heading')}
           showRequired
-          subheading="Use the slider to set the distance you would like potential matches to be located"
+          subheading={t('distance.subheading')}
           subheadingSize={16}
           headingSize={26}
         />
         <DistanceSlider distance={distance} setDistance={setDistance} />
       </View>
       <Button
-        text="Next"
+        text={t('common.next')}
         isLoading={isLoading}
         onPress={saveDistancePrefernce}
       />

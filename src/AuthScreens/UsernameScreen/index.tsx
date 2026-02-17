@@ -8,19 +8,21 @@ import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import { colors } from '../../Utils/color';
 import { navigate } from '../../Utils/navigation';
 import { useUpdateProfileMutation } from '../../Redux/Apis/User';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 
-// ✅ Validation Schema with Yup
-const UsernameSchema = Yup.object().shape({
-  username: Yup.string()
-    .trim()
-    .min(3, 'Username must be at least 3 characters')
-    .max(20, 'Username cannot be longer than 20 characters')
-    .required('Username is required'),
-});
+const getUsernameSchema = () =>
+  Yup.object().shape({
+    username: Yup.string()
+      .trim()
+      .min(3, () => i18n.t('onboarding:username.validationMin'))
+      .max(20, () => i18n.t('onboarding:username.validationMax'))
+      .required(() => i18n.t('onboarding:username.validationRequired')),
+  });
 
 const UsernameScreen = () => {
-
-  const [updateProfile, { isLoading }] = useUpdateProfileMutation()
+  const { t } = useTranslation('onboarding');
+  const [updateProfile, { isLoading }] = useUpdateProfileMutation();
 
   const saveUsername = async (values: { username: string }) => {
     const response = await updateProfile({ username: values.username })
@@ -34,16 +36,14 @@ const UsernameScreen = () => {
   return (
     <AppWrapper contentContainerStyle={{ paddingTop: '2%' }}>
       <Header
-        heading="What's Your Username"
-        subheading={`This is how it will appear on your profile. 
-You can't change this later`}
+        heading={t('username.heading')}
+        subheading={t('username.subheading')}
         showRequired
       />
 
-      {/* ✅ Wrap with Formik */}
       <Formik
         initialValues={{ username: '' }}
-        validationSchema={UsernameSchema}
+        validationSchema={getUsernameSchema()}
         onSubmit={saveUsername}
       >
         {({ handleChange, handleBlur, handleSubmit, values, errors }) => (
@@ -51,8 +51,8 @@ You can't change this later`}
             <InputField
               returnKeyType="next"
               name="username"
-              label="Username"
-              placeholder="Enter username"
+              label={t('username.label')}
+              placeholder={t('username.placeholder')}
               placeholderTextColor={colors.darkBlue}
               required
               value={values.username}
@@ -62,7 +62,7 @@ You can't change this later`}
               editable={!isLoading}
             />
 
-            <Button text="Next" isLoading={isLoading} onPress={handleSubmit} />
+            <Button text={t('common.next')} isLoading={isLoading} onPress={handleSubmit} />
           </>
         )}
       </Formik>

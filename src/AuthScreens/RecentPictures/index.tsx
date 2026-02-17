@@ -8,6 +8,7 @@ import { AddMore } from '../../Components/AddMore';
 import Button from '../../Components/Button';
 import { navigate } from '../../Utils/navigation';
 import { useUpdateProfileMediaMutation } from '../../Redux/Apis/User';
+import { useTranslation } from 'react-i18next';
 
 interface ImageItem {
   id: string;
@@ -27,6 +28,7 @@ const initialImageData: ImageItem[] = [
 ];
 
 const RecentPictures = () => {
+  const { t } = useTranslation('onboarding');
   const [images, setImages] = useState<ImageItem[]>(initialImageData);
   const [deletedImageIds, setDeletedImageIds] = useState<string[]>([]);
 
@@ -122,9 +124,9 @@ const RecentPictures = () => {
   return (
     <AppWrapper scroll={false} contentContainerStyle={{ paddingTop: '2%' }}>
       <Header
-        heading="Add Your Recent Pictures"
+        heading={t('recentPictures.heading')}
         headingSize={28}
-        subheading="These images will be visible on your profile"
+        subheading={t('recentPictures.subheading')}
       />
 
       <FlatList
@@ -153,7 +155,7 @@ const RecentPictures = () => {
       />
 
       <Button
-        text={`Next`}
+        text={t('common.next')}
         onPress={handleNext}
         isLoading={isLoading}
         style={{ marginTop: '10%' }}

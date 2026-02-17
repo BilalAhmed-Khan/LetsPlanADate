@@ -1,0 +1,163 @@
+{
+  "common": { "next": "Next" },
+  "aboutMe": {
+    "heading": "About Me",
+    "subheading": "Share a brief introduction about yourself",
+    "about": "About",
+    "aboutPlaceholder": "About me",
+    "aboutMatch": "About My Match",
+    "aboutMatchPlaceholder": "Tell us about your ideal match",
+    "validationMin": "Please write at least 10 characters",
+    "validationAboutRequired": "About me is required",
+    "validationAboutMatchRequired": "About my match is required"
+  },
+  "username": {
+    "heading": "What's Your Username",
+    "subheading": "This is how it will appear on your profile.\nYou can't change this later",
+    "label": "Username",
+    "placeholder": "Enter username",
+    "validationMin": "Username must be at least 3 characters",
+    "validationMax": "Username cannot be longer than 20 characters",
+    "validationRequired": "Username is required"
+  },
+  "gender": {
+    "heading": "What's Your Gender?",
+    "toastSelect": "Please select a gender to proceed!",
+    "popupHeading": "Add More about gender preference",
+    "popupSubheading": "James Harper has been unmatched successfully!"
+  },
+  "genderPreference": {
+    "heading": "What's Your Gender Preference",
+    "subheading": "You can choose more than one option and can change anytime",
+    "agePreference": "Age preference",
+    "popupHeading": "Add More about gender preference",
+    "popupSubheading": "James Harper has been unmatched successfully!"
+  },
+  "dateOfBirth": {
+    "heading": "Your Birth Date",
+    "subheading": "Your profile will show your age not your date of birth",
+    "birthDate": "Birth Date",
+    "placeholderMM": "MM",
+    "placeholderDD": "DD",
+    "placeholderYYYY": "YYYY",
+    "validationMonth": "Enter a valid month",
+    "validationMonthRange": "Must be between 1 and 12",
+    "validationDayRange": "Must be between 1 and 31",
+    "validationYear": "Enter a valid year",
+    "validationYearFuture": "Year cannot be in the future",
+    "validationMonthRequired": "Month is required",
+    "validationDayRequired": "Day is required",
+    "validationYearRequired": "Year is required"
+  },
+  "distance": {
+    "heading": "Your Distance Preference",
+    "subheading": "Use the slider to set the distance you would like potential matches to be located"
+  },
+  "options": {
+    "heading": "What Makes You, You?",
+    "communicationStyle": "What's your communication style?",
+    "loveLanguage": "What's your love language?",
+    "educationLevel": "What's your highest education level?",
+    "occupation": "What's your occupation?",
+    "occupationPlaceholder": "Write here",
+    "zodiacSign": "What's your zodiac sign?",
+    "hasChildren": "Do you have children?",
+    "politicalViews": "What are your political views?",
+    "religion": "What's your religion?",
+    "ethnicity": "What's your ethnicity?",
+    "languagesSpoken": "What languages do you speak?",
+    "relationshipStatus": "What's your relationship status?",
+    "bodyType": "What's your body type?",
+    "validationCommunicationStyle": "Communication style is required",
+    "validationLoveLanguage": "Love language is required",
+    "validationEducationLevel": "Education level is required",
+    "validationOccupation": "Occupation is required",
+    "validationZodiacSign": "Zodiac sign is required",
+    "validationHasChildren": "Please select an option",
+    "validationPoliticalViews": "Please select your political views",
+    "validationReligion": "Religion is required",
+    "validationEthnicity": "Ethnicity is required",
+    "validationLanguagesSpoken": "Please select at least one language",
+    "validationRelationshipStatus": "Relationship status is required",
+    "validationBodyType": "Body type is required",
+    "validationHeightShort": "Height too short",
+    "validationHeightRequired": "Height is required"
+  },
+  "relationship": {
+    "heading": "The Type Of Relationship I'm Looking For.",
+    "toastSelect": "Please select a type!",
+    "serious": "Serious relationship",
+    "marriage": "Marriage",
+    "casual": "Casual dating",
+    "platonic": "Platonic friendships",
+    "nothingSerious": "Nothing serious",
+    "monogamous": "Monogamous",
+    "openToAnything": "Open to anything",
+    "nonMonogamous": "Non-monogamous",
+    "noStrings": "No strings attached",
+    "other": "Other"
+  },
+  "lifestyle": {
+    "heading": "Let's Talk About Lifestyle Habits",
+    "doYouDrink": "Do you drink?",
+    "doYouSmokeCigarettes": "Do you smoke cigarettes?",
+    "doYouSmokeWeed": "Do you smoke weed?",
+    "doYouExercise": "Do you exercise?",
+    "doYouHavePets": "Do you have any pets?",
+    "others": "Others",
+    "othersPlaceholder": "Write here",
+    "validationOthersPet": "Please specify your pet in Others"
+  },
+  "recentPictures": {
+    "heading": "Add Your Recent Pictures",
+    "subheading": "These images will be visible on your profile"
+  },
+  "primaryLocation": {
+    "heading": "Primary Location",
+    "subheading1": "City and state you are located in",
+    "subheading2": "Set your location so you can find matches in your area",
+    "addressPlaceholder": "Enter city or address",
+    "addressLabel": "Address",
+    "cityLabel": "City",
+    "cityPlaceholder": "Enter city",
+    "stateLabel": "State",
+    "statePlaceholder": "Enter state",
+    "zipCodeLabel": "Zip Code",
+    "zipCodePlaceholder": "Enter zip code",
+    "countryLabel": "Country",
+    "countryPlaceholder": "Select country",
+    "addSecondaryLocation": "Add Secondary Location"
+  },
+  "addVideos": {
+    "heading": "Add Your Recent Videos",
+    "subheading": "These videos will be visible on your profile"
+  },
+  "voiceIntroduction": {
+    "heading": "Voice Introduction",
+    "subheading": "This voice recording can be listened to on your profile",
+    "record": "Record",
+    "recordAgain": "Record Again",
+    "discard": "Discard"
+  },
+  "hobbies": {
+    "heading": "Your Hobbies and Interests",
+    "sports": "Outdoor and Sports Hobbies:",
+    "art": "Creative and Artistic Hobbies:",
+    "intellect": "Intellectual and Educational Hobbies:",
+    "culinary": "Culinary and Lifestyle Hobbies:",
+    "fitness": "Fitness and Wellness Hobbies:",
+    "adventure": "Adventure and Exploration Hobbies:",
+    "techGaming": "Technology and Gaming Hobbies:",
+    "community": "Social and Community Hobbies:",
+    "others": "Others",
+    "othersPlaceholder": "Write here",
+    "validationOtherSport": "Please specify your other sport",
+    "validationOtherArt": "Please specify your other art hobby",
+    "validationOtherIntellect": "Please specify your other intellect hobby",
+    "validationOtherCulinary": "Please specify your other culinary hobby",
+    "validationOtherFitness": "Please specify your other fitness hobby",
+    "validationOtherAdventure": "Please specify your other adventure hobby",
+    "validationOtherTech": "Please specify your other tech hobby",
+    "validationOtherCommunity": "Please specify your other community hobby"
+  }
+}
