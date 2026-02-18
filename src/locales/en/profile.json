@@ -295,5 +295,44 @@
   },
   "messageControl": {
     "description": "Standard users can configure their account to receive messages only from users they message first, giving them full control over incoming communication."
+  },
+  "verifyProfile": {
+    "header": "Verify Your Profile",
+    "paragraph1": "Online dating works best when everyone feels safe, confident, and excited to connect. Verifying your identity on Let’s Plan a Date helps create a trusted community where real people can meet with peace of mind.",
+    "paragraph2": "When you verify your identity:",
+    "paragraph3": "✅ You Build Instant Trust – A verified badge shows potential matches that you are exactly who you say you are. This immediately makes others feel more comfortable starting a conversation with you.",
+    "paragraph4": "✅ You Stand Out From the Crowd – Verified profiles get more attention because people naturally prefer engaging with someone they know is authentic.",
+    "paragraph5": "✅ You Increase Your Match Quality – When others feel safe, they're more open, more responsive, and more likely to plan a real date.",
+    "paragraph6": "✅ You Help Prevent Fake Profiles & Catfishing – By verifying, you contribute to a safer dating environment for everyone.",
+    "paragraph7": "✅ You Date With Confidence – Knowing that others are verified (and seeing that you are too) creates a more relaxed, enjoyable experience. Online dating should feel exciting — not uncertain. Verification helps turn “Is this person real?” into “When should we meet?” Take a minute to verify your identity today and show matches you're serious about making real connections.",
+    "verifyButton": "Verify Now",
+    "modal": {
+      "heading": "Verify",
+      "subheading": "Upload your driver's license or government issued ID and take a selfie to verify your identity. Once your identity is verified you will get a blue check next to your profile name."
+    },
+    "upload": {
+      "file": "Upload Your File",
+      "fileUploaded": "File Uploaded ✓",
+      "and": "And",
+      "selfie": "Add Selfie",
+      "selfieAdded": "Selfie Added ✓"
+    },
+    "buttons": {
+      "submit": "Submit",
+      "uploading": "Uploading..."
+    },
+    "success": {
+      "heading": "Successful",
+      "pending": "Your request is pending",
+      "fallbackMessage": "Profile verification submitted successfully"
+    },
+    "errors": {
+      "heading": "Error",
+      "pickImage": "Failed to pick image from gallery",
+      "selfie": "Failed to take selfie",
+      "missingId": "Please upload your ID card",
+      "missingSelfie": "Please take a selfie",
+      "generic": "Failed to verify profile. Please try again."
+    }
   }
 }

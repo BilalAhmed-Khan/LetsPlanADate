@@ -1,22 +1,18 @@
-import React, { FC, useState } from 'react';
-import {
-  Image,
-  Modal,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import { BlurView } from '@react-native-community/blur';
+import React, {FC, useState} from 'react';
+import {Image, Modal, TouchableOpacity, View} from 'react-native';
+import {BlurView} from '@react-native-community/blur';
 import ImagePicker from 'react-native-image-crop-picker';
-import { IVerifyModal } from '../../../Interfaces';
-import { images } from '../../../Assets/Images';
-import { heightPixel, vh, vw, widthPixel } from '../../../Utils/helpers';
-import { colors } from '../../../Utils/color';
+import {IVerifyModal} from '../../../Interfaces';
+import {images} from '../../../Assets/Images';
+import {heightPixel, vh, vw, widthPixel} from '../../../Utils/helpers';
+import {colors} from '../../../Utils/color';
 import Text from '../../Text';
 import Button from '../../Button';
 import Row from '../../Row';
-import { styles } from './styles';
-import { useVerifyProfileMutation } from '../../../Redux/Apis/User';
-import { DialogBox } from '../DialogBox';
+import {styles} from './styles';
+import {useVerifyProfileMutation} from '../../../Redux/Apis/User';
+import {DialogBox} from '../DialogBox';
+import {useTranslation} from 'react-i18next';
 
 export const VerifyModal: FC<IVerifyModal> = ({
   visible,
@@ -25,6 +21,7 @@ export const VerifyModal: FC<IVerifyModal> = ({
   subheading,
   onPress,
 }) => {
+  const {t} = useTranslation('profile');
   const [file, setFile] = useState<any>(null);
   const [selfie, setSelfie] = useState<any>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -52,7 +49,7 @@ export const VerifyModal: FC<IVerifyModal> = ({
     } catch (error: any) {
       if (error?.code !== 'E_PICKER_CANCELLED') {
         console.log('Error picking file:', error);
-        setErrorMessage('Failed to pick image from gallery');
+        setErrorMessage(t('verifyProfile.errors.pickImage'));
         setShowErrorModal(true);
       }
     }
@@ -76,7 +73,7 @@ export const VerifyModal: FC<IVerifyModal> = ({
     } catch (error: any) {
       if (error?.code !== 'E_PICKER_CANCELLED') {
         console.log('Error taking selfie:', error);
-        setErrorMessage('Failed to take selfie');
+        setErrorMessage(t('verifyProfile.errors.selfie'));
         setShowErrorModal(true);
       }
     }
@@ -84,12 +81,12 @@ export const VerifyModal: FC<IVerifyModal> = ({
 
   const handleSubmit = async () => {
     if (!file) {
-      setErrorMessage('Please upload your ID card');
+      setErrorMessage(t('verifyProfile.errors.missingId'));
       setShowErrorModal(true);
       return;
     }
     if (!selfie) {
-      setErrorMessage('Please take a selfie');
+      setErrorMessage(t('verifyProfile.errors.missingSelfie'));
       setShowErrorModal(true);
       return;
     }
@@ -115,9 +112,11 @@ export const VerifyModal: FC<IVerifyModal> = ({
       // Check if status is pending in the response
       const status = response?.data?.status;
       if (status === 'pending') {
-        setSuccessMessage('Your request is in pending');
+        setSuccessMessage(t('verifyProfile.success.pending'));
       } else {
-        setSuccessMessage(response?.message || 'Profile verification submitted successfully');
+        setSuccessMessage(
+          response?.message || t('verifyProfile.success.fallbackMessage'),
+        );
       }
       
       setShowSuccessModal(true);
@@ -127,7 +126,7 @@ export const VerifyModal: FC<IVerifyModal> = ({
         error?.data?.message ||
         error?.data?.data?.message ||
         error?.message ||
-        'Failed to verify profile. Please try again.';
+        t('verifyProfile.errors.generic');
       setErrorMessage(errorMsg);
       setShowErrorModal(true);
     } finally {
@@ -162,7 +161,7 @@ export const VerifyModal: FC<IVerifyModal> = ({
                 weight="regular"
                 family="JosefinSans"
                 style={styles.title}>
-                Verify
+                {heading || t('verifyProfile.modal.heading')}
               </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.crossContainer}>
@@ -189,15 +188,14 @@ export const VerifyModal: FC<IVerifyModal> = ({
             <Row style={{ alignItems: 'center', justifyContent: 'center' }}>
               <Image source={images.icons.upload} style={styles.uploadIcon} />
               <Text style={styles.uploadBtnText} size={16} family="JosefinSans">
-                {file ? 'File Uploaded ✓' : 'Upload Your File'}
+                {file
+                  ? t('verifyProfile.upload.fileUploaded')
+                  : t('verifyProfile.upload.file')}
               </Text>
             </Row>
           </TouchableOpacity>
 
-          <Text
-            style={styles.and}>
-            And
-          </Text>
+          <Text style={styles.and}>{t('verifyProfile.upload.and')}</Text>
 
           <TouchableOpacity onPress={handleSelfiePick} style={styles.uploadBtn}>
             <Row style={{ alignItems: 'center', justifyContent: 'center' }}>
@@ -205,13 +203,19 @@ export const VerifyModal: FC<IVerifyModal> = ({
                 <Image source={images.icons.black} style={styles.addicon} />
               </View>
               <Text style={styles.uploadBtnText} size={16} family="JosefinSans">
-                {selfie ? 'Selfie Added ✓' : 'Add Selfie'}
+                {selfie
+                  ? t('verifyProfile.upload.selfieAdded')
+                  : t('verifyProfile.upload.selfie')}
               </Text>
             </Row>
           </TouchableOpacity>
 
           <Button
-            text={isUploading || isLoading ? 'Uploading...' : 'Submit'}
+            text={
+              isUploading || isLoading
+                ? t('verifyProfile.buttons.uploading')
+                : t('verifyProfile.buttons.submit')
+            }
             onPress={handleSubmit}
             size={18}
             weight="bold"
@@ -230,12 +234,12 @@ export const VerifyModal: FC<IVerifyModal> = ({
           setSelfie(null);
           onPress();
         }}
-        heading="Successful"
+        heading={t('verifyProfile.success.heading')}
         subheading={successMessage}
         status="correct"
         button={[
           {
-            text: 'Ok',
+            text: t('settings.buttons.ok'),
             onPress: () => {
               setShowSuccessModal(false);
               setFile(null);
@@ -251,12 +255,12 @@ export const VerifyModal: FC<IVerifyModal> = ({
         onClose={() => {
           setShowErrorModal(false);
         }}
-        heading="Error"
+        heading={t('verifyProfile.errors.heading')}
         subheading={errorMessage}
         status="warning"
         button={[
           {
-            text: 'Ok',
+            text: t('settings.buttons.ok'),
             onPress: () => {
               setShowErrorModal(false);
             },

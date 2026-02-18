@@ -295,5 +295,44 @@
   },
   "messageControl": {
     "description": "Los usuarios estándar pueden configurar su cuenta para recibir mensajes solo de los usuarios a los que escriban primero, dándoles control total sobre la comunicación entrante."
+  },
+  "verifyProfile": {
+    "header": "Verifica tu perfil",
+    "paragraph1": "Las citas en línea funcionan mejor cuando todos se sienten seguros, con confianza y con ganas de conectar. Verificar tu identidad en Let’s Plan a Date ayuda a crear una comunidad de confianza donde personas reales pueden conocerse con tranquilidad.",
+    "paragraph2": "Cuando verificas tu identidad:",
+    "paragraph3": "✅ Generas confianza al instante: la insignia de verificación muestra a tus posibles coincidencias que eres exactamente quien dices ser. Esto hace que otros se sientan más cómodos iniciando una conversación contigo.",
+    "paragraph4": "✅ Te destacas entre la multitud: los perfiles verificados reciben más atención porque la gente prefiere interactuar con alguien que sabe que es auténtico.",
+    "paragraph5": "✅ Aumentas la calidad de tus matches: cuando los demás se sienten seguros, están más abiertos, responden mejor y es más probable que quieran planear una cita real.",
+    "paragraph6": "✅ Ayudas a prevenir perfiles falsos y catfishing: al verificarte, contribuyes a crear un entorno de citas más seguro para todos.",
+    "paragraph7": "✅ Sales a citas con más confianza: saber que otros están verificados (y que tú también lo estás) crea una experiencia más relajada y agradable. Las citas online deberían sentirse emocionantes, no inciertas. La verificación ayuda a pasar de “¿Será real esta persona?” a “¿Cuándo nos vemos?”. Tómate un minuto para verificar tu identidad hoy y demuestra a tus matches que vas en serio con las conexiones reales.",
+    "verifyButton": "Verificar ahora",
+    "modal": {
+      "heading": "Verificar",
+      "subheading": "Sube tu licencia de conducir o un documento de identidad oficial y toma una selfie para verificar tu identidad. Una vez verificada, verás una marca azul junto al nombre de tu perfil."
+    },
+    "upload": {
+      "file": "Sube tu archivo",
+      "fileUploaded": "Archivo subido ✓",
+      "and": "Y",
+      "selfie": "Añadir selfie",
+      "selfieAdded": "Selfie añadida ✓"
+    },
+    "buttons": {
+      "submit": "Enviar",
+      "uploading": "Subiendo..."
+    },
+    "success": {
+      "heading": "Correcto",
+      "pending": "Tu solicitud está pendiente",
+      "fallbackMessage": "La verificación de tu perfil se envió correctamente."
+    },
+    "errors": {
+      "heading": "Error",
+      "pickImage": "No se pudo seleccionar la imagen de la galería",
+      "selfie": "No se pudo tomar la selfie",
+      "missingId": "Por favor sube tu documento de identidad",
+      "missingSelfie": "Por favor toma una selfie",
+      "generic": "No se pudo verificar el perfil. Inténtalo de nuevo."
+    }
   }
 }

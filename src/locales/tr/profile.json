@@ -295,5 +295,44 @@
   },
   "messageControl": {
     "description": "Standart kullanıcılar, yalnızca önce kendilerinin mesaj attığı kullanıcılardan mesaj alacak şekilde hesaplarını yapılandırarak gelen mesajlar üzerinde tam kontrol sağlayabilir."
+  },
+  "verifyProfile": {
+    "header": "Profilini Doğrula",
+    "paragraph1": "Çevrim içi flört, herkes kendini güvende, özgüvenli ve bağlantı kurmak için heyecanlı hissettiğinde en iyi şekilde çalışır. Let’s Plan a Date’te kimliğini doğrulamak, gerçek insanların gönül rahatlığıyla tanışabileceği güvenilir bir topluluk oluşturmaya yardımcı olur.",
+    "paragraph2": "Kimliğini doğruladığında:",
+    "paragraph3": "✅ Anında güven kazandırırsın – Doğrulanmış rozet, potansiyel eşleşmelere gerçekten söylediğin kişi olduğunu gösterir. Bu da başkalarının seninle sohbet başlatırken kendini daha rahat hissetmesini sağlar.",
+    "paragraph4": "✅ Kalabalığın arasından sıyrılırsın – Doğrulanmış profiller daha fazla dikkat çeker çünkü insanlar doğal olarak gerçek olduğundan emin oldukları kişilerle etkileşim kurmayı tercih eder.",
+    "paragraph5": "✅ Eşleşme kaliten artar – Diğerleri kendini güvende hissettiğinde daha açık, daha ilgili ve gerçek bir buluşma planlamaya daha istekli olurlar.",
+    "paragraph6": "✅ Sahte profilleri ve catfishing’i önlemeye yardımcı olursun – Kimliğini doğrulayarak herkes için daha güvenli bir flört ortamına katkıda bulunursun.",
+    "paragraph7": "✅ Daha özgüvenli buluşursun – Başkalarının doğrulanmış olduğunu bilmek (ve senin de doğrulanmış görünmen) daha rahat ve keyifli bir deneyim yaratır. Çevrim içi flört heyecan verici hissettirmeli, belirsiz değil. Doğrulama, “Bu kişi gerçekten gerçek mi?” sorusunu “Ne zaman buluşalım?” sorusuna dönüştürmeye yardımcı olur. Bugün kimliğini doğrulamak için bir dakikanı ayır ve eşleşmelerine gerçek bağlantılar kurma konusunda ciddi olduğunu göster.",
+    "verifyButton": "Şimdi Doğrula",
+    "modal": {
+      "heading": "Doğrula",
+      "subheading": "Kimliğini doğrulamak için ehliyetini veya resmi kimlik belgeni yükle ve bir selfie çek. Kimliğin doğrulandıktan sonra profil adının yanında mavi bir onay işareti görünecek."
+    },
+    "upload": {
+      "file": "Dosyanı Yükle",
+      "fileUploaded": "Dosya yüklendi ✓",
+      "and": "Ve",
+      "selfie": "Selfie Ekle",
+      "selfieAdded": "Selfie eklendi ✓"
+    },
+    "buttons": {
+      "submit": "Gönder",
+      "uploading": "Yükleniyor..."
+    },
+    "success": {
+      "heading": "Başarılı",
+      "pending": "Talebin incelenmek üzere beklemede",
+      "fallbackMessage": "Profil doğrulama talebin başarıyla gönderildi."
+    },
+    "errors": {
+      "heading": "Hata",
+      "pickImage": "Galeriden görsel seçilemedi",
+      "selfie": "Selfie çekilemedi",
+      "missingId": "Lütfen kimlik kartını yükle",
+      "missingSelfie": "Lütfen bir selfie çek",
+      "generic": "Profil doğrulama işlemi tamamlanamadı. Lütfen tekrar dene."
+    }
   }
 }
