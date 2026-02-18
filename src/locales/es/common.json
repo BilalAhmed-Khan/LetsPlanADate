@@ -1,4 +1,12 @@
 {
+  "notifications": {
+    "title": "Notificaciones",
+    "all": "Todas",
+    "read": "Leídas",
+    "unread": "No leídas",
+    "markAllAsRead": "Marcar todas",
+    "noNotifications": "No hay notificaciones disponibles"
+  },
   "buttons": {
     "continue": "Continuar",
     "done": "Listo",

@@ -1,4 +1,12 @@
 {
+  "notifications": {
+    "title": "Notifications",
+    "all": "All",
+    "read": "Read",
+    "unread": "Unread",
+    "markAllAsRead": "Mark All as Read",
+    "noNotifications": "No notifications available"
+  },
   "buttons": {
     "continue": "Continue",
     "done": "Done",

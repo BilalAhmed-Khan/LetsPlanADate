@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, TouchableOpacity, View } from 'react-native';
-import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import Text from '../../Components/Text';
 import Row from '../../Components/Row';
@@ -12,30 +11,44 @@ import { useGetNotificationsQuery } from '../../Redux/Apis/User';
 import { useNavigation } from '@react-navigation/native';
 import { Image } from 'react-native';
 import { images } from '../../Assets/Images';
+import { useTranslation } from 'react-i18next';
 
-type DropdownItem = {
+const FILTER_TYPES: Record<number, string> = { 1: 'all', 2: 'read', 3: 'unread' };
+
+type NotificationFilterItem = {
   id: string | number;
   title: string;
+  type: string;
   style: object;
 };
 
-const dropdownItems: DropdownItem[] = [
-  { id: 1, title: 'All', style: {} },
-  { id: 2, title: 'Read', style: {} },
-  { id: 3, title: 'Unread', style: {} },
-];
-
 const Notifications = () => {
+  const { t } = useTranslation('common');
   const navigation = useNavigation();
-  const [selectedItem, setSelectedItem] = useState<DropdownItem | null>(
-    dropdownItems[0],
+
+  const dropdownItems: NotificationFilterItem[] = useMemo(
+    () => [
+      { id: 1, title: t('notifications.all'), type: 'all', style: {} },
+      { id: 2, title: t('notifications.read'), type: 'read', style: {} },
+      { id: 3, title: t('notifications.unread'), type: 'unread', style: {} },
+    ],
+    [t],
   );
-  const selectedType = (selectedItem?.title || 'All').toLowerCase();
+
+  const [selectedType, setSelectedType] = useState<string>('all');
+  const selectedItem =
+    dropdownItems.find(item => item.type === selectedType) ?? dropdownItems[0];
 
   const { data, isLoading, refetch } = useGetNotificationsQuery({
     page: { page: 1 },
     type: selectedType,
   });
+
+  const onItemSelect = (item: { id: string | number; title: string; style: object }) => {
+    const type = FILTER_TYPES[Number(item.id)] ?? 'all';
+    setSelectedType(type);
+    refetch();
+  };
 
   const apiItems: any[] = useMemo(() => {
     // Try common shapes: {data: []} or {data: {data: []}} or []
@@ -92,17 +105,14 @@ const Notifications = () => {
               <Image source={images.icons.back2} style={{ width: 20, height: 20 }} />
             </TouchableOpacity>
             <Text size={14} weight="medium" style={{ marginBottom: 0, marginLeft: 10 }}>
-              Notfications
+              {t('notifications.title')}
             </Text>
           </Row>
           <Dropdown
             items={dropdownItems}
             selectedItem={selectedItem}
-            onItemSelect={item => {
-              setSelectedItem(item);
-              refetch();
-            }}
-            placeholder="All"
+            onItemSelect={onItemSelect}
+            placeholder={t('notifications.all')}
             style={{
               width: widthPixel(126),
               height: heightPixel(40),
@@ -113,7 +123,7 @@ const Notifications = () => {
           />
         </View>
         <TouchableOpacity style={{ alignSelf: 'flex-end', bottom: heightPixel(10) }}>
-          <Text style={styles.mark}>Mark All as Read</Text>
+          <Text style={styles.mark}>{t('notifications.markAllAsRead')}</Text>
         </TouchableOpacity>
       </Row>
 
@@ -129,7 +139,7 @@ const Notifications = () => {
             contentContainerStyle={{ paddingBottom: 20 }}
             ListEmptyComponent={() => (
               <Text style={{ textAlign: 'center', marginTop: heightPixel(20) }}>
-                No notifications available
+                {t('notifications.noNotifications')}
               </Text>
             )}
           />

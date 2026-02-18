@@ -1,4 +1,12 @@
 {
+  "notifications": {
+    "title": "Bildirimler",
+    "all": "Tümü",
+    "read": "Okundu",
+    "unread": "Okunmadı",
+    "markAllAsRead": "Tümünü okundu işaretle",
+    "noNotifications": "Bildirim bulunamadı"
+  },
   "buttons": {
     "continue": "Devam",
     "done": "Tamam",

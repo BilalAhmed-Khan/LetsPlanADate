@@ -1,4 +1,12 @@
 {
+  "notifications": {
+    "title": "الإشعارات",
+    "all": "الكل",
+    "read": "مقروءة",
+    "unread": "غير مقروءة",
+    "markAllAsRead": "تحديد الكل كمقروء",
+    "noNotifications": "لا توجد إشعارات متاحة"
+  },
   "buttons": {
     "continue": "متابعة",
     "done": "تم",
