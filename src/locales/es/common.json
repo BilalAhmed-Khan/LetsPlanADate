@@ -38,6 +38,39 @@
     "referFriend": "Recomendar a un amigo",
     "notifications": "Notificaciones"
   },
+  "blockedUser": {
+    "heading": "Usuarios bloqueados",
+    "table": {
+      "username": "Usuario",
+      "status": "Estado",
+      "action": "Quiere",
+      "unknownUser": "Usuario desconocido",
+      "blocked": "Bloqueado",
+      "unblock": "Desbloquear"
+    },
+    "dialogs": {
+      "confirm": {
+        "heading": "Desbloquear",
+        "subheading": "¿Seguro que quieres desbloquear a este usuario?",
+        "yes": "Sí",
+        "no": "No"
+      },
+      "success": {
+        "heading": "Desbloqueo exitoso",
+        "subheading": "{{username}} se ha desbloqueado correctamente",
+        "ok": "Ok"
+      }
+    }
+  },
+  "referFriend": {
+    "description": "Invita a tus amigos y gana 100 monedas por cada persona que invites y obtenga una suscripción de pago",
+    "label": "Código de referido",
+    "loadingPlaceholder": "Cargando...",
+    "codePlaceholder": "Código de referido",
+    "copyButton": "Copiar",
+    "toastTitle": "¡Copiado!",
+    "toastMessage": "Código de referido copiado al portapapeles"
+  },
   "coinsStore": {
     "headline": "Sistema de recompensas y regalos con monedas",
     "subtext": "Al comprar monedas puedes comprar regalos y tarjetas de felicitación y enviarlos a tus matches",

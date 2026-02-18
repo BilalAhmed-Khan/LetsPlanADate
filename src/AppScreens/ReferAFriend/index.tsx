@@ -1,20 +1,22 @@
-import { Image, TextInput, View } from 'react-native';
+import {Image, TextInput, View} from 'react-native';
 import Header from '../../Components/Header';
 import Text from '../../Components/Text';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
-import { styles } from './styles';
-import { images } from '../../Assets/Images';
-import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
+import {styles} from './styles';
+import {images} from '../../Assets/Images';
+import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
 import Row from '../../Components/Row';
 import Button from '../../Components/Button';
-import { fonts } from '../../Assets/Fonts';
-import { colors } from '../../Utils/color';
-import { useGetUserProfileQuery } from '../../Redux/Apis/User';
+import {fonts} from '../../Assets/Fonts';
+import {colors} from '../../Utils/color';
+import {useGetUserProfileQuery} from '../../Redux/Apis/User';
 import Clipboard from '@react-native-clipboard/clipboard';
 import Toast from 'react-native-toast-message';
+import {useTranslation} from 'react-i18next';
 
 const ReferAFriend = () => {
-  const { data, isLoading } = useGetUserProfileQuery();
+  const {t} = useTranslation('common');
+  const {data, isLoading} = useGetUserProfileQuery();
   const user = data?.data;
   const referralCode = user?.referral_code || user?.referralCode || '';
 
@@ -23,8 +25,8 @@ const ReferAFriend = () => {
       Clipboard.setString(referralCode);
       Toast.show({
         type: 'success',
-        text1: 'Copied!',
-        text2: 'Referral code copied to clipboard',
+        text1: t('referFriend.toastTitle'),
+        text2: t('referFriend.toastMessage'),
         position: 'top',
         visibilityTime: 2000,
       });
@@ -32,15 +34,14 @@ const ReferAFriend = () => {
   };
 
   return (
-    <AppWrapper scroll contentContainerStyle={{ marginTop: 0 }}>
+    <AppWrapper scroll contentContainerStyle={{marginTop: 0}}>
 
       <Text
         size={16}
         weight="semibold"
         family="PlusJakartaSans"
         style={styles.subheader}>
-        Refer your friends and earn 100 coins for each person you refer who gets
-        a paid subscription
+        {t('referFriend.description')}
       </Text>
       <Image source={images.icons.refer} style={styles.image2} />
 
@@ -50,15 +51,18 @@ const ReferAFriend = () => {
           width: widthPixel(327),
           height: heightPixel(56),
           marginTop: heightPixel(20),
-          //   backgroundColor: 'red',
-          //   borderWidth: 2,
         }}>
         <Text
           family="JosefinSans"
           weight="bold"
           size={14}
           style={styles.heading}>
-          Referral Code<Text weight='bold' style={{ color: colors.red, fontSize: vh * 1.8 }}>*</Text>
+          {t('referFriend.label')}
+          <Text
+            weight="bold"
+            style={{color: colors.red, fontSize: vh * 1.8}}>
+            *
+          </Text>
         </Text>
         <View
           style={{
@@ -81,12 +85,16 @@ const ReferAFriend = () => {
               padding: 0,
             }}
             value={referralCode}
-            placeholder={isLoading ? "Loading..." : "Referral code"}
+            placeholder={
+              isLoading
+                ? t('referFriend.loadingPlaceholder')
+                : t('referFriend.codePlaceholder')
+            }
             placeholderTextColor={'#242E49'}
             editable={false}
           />
           <Button
-            text="Copy"
+            text={t('referFriend.copyButton')}
             rightIcon={false}
             style={{
               backgroundColor: '#F05209',
@@ -95,15 +103,12 @@ const ReferAFriend = () => {
               borderRadius: widthPixel(25),
               justifyContent: 'center',
               alignItems: 'center',
-              // marginLeft: widthPixel(10),
-              // padding: 0,
             }}
             textStyle={{
               height: '100%',
               width: '100%',
               marginBottom: heightPixel(2),
               fontSize: vh * 1.6,
-              // marginRight: 0,
             }}
             onPress={handleCopy}
             disabled={!referralCode || isLoading}

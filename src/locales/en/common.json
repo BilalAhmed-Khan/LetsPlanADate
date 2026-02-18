@@ -38,6 +38,39 @@
     "referFriend": "Refer a Friend",
     "notifications": "Notifications"
   },
+  "blockedUser": {
+    "heading": "Blocked users",
+    "table": {
+      "username": "Username",
+      "status": "Status",
+      "action": "Wants to",
+      "unknownUser": "Unknown user",
+      "blocked": "Blocked",
+      "unblock": "Unblock"
+    },
+    "dialogs": {
+      "confirm": {
+        "heading": "Unblock",
+        "subheading": "Are you sure you want to unblock this user?",
+        "yes": "Yes",
+        "no": "No"
+      },
+      "success": {
+        "heading": "Unblock successful",
+        "subheading": "{{username}} unblocked successfully",
+        "ok": "Ok"
+      }
+    }
+  },
+  "referFriend": {
+    "description": "Refer your friends and earn 100 coins for each person you refer who gets a paid subscription",
+    "label": "Referral Code",
+    "loadingPlaceholder": "Loading...",
+    "codePlaceholder": "Referral code",
+    "copyButton": "Copy",
+    "toastTitle": "Copied!",
+    "toastMessage": "Referral code copied to clipboard"
+  },
   "coinsStore": {
     "headline": "Coin Based Rewards & Gifting System",
     "subtext": "By purchasing coins, you can buy gifts and greeting cards and send them to your matches",

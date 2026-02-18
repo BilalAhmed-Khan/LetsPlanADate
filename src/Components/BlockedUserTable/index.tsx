@@ -1,11 +1,12 @@
-import React, { useMemo, useState } from 'react';
-import { View, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
-import { heightPixel, vh, widthPixel } from '../../Utils/helpers';
+import React, {useMemo, useState} from 'react';
+import {View, TouchableOpacity, StyleSheet, ActivityIndicator} from 'react-native';
+import {useTranslation} from 'react-i18next';
+import {heightPixel, vh, widthPixel} from '../../Utils/helpers';
 import Text from '../Text';
 import Row from '../Row';
-import { colors } from '../../Utils/color';
-import { DialogBox } from '../Popups/DialogBox';
-import { useGetBlockedUsersQuery } from '../../Redux/Apis/User';
+import {colors} from '../../Utils/color';
+import {DialogBox} from '../Popups/DialogBox';
+import {useGetBlockedUsersQuery} from '../../Redux/Apis/User';
 
 type BlockedUser = {
   id: number;
@@ -15,7 +16,8 @@ type BlockedUser = {
 };
 
 const BlockedUserTable = () => {
-  const { data, isLoading } = useGetBlockedUsersQuery();
+  const {t} = useTranslation('common');
+  const {data, isLoading} = useGetBlockedUsersQuery();
 
   const [unblock, setUnblock] = useState(false);
   const [unblockSuccessful, setUnblockSuccessful] = useState(false);
@@ -49,36 +51,38 @@ const BlockedUserTable = () => {
             borderBottomWidth: 1,
             borderColor: '#999999',
           }}>
-          <View style={{ flex: 0.15, alignItems: 'center' }}>
+          <View style={{flex: 0.15, alignItems: 'center'}}>
             <Text weight="semibold" family="PlusJakartaSans">
               #
             </Text>
           </View>
-          <View style={{ flex: 0.35 }}>
+          <View style={{flex: 0.35}}>
             <Text weight="semibold" family="PlusJakartaSans">
-              Username
+              {t('blockedUser.table.username')}
             </Text>
           </View>
-          <View style={{ flex: 0.25 }}>
+          <View style={{flex: 0.25}}>
             <Text weight="semibold" family="PlusJakartaSans">
-              Status
+              {t('blockedUser.table.status')}
             </Text>
           </View>
-          <View style={{ flex: 0.25 }}>
+          <View style={{flex: 0.25}}>
             <Text weight="semibold" family="PlusJakartaSans">
-              Wants to
+              {t('blockedUser.table.action')}
             </Text>
           </View>
         </Row>
         {blockedUsers?.map((item, index) => {
           const displayName =
-            item.username || item.full_name || 'Unknown User';
+            item.username ||
+            item.full_name ||
+            t('blockedUser.table.unknownUser');
           const statusLabel =
             typeof item.status === 'number'
               ? item.status === 1
-                ? 'Blocked'
+                ? t('blockedUser.table.blocked')
                 : String(item.status)
-              : item.status || 'Blocked';
+              : item.status || t('blockedUser.table.blocked');
 
           return (
             <Row
@@ -90,24 +94,24 @@ const BlockedUserTable = () => {
                   index < (blockedUsers?.length ?? 0) - 1 ? 1 : 0,
                 borderColor: '#999999',
               }}>
-              <View style={{ flex: 0.15, alignItems: 'center' }}>
+              <View style={{flex: 0.15, alignItems: 'center'}}>
                 <Text weight="semibold" size={16}>
                   {index + 1}
                 </Text>
               </View>
-              <View style={{ flex: 0.35 }}>
+              <View style={{flex: 0.35}}>
                 <Text lines={1}>{displayName}</Text>
               </View>
-              <View style={{ flex: 0.25 }}>
+              <View style={{flex: 0.25}}>
                 <Text
-                  style={{ color: colors.purple }}
+                  style={{color: colors.purple}}
                   family="PlusJakartaSans"
                   weight="semibold"
                   size={12}>
                   {statusLabel}
                 </Text>
               </View>
-              <View style={{ flex: 0.25 }}>
+              <View style={{flex: 0.25}}>
                 <TouchableOpacity
                   onPress={() => {
                     setUnblock(true);
@@ -121,7 +125,7 @@ const BlockedUserTable = () => {
                     family="PlusJakartaSans"
                     weight="semibold"
                     size={12}>
-                    Unblock
+                    {t('blockedUser.table.unblock')}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -132,20 +136,20 @@ const BlockedUserTable = () => {
 
       <DialogBox
         visible={unblock}
-        heading="Unblock"
+        heading={t('blockedUser.dialogs.confirm.heading')}
         status="warning"
-        subheading="Are you sure you want to unblock this user?"
+        subheading={t('blockedUser.dialogs.confirm.subheading')}
         onClose={() => setUnblock(false)}
         button={[
           {
-            text: 'Yes',
+            text: t('blockedUser.dialogs.confirm.yes'),
             onPress: () => {
               setUnblock(false);
               setUnblockSuccessful(true);
             },
           },
           {
-            text: 'No',
+            text: t('blockedUser.dialogs.confirm.no'),
             onPress: () => setUnblock(false),
           },
         ]}
@@ -153,13 +157,15 @@ const BlockedUserTable = () => {
 
       <DialogBox
         visible={unblockSuccessful}
-        heading="Unblock Successful"
+        heading={t('blockedUser.dialogs.success.heading')}
         status="correct"
-        subheading={`${selectedUserName} unblocked successfully`}
+        subheading={t('blockedUser.dialogs.success.subheading', {
+          username: selectedUserName,
+        })}
         onClose={() => setUnblockSuccessful(false)}
         button={[
           {
-            text: 'Ok',
+            text: t('blockedUser.dialogs.success.ok'),
             onPress: () => {
               setUnblockSuccessful(false);
             },

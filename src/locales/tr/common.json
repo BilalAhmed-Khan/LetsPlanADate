@@ -38,6 +38,39 @@
     "referFriend": "Arkadaşına öner",
     "notifications": "Bildirimler"
   },
+  "blockedUser": {
+    "heading": "Engellenen kullanıcılar",
+    "table": {
+      "username": "Kullanıcı adı",
+      "status": "Durum",
+      "action": "İşlem",
+      "unknownUser": "Bilinmeyen kullanıcı",
+      "blocked": "Engellendi",
+      "unblock": "Engeli kaldır"
+    },
+    "dialogs": {
+      "confirm": {
+        "heading": "Engeli kaldır",
+        "subheading": "Bu kullanıcının engelini kaldırmak istediğinizden emin misiniz?",
+        "yes": "Evet",
+        "no": "Hayır"
+      },
+      "success": {
+        "heading": "Engel kaldırıldı",
+        "subheading": "{{username}} için engel başarıyla kaldırıldı",
+        "ok": "Tamam"
+      }
+    }
+  },
+  "referFriend": {
+    "description": "Arkadaşlarını davet et ve ücretli abonelik alan her arkadaşın için 100 jeton kazan",
+    "label": "Referans kodu",
+    "loadingPlaceholder": "Yükleniyor...",
+    "codePlaceholder": "Referans kodu",
+    "copyButton": "Kopyala",
+    "toastTitle": "Kopyalandı!",
+    "toastMessage": "Referans kodu panoya kopyalandı"
+  },
   "coinsStore": {
     "headline": "Jeton Tabanlı Ödüller ve Hediye Sistemi",
     "subtext": "Jeton satın alarak hediye ve tebrik kartları alıp eşleşmelerinize gönderebilirsiniz",

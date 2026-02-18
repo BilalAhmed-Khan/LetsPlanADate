@@ -38,6 +38,39 @@
     "referFriend": "ادعُ صديقاً",
     "notifications": "الإشعارات"
   },
+  "blockedUser": {
+    "heading": "المستخدمون المحظورون",
+    "table": {
+      "username": "اسم المستخدم",
+      "status": "الحالة",
+      "action": "يريد",
+      "unknownUser": "مستخدم غير معروف",
+      "blocked": "محظور",
+      "unblock": "إلغاء الحظر"
+    },
+    "dialogs": {
+      "confirm": {
+        "heading": "إلغاء الحظر",
+        "subheading": "هل أنت متأكد أنك تريد إلغاء حظر هذا المستخدم؟",
+        "yes": "نعم",
+        "no": "لا"
+      },
+      "success": {
+        "heading": "تم إلغاء الحظر بنجاح",
+        "subheading": "تم إلغاء حظر {{username}} بنجاح",
+        "ok": "حسناً"
+      }
+    }
+  },
+  "referFriend": {
+    "description": "ادعُ أصدقاءك واحصل على 100 عملة عن كل شخص تدعوه يحصل على اشتراك مدفوع",
+    "label": "رمز الإحالة",
+    "loadingPlaceholder": "جارٍ التحميل...",
+    "codePlaceholder": "رمز الإحالة",
+    "copyButton": "نسخ",
+    "toastTitle": "تم النسخ!",
+    "toastMessage": "تم نسخ رمز الإحالة إلى الحافظة"
+  },
   "coinsStore": {
     "headline": "نظام المكافآت والهدايا بالعملات",
     "subtext": "بشراء العملات يمكنك شراء الهدايا وبطاقات التهنئة وإرسالها إلى مبارياتك",
