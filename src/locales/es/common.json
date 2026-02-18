@@ -78,7 +78,9 @@
     },
     "item": {
       "virtualGiftTitle": "Regalo virtual",
-      "virtualGiftDescription": "Un maravilloso regalo virtual para la persona que quieres."
+      "virtualGiftDescription": "Un maravilloso regalo virtual para la persona que quieres.",
+      "coins": "{{count}} monedas",
+      "buyButton": "Comprar"
     },
     "dialogs": {
       "confirm": {

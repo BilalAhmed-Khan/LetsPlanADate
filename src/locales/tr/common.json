@@ -78,7 +78,9 @@
     },
     "item": {
       "virtualGiftTitle": "Sanal hediye",
-      "virtualGiftDescription": "Sevdikleriniz için harika bir sanal hediye."
+      "virtualGiftDescription": "Sevdikleriniz için harika bir sanal hediye.",
+      "coins": "{{count}} jeton",
+      "buyButton": "Satın al"
     },
     "dialogs": {
       "confirm": {
