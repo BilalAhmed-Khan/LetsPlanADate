@@ -724,6 +724,7 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
                     max={200}
                     step={1}
                     unit={t('profile:filters.milesUnit')}
+                    label={t('profile:filters.distance')}
                   />
                 </View>
 
@@ -731,9 +732,11 @@ export const FiltersPopup: FC<FiltersPopupProps> = ({
                                  /> */}
 
                 <View style={{paddingHorizontal: 16, marginTop: 12}}>
-                  <AgeBetweenSlider 
+                  <AgeBetweenSlider
                     min={18}
                     max={100}
+                    initialLow={ageMin}
+                    initialHigh={ageMax}
                     onChange={(low, high) => {
                       setAgeMin(low);
                       setAgeMax(high);

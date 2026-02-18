@@ -12,6 +12,7 @@ type Props = {
   step?: number;
   showValue?: boolean;
   unit?: string; // e.g. "km"
+  label?: string; // e.g. translated "Distance"
 };
 
 const BRAND = '#5494DA';
@@ -24,10 +25,11 @@ const DistanceSliderr: React.FC<Props> = ({
   step = 1,
   showValue = true,
   unit = 'miles',
+  label = 'Distance',
 }) => {
   return (
     <View style={styles.container}>
-      <Text weight='medium' size={18} style={styles.label}>Distance</Text>
+      <Text weight='medium' size={18} style={styles.label}>{label}</Text>
       <View style={styles.header}>
         <Slider
           value={value}

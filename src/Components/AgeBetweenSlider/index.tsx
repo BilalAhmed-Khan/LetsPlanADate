@@ -1,7 +1,8 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { View, StyleSheet } from 'react-native';
 import MultiSlider from '@ptomasroos/react-native-multi-slider';
 import Text from '../Text';
+import { useTranslation } from 'react-i18next';
 
 const BRAND = '#5494DA';
 
@@ -9,10 +10,19 @@ interface AgeRangeSliderProps {
   min?: number;
   max?: number;
   onChange?: (low: number, high: number) => void;
+  initialLow?: number;
+  initialHigh?: number;
 }
 
-export default function AgeRangeSliderCommunity({ min = 18, max = 100, onChange }: AgeRangeSliderProps) {
-  const [values, setValues] = useState([25, 50]);
+export default function AgeRangeSliderCommunity({ min = 18, max = 100, onChange, initialLow, initialHigh }: AgeRangeSliderProps) {
+  const { t } = useTranslation('profile');
+  const [values, setValues] = useState([initialLow ?? 25, initialHigh ?? 50]);
+
+  useEffect(() => {
+    if (initialLow != null && initialHigh != null) {
+      setValues([initialLow, initialHigh]);
+    }
+  }, [initialLow, initialHigh]);
 
   const handleValuesChange = useCallback((newValues: number[]) => {
     setValues(newValues);
@@ -27,7 +37,9 @@ export default function AgeRangeSliderCommunity({ min = 18, max = 100, onChange 
     <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-         <Text weight='medium' size={18} style={styles.label}>Age Between {values[0]} to {values[1]}</Text>
+         <Text weight='medium' size={18} style={styles.label}>
+           {t('filters.ageBetween', { min: values[0], max: values[1] })}
+         </Text>
       </View>
 
       {/* Multi Range Slider */}

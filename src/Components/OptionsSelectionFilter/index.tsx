@@ -6,6 +6,18 @@ import Text from '../Text';
 import Row from '../Row';
 import { useTranslation } from 'react-i18next';
 
+/** Converts filter option label to i18n key (e.g. "Non drinker" -> "non_drinker") */
+function optionToKey(option: string): string {
+  return option
+    .replace(/&/g, 'and')
+    .replace(/'/g, '')
+    .replace(/\s*,\s*/g, ' ')
+    .replace(/\s+/g, '_')
+    .replace(/\//g, '_')
+    .replace(/\?/g, '')
+    .toLowerCase();
+}
+
 interface OptionsSelectionFilterProps {
   title?: string;
   data: string[];
@@ -25,7 +37,7 @@ export const OptionsSelectionFilter: React.FC<OptionsSelectionFilterProps> = ({
   multiSelect = false,
   initialValue,
 }) => {
-  const { t } = useTranslation('onboarding');
+  const { t } = useTranslation(['onboarding', 'profile']);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [selectedOptions, setSelectedOptions] = useState<Record<string, boolean>>({});
 
@@ -69,18 +81,24 @@ export const OptionsSelectionFilter: React.FC<OptionsSelectionFilterProps> = ({
   const isVerticalLayout = multiSelect;
 
   const getTranslatedOption = (option: string): string => {
+    // Gender preference options (onboarding)
     switch (option) {
       case 'Gender fluid':
-        return t('genderPreference.genderFluid');
+        return t('onboarding:genderPreference.genderFluid');
       case 'Non binary men':
-        return t('genderPreference.nonBinaryMen');
+        return t('onboarding:genderPreference.nonBinaryMen');
       case 'Non binary women':
-        return t('genderPreference.nonBinaryWomen');
+        return t('onboarding:genderPreference.nonBinaryWomen');
       case 'Pansexual':
-        return t('genderPreference.pansexual');
+        return t('onboarding:genderPreference.pansexual');
       default:
-        return option;
+        break;
     }
+    // Filter options (profile.filters.options)
+    const key = optionToKey(option);
+    const fullKey = 'profile:filters.options.' + key;
+    const translated = t(fullKey, { defaultValue: option });
+    return translated !== fullKey ? translated : option;
   };
 
   return (
