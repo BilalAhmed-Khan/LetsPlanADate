@@ -12,6 +12,7 @@ import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import Dropdown from '../../Components/DropDown';
 import {heightPixel, widthPixel} from '../../Utils/helpers';
 import {useEffect, useState, useLayoutEffect} from 'react';
+import {useTranslation} from 'react-i18next';
 import TabButtons from '../../Components/FeatureButton';
 import {images} from '../../Assets/Images';
 import styles from './styles';
@@ -46,13 +47,15 @@ interface GiftItem {
   image?: string | {path?: string};
 }
 
-// Only show Gifts and Greeting Cards in the dropdown
-const Items: DropdownItem[] = [
-  {id: 1, title: 'Gifts', style: {}},
-  {id: 2, title: 'Greeting Cards', style: {}},
-];
-
 const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
+  const {t} = useTranslation('common');
+
+  // Only show Gifts and Greeting Cards in the dropdown
+  const Items: DropdownItem[] = [
+    {id: 1, title: t('myPurchase.dropdown.gifts'), style: {}},
+    {id: 2, title: t('myPurchase.dropdown.greetingCards'), style: {}},
+  ];
+
   const [selectedthing, setselectedthing] = useState<DropdownItem | null>(
     Items[0],
   );
@@ -69,8 +72,8 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
     priceRange: string;
     order: string;
   }>({
-    priceRange: 'Low to high',
-    order: 'A TO Z',
+    priceRange: t('myPurchase.filters.priceLowToHigh'),
+    order: t('myPurchase.filters.orderAToZ'),
   });
 
   // Centralized handler to perform the gift purchase API call
@@ -134,6 +137,9 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
     return unsubscribe;
   }, [navigation, refetchMyGreeting, refetchMyVirtual]);
 
+  const isGreetingSelected =
+    selectedthing?.title === t('myPurchase.dropdown.greetingCards');
+
   // Whenever user navigates to the "My" tab (My Greeting Cards / My Gifts)
   // OR changes type while already on that tab, refetch both "my" APIs
   useEffect(() => {
@@ -185,19 +191,17 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
     });
   }, [navigation]);
 
-  const isGreetingSelected = selectedthing?.title === 'Greeting Cards';
-
   // Dynamic tab titles based on selected item
   const getTabTitles = () => {
-    if (selectedthing?.title === 'Greeting Cards') {
+    if (selectedthing?.title === t('myPurchase.dropdown.greetingCards')) {
       return {
-        buy: 'Buy Greeting Cards',
-        my: 'My Greeting Cards',
+        buy: t('myPurchase.tabs.buyGreetingCards'),
+        my: t('myPurchase.tabs.myGreetingCards'),
       };
     }
     return {
-      buy: 'Buy gifts',
-      my: 'My gifts',
+      buy: t('myPurchase.tabs.buyGifts'),
+      my: t('myPurchase.tabs.myGifts'),
     };
   };
 
@@ -205,10 +209,10 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
 
   // Dynamic search placeholder based on selected item
   const getSearchPlaceholder = () => {
-    if (selectedthing?.title === 'Greeting Cards') {
-      return 'Search Greeting Cards';
+    if (selectedthing?.title === t('myPurchase.dropdown.greetingCards')) {
+      return t('myPurchase.search.greetingCards');
     }
-    return 'Search Gift';
+    return t('myPurchase.search.gifts');
   };
 
   // Dynamic data from API based on selected gift type
@@ -256,11 +260,11 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
       const priceB = b.price || 0;
 
       // 1) Primary sort: price / coins
-      if (filters.priceRange === 'Low to high') {
+      if (filters.priceRange === t('myPurchase.filters.priceLowToHigh')) {
         if (priceA !== priceB) {
           return priceA - priceB;
         }
-      } else if (filters.priceRange === 'High to low') {
+      } else if (filters.priceRange === t('myPurchase.filters.priceHighToLow')) {
         if (priceA !== priceB) {
           return priceB - priceA;
         }
@@ -270,9 +274,9 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
       const titleA = (a.title || '').toLowerCase();
       const titleB = (b.title || '').toLowerCase();
 
-      if (filters.order === 'A TO Z') {
+      if (filters.order === t('myPurchase.filters.orderAToZ')) {
         return titleA.localeCompare(titleB);
-      } else if (filters.order === 'Z TO A') {
+      } else if (filters.order === t('myPurchase.filters.orderZToA')) {
         return titleB.localeCompare(titleA);
       }
 
@@ -291,9 +295,10 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
         ? (gift as any).image.path
         : (gift as any).image,
     ),
-    title: gift.name || gift.title || 'Virtual Gift',
+    title: gift.name || gift.title || t('myPurchase.item.virtualGiftTitle'),
     description:
-      gift.description || 'A wonderful virtual gift for your loved one.',
+      gift.description ||
+      t('myPurchase.item.virtualGiftDescription'),
     price: gift?.coins,
     quantity: gift.quantity || 1,
     showBuyButton: true,
@@ -305,10 +310,10 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
   const my_data_raw = myGifts.map((entry: any, index: number) => ({
     id: entry?.id || index + 1,
     imageSource: getImageSource(entry?.gift?.image?.path ?? entry?.gift?.image),
-    title: entry?.gift?.title || 'Virtual Gift',
+    title: entry?.gift?.title || t('myPurchase.item.virtualGiftTitle'),
     description:
       entry?.gift?.description ||
-      'A wonderful virtual gift for your loved one.',
+      t('myPurchase.item.virtualGiftDescription'),
     price: entry?.gift?.coins,
     quantity: entry?.quantity || 1 ,
     showBuyButton: false,
@@ -359,17 +364,17 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
           marginBottom: heightPixel(20),
         }}>
         <View style={{alignSelf: 'center'}}>
-          <Dropdown
-            items={Items}
-            selectedItem={selectedthing}
-            onItemSelect={item => setselectedthing(item)}
-            placeholder="Select Gift"
-            style={{
-              width: widthPixel(340),
-              height: heightPixel(44),
-              marginRight: widthPixel(23),
-            }}
-          />
+            <Dropdown
+              items={Items}
+              selectedItem={selectedthing}
+              onItemSelect={item => setselectedthing(item)}
+              placeholder={t('myPurchase.dropdown.placeholder')}
+              style={{
+                width: widthPixel(340),
+                height: heightPixel(44),
+                marginRight: widthPixel(23),
+              }}
+            />
         </View>
 
         <View style={{alignSelf: 'center', justifyContent: 'center'}}>
@@ -416,7 +421,9 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
             height: 400,
           }}>
           <ActivityIndicator size="large" color={colors.orange} />
-          <Text style={{marginTop: 10}}>Loading gifts...</Text>
+          <Text style={{marginTop: 10}}>
+            {t('myPurchase.list.loading')}
+          </Text>
         </View>
       ) : (activeTab === 'featured'
           ? isGreetingSelected
@@ -433,7 +440,7 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
             height: 400,
           }}>
           <Text style={{color: 'red', textAlign: 'center'}}>
-            Error loading gifts. Please try again.
+            {t('myPurchase.list.error')}
           </Text>
         </View>
       ) : (activeTab === 'featured'
@@ -455,7 +462,7 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
               color: colors.darkBlack,
               paddingHorizontal: 20,
             }}>
-            No gifts available
+            {t('myPurchase.list.empty')}
           </Text>
         </View>
       ) : (
@@ -512,17 +519,17 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
         <DialogBox
           visible={true}
           onClose={() => setDialogState(null)}
-          heading="Buy Card"
-          subheading="Are you sure you want to buy this card?"
+          heading={t('myPurchase.dialogs.confirm.heading')}
+          subheading={t('myPurchase.dialogs.confirm.subheading')}
           status="warning"
           button={[
             {
-              text: 'Yes',
+              text: t('myPurchase.dialogs.confirm.yes'),
               onPress: handleBuyGift,
               isLoading: isBuying,
             },
             {
-              text: 'No',
+              text: t('myPurchase.dialogs.confirm.no'),
               onPress: () => setDialogState(null),
               isLoading: false,
             },
@@ -534,12 +541,12 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
         <DialogBox
           visible={true}
           onClose={() => setDialogState(null)}
-          heading="Purchase Successful"
-          subheading="The gift has been added to your list!"
+          heading={t('myPurchase.dialogs.success.heading')}
+          subheading={t('myPurchase.dialogs.success.subheading')}
           status="correct"
           button={[
             {
-              text: 'Close',
+              text: t('myPurchase.dialogs.success.close'),
               onPress: () => setDialogState(null),
               isLoading: false,
             },
@@ -551,12 +558,12 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
         <DialogBox
           visible={true}
           onClose={() => setDialogState(null)}
-          heading="Insufficent Coins"
-          subheading="You don't have enough coins to buy this sticker"
+          heading={t('myPurchase.dialogs.insufficient.heading')}
+          subheading={t('myPurchase.dialogs.insufficient.subheading')}
           status="warning"
           button={[
             {
-              text: 'Okay',
+              text: t('myPurchase.dialogs.insufficient.ok'),
               onPress: () => {
                 setDialogState(null);
                 navigate('DrawerNavigation', { screen: 'CoinStoreStack' });

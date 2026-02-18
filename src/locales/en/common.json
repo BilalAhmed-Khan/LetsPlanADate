@@ -55,6 +55,63 @@
     "tryAgain": "Please try again",
     "coinPurchaseFailed": "Coin purchase failed"
   },
+  "myPurchase": {
+    "dropdown": {
+      "placeholder": "Select Gift",
+      "gifts": "Gifts",
+      "greetingCards": "Cards"
+    },
+    "tabs": {
+      "buyGreetingCards": "Buy cards",
+      "myGreetingCards": "My cards",
+      "buyGifts": "Buy gifts",
+      "myGifts": "My gifts"
+    },
+    "search": {
+      "greetingCards": "Search cards",
+      "gifts": "Search Gift"
+    },
+    "list": {
+      "loading": "Loading gifts...",
+      "error": "Error loading gifts. Please try again.",
+      "empty": "No gifts available"
+    },
+    "item": {
+      "virtualGiftTitle": "Virtual Gift",
+      "virtualGiftDescription": "A wonderful virtual gift for your loved one."
+    },
+    "dialogs": {
+      "confirm": {
+        "heading": "Buy Card",
+        "subheading": "Are you sure you want to buy this card?",
+        "yes": "Yes",
+        "no": "No"
+      },
+      "success": {
+        "heading": "Purchase Successful",
+        "subheading": "The gift has been added to your list!",
+        "close": "Close"
+      },
+      "insufficient": {
+        "heading": "Insufficient Coins",
+        "subheading": "You don't have enough coins to buy this sticker",
+        "ok": "Okay"
+      }
+    },
+    "filters": {
+      "header": "Filter By",
+      "priceLabel": "Price Range :",
+      "orderLabel": "Order :",
+      "pricePlaceholder": "Select Price Range",
+      "orderPlaceholder": "Select Order",
+      "priceLowToHigh": "Low to high",
+      "priceHighToLow": "High to low",
+      "orderAToZ": "A TO Z",
+      "orderZToA": "Z TO A",
+      "apply": "Apply",
+      "clear": "Clear"
+    }
+  },
   "subscription": {
     "loadingPlans": "Loading subscription plans...",
     "errorLoadingPlans": "Failed to load subscription plans. Please try again.",

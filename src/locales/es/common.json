@@ -55,6 +55,63 @@
     "tryAgain": "Por favor inténtalo de nuevo",
     "coinPurchaseFailed": "Error al comprar monedas"
   },
+  "myPurchase": {
+    "dropdown": {
+      "placeholder": "Seleccionar regalo",
+      "gifts": "Regalos",
+      "greetingCards": "Tarjetas"
+    },
+    "tabs": {
+      "buyGreetingCards": "Comprar tarjetas",
+      "myGreetingCards": "Mis tarjetas",
+      "buyGifts": "Comprar regalos",
+      "myGifts": "Mis regalos"
+    },
+    "search": {
+      "greetingCards": "Buscar tarjetas de felicitación",
+      "gifts": "Buscar regalo"
+    },
+    "list": {
+      "loading": "Cargando regalos...",
+      "error": "Error al cargar los regalos. Inténtalo de nuevo.",
+      "empty": "No hay regalos disponibles"
+    },
+    "item": {
+      "virtualGiftTitle": "Regalo virtual",
+      "virtualGiftDescription": "Un maravilloso regalo virtual para la persona que quieres."
+    },
+    "dialogs": {
+      "confirm": {
+        "heading": "Comprar tarjeta",
+        "subheading": "¿Estás seguro de que quieres comprar esta tarjeta?",
+        "yes": "Sí",
+        "no": "No"
+      },
+      "success": {
+        "heading": "Compra exitosa",
+        "subheading": "¡El regalo se ha agregado a tu lista!",
+        "close": "Cerrar"
+      },
+      "insufficient": {
+        "heading": "Monedas insuficientes",
+        "subheading": "No tienes suficientes monedas para comprar este sticker",
+        "ok": "Aceptar"
+      }
+    },
+    "filters": {
+      "header": "Filtrar por",
+      "priceLabel": "Rango de precio:",
+      "orderLabel": "Orden:",
+      "pricePlaceholder": "Seleccionar rango de precio",
+      "orderPlaceholder": "Seleccionar orden",
+      "priceLowToHigh": "De menor a mayor",
+      "priceHighToLow": "De mayor a menor",
+      "orderAToZ": "De A a Z",
+      "orderZToA": "De Z a A",
+      "apply": "Aplicar",
+      "clear": "Limpiar"
+    }
+  },
   "subscription": {
     "loadingPlans": "Cargando planes de suscripción...",
     "errorLoadingPlans": "Error al cargar los planes de suscripción. Inténtalo de nuevo.",

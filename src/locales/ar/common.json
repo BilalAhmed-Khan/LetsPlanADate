@@ -55,6 +55,63 @@
     "tryAgain": "يرجى المحاولة مرة أخرى",
     "coinPurchaseFailed": "فشل شراء العملات"
   },
+  "myPurchase": {
+    "dropdown": {
+      "placeholder": "اختر هدية",
+      "gifts": "الهدايا",
+      "greetingCards": "البطاقات"
+    },
+    "tabs": {
+      "buyGreetingCards": "شراء البطاقات",
+      "myGreetingCards": "بطاقاتي",
+      "buyGifts": "شراء الهدايا",
+      "myGifts": "هداياي"
+    },
+    "search": {
+      "greetingCards": "ابحث عن بطاقات التهنئة",
+      "gifts": "ابحث عن هدية"
+    },
+    "list": {
+      "loading": "جارٍ تحميل الهدايا...",
+      "error": "حدث خطأ أثناء تحميل الهدايا. يرجى المحاولة مرة أخرى.",
+      "empty": "لا توجد هدايا متاحة"
+    },
+    "item": {
+      "virtualGiftTitle": "هدية افتراضية",
+      "virtualGiftDescription": "هدية افتراضية رائعة لمن تحب."
+    },
+    "dialogs": {
+      "confirm": {
+        "heading": "شراء بطاقة",
+        "subheading": "هل أنت متأكد أنك تريد شراء هذه البطاقة؟",
+        "yes": "نعم",
+        "no": "لا"
+      },
+      "success": {
+        "heading": "تم الشراء بنجاح",
+        "subheading": "تمت إضافة الهدية إلى قائمتك!",
+        "close": "إغلاق"
+      },
+      "insufficient": {
+        "heading": "عملات غير كافية",
+        "subheading": "ليس لديك عدد كافٍ من العملات لشراء هذه الملصق",
+        "ok": "حسناً"
+      }
+    },
+    "filters": {
+      "header": "تصفية حسب",
+      "priceLabel": "نطاق السعر:",
+      "orderLabel": "الترتيب:",
+      "pricePlaceholder": "اختر نطاق السعر",
+      "orderPlaceholder": "اختر الترتيب",
+      "priceLowToHigh": "من الأقل إلى الأعلى",
+      "priceHighToLow": "من الأعلى إلى الأقل",
+      "orderAToZ": "من الألف إلى الياء",
+      "orderZToA": "من الياء إلى الألف",
+      "apply": "تطبيق",
+      "clear": "مسح"
+    }
+  },
   "subscription": {
     "loadingPlans": "جاري تحميل خطط الاشتراك...",
     "errorLoadingPlans": "فشل تحميل خطط الاشتراك. يرجى المحاولة مرة أخرى.",

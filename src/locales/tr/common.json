@@ -55,6 +55,63 @@
     "tryAgain": "Lütfen tekrar deneyin",
     "coinPurchaseFailed": "Jeton satın alınamadı"
   },
+  "myPurchase": {
+    "dropdown": {
+      "placeholder": "Hediye seç",
+      "gifts": "Hediyeler",
+      "greetingCards": "Kartlar"
+    },
+    "tabs": {
+      "buyGreetingCards": "Kart satın al",
+      "myGreetingCards": "Kartlarım",
+      "buyGifts": "Hediye satın al",
+      "myGifts": "Hediyelerim"
+    },
+    "search": {
+      "greetingCards": "Tebrik kartı ara",
+      "gifts": "Hediye ara"
+    },
+    "list": {
+      "loading": "Hediyeler yükleniyor...",
+      "error": "Hediyeler yüklenirken bir hata oluştu. Lütfen tekrar deneyin.",
+      "empty": "Mevcut hediye yok"
+    },
+    "item": {
+      "virtualGiftTitle": "Sanal hediye",
+      "virtualGiftDescription": "Sevdikleriniz için harika bir sanal hediye."
+    },
+    "dialogs": {
+      "confirm": {
+        "heading": "Kart satın al",
+        "subheading": "Bu kartı satın almak istediğinizden emin misiniz?",
+        "yes": "Evet",
+        "no": "Hayır"
+      },
+      "success": {
+        "heading": "Satın alma başarılı",
+        "subheading": "Hediye listenize eklendi!",
+        "close": "Kapat"
+      },
+      "insufficient": {
+        "heading": "Yetersiz jeton",
+        "subheading": "Bu sticker'ı almak için yeterli jetonunuz yok",
+        "ok": "Tamam"
+      }
+    },
+    "filters": {
+      "header": "Filtrele",
+      "priceLabel": "Fiyat aralığı:",
+      "orderLabel": "Sıralama:",
+      "pricePlaceholder": "Fiyat aralığı seç",
+      "orderPlaceholder": "Sıralama seç",
+      "priceLowToHigh": "Düşükten yükseğe",
+      "priceHighToLow": "Yüksekten düşüğe",
+      "orderAToZ": "A'dan Z'ye",
+      "orderZToA": "Z'den A'ya",
+      "apply": "Uygula",
+      "clear": "Temizle"
+    }
+  },
   "subscription": {
     "loadingPlans": "Abonelik planları yükleniyor...",
     "errorLoadingPlans": "Abonelik planları yüklenemedi. Lütfen tekrar deneyin.",

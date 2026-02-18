@@ -16,6 +16,7 @@ import {heightPixel, widthPixel, vh, vw} from '../../../Utils/helpers';
 import Text from '../../Text';
 import Dropdown from '../../DropDown';
 import {styles} from './styles';
+import {useTranslation} from 'react-i18next';
 
 interface DropdownItem {
   id: string | number;
@@ -30,22 +31,23 @@ interface GiftShopFilterSheetProps {
   onActionStart?: () => void;
 }
 
-const priceRangeOptions: DropdownItem[] = [
-  {id: 1, title: 'Low to high', style: {}},
-  {id: 2, title: 'High to low', style: {}},
-];
-
-const orderOptions: DropdownItem[] = [
-  {id: 1, title: 'A TO Z', style: {}},
-  {id: 2, title: 'Z TO A', style: {}},
-];
-
 export const GiftShopFilterSheet: FC<GiftShopFilterSheetProps> = ({
   visible,
   onClose,
   onApply,
   onActionStart,
 }) => {
+  const {t} = useTranslation('common');
+
+  const priceRangeOptions: DropdownItem[] = [
+    {id: 1, title: t('myPurchase.filters.priceLowToHigh'), style: {}},
+    {id: 2, title: t('myPurchase.filters.priceHighToLow'), style: {}},
+  ];
+
+  const orderOptions: DropdownItem[] = [
+    {id: 1, title: t('myPurchase.filters.orderAToZ'), style: {}},
+    {id: 2, title: t('myPurchase.filters.orderZToA'), style: {}},
+  ];
   const [priceRange, setPriceRange] = useState<DropdownItem | null>(
     priceRangeOptions[0],
   );
@@ -146,7 +148,7 @@ export const GiftShopFilterSheet: FC<GiftShopFilterSheetProps> = ({
                 weight="semibold"
                 family="JosefinSans"
                 style={styles.headerTitle}>
-                Filter By
+                {t('myPurchase.filters.header')}
               </Text>
             </View>
 
@@ -157,14 +159,14 @@ export const GiftShopFilterSheet: FC<GiftShopFilterSheetProps> = ({
                 weight="medium"
                 family="JosefinSans"
                 style={styles.label}>
-                Price Range :
+                {t('myPurchase.filters.priceLabel')}
               </Text>
               <View>
                 <Dropdown
                   items={priceRangeOptions}
                   selectedItem={priceRange}
                   onItemSelect={setPriceRange}
-                  placeholder="Select Price Range"
+                  placeholder={t('myPurchase.filters.pricePlaceholder')}
                   style={styles.dropdown}
                 />
               </View>
@@ -177,14 +179,14 @@ export const GiftShopFilterSheet: FC<GiftShopFilterSheetProps> = ({
                 weight="medium"
                 family="JosefinSans"
                 style={styles.label}>
-                Order :
+                {t('myPurchase.filters.orderLabel')}
               </Text>
               <View>
                 <Dropdown
                   items={orderOptions}
                   selectedItem={order}
                   onItemSelect={setOrder}
-                  placeholder="Select Order"
+                  placeholder={t('myPurchase.filters.orderPlaceholder')}
                   style={styles.dropdown}
                 />
               </View>
@@ -200,7 +202,7 @@ export const GiftShopFilterSheet: FC<GiftShopFilterSheetProps> = ({
                   weight="semibold"
                   family="JosefinSans"
                   style={styles.applyButtonText}>
-                  Apply
+                  {t('myPurchase.filters.apply')}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -211,7 +213,7 @@ export const GiftShopFilterSheet: FC<GiftShopFilterSheetProps> = ({
                   weight="semibold"
                   family="JosefinSans"
                   style={styles.clearButtonText}>
-                  Clear
+                  {t('myPurchase.filters.clear')}
                 </Text>
               </TouchableOpacity>
             </View>
