@@ -12,11 +12,14 @@ import SettingsStack from '../StackNavigation/SettingsStack';
 import Notifications from '../../AppScreens/Notifications';
 import SubscriptionFeature from '../../AppScreens/SubscriptionFeature';
 import SubscriptonFeatureStack from '../StackNavigation/SubscriptonFeatureStack';
+import { useTranslation } from 'react-i18next';
 import GiftStoreStack from '../StackNavigation/GiftStoreStack';
 
 const Drawer = createDrawerNavigator<GeneralParamList>();
 
 const DrawerNavigator: FC = () => {
+  const { t } = useTranslation(['common', 'profile']);
+
   return (
     <Drawer.Navigator
       screenOptions={{
@@ -31,7 +34,10 @@ const DrawerNavigator: FC = () => {
       }}
       drawerContent={props => <CustomDrawer {...props} />}
     >
-      <Drawer.Screen name="BottomNavigation" options={{ title: 'Home' }}>
+      <Drawer.Screen
+        name="BottomNavigation"
+        options={{ title: t('profile:nav.home') }}
+      >
         {props => (
           <DrawerWrapper>
             <BottomNavigation {...props} />
@@ -40,7 +46,7 @@ const DrawerNavigator: FC = () => {
       </Drawer.Screen>
       <Drawer.Screen
         name="SubscriptionStack"
-        options={{ title: 'Subscription Plans' }}
+        options={{ title: t('drawer.subscriptionPlans') }}
       >
         {props => (
           <DrawerWrapper>
@@ -60,7 +66,7 @@ const DrawerNavigator: FC = () => {
       </Drawer.Screen> */}
       <Drawer.Screen
         name="CoinStoreStack"
-        options={{ title: 'Coin Store' }}
+        options={{ title: t('drawer.coinStore') }}
       >
         {props => (
           <DrawerWrapper>
@@ -70,7 +76,7 @@ const DrawerNavigator: FC = () => {
       </Drawer.Screen>
       <Drawer.Screen
         name="GiftStoreStack"
-        options={{ title: 'Gifts Store' }}
+        options={{ title: t('drawer.giftsStore') }}
       >
         {props => (
           <DrawerWrapper>
@@ -80,7 +86,7 @@ const DrawerNavigator: FC = () => {
       </Drawer.Screen>
       <Drawer.Screen
         name="BlockStack"
-        options={{ title: 'Blocked User' }}
+        options={{ title: t('drawer.blockedUser') }}
       >
         {props => (
           <DrawerWrapper>
@@ -101,7 +107,7 @@ const DrawerNavigator: FC = () => {
 
       <Drawer.Screen
         name="ReferAFriendStack"
-        options={{ title: 'Refer a Friend' }}
+        options={{ title: t('drawer.referFriend') }}
       >
         {props => (
           <DrawerWrapper>
@@ -111,7 +117,7 @@ const DrawerNavigator: FC = () => {
       </Drawer.Screen>
       <Drawer.Screen
         name="Notifications"
-        options={{ title: 'Notifications' }}
+        options={{ title: t('drawer.notifications') }}
       >
         {props => (
           <DrawerWrapper>

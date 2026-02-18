@@ -30,6 +30,14 @@
       "button": "تحقق من الملف الشخصي"
     }
   },
+  "drawer": {
+    "subscriptionPlans": "خطط الاشتراك",
+    "coinStore": "متجر العملات",
+    "giftsStore": "متجر الهدايا",
+    "blockedUser": "المستخدمون المحظورون",
+    "referFriend": "ادعُ صديقاً",
+    "notifications": "الإشعارات"
+  },
   "subscription": {
     "loadingPlans": "جاري تحميل خطط الاشتراك...",
     "errorLoadingPlans": "فشل تحميل خطط الاشتراك. يرجى المحاولة مرة أخرى.",

@@ -30,6 +30,14 @@
       "button": "Verify Profile"
     }
   },
+  "drawer": {
+    "subscriptionPlans": "Subscription Plans",
+    "coinStore": "Coin Store",
+    "giftsStore": "Gifts Store",
+    "blockedUser": "Blocked User",
+    "referFriend": "Refer a Friend",
+    "notifications": "Notifications"
+  },
   "subscription": {
     "loadingPlans": "Loading subscription plans...",
     "errorLoadingPlans": "Failed to load subscription plans. Please try again.",
