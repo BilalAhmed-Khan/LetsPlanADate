@@ -210,5 +210,90 @@
       "purchase": "Comprar",
       "cancel": "Cancelar"
     }
+  },
+  "settings": {
+    "buttons": {
+      "yes": "Sí",
+      "no": "No",
+      "ok": "Ok"
+    },
+    "cards": {
+      "appLanguage": "Idioma de la app",
+      "boostProfile": "Impulsa tu perfil",
+      "becomeAffiliate": "Hazte afiliado",
+      "whoCanViewProfile": "Quién puede ver mi perfil",
+      "messageControl": "Control de mensajes",
+      "verifyProfile": "Verifica tu perfil",
+      "helpCenter": "Centro de ayuda",
+      "deactivateAccount": "Desactivar mi cuenta",
+      "deleteAccount": "Eliminar mi cuenta",
+      "logout": "Cerrar sesión"
+    },
+    "deactivate": {
+      "confirm": {
+        "heading": "Desactivar cuenta",
+        "subheading": "Al desactivar tu cuenta dejará de ser visible para otros usuarios, pero tu perfil y toda tu información seguirán guardados. Podrás volver a activarla iniciando sesión de nuevo cuando quieras. ¿Seguro que quieres desactivar tu cuenta?"
+      },
+      "success": {
+        "heading": "Correcto",
+        "fallbackMessage": "¡Cuenta desactivada correctamente!"
+      },
+      "cancel": {
+        "heading": "Acción cancelada",
+        "subheading": "La desactivación fue cancelada."
+      },
+      "reason": {
+        "heading": "Cuéntanos por qué desactivas tu cuenta"
+      }
+    },
+    "affiliate": {
+      "confirm": {
+        "heading": "Hazte afiliado",
+        "subheading": "¿Seguro que quieres hacerte afiliado?"
+      },
+      "success": {
+        "heading": "Solicitud de afiliado"
+      }
+    },
+    "boost": {
+      "confirm": {
+        "subheading": "Boost te ayuda a llevar tu perfil a la parte superior. Si haces clic en Boost se aplicará a tu perfil. ¿Quieres activarlo ahora?"
+      },
+      "success": {
+        "heading": "Boost activado",
+        "subheading": "¡Tu perfil está ahora en Boost!"
+      }
+    },
+    "delete": {
+      "confirm": {
+        "heading": "Eliminar cuenta",
+        "subheading": "Eliminar la cuenta es permanente y toda tu información de perfil, mensajes, coincidencias y todo lo demás se eliminará. ¿Seguro que quieres eliminar tu cuenta?"
+      },
+      "success": {
+        "heading": "Correcto",
+        "fallbackMessage": "¡Cuenta eliminada correctamente!"
+      },
+      "reason": {
+        "heading": "Cuéntanos por qué eliminas tu cuenta"
+      }
+    },
+    "logout": {
+      "confirm": {
+        "heading": "Cerrar sesión",
+        "subheading": "¿Seguro que quieres cerrar sesión en tu cuenta?"
+      }
+    }
+  },
+  "hideProfile": {
+    "description": "Tu perfil puede ocultarse de la búsqueda y del panel principal a menos que primero des like al perfil de otro miembro.",
+    "loaderText": "Actualizando visibilidad...",
+    "toastError": "No se pudo actualizar la configuración de ocultar perfil",
+    "success": {
+      "heading": "Correcto",
+      "fallbackMessage": "La visibilidad del perfil se actualizó correctamente."
+    }
+  },
+  "messageControl": {
+    "description": "Los usuarios estándar pueden configurar su cuenta para recibir mensajes solo de los usuarios a los que escriban primero, dándoles control total sobre la comunicación entrante."
   }
 }

@@ -6,8 +6,10 @@ import Row from '../../Components/Row';
 import Text from '../../Components/Text';
 import ToggleSwitch from 'toggle-switch-react-native';
 import {useState} from 'react';
+import {useTranslation} from 'react-i18next';
 
 const MessageControl = () => {
+  const {t} = useTranslation('profile');
   const [isProfileHidden, setIsProfileHidden] = useState(false);
   return (
     <AppWrapper contentContainerStyle={{paddingTop: '2%'}} scroll>
@@ -18,9 +20,7 @@ const MessageControl = () => {
             family="PlusJakartaSans"
             size={14}
             style={{textAlign: 'left', lineHeight: 25, width: '80%'}}>
-            Standard users can configure their account to receive messages only
-            from users they message first, giving them full control over
-            incoming communication.
+            {t('messageControl.description')}
           </Text>
           <ToggleSwitch
             isOn={isProfileHidden}

@@ -210,5 +210,90 @@
       "purchase": "Purchase",
       "cancel": "Cancel"
     }
+  },
+  "settings": {
+    "buttons": {
+      "yes": "Yes",
+      "no": "No",
+      "ok": "Ok"
+    },
+    "cards": {
+      "appLanguage": "App Language",
+      "boostProfile": "Boost Your Profile",
+      "becomeAffiliate": "Become An Affiliate",
+      "whoCanViewProfile": "Who Can View My Profile",
+      "messageControl": "Message Control",
+      "verifyProfile": "Verify Your Profile",
+      "helpCenter": "Help Center",
+      "deactivateAccount": "Deactivate My Account",
+      "deleteAccount": "Delete My Account",
+      "logout": "Logout"
+    },
+    "deactivate": {
+      "confirm": {
+        "heading": "Deactivate Account",
+        "subheading": "Deactivating your account will remove it from being visible to other users, but your profile and all other information will still be saved. You can log back into the account when you are ready to reactivate it again. Are you sure you want to deactivate your account?"
+      },
+      "success": {
+        "heading": "Successful",
+        "fallbackMessage": "Account deactivated successfully!"
+      },
+      "cancel": {
+        "heading": "Action Cancelled",
+        "subheading": "Deactivation was cancelled."
+      },
+      "reason": {
+        "heading": "Tell Us Why You're Deactivating Your Account"
+      }
+    },
+    "affiliate": {
+      "confirm": {
+        "heading": "Become An Affiliate",
+        "subheading": "Are you sure you want to become an affiliate?"
+      },
+      "success": {
+        "heading": "Affiliate Request"
+      }
+    },
+    "boost": {
+      "confirm": {
+        "subheading": "Boost profile helps you elevate your profile to the top. If you click on Boost, it will be applied to your profile. Do you want to boost it now?"
+      },
+      "success": {
+        "heading": "Boost Successful",
+        "subheading": "Your profile is now on Boost!"
+      }
+    },
+    "delete": {
+      "confirm": {
+        "heading": "Delete Account",
+        "subheading": "Deleting the account is permanent and all of your profile information, messages, matches and everything else will be deleted. Are you sure you want to delete your account?"
+      },
+      "success": {
+        "heading": "Successful",
+        "fallbackMessage": "Account deleted successfully!"
+      },
+      "reason": {
+        "heading": "Tell Us Why You're Deleting Your Account"
+      }
+    },
+    "logout": {
+      "confirm": {
+        "heading": "Logout",
+        "subheading": "Are you sure you want to logout from your account?"
+      }
+    }
+  },
+  "hideProfile": {
+    "description": "Your profile can be hidden from search and the dashboard unless you like another member’s profile first.",
+    "loaderText": "Updating visibility...",
+    "toastError": "Could not update hide profile",
+    "success": {
+      "heading": "Successful",
+      "fallbackMessage": "Profile visibility updated successfully."
+    }
+  },
+  "messageControl": {
+    "description": "Standard users can configure their account to receive messages only from users they message first, giving them full control over incoming communication."
   }
 }

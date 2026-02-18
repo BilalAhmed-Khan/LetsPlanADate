@@ -210,5 +210,90 @@
       "purchase": "Satın al",
       "cancel": "İptal"
     }
+  },
+  "settings": {
+    "buttons": {
+      "yes": "Evet",
+      "no": "Hayır",
+      "ok": "Tamam"
+    },
+    "cards": {
+      "appLanguage": "Uygulama Dili",
+      "boostProfile": "Profilini Öne Çıkar",
+      "becomeAffiliate": "Ortak Ol",
+      "whoCanViewProfile": "Profilimi Kimler Görebilir",
+      "messageControl": "Mesaj Kontrolü",
+      "verifyProfile": "Profilini Doğrula",
+      "helpCenter": "Yardım Merkezi",
+      "deactivateAccount": "Hesabımı Devre Dışı Bırak",
+      "deleteAccount": "Hesabımı Sil",
+      "logout": "Çıkış Yap"
+    },
+    "deactivate": {
+      "confirm": {
+        "heading": "Hesabı Devre Dışı Bırak",
+        "subheading": "Hesabını devre dışı bırakmak diğer kullanıcıların seni görmesini engeller, ancak profilin ve tüm bilgileriniz saklı kalır. Hazır olduğunda tekrar giriş yaparak hesabını yeniden etkinleştirebilirsin. Hesabını devre dışı bırakmak istediğinden emin misin?"
+      },
+      "success": {
+        "heading": "Başarılı",
+        "fallbackMessage": "Hesap başarıyla devre dışı bırakıldı!"
+      },
+      "cancel": {
+        "heading": "İşlem İptal Edildi",
+        "subheading": "Devre dışı bırakma işlemi iptal edildi."
+      },
+      "reason": {
+        "heading": "Hesabını neden devre dışı bıraktığını anlat"
+      }
+    },
+    "affiliate": {
+      "confirm": {
+        "heading": "Ortak Ol",
+        "subheading": "Ortak olmak istediğinden emin misin?"
+      },
+      "success": {
+        "heading": "Ortaklık Talebi"
+      }
+    },
+    "boost": {
+      "confirm": {
+        "subheading": "Boost, profilini listenin üst sıralarına taşımana yardımcı olur. Boost'a tıklarsan profiline uygulanır. Şimdi boost etmek ister misin?"
+      },
+      "success": {
+        "heading": "Boost Başarılı",
+        "subheading": "Profilin artık Boost modunda!"
+      }
+    },
+    "delete": {
+      "confirm": {
+        "heading": "Hesabı Sil",
+        "subheading": "Hesabını silmek kalıcıdır ve profil bilgilerin, mesajların, eşleşmelerin ve diğer her şey silinecektir. Hesabını silmek istediğinden emin misin?"
+      },
+      "success": {
+        "heading": "Başarılı",
+        "fallbackMessage": "Hesap başarıyla silindi!"
+      },
+      "reason": {
+        "heading": "Hesabını neden sildiğini anlat"
+      }
+    },
+    "logout": {
+      "confirm": {
+        "heading": "Çıkış Yap",
+        "subheading": "Hesabından çıkış yapmak istediğinden emin misin?"
+      }
+    }
+  },
+  "hideProfile": {
+    "description": "Profilin, başka bir üyenin profilini beğenene kadar arama sonuçları ve ana listede gizlenebilir.",
+    "loaderText": "Görünürlük güncelleniyor...",
+    "toastError": "Profil gizleme ayarı güncellenemedi",
+    "success": {
+      "heading": "Başarılı",
+      "fallbackMessage": "Profil görünürlüğü başarıyla güncellendi."
+    }
+  },
+  "messageControl": {
+    "description": "Standart kullanıcılar, yalnızca önce kendilerinin mesaj attığı kullanıcılardan mesaj alacak şekilde hesaplarını yapılandırarak gelen mesajlar üzerinde tam kontrol sağlayabilir."
   }
 }

@@ -15,8 +15,10 @@ import Toast from 'react-native-toast-message';
 import {DialogBox} from '../../Components/Popups/DialogBox';
 import {heightPixel, widthPixel} from '../../Utils/helpers';
 import {colors} from '../../Utils/color';
+import {useTranslation} from 'react-i18next';
 
 const HideProfile = () => {
+  const {t} = useTranslation('profile');
   const [isProfileHidden, setIsProfileHidden] = useState(false);
   const {
     data: profileData,
@@ -72,12 +74,14 @@ const HideProfile = () => {
       AsyncStorage.setItem('hide_profile_state', nextValue ? 'true' : 'false').catch(
         () => {},
       );
-      setSuccessMessage(response?.data?.message ?? 'Profile visibility updated successfully.');
+      // Always use a translated success message so the modal stays localized,
+      // rather than a backend-provided (typically English) string.
+      setSuccessMessage(t('hideProfile.success.fallbackMessage'));
       setShowSuccessModal(true);
     } catch (err) {
       Toast.show({
         type: 'error',
-        text1: 'Could not update hide profile',
+        text1: t('hideProfile.toastError'),
       });
     }
   };
@@ -91,8 +95,7 @@ const HideProfile = () => {
             family="PlusJakartaSans"
             size={14}
             style={{textAlign: 'left', lineHeight: 22, width: '88%'}}>
-            Your profile can be hidden from the search and dashboard unless you
-            like another member’s profile first.
+            {t('hideProfile.description')}
           </Text>
           <ToggleSwitch
             isOn={isProfileHidden}
@@ -138,7 +141,7 @@ const HideProfile = () => {
                 textAlign: 'center',
                 color: colors.darkBlack,
               }}>
-              Updating visibility...
+              {t('hideProfile.loaderText')}
             </Text>
           </View>
         </View>
@@ -147,10 +150,15 @@ const HideProfile = () => {
       <DialogBox
         visible={showSuccessModal}
         onClose={() => setShowSuccessModal(false)}
-        heading="Successful"
+        heading={t('hideProfile.success.heading')}
         subheading={successMessage}
         status="correct"
-        button={[{text: 'Ok', onPress: () => setShowSuccessModal(false)}]}
+        button={[
+          {
+            text: t('settings.buttons.ok'),
+            onPress: () => setShowSuccessModal(false),
+          },
+        ]}
       />
     </AppWrapper>
   );

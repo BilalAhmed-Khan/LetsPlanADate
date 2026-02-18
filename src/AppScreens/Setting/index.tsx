@@ -1,4 +1,4 @@
-import React, {useCallback, useState} from 'react';
+import React, {useCallback, useMemo, useState} from 'react';
 import {FlatList} from 'react-native';
 import PaymentCard from '../../Components/Paymentcard';
 import {DeleteModal} from '../../Components/Popups/DeleteModal';
@@ -17,19 +17,6 @@ import {logOut} from '../../Redux/Slice/AuthSlice';
 import {useLogoutMutation} from '../../Redux/Apis/Auth';
 import {AppLanguageModal} from '../../Components/Popups/AppLanguageModal';
 import {useTranslation} from 'react-i18next';
-
-const cardData = [
-  {id: '0', txt: 'App Language'},
-  {id: '1', txt: 'Boost Your Profile'},
-  {id: '2', txt: 'Become An Affiliate'},
-  {id: '3', txt: 'Who Can View My Profile'},
-  {id: '4', txt: 'Message Control'},
-  {id: '5', txt: 'Verify Your Profile'},
-  {id: '6', txt: 'Help Center'},
-  {id: '7', txt: 'Deactivate My Account'},
-  {id: '8', txt: 'Delete My Account', isDanger: true},
-  {id: '10', txt: 'Logout', isDanger: true},
-];
 
 const Setting = () => {
   const {t} = useTranslation('profile');
@@ -67,6 +54,26 @@ const Setting = () => {
     (profileData as any)?.data?.is_boost ?? (profileData as any)?.is_boost,
   );
 
+  const cardData = useMemo(
+    () => [
+      {id: 'appLanguage', txt: t('settings.cards.appLanguage')},
+      {id: 'boostProfile', txt: t('settings.cards.boostProfile')},
+      {id: 'becomeAffiliate', txt: t('settings.cards.becomeAffiliate')},
+      {id: 'whoCanViewProfile', txt: t('settings.cards.whoCanViewProfile')},
+      {id: 'messageControl', txt: t('settings.cards.messageControl')},
+      {id: 'verifyProfile', txt: t('settings.cards.verifyProfile')},
+      {id: 'helpCenter', txt: t('settings.cards.helpCenter')},
+      {id: 'deactivateAccount', txt: t('settings.cards.deactivateAccount')},
+      {
+        id: 'deleteAccount',
+        txt: t('settings.cards.deleteAccount'),
+        isDanger: true,
+      },
+      {id: 'logout', txt: t('settings.cards.logout'), isDanger: true},
+    ],
+    [t],
+  );
+
   // Always refresh profile whenever Settings screen comes into focus
   useFocusEffect(
     useCallback(() => {
@@ -79,32 +86,43 @@ const Setting = () => {
     txt: string;
     isDanger?: boolean;
   }) => {
-    if (item.txt === 'App Language') {
-      setAppLanguageModalVisible(true);
-    } else if (item.txt === 'Deactivate My Account') {
-      setVisibleModal('DeactivateModal'); // Show DeleteModal first
-    } else if (item.txt === 'Become An Affiliate') {
-      setVisibleModal('affiliateWarning');
-    } else if (item.txt === 'Boost Your Profile') {
-      if (isProfileBoosted) {
-        setVisibleModal('BoostSuccess');
-      } else {
-        setVisibleModal('affiliatecancel');
-      }
-    } else if (item.txt === 'Delete My Account') {
-      setVisibleModal('DeleteModal');
-    } else if (item.txt === 'Logout') {
-      setVisibleModal('logoutWarning');
-    } else if (item.txt === 'Verify Your Profile') {
-      navigate('VerifyYourProfile');
-    } else if (item.txt === 'Help Center') {
-      navigate('HelpCenter');
-    } else if (item.txt === 'Who Can View My Profile') {
-      navigate('HideProfile');
-    } else if (item.txt === 'Message Control') {
-      navigate('MessageControl');
-    } else {
-      console.log(`Pressed: ${item.txt}`);
+    switch (item.id) {
+      case 'appLanguage':
+        setAppLanguageModalVisible(true);
+        break;
+      case 'deactivateAccount':
+        setVisibleModal('DeactivateModal');
+        break;
+      case 'becomeAffiliate':
+        setVisibleModal('affiliateWarning');
+        break;
+      case 'boostProfile':
+        if (isProfileBoosted) {
+          setVisibleModal('BoostSuccess');
+        } else {
+          setVisibleModal('affiliatecancel');
+        }
+        break;
+      case 'deleteAccount':
+        setVisibleModal('DeleteModal');
+        break;
+      case 'logout':
+        setVisibleModal('logoutWarning');
+        break;
+      case 'verifyProfile':
+        navigate('VerifyYourProfile');
+        break;
+      case 'helpCenter':
+        navigate('HelpCenter');
+        break;
+      case 'whoCanViewProfile':
+        navigate('HideProfile');
+        break;
+      case 'messageControl':
+        navigate('MessageControl');
+        break;
+      default:
+        console.log(`Pressed: ${item.txt}`);
     }
   };
 
@@ -144,13 +162,13 @@ const Setting = () => {
       <DialogBox
         visible={visibleModal === 'confirm'}
         status="warning"
-        heading="Deactivate Account"
-        subheading="Deactivating your account will remove it from being visible to other users, but your profile and all other information will still be saved. You can just log back into the account when you are ready to reactivate it again. Are you sure you want to deactivate your account?"
+        heading={t('settings.deactivate.confirm.heading')}
+        subheading={t('settings.deactivate.confirm.subheading')}
         onClose={() => setVisibleModal(null)}
         containerStyle={{height: vh * 65}}
         button={[
           {
-            text: 'Yes',
+            text: t('settings.buttons.yes'),
             onPress: async () => {
               try {
                 const response: any = await triggerDeactivateAccount().unwrap();
@@ -167,7 +185,7 @@ const Setting = () => {
             isLoading: isDeactivatingAccount,
           },
           {
-            text: 'No',
+            text: t('settings.buttons.no'),
             onPress: () => setVisibleModal('cancel'),
             isLoading: false,
           },
@@ -177,15 +195,17 @@ const Setting = () => {
       <DialogBox
         visible={visibleModal === 'success'}
         status="correct"
-        heading="Successful"
-        subheading={deactivateMessage || 'Account deactivated successfully!'}
+        heading={t('settings.deactivate.success.heading')}
+        subheading={
+          deactivateMessage || t('settings.deactivate.success.fallbackMessage')
+        }
         onClose={() => {
           setVisibleModal(null);
           setDeactivateMessage(null);
         }}
         button={[
           {
-            text: 'Ok',
+            text: t('settings.buttons.ok'),
             onPress: () => {
               setVisibleModal(null);
               setDeactivateMessage(null);
@@ -197,12 +217,12 @@ const Setting = () => {
       <DialogBox
         visible={visibleModal === 'cancel'}
         status="warning"
-        heading="Action Cancelled"
-        subheading="Deactivation was cancelled."
+        heading={t('settings.deactivate.cancel.heading')}
+        subheading={t('settings.deactivate.cancel.subheading')}
         onClose={() => setVisibleModal(null)}
         button={[
           {
-            text: 'Ok',
+            text: t('settings.buttons.ok'),
             onPress: () => setVisibleModal(null),
           },
         ]}
@@ -211,12 +231,12 @@ const Setting = () => {
       <DialogBox
         visible={visibleModal === 'affiliateWarning'}
         status="warning"
-        heading="Become An Affiliate"
-        subheading="Are you sure you want to become an affiliate? "
+        heading={t('settings.affiliate.confirm.heading')}
+        subheading={t('settings.affiliate.confirm.subheading')}
         onClose={() => setVisibleModal(null)}
         button={[
           {
-            text: 'Yes',
+            text: t('settings.buttons.yes'),
             onPress: async () => {
               try {
                 const response: any = await triggerApplyAffiliate().unwrap();
@@ -242,7 +262,7 @@ const Setting = () => {
             isLoading: isApplyingAffiliate,
           },
           {
-            text: 'No',
+            text: t('settings.buttons.no'),
             onPress: () => setVisibleModal(null),
           },
         ]}
@@ -251,12 +271,12 @@ const Setting = () => {
       <DialogBox
         visible={visibleModal === 'affiliateSuccess'}
         status="correct"
-        heading="Affiliate Request"
+        heading={t('settings.affiliate.success.heading')}
         subheading={affiliateMessage || ''}
         onClose={() => setVisibleModal(null)}
         button={[
           {
-            text: 'Ok',
+            text: t('settings.buttons.ok'),
             onPress: () => {
               setVisibleModal(null);
               setAffiliateStatus(null);
@@ -268,11 +288,11 @@ const Setting = () => {
       <DialogBox
         visible={visibleModal === 'affiliatecancel'}
         status="warning"
-        subheading="Boost profile helps you elevate your profile to the top. If you click on Boost, it will be applied to your profile. Do you want to boost it now?"
+        subheading={t('settings.boost.confirm.subheading')}
         onClose={() => setVisibleModal(null)}
         button={[
           {
-            text: 'Yes',
+            text: t('settings.buttons.yes'),
             onPress: () => {
               setVisibleModal(null);
               navigate('PaymentDetails', {boost: true});
@@ -280,7 +300,7 @@ const Setting = () => {
             // setVisibleModal('BoostSuccess'),
           },
           {
-            text: 'No',
+            text: t('settings.buttons.no'),
             onPress: () => setVisibleModal(null),
             isLoading: false,
           },
@@ -289,15 +309,15 @@ const Setting = () => {
       <DialogBox
         visible={visibleModal === 'BoostSuccess'}
         status="correct"
-        heading="Boost Successful"
-        subheading="Your profile is now on Boost!"
+        heading={t('settings.boost.success.heading')}
+        subheading={t('settings.boost.success.subheading')}
         onClose={() => setVisibleModal(null)}
       />
       <DialogBox
         visible={visibleModal === 'Deletecancel'}
         status="warning"
-        heading="Delete Account"
-        subheading="Deleting the account is permanent and all of your profile information, messages, matches and everything else will be deleted. Are you sure you want to delete your account? "
+        heading={t('settings.delete.confirm.heading')}
+        subheading={t('settings.delete.confirm.subheading')}
         onClose={() => setVisibleModal(null)}
         containerStyle={{height: vh * 60}}
         button={[
@@ -328,15 +348,17 @@ const Setting = () => {
       <DialogBox
         visible={visibleModal === 'Deletesuccess'}
         status="correct"
-        heading="Successful"
-        subheading={deleteMessage || 'Account deleted successfully!'}
+        heading={t('settings.delete.success.heading')}
+        subheading={
+          deleteMessage || t('settings.delete.success.fallbackMessage')
+        }
         onClose={() => {
           setVisibleModal(null);
           setDeleteMessage(null);
         }}
         button={[
           {
-            text: 'Ok',
+            text: t('settings.buttons.ok'),
             onPress: () => {
               setVisibleModal(null);
               setDeleteMessage(null);
@@ -347,12 +369,12 @@ const Setting = () => {
       <DialogBox
         visible={visibleModal === 'logoutWarning'}
         status="warning"
-        heading="Logout"
-        subheading="Are you sure you want to logout from your account?"
+        heading={t('settings.logout.confirm.heading')}
+        subheading={t('settings.logout.confirm.subheading')}
         onClose={() => setVisibleModal(null)}
         button={[
           {
-            text: 'Yes',
+            text: t('settings.buttons.yes'),
             onPress: async () => {
               try {
                 await triggerLogout(undefined).unwrap();
@@ -367,7 +389,7 @@ const Setting = () => {
             isLoading: isLoggingOut,
           },
           {
-            text: 'No',
+            text: t('settings.buttons.no'),
             onPress: () => setVisibleModal(null),
             isLoading: false,
           },
@@ -377,7 +399,7 @@ const Setting = () => {
       <DeleteModal
         visible={visibleModal === 'DeleteModal'}
         onClose={() => setVisibleModal(null)}
-        heading="Tell Us Why You're Deleting Your Account"
+        heading={t('settings.delete.reason.heading')}
         subheading=""
         onPress={() => {
           setVisibleModal('Deletecancel'); // After DeleteModal, show confirm DialogBox
@@ -386,7 +408,7 @@ const Setting = () => {
       <DeleteModal
         visible={visibleModal === 'DeactivateModal'}
         onClose={() => setVisibleModal(null)}
-        heading="Tell Us Why You're Deactivating Your Account"
+        heading={t('settings.deactivate.reason.heading')}
         subheading=""
         onPress={() => {
           setVisibleModal('confirm'); // After DeleteModal, show confirm DialogBox
