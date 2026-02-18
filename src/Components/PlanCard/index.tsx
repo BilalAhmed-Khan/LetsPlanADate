@@ -5,6 +5,7 @@ import { widthPixel, heightPixel } from '../../Utils/helpers';
 import { useState } from 'react';
 import { images } from '../../Assets/Images';
 import { navigate } from '../../Utils/navigation';
+import { useTranslation } from 'react-i18next';
 
 const PlanCard = ({
   title,
@@ -14,6 +15,7 @@ const PlanCard = ({
   selected,
   onPress,
 }: any) => {
+  const { t } = useTranslation('common');
   return (
     <TouchableOpacity
       activeOpacity={0.8}
@@ -51,7 +53,9 @@ const PlanCard = ({
           </Row>
 
           <Row style={{ alignItems: 'center', marginTop: heightPixel(4) }}>
-            <Text style={styles.bonus} weight='bold'>Get $20 on 10 coins</Text>
+            <Text style={styles.bonus} weight='bold'>
+              {t('subscription.planCard.bonus')}
+            </Text>
             <Image source={images.icons.coins} style={styles.coins} />
           </Row>
 

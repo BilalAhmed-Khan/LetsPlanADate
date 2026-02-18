@@ -29,5 +29,87 @@
       "subheading": "Take a minute to verify your identity today and show matches you're serious about making real connections.",
       "button": "Verify Profile"
     }
+  },
+  "subscription": {
+    "loadingPlans": "Loading subscription plans...",
+    "errorLoadingPlans": "Failed to load subscription plans. Please try again.",
+    "retry": "Retry",
+    "viewSubscriptionLog": "View Subscription Log",
+    "choosePlan": "Choose Plan",
+    "selectPlan": "Select Plan",
+    "selectPlanFirst": "Please select a {{planType}} plan first",
+    "noPlansAvailable": "No subscription plans available at the moment.",
+    "plans": {
+      "basic": {
+        "title": "Basic Subscription Plan",
+        "feature1": "Only able to create profile, view other profiles"
+      },
+      "standard": {
+        "title": "Standard Subscription Plan",
+        "feature1": "Can favorite other profiles & Send and receive messages",
+        "feature2": "Play all games Virtual date (Watch together)",
+        "feature3": "Purchase coins to send gifts and greeting cards See who viewed them See who favorited them"
+      },
+      "premium": {
+        "title": "Premium Subscription Plan",
+        "feature1": "Get all features of the Standard membership plus Can choose to go in incognito mode and browse profiles anonymously without other users knowing that they viewed their profile",
+        "feature2": "Can set up auto-reply messaging so they can stay connected while away from the app Will have a premium badge on their profile so it stands out like a status symbol",
+        "feature3": "Can choose who sees them so they're able to manage their profile's visibility (they can select to only be seen by those that they like first) Can set it up to where they only receive messages from those they message first (control who message them first) Profile appears at the top of searches"
+      }
+    },
+    "planCard": {
+      "bonus": "Get $20 on 10 coins"
+    }
+  },
+  "payment": {
+    "missingPlanInfo": "Missing plan information. Please go back and select a plan.",
+    "goBack": "Go Back",
+    "loadingProcessing": "Processing payment...",
+    "loadingSettingUp": "Setting up payment...",
+    "titleCoins": "Complete Your Purchase",
+    "titleSubscription": "Complete Your Subscription",
+    "subtitleStripe": "Secure payment powered by Stripe",
+    "orderDetails": "Order Details",
+    "subscriptionDetails": "Subscription Details",
+    "labelPackage": "Package:",
+    "labelPlan": "Plan:",
+    "coinsPackageFallback": "Coins Package",
+    "labelBilling": "Billing:",
+    "labelTotal": "Total:",
+    "buttonPayNow": "Pay Now",
+    "buttonRetry": "Retry",
+    "buttonCancel": "Cancel",
+    "secureLine1": "Your payment information is secure and encrypted.",
+    "secureLine2": "You can cancel your subscription at any time.",
+    "successTitle": "Successful",
+    "successMessage": "Payment successfully made!",
+    "buttonOk": "Ok",
+    "buttonOKUpper": "OK"
+  },
+  "subscriptionLogs": {
+    "loading": "Loading subscriptions...",
+    "error": "Error loading subscriptions. Please try again.",
+    "currentHeader": "Current Subscription",
+    "pastHeader": "Past Subscription",
+    "noActive": "No active subscriptions found",
+    "noPast": "No past subscriptions found",
+    "fallbackTitle": "Subscription",
+    "activeStatus": "Active",
+    "inactiveStatus": "Inactive",
+    "monthlyType": "Monthly",
+    "notAvailable": "N/A",
+    "card": {
+      "subscriptionTypeLabel": "Subscription Type:",
+      "expiresOnLabel": "Expires On:",
+      "pricePaidLabel": "Price Paid:",
+      "subscribedOnLabel": "Subscribed On:",
+      "discountLabel": "Discount:",
+      "defaultTitle": "Standard Subscription",
+      "defaultType": "Monthly",
+      "defaultSubscribedOn": "mm/dd/yyyy",
+      "defaultExpiresOn": "mm/dd/yyyy",
+      "defaultPricePaid": "$12",
+      "defaultDiscount": "$05 on 10 coins"
+    }
   }
 }

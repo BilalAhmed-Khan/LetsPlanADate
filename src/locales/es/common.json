@@ -29,5 +29,87 @@
       "subheading": "Tómate un minuto para verificar tu identidad y demostrar a tus matches que hablas en serio sobre crear conexiones reales.",
       "button": "Verificar perfil"
     }
+  },
+  "subscription": {
+    "loadingPlans": "Cargando planes de suscripción...",
+    "errorLoadingPlans": "Error al cargar los planes de suscripción. Inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "viewSubscriptionLog": "Ver registro de suscripción",
+    "choosePlan": "Elegir plan",
+    "selectPlan": "Seleccionar plan",
+    "selectPlanFirst": "Por favor selecciona un plan {{planType}} primero",
+    "noPlansAvailable": "No hay planes de suscripción disponibles en este momento.",
+    "plans": {
+      "basic": {
+        "title": "Plan de Suscripción Básico",
+        "feature1": "Solo puedes crear perfil, ver otros perfiles"
+      },
+      "standard": {
+        "title": "Plan de Suscripción Estándar",
+        "feature1": "Puedes marcar otros perfiles como favoritos y Enviar y recibir mensajes",
+        "feature2": "Jugar todos los juegos Cita virtual (Ver juntos)",
+        "feature3": "Comprar monedas para enviar regalos y tarjetas de felicitación Ver quién los vio Ver quién los marcó como favoritos"
+      },
+      "premium": {
+        "title": "Plan de Suscripción Premium",
+        "feature1": "Obtén todas las funciones de la membresía Estándar más Puedes elegir ir en modo incógnito y navegar perfiles de forma anónima sin que otros usuarios sepan que viste su perfil",
+        "feature2": "Puedes configurar mensajería de respuesta automática para mantenerse conectado mientras estás fuera de la app Tendrás una insignia premium en tu perfil para que destaque como símbolo de estatus",
+        "feature3": "Puedes elegir quién te ve para poder gestionar la visibilidad de tu perfil (puedes seleccionar solo ser visto por aquellos que te gustan primero) Puedes configurarlo para que solo recibas mensajes de aquellos a quienes les envías mensajes primero (controlar quién te envía mensajes primero) Tu perfil aparece en la parte superior de las búsquedas"
+      }
+    },
+    "planCard": {
+      "bonus": "Obtén 20 $ por 10 monedas"
+    }
+  },
+  "payment": {
+    "missingPlanInfo": "Falta información del plan. Vuelve atrás y selecciona un plan.",
+    "goBack": "Volver",
+    "loadingProcessing": "Procesando el pago...",
+    "loadingSettingUp": "Configurando el pago...",
+    "titleCoins": "Completa tu compra",
+    "titleSubscription": "Completa tu suscripción",
+    "subtitleStripe": "Pago seguro con Stripe",
+    "orderDetails": "Detalles del pedido",
+    "subscriptionDetails": "Detalles de la suscripción",
+    "labelPackage": "Paquete:",
+    "labelPlan": "Plan:",
+    "coinsPackageFallback": "Paquete de monedas",
+    "labelBilling": "Facturación:",
+    "labelTotal": "Total:",
+    "buttonPayNow": "Pagar ahora",
+    "buttonRetry": "Reintentar",
+    "buttonCancel": "Cancelar",
+    "secureLine1": "Tu información de pago es segura y está encriptada.",
+    "secureLine2": "Puedes cancelar tu suscripción en cualquier momento.",
+    "successTitle": "Correcto",
+    "successMessage": "¡Pago realizado con éxito!",
+    "buttonOk": "Ok",
+    "buttonOKUpper": "OK"
+  },
+  "subscriptionLogs": {
+    "loading": "Cargando suscripciones...",
+    "error": "Error al cargar las suscripciones. Inténtalo de nuevo.",
+    "currentHeader": "Suscripción actual",
+    "pastHeader": "Suscripciones anteriores",
+    "noActive": "No se encontraron suscripciones activas",
+    "noPast": "No se encontraron suscripciones anteriores",
+    "fallbackTitle": "Suscripción",
+    "activeStatus": "Activa",
+    "inactiveStatus": "Inactiva",
+    "monthlyType": "Mensual",
+    "notAvailable": "N/D",
+    "card": {
+      "subscriptionTypeLabel": "Tipo de suscripción:",
+      "expiresOnLabel": "Fecha de vencimiento:",
+      "pricePaidLabel": "Precio pagado:",
+      "subscribedOnLabel": "Fecha de suscripción:",
+      "discountLabel": "Descuento:",
+      "defaultTitle": "Suscripción estándar",
+      "defaultType": "Mensual",
+      "defaultSubscribedOn": "dd/mm/aaaa",
+      "defaultExpiresOn": "dd/mm/aaaa",
+      "defaultPricePaid": "$12",
+      "defaultDiscount": "$05 por 10 monedas"
+    }
   }
 }

@@ -7,6 +7,7 @@ import Text from '../../Components/Text';
 import { styles } from './styles';
 import { heightPixel } from '../../Utils/helpers';
 import { useGetUserSubscriptionsQuery } from '../../Redux/Apis/User';
+import { useTranslation } from 'react-i18next';
 
 interface Subscription {
   id: number;
@@ -21,6 +22,7 @@ interface Subscription {
 }
 
 const SubscriptionLogs = () => {
+  const { t } = useTranslation('common');
   const { data: subscriptionsData, isLoading, error, refetch, isFetching } = useGetUserSubscriptionsQuery();
 
   // Refetch subscription details whenever user navigates to this screen
@@ -39,7 +41,9 @@ const SubscriptionLogs = () => {
       <AppWrapper scroll contentContainerStyle={[styles.loadingContainer, { paddingTop: 0, minHeight: '100%' }]}>
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color="#007AFF" />
-          <Text size={16} style={styles.loadingText}>Loading subscriptions...</Text>
+          <Text size={16} style={styles.loadingText}>
+            {t('subscriptionLogs.loading')}
+          </Text>
         </View>
       </AppWrapper>
     );
@@ -51,7 +55,7 @@ const SubscriptionLogs = () => {
     return (
       <AppWrapper scroll contentContainerStyle={{ paddingTop: 0 }}>
         <Text size={18} style={styles.errorText}>
-          Error loading subscriptions. Please try again.
+          {t('subscriptionLogs.error')}
         </Text>
       </AppWrapper>
     );
@@ -77,31 +81,31 @@ const SubscriptionLogs = () => {
         </View>
       )}
       <Text size={22} style={[styles.headers, { marginTop: 0 }]}>
-        Current Subscription
+        {t('subscriptionLogs.currentHeader')}
       </Text>
       
       {currentSubscriptions.length > 0 ? (
         currentSubscriptions.map((subscription: Subscription, index: number) => (
           <SubscriptionCard
             key={index}
-            title={subscription.product_name || 'Subscription'}
-            subscriptionType={subscription.product_name || 'Subscription'}
-            subscribedOn="Active"
-            expiresOn={subscription.next_billing_date || 'N/A'}
-            pricePaid={subscription.price_paid || 'N/A'}
+            title={subscription.product_name || t('subscriptionLogs.fallbackTitle')}
+            subscriptionType={subscription.product_name || t('subscriptionLogs.fallbackTitle')}
+            subscribedOn={t('subscriptionLogs.activeStatus')}
+            expiresOn={subscription.next_billing_date || t('subscriptionLogs.notAvailable')}
+            pricePaid={subscription.price_paid || t('subscriptionLogs.notAvailable')}
             discount=""
           />
         ))
       ) : (
         <View style={styles.emptyStateContainer}>
           <Text size={16} style={styles.emptyStateText}>
-            No active subscriptions found
+            {t('subscriptionLogs.noActive')}
           </Text>
         </View>
       )}
 
       <Text size={22} style={styles.headers}>
-        Past Subscription
+        {t('subscriptionLogs.pastHeader')}
       </Text>
       
       {pastSubscriptions.length > 0 ? (
@@ -109,10 +113,10 @@ const SubscriptionLogs = () => {
           {pastSubscriptions.map((subscription: Subscription, index: number) => (
             <SubscriptionCard
               key={index}
-              title={subscription.product_name || 'Subscription'}
-              subscriptionType="Monthly"
-              subscribedOn="Inactive"
-              expiresOn={subscription.ends_at || 'N/A'}
+              title={subscription.product_name || t('subscriptionLogs.fallbackTitle')}
+              subscriptionType={t('subscriptionLogs.monthlyType')}
+              subscribedOn={t('subscriptionLogs.inactiveStatus')}
+              expiresOn={subscription.ends_at || t('subscriptionLogs.notAvailable')}
               pricePaid=""
               discount=""
             />
@@ -121,7 +125,7 @@ const SubscriptionLogs = () => {
       ) : (
         <View style={styles.emptyStateContainer}>
           <Text size={16} style={styles.emptyStateText}>
-            No past subscriptions found
+            {t('subscriptionLogs.noPast')}
           </Text>
         </View>
       )}

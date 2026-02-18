@@ -9,8 +9,10 @@ import { navigate } from '../../Utils/navigation';
 import { colors } from '../../Utils/color';
 import Row from '../../Components/Row';
 import { useGetSubscriptionPlansQuery } from '../../Redux/Apis/User';
+import { useTranslation } from 'react-i18next';
 
 const Subscriptionplan = () => {
+  const { t } = useTranslation('common');
   const [retryCount, setRetryCount] = useState(0);
   const [selectedBasicPlan, setSelectedBasicPlan] = useState<any>(null);
   const [selectedStandardPlan, setSelectedStandardPlan] = useState<any>(null);
@@ -23,7 +25,7 @@ const Subscriptionplan = () => {
       <AppWrapper scroll contentContainerStyle={{ paddingTop: '2%', justifyContent: 'center', alignItems: 'center', flex: 1 }}>
         <ActivityIndicator size="large" color={colors.primary} />
         <Text family="PlusJakartaSans" size={16} style={{ marginTop: heightPixel(20) }}>
-          Loading subscription plans...
+          {t('subscription.loadingPlans')}
         </Text>
       </AppWrapper>
     );
@@ -33,10 +35,10 @@ const Subscriptionplan = () => {
     return (
       <AppWrapper scroll contentContainerStyle={{ paddingTop: '2%', justifyContent: 'center', alignItems: 'center', flex: 1 }}>
         <Text family="PlusJakartaSans" size={16} style={{ textAlign: 'center', color: colors.red }}>
-          Failed to load subscription plans. Please try again.
+          {t('subscription.errorLoadingPlans')}
         </Text>
         <Button
-          text="Retry"
+          text={t('subscription.retry')}
           onPress={() => {
             setRetryCount(prev => prev + 1);
             refetch();
@@ -68,7 +70,10 @@ const Subscriptionplan = () => {
 
   const handleChoosePlan = (selectedPlan: any, planType: string) => {
     if (!selectedPlan) {
-      Alert.alert('Select Plan', `Please select a ${planType} plan first`);
+      Alert.alert(
+        t('subscription.selectPlan'),
+        t('subscription.selectPlanFirst', { planType })
+      );
       return;
     }
 
@@ -89,7 +94,7 @@ const Subscriptionplan = () => {
   return (
     <AppWrapper scroll contentContainerStyle={{ paddingTop: '2%' }}>
       <Button
-        text="View Subscription Log"
+        text={t('subscription.viewSubscriptionLog')}
         secondary
         onPress={() => {
           navigate('AppNavigation', { screen: 'SubscriptionLogs' });
@@ -102,13 +107,13 @@ const Subscriptionplan = () => {
         family="JosefinSans"
         weight="semibold"
         style={{ marginBottom: heightPixel(5), width: '100%', alignSelf: 'center', textAlign: 'center' }}>
-        Basic Subscription Plan
+        {t('subscription.plans.basic.title')}
       </Text> 
       <View style={{ width: "95%" }}>
         <Row style={{ gap: widthPixel(10) }}>
           <View style={{ height: heightPixel(6), width: heightPixel(6), borderRadius: heightPixel(4), backgroundColor: colors.black }} />
           <Text family="PlusJakartaSans" size={14}>
-          Only able to create profile, view other profiles
+          {t('subscription.plans.basic.feature1')}
           </Text>
         </Row>
         {/* <Row style={{ gap: widthPixel(10) }}>
@@ -138,35 +143,31 @@ const Subscriptionplan = () => {
         family="JosefinSans"
         weight="semibold"
         style={{ marginBottom: vh * 1, width: '100%', alignSelf: 'center', textAlign: 'center', marginTop: heightPixel(20) }}>
-        Standard Subscription Plan
+        {t('subscription.plans.standard.title')}
       </Text>
 
       <Text
         family="PlusJakartaSans"
         size={14}
         style={{ marginTop: vh, width: '95%' }}>
-       • Can favorite other profiles &
-       Send and receive messages
+       {t('subscription.plans.standard.feature1')}
       </Text>
       <Text
         family="PlusJakartaSans"
         size={14}
         style={{ marginTop: vh, width: '95%' }}>
-        • Play all games
-        Virtual date (Watch together)
+        {t('subscription.plans.standard.feature2')}
       </Text>
       <Text
         family="PlusJakartaSans"
         size={14}
         style={{ marginTop: vh, marginBottom: vh * 2, width: '95%' }}>
-        • Purchase coins to send gifts and greeting cards
-See who viewed them
-See who favorited them
+        {t('subscription.plans.standard.feature3')}
       </Text>
 
       <SubscriptionOptions plan={standardPlans} onPlanSelect={handleStandardPlanSelect} />
       <Button
-        text="Choose Plan"
+        text={t('subscription.choosePlan')}
         onPress={() => handleChoosePlan(selectedStandardPlan, 'Standard')}
       />
 
@@ -176,45 +177,38 @@ See who favorited them
         family="JosefinSans"
         weight="semibold"
         style={{ marginBottom: vh * 3, marginTop: vh * 3, width: '100%', alignSelf: 'center', textAlign: 'center' }}>
-        Premium Subscription Plan
+        {t('subscription.plans.premium.title')}
       </Text>
 
       <Text
         family="PlusJakartaSans"
         size={14}
         style={{ marginTop: vh, width: '95%' }}>
-        • Get all features of the Standard membership plus
-        Can choose to go in incognito mode and browse profiles anonymously without other users knowing that they viewed their profile
+        {t('subscription.plans.premium.feature1')}
       </Text>
       <Text
         family="PlusJakartaSans"
         size={14}
         style={{ marginTop: vh, width: '95%' }}>
-        • Can set up auto-reply messaging so they can stay connected while away from the app
-
-Will have a premium badge on their profile so it stands out like a status symbol
+        {t('subscription.plans.premium.feature2')}
       </Text>
       <Text
         family="PlusJakartaSans"
         size={14}
         style={{ marginTop: vh, marginBottom: vh * 2, width: '95%' }}>
-        • Can choose who sees them so they're able to manage their profile's visibility (they can select to only be seen by those that they like first)
-
-Can set it up to where they only receive messages from those they message first (control who message them first)
-
-Profile appears at the top of searches
+        {t('subscription.plans.premium.feature3')}
       </Text>
 
       <SubscriptionOptions plan={premiumPlans} onPlanSelect={handlePremiumPlanSelect} />
       <Button
-        text="Choose Plan"
+        text={t('subscription.choosePlan')}
         onPress={() => handleChoosePlan(selectedPremiumPlan, 'Premium')}
       />
 
       {plans.length === 0 && (
         <View style={{ justifyContent: 'center', alignItems: 'center', flex: 1, paddingTop: vh * 10 }}>
           <Text family="PlusJakartaSans" size={16} style={{ textAlign: 'center' }}>
-            No subscription plans available at the moment.
+            {t('subscription.noPlansAvailable')}
           </Text>
         </View>
       )}

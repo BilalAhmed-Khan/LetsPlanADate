@@ -9,6 +9,7 @@ import Button from '../Button';
 import { DialogBox } from '../Popups/DialogBox';
 import AppWrapper from '../Wrappers/Appwrapper';
 import useAppSelector from '../../Hooks/useAppSelector';
+import { useTranslation } from 'react-i18next';
 
 interface StripeCheckoutProps {
   route?: {
@@ -28,6 +29,7 @@ interface StripeCheckoutProps {
 }
 
 const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
+  const { t } = useTranslation('common');
   const { planId, planName, price, interval, planSlug, isCoins, coin_package_id, name } = route?.params || {};
   const [loading, setLoading] = useState(false);
   const [paymentReady, setPaymentReady] = useState(false);
@@ -495,10 +497,10 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
     return (
       <AppWrapper scroll contentContainerStyle={{ paddingTop: '2%', justifyContent: 'center', alignItems: 'center', flex: 1 }}>
         <Text family="PlusJakartaSans" size={16} style={{ textAlign: 'center', color: colors.red }}>
-          Missing plan information. Please go back and select a plan.
+          {t('payment.missingPlanInfo')}
         </Text>
         <Button
-          text="Go Back"
+          text={t('payment.goBack')}
           onPress={() => navigate('AppNavigation', { screen: 'SubscrptionPlan' })}
           style={{ marginTop: heightPixel(20) }}
         />
@@ -511,7 +513,7 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
       <AppWrapper scroll contentContainerStyle={{ paddingTop: '2%', justifyContent: 'center', alignItems: 'center', flex: 1 }}>
         <ActivityIndicator size="large" color={colors.primary} />
         <Text family="PlusJakartaSans" size={16} style={{ marginTop: heightPixel(20) }}>
-          {paymentReady ? 'Processing payment...' : 'Setting up payment...'}
+          {paymentReady ? t('payment.loadingProcessing') : t('payment.loadingSettingUp')}
         </Text>
       </AppWrapper>
     );
@@ -521,10 +523,10 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
     <AppWrapper scroll contentContainerStyle={{ paddingTop: '2%', paddingHorizontal: '5%' }}>
       <View style={{ alignItems: 'center', marginBottom: heightPixel(30) }}>
         <Text size={24} family="JosefinSans" weight="bold" style={{ marginBottom: heightPixel(10), textAlign: 'center' }}>
-          {isCoins ? 'Complete Your Purchase' : 'Complete Your Subscription'}
+          {isCoins ? t('payment.titleCoins') : t('payment.titleSubscription')}
         </Text>
         <Text size={14} family="PlusJakartaSans" style={{ textAlign: 'center', color: colors.gray }}>
-          Secure payment powered by Stripe
+          {t('payment.subtitleStripe')}
         </Text>
       </View>
       
@@ -538,22 +540,22 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
         width: '100%',
       }}>
         <Text size={18} family="JosefinSans" weight="semibold" style={{ marginBottom: heightPixel(15) }}>
-          {isCoins ? 'Order Details' : 'Subscription Details'}
+          {isCoins ? t('payment.orderDetails') : t('payment.subscriptionDetails')}
         </Text>
         
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: heightPixel(10) }}>
           <Text size={15} family="PlusJakartaSans" style={{ color: colors.gray }}>
-            {isCoins ? 'Package:' : 'Plan:'}
+            {isCoins ? t('payment.labelPackage') : t('payment.labelPlan')}
           </Text>
           <Text size={15} family="PlusJakartaSans" weight="semibold">
-            {isCoins ? (name || 'Coins Package') : planName}
+            {isCoins ? (name || t('payment.coinsPackageFallback')) : planName}
           </Text>
         </View>
         
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: heightPixel(10) }}>
           {!isCoins && (
           <Text size={15} family="PlusJakartaSans" style={{ color: colors.gray }}>
-            Billing:
+            {t('payment.labelBilling')}
           </Text>
           )}
           {!isCoins && (
@@ -571,7 +573,7 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
         
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <Text size={18} family="JosefinSans" weight="bold">
-            Total:
+            {t('payment.labelTotal')}
           </Text>
           <Text size={20} family="JosefinSans" weight="bold" style={{ color: colors.black }}>
             ${price}
@@ -580,14 +582,14 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
       </View>
 
       <Button
-        text={paymentReady ? "Pay Now" : "Retry"}
+        text={paymentReady ? t('payment.buttonPayNow') : t('payment.buttonRetry')}
         onPress={paymentReady ? handlePayment : initializePaymentSheet}
         disabled={loading}
         style={{ marginBottom: heightPixel(5) }}
       />
 
       <Button
-        text="Cancel"
+        text={t('payment.buttonCancel')}
         secondary
         onPress={() => navigate('AppNavigation', { screen: 'SubscrptionPlan' })}
         disabled={loading}
@@ -595,22 +597,22 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
 
       <View style={{ marginTop: heightPixel(20), alignItems: 'center' }}>
         <Text size={12} family="PlusJakartaSans" style={{ color: colors.gray, textAlign: 'center' }}>
-          Your payment information is secure and encrypted.
+          {t('payment.secureLine1')}
         </Text>
         <Text size={12} family="PlusJakartaSans" style={{ color: colors.gray, textAlign: 'center', marginTop: heightPixel(5) }}>
-          You can cancel your subscription at any time.
+          {t('payment.secureLine2')}
         </Text>
       </View>
 
       <DialogBox
         visible={successVisible}
         onClose={() => setSuccessVisible(false)}
-        heading="Successful"
-        subheading={`Payment successfully made!`}
+        heading={t('payment.successTitle')}
+        subheading={t('payment.successMessage')}
         status="correct"
         button={[
           {
-            text: 'Ok',
+            text: t('payment.buttonOk'),
             onPress: () => {
               setSuccessVisible(false);
               if (isCoins) {
@@ -637,7 +639,7 @@ const StripeCheckout: React.FC<StripeCheckoutProps> = ({ route }) => {
         status="warning"
         button={[
           {
-            text: 'OK',
+            text: t('payment.buttonOKUpper'),
             onPress: () => {
               setErrorVisible(false);
             },

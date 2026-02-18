@@ -29,5 +29,87 @@
       "subheading": "Kimliğini doğrulamak için bir dakikanı ayır ve eşleşmelerine gerçek bağlantılar kurmak istediğini göster.",
       "button": "Profili doğrula"
     }
+  },
+  "subscription": {
+    "loadingPlans": "Abonelik planları yükleniyor...",
+    "errorLoadingPlans": "Abonelik planları yüklenemedi. Lütfen tekrar deneyin.",
+    "retry": "Yeniden Dene",
+    "viewSubscriptionLog": "Abonelik Günlüğünü Görüntüle",
+    "choosePlan": "Planı Seç",
+    "selectPlan": "Plan Seç",
+    "selectPlanFirst": "Lütfen önce bir {{planType}} planı seçin",
+    "noPlansAvailable": "Şu anda abonelik planı mevcut değil.",
+    "plans": {
+      "basic": {
+        "title": "Temel Abonelik Planı",
+        "feature1": "Sadece profil oluşturabilir, diğer profilleri görüntüleyebilirsiniz"
+      },
+      "standard": {
+        "title": "Standart Abonelik Planı",
+        "feature1": "Diğer profilleri favorilere ekleyebilir ve Mesaj gönderebilir ve alabilirsiniz",
+        "feature2": "Tüm oyunları oyna Sanal randevu (Birlikte izle)",
+        "feature3": "Hediye ve tebrik kartları göndermek için jeton satın al Kimlerin görüntülediğini gör Kimlerin favorilere eklediğini gör"
+      },
+      "premium": {
+        "title": "Premium Abonelik Planı",
+        "feature1": "Standart üyeliğin tüm özelliklerini artı Gizli moda geçip profilleri anonim olarak gezinebilirsiniz, diğer kullanıcılar profillerini görüntülediğinizi bilmeden",
+        "feature2": "Uygulamadan uzaktayken bağlı kalabilmeleri için otomatik yanıt mesajlaşması kurabilirsiniz Profillerinde bir premium rozeti olacak, bu da bir statü sembolü gibi öne çıkacak",
+        "feature3": "Kimlerin sizi görebileceğini seçebilirsiniz, böylece profilinizin görünürlüğünü yönetebilirsiniz (önce beğendikleriniz tarafından görülmeyi seçebilirsiniz) Sadece önce mesaj gönderdiklerinizden mesaj alacak şekilde ayarlayabilirsiniz (kimin önce mesaj göndereceğini kontrol edin) Profiliniz aramaların en üstünde görünür"
+      }
+    },
+    "planCard": {
+      "bonus": "10 jetonla 20 $ kazan"
+    }
+  },
+  "payment": {
+    "missingPlanInfo": "Plan bilgileri eksik. Lütfen geri dönüp bir plan seçin.",
+    "goBack": "Geri dön",
+    "loadingProcessing": "Ödeme işleniyor...",
+    "loadingSettingUp": "Ödeme hazırlanıyor...",
+    "titleCoins": "Satın alımını tamamla",
+    "titleSubscription": "Aboneliğini tamamla",
+    "subtitleStripe": "Stripe ile güvenli ödeme",
+    "orderDetails": "Sipariş detayları",
+    "subscriptionDetails": "Abonelik detayları",
+    "labelPackage": "Paket:",
+    "labelPlan": "Plan:",
+    "coinsPackageFallback": "Jeton paketi",
+    "labelBilling": "Faturalama:",
+    "labelTotal": "Toplam:",
+    "buttonPayNow": "Şimdi öde",
+    "buttonRetry": "Yeniden dene",
+    "buttonCancel": "İptal",
+    "secureLine1": "Ödeme bilgileriniz güvende ve şifrelenmiştir.",
+    "secureLine2": "Aboneliğinizi dilediğiniz zaman iptal edebilirsiniz.",
+    "successTitle": "Başarılı",
+    "successMessage": "Ödeme başarıyla gerçekleştirildi!",
+    "buttonOk": "Tamam",
+    "buttonOKUpper": "TAMAM"
+  },
+  "subscriptionLogs": {
+    "loading": "Abonelikler yükleniyor...",
+    "error": "Abonelikler yüklenirken bir hata oluştu. Lütfen tekrar deneyin.",
+    "currentHeader": "Mevcut abonelik",
+    "pastHeader": "Geçmiş abonelikler",
+    "noActive": "Aktif abonelik bulunamadı",
+    "noPast": "Geçmiş abonelik bulunamadı",
+    "fallbackTitle": "Abonelik",
+    "activeStatus": "Aktif",
+    "inactiveStatus": "Pasif",
+    "monthlyType": "Aylık",
+    "notAvailable": "Yok",
+    "card": {
+      "subscriptionTypeLabel": "Abonelik türü:",
+      "expiresOnLabel": "Bitiş tarihi:",
+      "pricePaidLabel": "Ödenen tutar:",
+      "subscribedOnLabel": "Abonelik tarihi:",
+      "discountLabel": "İndirim:",
+      "defaultTitle": "Standart abonelik",
+      "defaultType": "Aylık",
+      "defaultSubscribedOn": "gg/aa/yyyy",
+      "defaultExpiresOn": "gg/aa/yyyy",
+      "defaultPricePaid": "$12",
+      "defaultDiscount": "10 jeton için $05"
+    }
   }
 }
