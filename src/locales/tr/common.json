@@ -38,6 +38,23 @@
     "referFriend": "Arkadaşına öner",
     "notifications": "Bildirimler"
   },
+  "coinsStore": {
+    "headline": "Jeton Tabanlı Ödüller ve Hediye Sistemi",
+    "subtext": "Jeton satın alarak hediye ve tebrik kartları alıp eşleşmelerinize gönderebilirsiniz",
+    "errorLoading": "Jeton paketleri yüklenirken hata oluştu",
+    "buyButton": "$ {{price}} Satın Al"
+  },
+  "coinPaymentDetails": {
+    "coinsPackageFallback": "Jeton paketi",
+    "billingPrice": "Fiyat: ${{price}}",
+    "errorTitle": "Hata",
+    "errorMissingPricing": "Fiyat bilgisi eksik",
+    "errorInitPayment": "Ödeme hazırlanamadı",
+    "errorPaymentIntentNotFound": "Ödeme niyeti kimliği bulunamadı",
+    "purchaseFailedTitle": "Satın alma başarısız",
+    "tryAgain": "Lütfen tekrar deneyin",
+    "coinPurchaseFailed": "Jeton satın alınamadı"
+  },
   "subscription": {
     "loadingPlans": "Abonelik planları yükleniyor...",
     "errorLoadingPlans": "Abonelik planları yüklenemedi. Lütfen tekrar deneyin.",

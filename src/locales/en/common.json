@@ -38,6 +38,23 @@
     "referFriend": "Refer a Friend",
     "notifications": "Notifications"
   },
+  "coinsStore": {
+    "headline": "Coin Based Rewards & Gifting System",
+    "subtext": "By purchasing coins, you can buy gifts and greeting cards and send them to your matches",
+    "errorLoading": "Error loading coin packages",
+    "buyButton": "Buy $ {{price}}"
+  },
+  "coinPaymentDetails": {
+    "coinsPackageFallback": "Coins Package",
+    "billingPrice": "Billing Price: ${{price}}",
+    "errorTitle": "Error",
+    "errorMissingPricing": "Missing pricing information",
+    "errorInitPayment": "Failed to initialize payment",
+    "errorPaymentIntentNotFound": "Payment intent ID not found",
+    "purchaseFailedTitle": "Purchase failed",
+    "tryAgain": "Please try again",
+    "coinPurchaseFailed": "Coin purchase failed"
+  },
   "subscription": {
     "loadingPlans": "Loading subscription plans...",
     "errorLoadingPlans": "Failed to load subscription plans. Please try again.",

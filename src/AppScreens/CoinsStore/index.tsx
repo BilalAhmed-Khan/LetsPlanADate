@@ -1,5 +1,6 @@
 import React from 'react';
 import {ActivityIndicator, StyleSheet, View} from 'react-native';
+import {useTranslation} from 'react-i18next';
 import CoinsCard from '../../Components/CoinsCard';
 import Button from '../../Components/Button';
 import Text from '../../Components/Text';
@@ -11,6 +12,7 @@ import {heightPixel} from '../../Utils/helpers';
 const goToGiftScreen = () => navigate('AppNavigation', {screen: 'MyPurchase'});
 
 const CoinsStore = () => {
+  const {t} = useTranslation('common');
   const {data, isLoading, isError} = useGetCoinPackagesQuery();
   const list = React.useMemo(() => {
     const arr = data?.data ?? [];
@@ -20,11 +22,11 @@ const CoinsStore = () => {
       name: p.name,
       text: `${p.name}`,
       price: parseFloat(p.price),
-      buttonText: `Buy $ ${p.price}`,
+      buttonText: t('coinsStore.buyButton', {price: p.price}),
       stripe_price_id: p.stripe_price_id,
       coins: p.coins,
     }));
-  }, [data]);
+  }, [data, t]);
 
   return (
     <AppWrapper scroll contentContainerStyle={styles.content}>
@@ -35,10 +37,10 @@ const CoinsStore = () => {
           weight="bold"
           size={18}
           style={styles.headline}>
-          Coin Based Rewards & Gifting System
+          {t('coinsStore.headline')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.subtext}>
-        By purchasing coins, you can buy gifts and greeting cards and send them to your matches
+          {t('coinsStore.subtext')}
         </Text>
         {/* <View style={styles.buttonsRow}>
           <Button
@@ -61,7 +63,7 @@ const CoinsStore = () => {
         </View>
       ) : isError ? (
         <CoinsCard
-          text="Error loading coin packages"
+          text={t('coinsStore.errorLoading')}
           buttontext=""
           onPress={() => {}}
         />

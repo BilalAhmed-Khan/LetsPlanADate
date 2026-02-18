@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, View, ActivityIndicator, TouchableOpacity, Image } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { Formik } from 'formik';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import Text from '../../Components/Text';
@@ -14,6 +15,7 @@ import useAppSelector from '../../Hooks/useAppSelector';
 import { images } from '../../Assets/Images';
 
 const CoinPaymentDetails = ({ route }: { route: any }) => {
+  const { t } = useTranslation('common');
   const { coin_package_id, price, name } = route?.params ?? {};
   const token = useAppSelector((state) => state.auth.token);
   const { initPaymentSheet, presentPaymentSheet } = useStripe();
@@ -32,7 +34,7 @@ const CoinPaymentDetails = ({ route }: { route: any }) => {
     try {
       setIsProcessing(true);
       if (!price) {
-        Alert.alert('Error', 'Missing pricing information');
+        Alert.alert(t('coinPaymentDetails.errorTitle'), t('coinPaymentDetails.errorMissingPricing'));
         return;
       }
       const response = await fetch('https://custom-dev.onlinetestingserver.com/danty-backend/api/user/payment-intent', {
@@ -46,11 +48,11 @@ const CoinPaymentDetails = ({ route }: { route: any }) => {
       });
       if (!response.ok) {
         const errorText = await response.text();
-        throw new Error(errorText || 'Failed to create payment intent');
+        throw new Error(errorText || t('coinPaymentDetails.errorInitPayment'));
       }
       const data = await response.json();
       const clientSecret: string | undefined = data?.client_secret;
-      if (!clientSecret) throw new Error('No client secret received');
+      if (!clientSecret) throw new Error(t('coinPaymentDetails.errorInitPayment'));
       const piId = clientSecret.split('_secret_')[0];
       setPaymentIntentId(piId);
       const { error } = await initPaymentSheet({
@@ -61,7 +63,7 @@ const CoinPaymentDetails = ({ route }: { route: any }) => {
       if (error) throw new Error(error.message);
       setPaymentReady(true);
     } catch (e: any) {
-      Alert.alert('Error', e?.message || 'Failed to initialize payment');
+      Alert.alert(t('coinPaymentDetails.errorTitle'), e?.message || t('coinPaymentDetails.errorInitPayment'));
     } finally {
       setIsProcessing(false);
     }
@@ -72,11 +74,11 @@ const CoinPaymentDetails = ({ route }: { route: any }) => {
       setIsProcessing(true);
       const { error } = await presentPaymentSheet();
       if (error) {
-        Alert.alert(`Error code: ${error.code}`, error.message);
+        Alert.alert(`${t('coinPaymentDetails.errorTitle')} ${error.code}`, error.message);
         return;
       }
       if (!paymentIntentId) {
-        Alert.alert('Error', 'Payment intent ID not found');
+        Alert.alert(t('coinPaymentDetails.errorTitle'), t('coinPaymentDetails.errorPaymentIntentNotFound'));
         return;
       }
       const res = await purchaseCoins({
@@ -86,12 +88,12 @@ const CoinPaymentDetails = ({ route }: { route: any }) => {
       // @ts-ignore
       if (res?.error) {
         // @ts-ignore
-        const msg = res?.error?.data?.message || 'Coin purchase failed';
+        const msg = res?.error?.data?.message || t('coinPaymentDetails.coinPurchaseFailed');
         throw new Error(msg);
       }
       setDialogVisible(true);
     } catch (e: any) {
-      Alert.alert('Purchase failed', e?.message || 'Please try again');
+      Alert.alert(t('coinPaymentDetails.purchaseFailedTitle'), e?.message || t('coinPaymentDetails.tryAgain'));
     } finally {
       setIsProcessing(false);
     }
@@ -111,20 +113,22 @@ const CoinPaymentDetails = ({ route }: { route: any }) => {
             </TouchableOpacity>
           </View>
           <Text family="JosefinSans" weight="bold" size={20} style={{ marginBottom: heightPixel(10) }}>
-            {name || 'Coins Package'}
+            {name || t('coinPaymentDetails.coinsPackageFallback')}
           </Text>
           <Text family="JosefinSans" weight="bold" size={20} style={{ marginBottom: heightPixel(20) }}>
-            Billing Price: ${Number(price || 0).toFixed(2)}
+            {t('coinPaymentDetails.billingPrice', { price: Number(price || 0).toFixed(2) })}
           </Text>
           {isProcessing && !paymentReady ? (
             <View style={{ alignItems: 'center', marginVertical: heightPixel(20) }}>
               <ActivityIndicator color={colors.primary} />
-              <Text family="PlusJakartaSans" size={14} style={{ marginTop: heightPixel(10) }}>Setting up payment...</Text>
+              <Text family="PlusJakartaSans" size={14} style={{ marginTop: heightPixel(10) }}>
+                {t('payment.loadingSettingUp')}
+              </Text>
             </View>
           ) : null}
 
           <Button
-            text={paymentReady ? 'Pay Now' : 'Retry'}
+            text={paymentReady ? t('payment.buttonPayNow') : t('payment.buttonRetry')}
             onPress={paymentReady ? handlePayment : initializePaymentSheet}
             isLoading={isProcessing}
             disabled={isProcessing}
@@ -149,12 +153,12 @@ const CoinPaymentDetails = ({ route }: { route: any }) => {
                 params: { screen: 'ProfileStack' },
               });
             }}
-            heading="Successful"
-            subheading="Payment successfully made!"
+            heading={t('payment.successTitle')}
+            subheading={t('payment.successMessage')}
             status="correct"
             button={[
               {
-                text: 'Ok',
+                text: t('payment.buttonOk'),
                 onPress: () => {
                   setDialogVisible(false);
                   // Navigate to MyProfile within BottomNavigation without resetting

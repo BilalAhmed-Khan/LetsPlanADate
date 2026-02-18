@@ -38,6 +38,23 @@
     "referFriend": "ادعُ صديقاً",
     "notifications": "الإشعارات"
   },
+  "coinsStore": {
+    "headline": "نظام المكافآت والهدايا بالعملات",
+    "subtext": "بشراء العملات يمكنك شراء الهدايا وبطاقات التهنئة وإرسالها إلى مبارياتك",
+    "errorLoading": "خطأ في تحميل باقات العملات",
+    "buyButton": "شراء $ {{price}}"
+  },
+  "coinPaymentDetails": {
+    "coinsPackageFallback": "باقة العملات",
+    "billingPrice": "سعر الفاتورة: ${{price}}",
+    "errorTitle": "خطأ",
+    "errorMissingPricing": "معلومات التسعير غير مكتملة",
+    "errorInitPayment": "فشل في تهيئة الدفع",
+    "errorPaymentIntentNotFound": "معرف نية الدفع غير موجود",
+    "purchaseFailedTitle": "فشل الشراء",
+    "tryAgain": "يرجى المحاولة مرة أخرى",
+    "coinPurchaseFailed": "فشل شراء العملات"
+  },
   "subscription": {
     "loadingPlans": "جاري تحميل خطط الاشتراك...",
     "errorLoadingPlans": "فشل تحميل خطط الاشتراك. يرجى المحاولة مرة أخرى.",

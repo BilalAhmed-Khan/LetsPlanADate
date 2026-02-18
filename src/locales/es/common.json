@@ -38,6 +38,23 @@
     "referFriend": "Recomendar a un amigo",
     "notifications": "Notificaciones"
   },
+  "coinsStore": {
+    "headline": "Sistema de recompensas y regalos con monedas",
+    "subtext": "Al comprar monedas puedes comprar regalos y tarjetas de felicitación y enviarlos a tus matches",
+    "errorLoading": "Error al cargar los paquetes de monedas",
+    "buyButton": "Comprar $ {{price}}"
+  },
+  "coinPaymentDetails": {
+    "coinsPackageFallback": "Paquete de monedas",
+    "billingPrice": "Precio: ${{price}}",
+    "errorTitle": "Error",
+    "errorMissingPricing": "Falta información de precios",
+    "errorInitPayment": "Error al configurar el pago",
+    "errorPaymentIntentNotFound": "ID de intención de pago no encontrado",
+    "purchaseFailedTitle": "Compra fallida",
+    "tryAgain": "Por favor inténtalo de nuevo",
+    "coinPurchaseFailed": "Error al comprar monedas"
+  },
   "subscription": {
     "loadingPlans": "Cargando planes de suscripción...",
     "errorLoadingPlans": "Error al cargar los planes de suscripción. Inténtalo de nuevo.",
