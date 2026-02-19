@@ -33,7 +33,6 @@ const routes = [
   {
     route_name: 'ContactUs',
     title: 'Contact Us',
-    notification: true,
     back: true,
   },
   {

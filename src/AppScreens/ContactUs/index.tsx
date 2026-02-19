@@ -1,26 +1,33 @@
 import {View} from 'react-native';
-import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import InputField from '../../Components/InputField';
 import {colors} from '../../Utils/color';
 import {heightPixel, widthPixel} from '../../Utils/helpers';
 import Button from '../../Components/Button';
 import {DialogBox} from '../../Components/Popups/DialogBox';
-import React, {useState} from 'react';
-import { Formik } from 'formik';
+import React, {useMemo, useState} from 'react';
+import {Formik} from 'formik';
 import * as Yup from 'yup';
-import { useContactUsMutation } from '../../Redux/Apis/GeneralContent';
+import {useContactUsMutation} from '../../Redux/Apis/GeneralContent';
+import {useTranslation} from 'react-i18next';
 
 const ContactUs = () => {
+  const {t} = useTranslation('auth');
   const [isDialogVisible, setDialogVisible] = useState(false);
-  const [contactUs, { isLoading }] = useContactUsMutation();
+  const [contactUs, {isLoading}] = useContactUsMutation();
 
-  const validationSchema = Yup.object().shape({
-    name: Yup.string().trim().required('Name is required'),
-    email: Yup.string().email('Invalid email').required('Email is required'),
-    subject: Yup.string().trim().required('Subject is required'),
-    message: Yup.string().trim().required('Message is required'),
-  });
+  const validationSchema = useMemo(
+    () =>
+      Yup.object().shape({
+        name: Yup.string().trim().required(t('contactUs.validation.nameRequired')),
+        email: Yup.string()
+          .email(t('contactUs.validation.invalidEmail'))
+          .required(t('contactUs.validation.emailRequired')),
+        subject: Yup.string().trim().required(t('contactUs.validation.subjectRequired')),
+        message: Yup.string().trim().required(t('contactUs.validation.messageRequired')),
+      }),
+    [t],
+  );
 
   const handleSubmitForm = async (values: { name: string; email: string; subject: string; message: string; }) => {
     const formData = new FormData();
@@ -53,16 +60,16 @@ const ContactUs = () => {
             <InputField
               returnKeyType="next"
               name="name"
-              label="Full Name"
-              placeholder="Enter full name"
+              label={t('contactUs.fullName')}
+              placeholder={t('contactUs.fullNamePlaceholder')}
               placeholderTextColor={colors.darkBlue}
               required
             />
             <InputField
               returnKeyType="next"
               name="email"
-              label="Email Address"
-              placeholder="Enter email address"
+              label={t('contactUs.emailLabel')}
+              placeholder={t('contactUs.emailPlaceholder')}
               placeholderTextColor={colors.darkBlue}
               required
               keyboardType="email-address"
@@ -70,17 +77,17 @@ const ContactUs = () => {
             <InputField
               returnKeyType="next"
               name="subject"
-              label="Subject"
-              placeholder="Enter subject"
+              label={t('contactUs.subject')}
+              placeholder={t('contactUs.subjectPlaceholder')}
               placeholderTextColor={colors.darkBlue}
               required
             />
             <InputField
               returnKeyType="next"
               name="message"
-              label="Message"
+              label={t('contactUs.message')}
               placeholderTextColor={colors.darkBlue}
-              placeholder="Write message"
+              placeholder={t('contactUs.messagePlaceholder')}
               required
               multiline
               textInputContainerStyle={{
@@ -90,7 +97,7 @@ const ContactUs = () => {
               }}
             />
             <Button
-              text="Next"
+              text={t('contactUs.submitButton')}
               onPress={handleSubmit as any}
               isLoading={isLoading}
             />
@@ -101,8 +108,8 @@ const ContactUs = () => {
       <DialogBox
         visible={isDialogVisible}
         onClose={() => setDialogVisible(false)}
-        heading="Successful"
-        subheading="Your message has been submitted successfully!"
+        heading={t('contactUs.successHeading')}
+        subheading={t('contactUs.successMessage')}
         status="correct"
       />
     </AppWrapper>
