@@ -16,7 +16,10 @@ import useAppSelector from '../../Hooks/useAppSelector';
 import { selectUser } from '../../Redux/Slice/AuthSlice';
 import Button from '../../Components/Button';
 import { useGetSubscriptionLogsQuery } from '../../Redux/Apis/User';
+import { useTranslation } from 'react-i18next';
+
 const ChatScreen = () => {
+  const { t } = useTranslation('common');
   const authToken = useAppSelector((state: any) => state.auth?.token);
   const { data, isLoading, isError, refetch } = useGetChatListQuery({}, { refetchOnReconnect: true });
   const { data: subscriptionLogsData } = useGetSubscriptionLogsQuery();
@@ -204,15 +207,15 @@ const ChatScreen = () => {
           {hasPremiumSubscription && (
             <TouchableOpacity onPress={() => navigate('AppNavigation', { screen: 'AutoReply' })}>
               <Text size={14} weight="semibold" style={styles.auto}>
-                Auto Reply
+                {t('chat.autoReply')}
               </Text>
             </TouchableOpacity>
           )}
         </Row>
         {isLoading ? (
-          <Text size={14} weight="medium">Loading...</Text>
+          <Text size={14} weight="medium">{t('chat.loading')}</Text>
         ) : isError ? (
-          <Text size={14} weight="medium">Failed to load chats</Text>
+          <Text size={14} weight="medium">{t('chat.failedToLoadChats')}</Text>
         ) : chats.length === 0 ? (
           <>
             <View />
@@ -223,18 +226,17 @@ const ChatScreen = () => {
                 size={20}
                 weight="bold"
                 style={{ marginTop: heightPixel(30) }}>
-                Find your conversations here
+                {t('chat.emptyTitle')}
               </Text>
               <Text
                 style={styles.chattext}
                 size={15}
                 family="PlusJakartaSans"
                 weight="medium">
-                When someone likes your profile as well, you will be able to chat
-                with them here.
+                {t('chat.emptySubtitle')}
               </Text>
               <Button
-                text="Back To Swiping"
+                text={t('chat.backToSwiping')}
                 onPress={() => {
                   navigate('HomeStack');
                 }}

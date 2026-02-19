@@ -38,6 +38,14 @@
     "referFriend": "Arkadaşına öner",
     "notifications": "Bildirimler"
   },
+  "chat": {
+    "autoReply": "Otomatik Yanıt",
+    "loading": "Yükleniyor...",
+    "failedToLoadChats": "Sohbetler yüklenemedi",
+    "emptyTitle": "Sohbetlerinizi burada bulun",
+    "emptySubtitle": "Biri sizin profilinizi de beğendiğinde, burada onunla sohbet edebileceksiniz.",
+    "backToSwiping": "Kaydırmaya Dön"
+  },
   "blockedUser": {
     "heading": "Engellenen kullanıcılar",
     "table": {

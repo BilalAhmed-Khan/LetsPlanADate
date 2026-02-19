@@ -38,6 +38,14 @@
     "referFriend": "Recomendar a un amigo",
     "notifications": "Notificaciones"
   },
+  "chat": {
+    "autoReply": "Respuesta automática",
+    "loading": "Cargando...",
+    "failedToLoadChats": "Error al cargar los chats",
+    "emptyTitle": "Encuentra tus conversaciones aquí",
+    "emptySubtitle": "Cuando a alguien también le guste tu perfil, podrás chatear con esa persona aquí.",
+    "backToSwiping": "Volver a deslizar"
+  },
   "blockedUser": {
     "heading": "Usuarios bloqueados",
     "table": {

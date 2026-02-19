@@ -38,6 +38,14 @@
     "referFriend": "ادعُ صديقاً",
     "notifications": "الإشعارات"
   },
+  "chat": {
+    "autoReply": "الرد التلقائي",
+    "loading": "جاري التحميل...",
+    "failedToLoadChats": "فشل تحميل المحادثات",
+    "emptyTitle": "اعثر على محادثاتك هنا",
+    "emptySubtitle": "عندما يعجب شخص ما بملفك أيضاً، ستتمكن من الدردشة معه هنا.",
+    "backToSwiping": "العودة للتصفح"
+  },
   "blockedUser": {
     "heading": "المستخدمون المحظورون",
     "table": {
