@@ -110,6 +110,60 @@
       "unmatchFailed": "Error al deshacer el match. Inténtalo de nuevo."
     }
   },
+  "reminders": {
+    "upcomingDates": "Próximas citas",
+    "createNewReminder": "Crear recordatorio",
+    "loadingReminders": "Cargando recordatorios...",
+    "emptyMessage": "No hay recordatorios. ¡Crea tu primer recordatorio!",
+    "successful": "Correcto",
+    "createdSuccess": "¡Recordatorio creado correctamente!",
+    "ok": "Ok",
+    "creatingReminder": "Creando recordatorio...",
+    "error": "Error",
+    "createFailed": "Error al crear el recordatorio. Inténtalo de nuevo.",
+    "modal": {
+      "title": "Crear recordatorio",
+      "fieldTitle": "Título",
+      "fieldDescription": "Descripción",
+      "placeholderTitle": "Introduce el título",
+      "placeholderDescription": "Introduce la descripción",
+      "selectDate": "Seleccionar fecha",
+      "selectTime": "Seleccionar hora",
+      "placeholderDate": "aaaa-mm-dd",
+      "placeholderTime": "hh:mm",
+      "saving": "Guardando...",
+      "save": "Guardar",
+      "invalidDate": "Fecha no válida",
+      "invalidDateMessage": "Selecciona hoy o una fecha futura",
+      "invalidTime": "Hora no válida",
+      "invalidTimeToday": "Selecciona una hora futura para hoy",
+      "invalidTimeFuture": "Selecciona una hora futura"
+    },
+    "details": {
+      "title": "Detalles del recordatorio",
+      "loading": "Cargando detalles del recordatorio...",
+      "loadFailed": "Error al cargar los detalles del recordatorio",
+      "fieldTitle": "Título",
+      "fieldDescription": "Descripción",
+      "fieldDate": "Fecha",
+      "fieldTime": "Hora",
+      "fieldStatus": "Estado",
+      "statusCompleted": "Completado",
+      "statusPending": "Pendiente",
+      "fullDateTime": "Fecha y hora completa",
+      "noDescription": "Sin descripción"
+    },
+    "delete": {
+      "heading": "Eliminar recordatorio",
+      "subheading": "¿Quieres eliminar este recordatorio?",
+      "yes": "Sí",
+      "no": "No",
+      "success": "Éxito",
+      "deletedSuccess": "¡Recordatorio eliminado correctamente!",
+      "deleteFailed": "Error al eliminar el recordatorio. Inténtalo de nuevo.",
+      "idMissing": "Falta el ID del recordatorio"
+    }
+  },
   "blockedUser": {
     "heading": "Usuarios bloqueados",
     "table": {

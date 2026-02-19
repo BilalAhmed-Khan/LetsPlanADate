@@ -3,6 +3,7 @@ import {Image, Modal, TouchableOpacity, View, Platform} from 'react-native';
 import {BlurView} from '@react-native-community/blur';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import Toast from 'react-native-toast-message';
+import {useTranslation} from 'react-i18next';
 import {images} from '../../../Assets/Images';
 import {heightPixel, widthPixel} from '../../../Utils/helpers';
 import {colors} from '../../../Utils/color';
@@ -23,6 +24,7 @@ const ReminderModal: FC<{
   }) => void;
   isLoading?: boolean;
 }> = ({visible, onClose, onSave, isLoading = false}) => {
+  const { t } = useTranslation('common');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [date, setDate] = useState('');
@@ -106,8 +108,8 @@ const ReminderModal: FC<{
       // Ensure selected date is not in the past
       if (selectedDate < today) {
         Toast.show({
-          text1: 'Invalid Date',
-          text2: 'Please select today or a future date',
+          text1: t('reminders.modal.invalidDate'),
+          text2: t('reminders.modal.invalidDateMessage'),
           type: 'error',
         });
         return;
@@ -127,8 +129,8 @@ const ReminderModal: FC<{
           // Clear time if it's in the past for today's date
           setTime('');
           Toast.show({
-            text1: 'Invalid Time',
-            text2: 'Please select a future time for today',
+            text1: t('reminders.modal.invalidTime'),
+            text2: t('reminders.modal.invalidTimeToday'),
             type: 'error',
           });
         }
@@ -146,8 +148,8 @@ const ReminderModal: FC<{
           // Date is today, ensure time is in the future
           if (selectedDateTime <= now) {
             Toast.show({
-              text1: 'Invalid Time',
-              text2: 'Please select a future time',
+              text1: t('reminders.modal.invalidTime'),
+              text2: t('reminders.modal.invalidTimeFuture'),
               type: 'error',
             });
             return;
@@ -157,8 +159,8 @@ const ReminderModal: FC<{
         // No date selected, ensure time is in the future
         if (selectedDateTime <= now) {
           Toast.show({
-            text1: 'Invalid Time',
-            text2: 'Please select a future time',
+            text1: t('reminders.modal.invalidTime'),
+            text2: t('reminders.modal.invalidTimeFuture'),
             type: 'error',
           });
           return;
@@ -217,7 +219,7 @@ const ReminderModal: FC<{
                   weight="regular"
                   family="JosefinSans"
                   style={styles.title}>
-                  Create New Reminder
+                  {t('reminders.modal.title')}
                 </Text>
               </View>
               <TouchableOpacity onPress={onClose} style={styles.crossContainer}>
@@ -237,10 +239,10 @@ const ReminderModal: FC<{
               weight="bold"
               family="JosefinSans"
               style={styles.label}>
-              Title
+              {t('reminders.modal.fieldTitle')}
             </Text>
             <InputField
-              placeholder="Enter title"
+              placeholder={t('reminders.modal.placeholderTitle')}
               value={title}
               onChangeText={setTitle}
               containerStyle={styles.inputContainer}
@@ -253,10 +255,10 @@ const ReminderModal: FC<{
               weight="bold"
               family="JosefinSans"
               style={styles.label}>
-              Description
+              {t('reminders.modal.fieldDescription')}
             </Text>
             <InputField
-              placeholder="Enter description"
+              placeholder={t('reminders.modal.placeholderDescription')}
               value={description}
               onChangeText={setDescription}
               containerStyle={styles.inputContainer}
@@ -266,8 +268,8 @@ const ReminderModal: FC<{
 
             <TouchableOpacity onPress={handleDatePick} activeOpacity={0.8} style={{width: '100%'}}>
               <InputField
-                label="Select Date"
-                placeholder="yyyy-mm-dd"
+                label={t('reminders.modal.selectDate')}
+                placeholder={t('reminders.modal.placeholderDate')}
                 value={date}
                 onChangeText={() => {}}
                 containerStyle={styles.inputContainer}
@@ -282,8 +284,8 @@ const ReminderModal: FC<{
             
             <TouchableOpacity onPress={handleTimePick} activeOpacity={0.8} style={{width: '100%'}}>
               <InputField
-                label="Select Time"
-                placeholder="hh:mm"
+                label={t('reminders.modal.selectTime')}
+                placeholder={t('reminders.modal.placeholderTime')}
                 value={time}
                 onChangeText={() => {}}
                 containerStyle={styles.inputContainer}
@@ -297,7 +299,7 @@ const ReminderModal: FC<{
             </TouchableOpacity>
 
             <Button
-              text={isLoading ? "Saving..." : "Save"}
+              text={isLoading ? t('reminders.modal.saving') : t('reminders.modal.save')}
               onPress={handleSave}
               size={18}
               weight="bold"

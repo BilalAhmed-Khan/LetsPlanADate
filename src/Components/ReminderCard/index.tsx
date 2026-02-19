@@ -1,4 +1,5 @@
 import {Image, TouchableOpacity, View} from 'react-native';
+import {useTranslation} from 'react-i18next';
 import Text from '../Text';
 import {styles} from './styles';
 import Row from '../Row';
@@ -30,14 +31,15 @@ const ReminderCard = ({
   onDelete,
   onPress,
 }: ReminderCardProps) => {
+  const { t } = useTranslation('common');
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteReminder, {isLoading: isDeleting}] = useDeleteReminderMutation();
 
   const handleDeleteConfirm = async () => {
     if (!reminderId) {
       Toast.show({
-        text1: 'Error',
-        text2: 'Reminder ID is missing',
+        text1: t('reminders.error'),
+        text2: t('reminders.delete.idMissing'),
         type: 'error',
       });
       setShowDeleteModal(false);
@@ -48,16 +50,16 @@ const ReminderCard = ({
       await deleteReminder({id: reminderId}).unwrap();
       setShowDeleteModal(false);
       Toast.show({
-        text1: 'Success',
-        text2: 'Reminder deleted successfully!',
+        text1: t('reminders.delete.success'),
+        text2: t('reminders.delete.deletedSuccess'),
         type: 'success',
       });
       onDelete?.();
     } catch (error) {
       console.error('Failed to delete reminder:', error);
       Toast.show({
-        text1: 'Error',
-        text2: 'Failed to delete reminder. Please try again.',
+        text1: t('reminders.error'),
+        text2: t('reminders.delete.deleteFailed'),
         type: 'error',
       });
     }
@@ -138,17 +140,17 @@ const ReminderCard = ({
       <DialogBox
         visible={showDeleteModal}
         status="warning"
-        heading="Delete Reminder"
-        subheading="Do you want to delete this reminder?"
+        heading={t('reminders.delete.heading')}
+        subheading={t('reminders.delete.subheading')}
         onClose={() => setShowDeleteModal(false)}
         button={[
           {
-            text: 'Yes',
+            text: t('reminders.delete.yes'),
             onPress: handleDeleteConfirm,
             isLoading: isDeleting,
           },
           {
-            text: 'No',
+            text: t('reminders.delete.no'),
             onPress: () => setShowDeleteModal(false),
             isLoading: false,
           },

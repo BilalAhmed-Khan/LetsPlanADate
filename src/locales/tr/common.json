@@ -110,6 +110,60 @@
       "unmatchFailed": "Eşleşme kaldırılamadı. Lütfen tekrar deneyin."
     }
   },
+  "reminders": {
+    "upcomingDates": "Yaklaşan Randevular",
+    "createNewReminder": "Yeni Hatırlatıcı Oluştur",
+    "loadingReminders": "Hatırlatıcılar yükleniyor...",
+    "emptyMessage": "Hatırlatıcı bulunamadı. İlk hatırlatıcınızı oluşturun!",
+    "successful": "Başarılı",
+    "createdSuccess": "Hatırlatıcı başarıyla oluşturuldu!",
+    "ok": "Tamam",
+    "creatingReminder": "Hatırlatıcı oluşturuluyor...",
+    "error": "Hata",
+    "createFailed": "Hatırlatıcı oluşturulamadı. Lütfen tekrar deneyin.",
+    "modal": {
+      "title": "Yeni Hatırlatıcı Oluştur",
+      "fieldTitle": "Başlık",
+      "fieldDescription": "Açıklama",
+      "placeholderTitle": "Başlık girin",
+      "placeholderDescription": "Açıklama girin",
+      "selectDate": "Tarih seç",
+      "selectTime": "Saat seç",
+      "placeholderDate": "yyyy-aa-gg",
+      "placeholderTime": "ss:dd",
+      "saving": "Kaydediliyor...",
+      "save": "Kaydet",
+      "invalidDate": "Geçersiz tarih",
+      "invalidDateMessage": "Lütfen bugün veya ileri bir tarih seçin",
+      "invalidTime": "Geçersiz saat",
+      "invalidTimeToday": "Bugün için lütfen ileri bir saat seçin",
+      "invalidTimeFuture": "Lütfen ileri bir saat seçin"
+    },
+    "details": {
+      "title": "Hatırlatıcı Detayları",
+      "loading": "Hatırlatıcı detayları yükleniyor...",
+      "loadFailed": "Hatırlatıcı detayları yüklenemedi",
+      "fieldTitle": "Başlık",
+      "fieldDescription": "Açıklama",
+      "fieldDate": "Tarih",
+      "fieldTime": "Saat",
+      "fieldStatus": "Durum",
+      "statusCompleted": "Tamamlandı",
+      "statusPending": "Beklemede",
+      "fullDateTime": "Tam Tarih ve Saat",
+      "noDescription": "Açıklama yok"
+    },
+    "delete": {
+      "heading": "Hatırlatıcıyı Sil",
+      "subheading": "Bu hatırlatıcıyı silmek istiyor musunuz?",
+      "yes": "Evet",
+      "no": "Hayır",
+      "success": "Başarılı",
+      "deletedSuccess": "Hatırlatıcı başarıyla silindi!",
+      "deleteFailed": "Hatırlatıcı silinemedi. Lütfen tekrar deneyin.",
+      "idMissing": "Hatırlatıcı kimliği eksik"
+    }
+  },
   "blockedUser": {
     "heading": "Engellenen kullanıcılar",
     "table": {

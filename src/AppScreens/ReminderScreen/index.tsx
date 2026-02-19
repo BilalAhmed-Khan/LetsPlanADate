@@ -19,8 +19,10 @@ import {
 import Toast from 'react-native-toast-message';
 import { colors } from '../../Utils/color';
 import { DialogBox } from '../../Components/Popups/DialogBox';
+import { useTranslation } from 'react-i18next';
 
 const ReminderScreen = () => {
+  const { t } = useTranslation('common');
   const route = useRoute();
   const [modalVisible, setModalVisible] = useState(false);
   const [successModalVisible, setSuccessModalVisible] = useState(false);
@@ -50,8 +52,8 @@ const ReminderScreen = () => {
     } catch (error) {
       console.error('Failed to create reminder:', error);
       Toast.show({
-        text1: 'Error',
-        text2: 'Failed to create reminder. Please try again.',
+        text1: t('reminders.error'),
+        text2: t('reminders.createFailed'),
         type: 'error',
       });
     }
@@ -71,11 +73,11 @@ const ReminderScreen = () => {
           justifyContent: "space-between",
         }}>
         <Text size={21} style={{ width: '40%', marginLeft: widthPixel(13) }}>
-          Upcoming Dates
+          {t('reminders.upcomingDates')}
         </Text>
         <View style={{ width: "60%", justifyContent: "flex-end"}}>
           <Button
-            text="Create New Reminder"
+            text={t('reminders.createNewReminder')}
             rightIcon={false}
             style={{
               width: "80%",
@@ -89,7 +91,7 @@ const ReminderScreen = () => {
 
       {isLoading ? (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-          <Text>Loading reminders...</Text>
+          <Text>{t('reminders.loadingReminders')}</Text>
         </View>
       ) : (
         <FlatList
@@ -123,7 +125,7 @@ const ReminderScreen = () => {
           keyExtractor={(item) => item.id.toString()}
           ListEmptyComponent={
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', marginTop: 50 }}>
-              <Text>No reminders found. Create your first reminder!</Text>
+              <Text>{t('reminders.emptyMessage')}</Text>
             </View>
           }
         />
@@ -139,12 +141,12 @@ const ReminderScreen = () => {
       <DialogBox
         visible={successModalVisible}
         onClose={() => setSuccessModalVisible(false)}
-        heading="Successful"
-        subheading="Reminder created successfully!"
+        heading={t('reminders.successful')}
+        subheading={t('reminders.createdSuccess')}
         status="correct"
         button={[
           {
-            text: 'Ok',
+            text: t('reminders.ok'),
             onPress: () => setSuccessModalVisible(false),
             isLoading: false,
           },
@@ -192,7 +194,7 @@ const ReminderScreen = () => {
                 textAlign: 'center',
                 color: colors.darkBlack
               }}>
-              Creating Reminder...
+              {t('reminders.creatingReminder')}
             </Text>
           </View>
         </View>

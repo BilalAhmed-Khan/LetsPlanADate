@@ -110,6 +110,60 @@
       "unmatchFailed": "فشل إلغاء المطابقة. يرجى المحاولة مرة أخرى."
     }
   },
+  "reminders": {
+    "upcomingDates": "المواعيد القادمة",
+    "createNewReminder": "إنشاء تذكير جديد",
+    "loadingReminders": "جاري تحميل التذكيرات...",
+    "emptyMessage": "لا توجد تذكيرات. أنشئ تذكيرك الأول!",
+    "successful": "ناجح",
+    "createdSuccess": "تم إنشاء التذكير بنجاح!",
+    "ok": "حسناً",
+    "creatingReminder": "جاري إنشاء التذكير...",
+    "error": "خطأ",
+    "createFailed": "فشل إنشاء التذكير. يرجى المحاولة مرة أخرى.",
+    "modal": {
+      "title": "إنشاء تذكير جديد",
+      "fieldTitle": "العنوان",
+      "fieldDescription": "الوصف",
+      "placeholderTitle": "أدخل العنوان",
+      "placeholderDescription": "أدخل الوصف",
+      "selectDate": "اختر التاريخ",
+      "selectTime": "اختر الوقت",
+      "placeholderDate": "yyyy-mm-dd",
+      "placeholderTime": "hh:mm",
+      "saving": "جاري الحفظ...",
+      "save": "حفظ",
+      "invalidDate": "تاريخ غير صالح",
+      "invalidDateMessage": "يرجى اختيار اليوم أو تاريخاً مستقبلاً",
+      "invalidTime": "وقت غير صالح",
+      "invalidTimeToday": "يرجى اختيار وقتاً مستقبلاً لليوم",
+      "invalidTimeFuture": "يرجى اختيار وقتاً مستقبلاً"
+    },
+    "details": {
+      "title": "تفاصيل التذكير",
+      "loading": "جاري تحميل تفاصيل التذكير...",
+      "loadFailed": "فشل تحميل تفاصيل التذكير",
+      "fieldTitle": "العنوان",
+      "fieldDescription": "الوصف",
+      "fieldDate": "التاريخ",
+      "fieldTime": "الوقت",
+      "fieldStatus": "الحالة",
+      "statusCompleted": "مكتمل",
+      "statusPending": "قيد الانتظار",
+      "fullDateTime": "التاريخ والوقت الكامل",
+      "noDescription": "لا يوجد وصف"
+    },
+    "delete": {
+      "heading": "حذف التذكير",
+      "subheading": "هل تريد حذف هذا التذكير؟",
+      "yes": "نعم",
+      "no": "لا",
+      "success": "نجاح",
+      "deletedSuccess": "تم حذف التذكير بنجاح!",
+      "deleteFailed": "فشل حذف التذكير. يرجى المحاولة مرة أخرى.",
+      "idMissing": "معرف التذكير مفقود"
+    }
+  },
   "blockedUser": {
     "heading": "المستخدمون المحظورون",
     "table": {

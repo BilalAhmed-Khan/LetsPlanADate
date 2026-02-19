@@ -2,6 +2,7 @@ import React, {FC, useEffect} from 'react';
 import {Image, Modal, TouchableOpacity, View, ActivityIndicator} from 'react-native';
 import {BlurView} from '@react-native-community/blur';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
+import {useTranslation} from 'react-i18next';
 import {images} from '../../../Assets/Images';
 import {heightPixel, widthPixel} from '../../../Utils/helpers';
 import {colors} from '../../../Utils/color';
@@ -14,6 +15,7 @@ const ReminderDetailsModal: FC<{
   onClose: () => void;
   reminderId: number | null;
 }> = ({visible, onClose, reminderId}) => {
+  const { t } = useTranslation('common');
   const {
     data: reminderData,
     isLoading,
@@ -58,7 +60,7 @@ const ReminderDetailsModal: FC<{
                   weight="regular"
                   family="JosefinSans"
                   style={styles.title}>
-                  Reminder Details
+                  {t('reminders.details.title')}
                 </Text>
               </View>
               <TouchableOpacity onPress={onClose} style={styles.crossContainer}>
@@ -87,7 +89,7 @@ const ReminderDetailsModal: FC<{
                   weight="medium"
                   family="JosefinSans"
                   style={{marginTop: heightPixel(10)}}>
-                  Loading reminder details...
+                  {t('reminders.details.loading')}
                 </Text>
               </View>
             ) : error ? (
@@ -103,7 +105,7 @@ const ReminderDetailsModal: FC<{
                   weight="medium"
                   family="JosefinSans"
                   style={{color: colors.red, textAlign: 'center'}}>
-                  Failed to load reminder details
+                  {t('reminders.details.loadFailed')}
                 </Text>
               </View>
             ) : reminder ? (
@@ -114,7 +116,7 @@ const ReminderDetailsModal: FC<{
                     weight="bold"
                     family="JosefinSans"
                     style={styles.label}>
-                    Title
+                    {t('reminders.details.fieldTitle')}
                   </Text>
                   <View style={styles.valueContainer}>
                     <Text
@@ -133,7 +135,7 @@ const ReminderDetailsModal: FC<{
                     weight="bold"
                     family="JosefinSans"
                     style={styles.label}>
-                    Description
+                    {t('reminders.details.fieldDescription')}
                   </Text>
                   <View style={styles.valueContainer}>
                     <Text
@@ -141,7 +143,7 @@ const ReminderDetailsModal: FC<{
                       weight="regular"
                       family="JosefinSans"
                       style={styles.valueText}>
-                      {reminder.description || 'No description'}
+                      {reminder.description || t('reminders.details.noDescription')}
                     </Text>
                   </View>
                 </View>
@@ -152,7 +154,7 @@ const ReminderDetailsModal: FC<{
                     weight="bold"
                     family="JosefinSans"
                     style={styles.label}>
-                    Date
+                    {t('reminders.details.fieldDate')}
                   </Text>
                   <View style={styles.valueContainer}>
                     <View style={styles.iconRow}>
@@ -177,7 +179,7 @@ const ReminderDetailsModal: FC<{
                     weight="bold"
                     family="JosefinSans"
                     style={styles.label}>
-                    Time
+                    {t('reminders.details.fieldTime')}
                   </Text>
                   <View style={styles.valueContainer}>
                     <View style={styles.iconRow}>
@@ -202,7 +204,7 @@ const ReminderDetailsModal: FC<{
                     weight="bold"
                     family="JosefinSans"
                     style={styles.label}>
-                    Status
+                    {t('reminders.details.fieldStatus')}
                   </Text>
                   <View style={styles.valueContainer}>
                     <View
@@ -217,7 +219,7 @@ const ReminderDetailsModal: FC<{
                         weight="semibold"
                         family="JosefinSans"
                         style={styles.statusText}>
-                        {reminder.is_completed ? 'Completed' : 'Pending'}
+                        {reminder.is_completed ? t('reminders.details.statusCompleted') : t('reminders.details.statusPending')}
                       </Text>
                     </View>
                   </View>
@@ -230,7 +232,7 @@ const ReminderDetailsModal: FC<{
                       weight="bold"
                       family="JosefinSans"
                       style={styles.label}>
-                      Full Date & Time
+                      {t('reminders.details.fullDateTime')}
                     </Text>
                     <View style={styles.valueContainer}>
                       <Text

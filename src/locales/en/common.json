@@ -110,6 +110,60 @@
       "unmatchFailed": "Failed to unmatch user. Please try again."
     }
   },
+  "reminders": {
+    "upcomingDates": "Upcoming Dates",
+    "createNewReminder": "Create New Reminder",
+    "loadingReminders": "Loading reminders...",
+    "emptyMessage": "No reminders found. Create your first reminder!",
+    "successful": "Successful",
+    "createdSuccess": "Reminder created successfully!",
+    "ok": "Ok",
+    "creatingReminder": "Creating Reminder...",
+    "error": "Error",
+    "createFailed": "Failed to create reminder. Please try again.",
+    "modal": {
+      "title": "Create New Reminder",
+      "fieldTitle": "Title",
+      "fieldDescription": "Description",
+      "placeholderTitle": "Enter title",
+      "placeholderDescription": "Enter description",
+      "selectDate": "Select Date",
+      "selectTime": "Select Time",
+      "placeholderDate": "yyyy-mm-dd",
+      "placeholderTime": "hh:mm",
+      "saving": "Saving...",
+      "save": "Save",
+      "invalidDate": "Invalid Date",
+      "invalidDateMessage": "Please select today or a future date",
+      "invalidTime": "Invalid Time",
+      "invalidTimeToday": "Please select a future time for today",
+      "invalidTimeFuture": "Please select a future time"
+    },
+    "details": {
+      "title": "Reminder Details",
+      "loading": "Loading reminder details...",
+      "loadFailed": "Failed to load reminder details",
+      "fieldTitle": "Title",
+      "fieldDescription": "Description",
+      "fieldDate": "Date",
+      "fieldTime": "Time",
+      "fieldStatus": "Status",
+      "statusCompleted": "Completed",
+      "statusPending": "Pending",
+      "fullDateTime": "Full Date & Time",
+      "noDescription": "No description"
+    },
+    "delete": {
+      "heading": "Delete Reminder",
+      "subheading": "Do you want to delete this reminder?",
+      "yes": "Yes",
+      "no": "No",
+      "success": "Success",
+      "deletedSuccess": "Reminder deleted successfully!",
+      "deleteFailed": "Failed to delete reminder. Please try again.",
+      "idMissing": "Reminder ID is missing"
+    }
+  },
   "blockedUser": {
     "heading": "Blocked users",
     "table": {
