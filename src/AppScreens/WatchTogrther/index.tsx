@@ -24,6 +24,7 @@ import chatSocket from '../../Services/socket';
 import useAppSelector from '../../Hooks/useAppSelector';
 import {useRoute} from '@react-navigation/native';
 import {selectUser} from '../../Redux/Slice/AuthSlice';
+import {useTranslation} from 'react-i18next';
 
 interface WatchMessage {
   user_id: string;
@@ -40,6 +41,7 @@ interface RoomUser {
 }
 
 const WatchTogether = () => {
+  const { t } = useTranslation('common');
   const route = useRoute<any>();
   const {chatId, otherUserId, currentUserId} = route.params || {};
   const authToken = useAppSelector((state: any) => state.auth?.token);
@@ -820,7 +822,7 @@ const WatchTogether = () => {
                 styles.messageName,
                 isOwnMessage && styles.ownMessageName,
               ]}>
-              {isOwnMessage ? 'You' : item.user_name}
+              {isOwnMessage ? t('watchTogether.you') : item.user_name}
             </Text>
             <Text size={10} style={styles.messageTime}>
               {messageTime}
@@ -859,7 +861,7 @@ const WatchTogether = () => {
           {/* Header */}
           <View style={styles.headerWrapper}>
             <Header
-              heading="Watch together"
+              heading={t('watchTogether.heading')}
               headingSize={20}
               weight="bold"
               family="PlusJakartaSans"
@@ -872,7 +874,7 @@ const WatchTogether = () => {
           <View style={styles.roomInfoContainer}>
             <View style={styles.roomBadge}>
               <Text size={12} weight="semibold" style={styles.roomBadgeText}>
-                {chatId ? `Room: wt-${chatId}` : 'Room: — (open from same chat)'}
+                {chatId ? t('watchTogether.roomWithId', { chatId }) : t('watchTogether.roomEmpty')}
               </Text>
             </View>
             <View
@@ -889,12 +891,12 @@ const WatchTogether = () => {
                 ]}
               />
               <Text size={11} weight="medium" style={styles.connectionText}>
-                {socketConnected ? 'Connected' : 'Disconnected'}
+                {socketConnected ? t('watchTogether.connected') : t('watchTogether.disconnected')}
               </Text>
             </View>
             {roomUsers.length > 0 && (
               <Text size={12} style={styles.usersCount}>
-                {roomUsers.length} user(s) in room
+                {t('watchTogether.usersInRoom', { count: roomUsers.length })}
               </Text>
             )}
           </View>
@@ -902,7 +904,7 @@ const WatchTogether = () => {
           {/* YouTube Link Input - Both users can load (match web: no host-only restriction) */}
           <View style={styles.urlInputContainer}>
             <TextInput
-              placeholder="Paste YouTube video link here..."
+              placeholder={t('watchTogether.placeholderUrl')}
               style={styles.urlInput}
               placeholderTextColor="#888"
               value={youtubeUrl}
@@ -921,7 +923,7 @@ const WatchTogether = () => {
               onPress={handleLoadVideo}
               disabled={!youtubeUrl.trim()}>
               <Text size={14} weight="semibold" style={styles.loadButtonText}>
-                Load
+                {t('watchTogether.load')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -935,7 +937,7 @@ const WatchTogether = () => {
                     <View style={styles.loadingContainer}>
                       <ActivityIndicator size="large" color="#ff6b00" />
                       <Text size={14} weight="medium" style={styles.loadingText}>
-                        {isVideoLoading ? 'Loading video...' : 'Preparing...'}
+                        {isVideoLoading ? t('watchTogether.loadingVideo') : t('watchTogether.preparing')}
                       </Text>
                     </View>
                   )}
@@ -980,7 +982,7 @@ const WatchTogether = () => {
                     weight="medium"
                     family="PlusJakartaSans"
                     style={styles.emptyText}>
-                    Paste a YouTube link above to watch
+                    {t('watchTogether.emptyVideoHint')}
                   </Text>
                 </View>
               )}
@@ -1019,7 +1021,7 @@ const WatchTogether = () => {
           {/* Chat Section */}
           <View style={styles.chatSection}>
             <Text size={16} weight="semibold" style={styles.chatHeader}>
-              Chat
+              {t('watchTogether.chat')}
             </Text>
             <FlatList
               ref={messagesEndRef}
@@ -1038,7 +1040,7 @@ const WatchTogether = () => {
               ListEmptyComponent={
                 <View style={styles.noMessages}>
                   <Text size={14} style={styles.noMessagesText}>
-                    No messages yet. Start the conversation!
+                    {t('watchTogether.noMessages')}
                   </Text>
                 </View>
               }
@@ -1049,7 +1051,7 @@ const WatchTogether = () => {
         {/* Chat Footer */}
         <View style={styles.footer}>
           <TextInput
-            placeholder="Type Something..."
+            placeholder={t('watchTogether.placeholderMessage')}
             style={styles.input}
             placeholderTextColor="#888"
             value={messageText}
@@ -1072,15 +1074,15 @@ const WatchTogether = () => {
           visible={showWarning}
           onClose={() => setShowWarning(false)}
           status="warning"
-          heading="leave"
-          subheading="Do you want to leave?"
+          heading={t('watchTogether.leaveHeading')}
+          subheading={t('watchTogether.leaveSubheading')}
           button={[
             {
-              text: 'Yes',
+              text: t('watchTogether.yes'),
               onPress: handleLeave,
             },
             {
-              text: 'No',
+              text: t('watchTogether.no'),
               isLoading: false,
               onPress: () => {
                 setShowWarning(false);

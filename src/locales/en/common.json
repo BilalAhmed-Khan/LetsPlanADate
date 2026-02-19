@@ -164,6 +164,28 @@
       "idMissing": "Reminder ID is missing"
     }
   },
+  "watchTogether": {
+    "heading": "Watch together",
+    "roomWithId": "Room: wt-{{chatId}}",
+    "roomEmpty": "Room: — (open from same chat)",
+    "connected": "Connected",
+    "disconnected": "Disconnected",
+    "usersInRoom": "{{count}} user(s) in room",
+    "placeholderUrl": "Paste YouTube video link here...",
+    "load": "Load",
+    "loadingVideo": "Loading video...",
+    "preparing": "Preparing...",
+    "emptyVideoHint": "Paste a YouTube link above to watch",
+    "chat": "Chat",
+    "noMessages": "No messages yet. Start the conversation!",
+    "placeholderMessage": "Type Something...",
+    "leaveHeading": "Leave",
+    "leaveSubheading": "Do you want to leave?",
+    "yes": "Yes",
+    "no": "No",
+    "you": "You",
+    "user": "User"
+  },
   "blockedUser": {
     "heading": "Blocked users",
     "table": {

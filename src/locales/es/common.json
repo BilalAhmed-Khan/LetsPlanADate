@@ -164,6 +164,28 @@
       "idMissing": "Falta el ID del recordatorio"
     }
   },
+  "watchTogether": {
+    "heading": "Ver juntos",
+    "roomWithId": "Sala: wt-{{chatId}}",
+    "roomEmpty": "Sala: — (abre desde el mismo chat)",
+    "connected": "Conectado",
+    "disconnected": "Desconectado",
+    "usersInRoom": "{{count}} usuario(s) en la sala",
+    "placeholderUrl": "Pega aquí el enlace del vídeo de YouTube...",
+    "load": "Cargar",
+    "loadingVideo": "Cargando vídeo...",
+    "preparing": "Preparando...",
+    "emptyVideoHint": "Pega un enlace de YouTube arriba para ver",
+    "chat": "Chat",
+    "noMessages": "Aún no hay mensajes. ¡Inicia la conversación!",
+    "placeholderMessage": "Escribe algo...",
+    "leaveHeading": "Salir",
+    "leaveSubheading": "¿Quieres salir?",
+    "yes": "Sí",
+    "no": "No",
+    "you": "Tú",
+    "user": "Usuario"
+  },
   "blockedUser": {
     "heading": "Usuarios bloqueados",
     "table": {

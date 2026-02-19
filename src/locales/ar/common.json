@@ -164,6 +164,28 @@
       "idMissing": "معرف التذكير مفقود"
     }
   },
+  "watchTogether": {
+    "heading": "مشاهدة معاً",
+    "roomWithId": "الغرفة: wt-{{chatId}}",
+    "roomEmpty": "الغرفة: — (افتح من نفس المحادثة)",
+    "connected": "متصل",
+    "disconnected": "غير متصل",
+    "usersInRoom": "{{count}} مستخدم(ون) في الغرفة",
+    "placeholderUrl": "الصق رابط فيديو يوتيوب هنا...",
+    "load": "تحميل",
+    "loadingVideo": "جاري تحميل الفيديو...",
+    "preparing": "جاري التحضير...",
+    "emptyVideoHint": "الصق رابط يوتيوب أعلاه للمشاهدة",
+    "chat": "الدردشة",
+    "noMessages": "لا توجد رسائل بعد. ابدأ المحادثة!",
+    "placeholderMessage": "اكتب شيئاً...",
+    "leaveHeading": "مغادرة",
+    "leaveSubheading": "هل تريد المغادرة؟",
+    "yes": "نعم",
+    "no": "لا",
+    "you": "أنت",
+    "user": "مستخدم"
+  },
   "blockedUser": {
     "heading": "المستخدمون المحظورون",
     "table": {

@@ -164,6 +164,28 @@
       "idMissing": "Hatırlatıcı kimliği eksik"
     }
   },
+  "watchTogether": {
+    "heading": "Birlikte izle",
+    "roomWithId": "Oda: wt-{{chatId}}",
+    "roomEmpty": "Oda: — (aynı sohbetten açın)",
+    "connected": "Bağlı",
+    "disconnected": "Bağlantı kesildi",
+    "usersInRoom": "Odada {{count}} kullanıcı",
+    "placeholderUrl": "YouTube video linkini buraya yapıştırın...",
+    "load": "Yükle",
+    "loadingVideo": "Video yükleniyor...",
+    "preparing": "Hazırlanıyor...",
+    "emptyVideoHint": "İzlemek için yukarıya bir YouTube linki yapıştırın",
+    "chat": "Sohbet",
+    "noMessages": "Henüz mesaj yok. Sohbete başlayın!",
+    "placeholderMessage": "Bir şey yazın...",
+    "leaveHeading": "Ayrıl",
+    "leaveSubheading": "Ayrılmak istiyor musunuz?",
+    "yes": "Evet",
+    "no": "Hayır",
+    "you": "Siz",
+    "user": "Kullanıcı"
+  },
   "blockedUser": {
     "heading": "Engellenen kullanıcılar",
     "table": {
