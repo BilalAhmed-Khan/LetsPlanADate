@@ -86,8 +86,8 @@ const MyProfile = () => {
   const [isImageModalVisible, setIsImageModalVisible] = useState(false);
 
   const display = (value: any) => {
-    if (Array.isArray(value)) return value.length ? value.join(', ') : 'N/A';
-    return value === null || value === undefined ? 'N/A' : String(value);
+    if (Array.isArray(value)) return value.length ? value.join(', ') : t('profile:myProfile.na');
+    return value === null || value === undefined ? t('profile:myProfile.na') : String(value);
   };
 
   // Format time helper function
@@ -175,8 +175,8 @@ const MyProfile = () => {
         await TrackPlayer.add({
           id: trackId,
           url: audioUrl,
-          title: 'Profile Audio',
-          artist: user.full_name || 'User',
+          title: t('profile:myProfile.profileAudio'),
+          artist: user.full_name || t('profile:myProfile.user'),
         });
 
         trackIdRef.current = trackId;
@@ -203,8 +203,8 @@ const MyProfile = () => {
         await TrackPlayer.add({
           id: trackId,
           url: audioUrl,
-          title: 'Profile Audio',
-          artist: user.full_name || 'User',
+          title: t('profile:myProfile.profileAudio'),
+          artist: user.full_name || t('profile:myProfile.user'),
         });
 
         trackIdRef.current = trackId;
@@ -347,37 +347,39 @@ const MyProfile = () => {
     }
   }, [user?.image, user?.images]);
 
-  const profileQuestions = [
-    { id: '1', title: 'Do you drink?', answer: profile?.do_you_drink ?? 'N/A' },
-    { id: '2', title: 'Do you smoke cigarettes?', answer: profile?.do_you_smoke_cigarettes ?? 'N/A' },
-    { id: '3', title: 'Do you smoke weed?', answer: profile?.do_you_smoke_week ?? 'N/A' },
-    { id: '4', title: 'Do you exercise?', answer: profile?.do_you_excercise ?? 'N/A' },
-    { id: '5', title: 'Do you have any pets?', answer: profile?.do_you_have_any_pets ?? 'N/A' },
-    { id: '6', title: 'What makes you, you?', answer: user?.about || '' },
-    { id: '7', title: "What's your communication style?", answer: profile?.communication_style || '' },
-    { id: '8', title: "What's your highest education level?", answer: profile?.education_level || '' },
-    {
-      id: '22',
-      title: "What's your love language?",
-      answer: Array.isArray(profile?.love_language)
-        ? profile.love_language.join(', ')
-        : (profile?.love_language || ''),
-    },
-    { id: '9', title: 'What languages do you speak?', answer: Array.isArray(profile?.languages_spoken) ? profile.languages_spoken.join(', ') : (profile?.languages_spoken || '') },
-    { id: '10', title: 'Who do you want to plan a date with?', answer: profile?.type_of_relationship || '' },
-    { id: '11', title: "What's your zodiac sign?", answer: profile?.zodiac_sign || '' },
-    { id: '12', title: 'Do you have children?', answer: profile?.has_children || '' },
-    { id: '13', title: "What's your religion?", answer: profile?.religion || '' },
-    { id: '14', title: 'What are your political views?', answer: profile?.political_views || '' },
-    { id: '15', title: "What's your occupation?", answer: profile?.occupation || '' },
-    { id: '16', title: 'Who I am looking to plan a date with?', answer: preferences?.gender || '' },
-    { id: '17', title: "What's your ethnicity?", answer: profile?.ethnicity || '' },
-    { id: '18', title: 'What languages do you prefer?', answer: user?.language || '' },
-    { id: '19', title: "What's your relationship status?", answer: profile?.relationship_status || '' },
-    { id: '20', title: "What's your body type?", answer: profile?.body_type || '' },
-    { id: '21', title: t('onboarding:options.heightQuestion'), answer: profile?.height || '' },
-
-  ];
+  const profileQuestions = useMemo(
+    () => [
+      { id: '1', title: t('profile:viewProfile.questions.doYouDrink'), answer: profile?.do_you_drink ?? t('profile:myProfile.na') },
+      { id: '2', title: t('profile:viewProfile.questions.doYouSmokeCigarettes'), answer: profile?.do_you_smoke_cigarettes ?? t('profile:myProfile.na') },
+      { id: '3', title: t('profile:viewProfile.questions.doYouSmokeWeed'), answer: profile?.do_you_smoke_week ?? t('profile:myProfile.na') },
+      { id: '4', title: t('profile:viewProfile.questions.doYouExercise'), answer: profile?.do_you_excercise ?? t('profile:myProfile.na') },
+      { id: '5', title: t('profile:viewProfile.questions.doYouHavePets'), answer: profile?.do_you_have_any_pets ?? t('profile:myProfile.na') },
+      { id: '6', title: t('profile:viewProfile.questions.whatMakesYouYou'), answer: user?.about || '' },
+      { id: '7', title: t('profile:viewProfile.questions.communicationStyle'), answer: profile?.communication_style || '' },
+      { id: '8', title: t('profile:viewProfile.questions.educationLevel'), answer: profile?.education_level || '' },
+      {
+        id: '22',
+        title: t('profile:viewProfile.questions.loveLanguage'),
+        answer: Array.isArray(profile?.love_language)
+          ? profile.love_language.join(', ')
+          : (profile?.love_language || ''),
+      },
+      { id: '9', title: t('profile:viewProfile.questions.languagesSpoken'), answer: Array.isArray(profile?.languages_spoken) ? profile.languages_spoken.join(', ') : (profile?.languages_spoken || '') },
+      { id: '10', title: t('profile:viewProfile.questions.whoToPlanDateWith'), answer: profile?.type_of_relationship || '' },
+      { id: '11', title: t('profile:viewProfile.questions.zodiacSign'), answer: profile?.zodiac_sign || '' },
+      { id: '12', title: t('profile:viewProfile.questions.hasChildren'), answer: profile?.has_children || '' },
+      { id: '13', title: t('profile:viewProfile.questions.religion'), answer: profile?.religion || '' },
+      { id: '14', title: t('profile:viewProfile.questions.politicalViews'), answer: profile?.political_views || '' },
+      { id: '15', title: t('profile:viewProfile.questions.occupation'), answer: profile?.occupation || '' },
+      { id: '16', title: t('profile:viewProfile.questions.whoLookingToPlanDateWith'), answer: preferences?.gender || '' },
+      { id: '17', title: t('profile:viewProfile.questions.ethnicity'), answer: profile?.ethnicity || '' },
+      { id: '18', title: t('profile:viewProfile.questions.languagesPrefer'), answer: user?.language || '' },
+      { id: '19', title: t('profile:viewProfile.questions.relationshipStatus'), answer: profile?.relationship_status || '' },
+      { id: '20', title: t('profile:viewProfile.questions.bodyType'), answer: profile?.body_type || '' },
+      { id: '21', title: t('onboarding:options.heightQuestion'), answer: profile?.height || '' },
+    ],
+    [t, profile, user, preferences],
+  );
 
   const renderQuestionItem = ({ item }: { item: any }) => (
     <View >
@@ -409,7 +411,7 @@ const MyProfile = () => {
             weight="medium"
             style={styles.loaderText}
           >
-            Loading profile...
+            {t('profile:viewProfile.loading')}
           </Text>
         </View>
       </AppWrapper>
@@ -436,7 +438,7 @@ const MyProfile = () => {
         </Text>
         <Dropdown
           label=""
-          placeholder="Select language"
+          placeholder={t('profile:myProfile.selectLanguage')}
           items={APP_LANGUAGE_OPTIONS}
           selectedItem={selectedAppLanguage}
           onItemSelect={item => changeAppLanguage(String(item.id))}
@@ -488,43 +490,43 @@ const MyProfile = () => {
         family="JosefinSans"
         weight="semibold"
         style={styles.text}>
-        {user?.full_name ? `${user.full_name}` : 'Profile'}
+        {user?.full_name ? `${user.full_name}` : t('profile:myProfile.profile')}
       </Text>
 
       <View style={styles.container}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: '5%' }}>
           <View>
             <Text size={15} family="PlusJakartaSans" weight="semibold" style={styles.label}>
-              Username:
+              {t('profile:myProfile.username')}
             </Text>
             <Text style={styles.value}>{display(user?.username)}</Text>
-            <Text size={15} family="PlusJakartaSans" weight="semibold" style={styles.label}>Phone #:</Text>
+            <Text size={15} family="PlusJakartaSans" weight="semibold" style={styles.label}>{t('profile:myProfile.phoneNumber')}</Text>
             <Row align='center' style={{ marginVertical: 0 }}>
               <Image source={images.icons.usa} style={styles.flagIcon} />
               <Text style={styles.value}>{display(user?.phone)}</Text>
             </Row>
-            <Text size={15} family="PlusJakartaSans" weight="semibold" style={styles.label}>Language:</Text>
+            <Text size={15} family="PlusJakartaSans" weight="semibold" style={styles.label}>{t('profile:myProfile.language')}</Text>
             <Text style={styles.value}>{display(user?.language)}</Text>
             <TouchableOpacity style={styles.buyButton} onPress={() => navigate("CoinStoreStack")}>
-              <Text style={styles.buyButtonText}>Buy Coins</Text>
+              <Text style={styles.buyButtonText}>{t('profile:myProfile.buyCoins')}</Text>
             </TouchableOpacity>
           </View>
           <View>
             <Text size={15} family="PlusJakartaSans" weight="semibold" style={styles.label}>
-              Coins:
+              {t('profile:myProfile.coins')}
             </Text>
             <Row style={{ marginVertical: 0 }}>
               <Text style={styles.value} >{coinsLoading ? '...' : (coinsRes?.data?.balance ?? 'N/A')}</Text>
               <Image source={images.icons.coins} style={styles.coinIcon} />
             </Row>
-            <Text size={15} family="PlusJakartaSans" weight="semibold" style={styles.label}>Email Address:</Text>
+            <Text size={15} family="PlusJakartaSans" weight="semibold" style={styles.label}>{t('profile:myProfile.emailAddress')}</Text>
             <Text style={styles.value}>{display(user?.email)}</Text>
           </View>
         </View>
         <View style={styles.divder}></View>
         <View style={{ paddingHorizontal: '5%' }}>
           <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-            About
+            {t('profile:viewProfile.about')}
           </Text>
           <Text family="PlusJakartaSans" style={styles.question}>
             {display(user?.about)}
@@ -533,13 +535,13 @@ const MyProfile = () => {
           {user?.locations && user.locations.length > 0 ? (
             <>
               <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-                Location
+                {t('profile:myProfile.location')}
               </Text>
               <Text family="PlusJakartaSans" style={styles.question}>
                 {(() => {
                   const primary = user.locations.find((l: any) => l?.type === 'primary') || user.locations[0];
                   const parts = [primary?.address, primary?.city, primary?.country].filter(Boolean);
-                  return parts.length > 0 ? parts.join(', ') : (user?.country_code || 'N/A');
+                  return parts.length > 0 ? parts.join(', ') : (user?.country_code || t('profile:myProfile.na'));
                 })()}
               </Text>
             </>
@@ -548,7 +550,7 @@ const MyProfile = () => {
           {(profile?.outdoor_and_sports_hobbies?.length || profile?.artistic_and_creative_hobbies?.length || profile?.intellectual_and_educational_hobbies?.length || profile?.culinary_and_lifestyle_hobbies?.length || profile?.fitness_and_wellness_hobbies?.length || profile?.adventure_and_exploration_hobbies?.length || profile?.technology_and_gaming_hobbies?.length || profile?.social_and_community_hobbies?.length) ? (
             <>
               <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-                Explore your hobbies and interests
+                {t('profile:viewProfile.hobbiesHeading')}
               </Text>
               <View style={styles.hobbiesContainer}>
                 {[
@@ -574,14 +576,14 @@ const MyProfile = () => {
 
           <>
             <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-              What are you looking for?
+              {t('profile:myProfile.whatAreYouLookingFor')}
             </Text>
             <Text family="PlusJakartaSans" style={styles.question}>
               {display(user?.about_match)}
             </Text>
           </>
 
-          <Header heading="Lets talk about lifestyle habits" headingSize={22} />
+          <Header heading={t('profile:myProfile.lifestyleHabits')} headingSize={22} />
 
           <FlatList
             data={profileQuestions}
@@ -596,7 +598,7 @@ const MyProfile = () => {
         {image.length > 0 ? (
           <>
             <ImageGallery 
-              title="Images" 
+              title={t('profile:viewProfile.imagesTitle')} 
               source={image} 
               showDeleteIcon={false}
               onImagePress={handleImagePress}
@@ -607,10 +609,10 @@ const MyProfile = () => {
           <>
             <View style={styles.sectionContainer}>
               <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-                Images
+                {t('profile:viewProfile.imagesTitle')}
               </Text>
               <Text family="PlusJakartaSans" style={styles.naMessage}>
-                No Images uploaded yet
+                {t('profile:myProfile.noImagesUploaded')}
               </Text>
             </View>
             <View style={styles.divder}></View>
@@ -619,7 +621,7 @@ const MyProfile = () => {
 
         {videoThumbnails.length > 0 ? (
           <VideoGallery
-            title="Videos"
+            title={t('profile:viewProfile.videosTitle')}
             source={videoThumbnails}
             onPlayPress={handleVideoPlay}
           />
@@ -627,10 +629,10 @@ const MyProfile = () => {
           <>
             <View style={styles.sectionContainer}>
               <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-                Videos
+                {t('profile:viewProfile.videosTitle')}
               </Text>
               <Text family="PlusJakartaSans" style={styles.naMessage}>
-                No videos uploaded yet
+                {t('profile:myProfile.noVideosUploaded')}
               </Text>
             </View>
           </>
@@ -638,7 +640,7 @@ const MyProfile = () => {
         <View style={styles.divder}></View>
         <View style={{ paddingHorizontal: '5%' }}>
           <Text size={14} family="PlusJakartaSans" style={styles.label2}>
-            Audio
+            {t('profile:viewProfile.audioTitle')}
           </Text>
           {user?.audio?.path ? (
             <Row>
@@ -670,13 +672,13 @@ const MyProfile = () => {
             </Row>
           ) : (
             <Text family="PlusJakartaSans" style={styles.naMessage}>
-              No audio uploaded yet
+              {t('profile:myProfile.noAudioUploaded')}
             </Text>
           )}
 
           <Row style={{ width: '100%' }} justify="space-between">
             <Button
-              text="Edit Profile"
+              text={t('profile:myProfile.editProfile')}
               style={{
                 width: '48%',
                 height: heightPixel(49),
@@ -687,7 +689,7 @@ const MyProfile = () => {
               }}
             />
             <Button
-              text="Change Password"
+              text={t('profile:myProfile.changePassword')}
               style={{ width: '48%', height: heightPixel(49) }}
               rightIcon={false}
               onPress={() => {
@@ -698,7 +700,7 @@ const MyProfile = () => {
           </Row>
 
           <Button
-            text="Likes Me"
+            text={t('profile:myProfile.likesMe')}
             style={{
               width: '50%',
               height: heightPixel(49),
@@ -711,34 +713,36 @@ const MyProfile = () => {
           />
 
           {hasPremiumSubscription && (
-            <Row style={{gap: widthPixel(10)}}>
-              <Button
-                text="My Favorites"
-                style={{
-                  width: '50%',
-                  height: heightPixel(49),
-                  marginTop: heightPixel(12),
-                }}
-                rightIcon={false}
-                onPress={() => {
-                  setIsMyFavoritesModalVisible(true);
-                }}
-              />
-              <Button
-                text="Favorited Me"
-                style={{
-                  width: '50%',
-                  height: heightPixel(49),
-                  marginTop: heightPixel(12),
-                }}
-                rightIcon={false}
-                onPress={() => {
-                  setIsFavouritedMeModalVisible(true);
-                }}
-                secondary
-              />
-            </Row>
+          <Row style={{gap: widthPixel(10)}}>
+          <Button
+            text={t('profile:myProfile.myFavorites')}
+            style={{
+              width: '50%',
+              height: heightPixel(49),
+              marginTop: heightPixel(12),
+            }}
+            rightIcon={false}
+            onPress={() => {
+              setIsMyFavoritesModalVisible(true);
+            }}
+          />
+          <Button
+            text={t('profile:myProfile.favoritedMe')}
+            style={{
+              width: '50%',
+              height: heightPixel(49),
+              marginTop: heightPixel(12),
+            }}
+            rightIcon={false}
+            onPress={() => {
+              setIsFavouritedMeModalVisible(true);
+            }}
+            secondary
+          />
+        </Row>
           )}
+
+
         </View>
       </View>
 

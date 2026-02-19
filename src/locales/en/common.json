@@ -376,5 +376,30 @@
       "defaultPricePaid": "$12",
       "defaultDiscount": "$05 on 10 coins"
     }
+  },
+  "subscriptionFeature": {
+    "tabLikesMe": "Likes Me",
+    "tabMyLikes": "My Likes",
+    "tabViewedMe": "Viewed Me",
+    "emptyLikesMe": "No one liked your profile yet.",
+    "emptyMyLikes": "You haven't liked any profile yet.",
+    "emptyViewedMe": "No one viewed your profile yet.",
+    "unknown": "Unknown",
+    "timeAgo": {
+      "recently": "Recently",
+      "justNow": "Just now",
+      "minuteAgo": "{{count}} minute ago",
+      "minutesAgo": "{{count}} minutes ago",
+      "hourAgo": "{{count}} hour ago",
+      "hoursAgo": "{{count}} hours ago",
+      "dayAgo": "{{count}} day ago",
+      "daysAgo": "{{count}} days ago",
+      "weekAgo": "{{count}} week ago",
+      "weeksAgo": "{{count}} weeks ago",
+      "monthAgo": "{{count}} month ago",
+      "monthsAgo": "{{count}} months ago",
+      "yearAgo": "{{count}} year ago",
+      "yearsAgo": "{{count}} years ago"
+    }
   }
 }

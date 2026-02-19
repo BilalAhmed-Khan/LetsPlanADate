@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState, FC } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState, FC } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
-import { images } from '../../Assets/Images';
+import { useTranslation } from 'react-i18next';
 import Button from '../../Components/Button';
 import PeopleComponent from '../../Components/PeopleComponent';
 import Row from '../../Components/Row';
@@ -17,46 +17,51 @@ import {
 
 type TabKey = 'likesMe' | 'myLikes' | 'viewedMe';
 
-// Helper function to format date to "time ago" format
-const formatTimeAgo = (dateString: string): string => {
-  if (!dateString) return 'Recently';
-  
-  try {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
-    
-    if (diffInSeconds < 60) {
-      return 'Just now';
-    } else if (diffInSeconds < 3600) {
-      const minutes = Math.floor(diffInSeconds / 60);
-      return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'} ago`;
-    } else if (diffInSeconds < 86400) {
-      const hours = Math.floor(diffInSeconds / 3600);
-      return `${hours} ${hours === 1 ? 'hour' : 'hours'} ago`;
-    } else if (diffInSeconds < 604800) {
-      const days = Math.floor(diffInSeconds / 86400);
-      return `${days} ${days === 1 ? 'day' : 'days'} ago`;
-    } else if (diffInSeconds < 2592000) {
-      const weeks = Math.floor(diffInSeconds / 604800);
-      return `${weeks} ${weeks === 1 ? 'week' : 'weeks'} ago`;
-    } else if (diffInSeconds < 31536000) {
-      const months = Math.floor(diffInSeconds / 2592000);
-      return `${months} ${months === 1 ? 'month' : 'months'} ago`;
-    } else {
-      const years = Math.floor(diffInSeconds / 31536000);
-      return `${years} ${years === 1 ? 'year' : 'years'} ago`;
-    }
-  } catch (error) {
-    return 'Recently';
-  }
-};
-
 const SubscriptionFeature: FC = () => {
+  const { t } = useTranslation('common');
   const [activeTab, setActiveTab] = useState<TabKey>('likesMe');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isTabSwitchLoading, setIsTabSwitchLoading] = useState(false);
   const tabSwitchTimeoutRef = useRef<any>(null);
+
+  const formatTimeAgo = useCallback(
+    (dateString: string): string => {
+      if (!dateString) return t('subscriptionFeature.timeAgo.recently');
+      try {
+        const date = new Date(dateString);
+        const now = new Date();
+        const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+        if (diffInSeconds < 60) {
+          return t('subscriptionFeature.timeAgo.justNow');
+        }
+        if (diffInSeconds < 3600) {
+          const minutes = Math.floor(diffInSeconds / 60);
+          return t(minutes === 1 ? 'subscriptionFeature.timeAgo.minuteAgo' : 'subscriptionFeature.timeAgo.minutesAgo', { count: minutes });
+        }
+        if (diffInSeconds < 86400) {
+          const hours = Math.floor(diffInSeconds / 3600);
+          return t(hours === 1 ? 'subscriptionFeature.timeAgo.hourAgo' : 'subscriptionFeature.timeAgo.hoursAgo', { count: hours });
+        }
+        if (diffInSeconds < 604800) {
+          const days = Math.floor(diffInSeconds / 86400);
+          return t(days === 1 ? 'subscriptionFeature.timeAgo.dayAgo' : 'subscriptionFeature.timeAgo.daysAgo', { count: days });
+        }
+        if (diffInSeconds < 2592000) {
+          const weeks = Math.floor(diffInSeconds / 604800);
+          return t(weeks === 1 ? 'subscriptionFeature.timeAgo.weekAgo' : 'subscriptionFeature.timeAgo.weeksAgo', { count: weeks });
+        }
+        if (diffInSeconds < 31536000) {
+          const months = Math.floor(diffInSeconds / 2592000);
+          return t(months === 1 ? 'subscriptionFeature.timeAgo.monthAgo' : 'subscriptionFeature.timeAgo.monthsAgo', { count: months });
+        }
+        const years = Math.floor(diffInSeconds / 31536000);
+        return t(years === 1 ? 'subscriptionFeature.timeAgo.yearAgo' : 'subscriptionFeature.timeAgo.yearsAgo', { count: years });
+      } catch {
+        return t('subscriptionFeature.timeAgo.recently');
+      }
+    },
+    [t],
+  );
 
   const {
     data: likesMeRes,
@@ -168,7 +173,7 @@ const SubscriptionFeature: FC = () => {
           id: String(item?.id ?? userData?.id ?? index),
           userId,
           source: getImageSource(item, userData),
-          text: userData?.full_name || userData?.name || userData?.username || 'Unknown',
+          text: userData?.full_name || userData?.name || userData?.username || t('subscriptionFeature.unknown'),
           day: formatTimeAgo(createdAt),
         };
       });
@@ -182,7 +187,7 @@ const SubscriptionFeature: FC = () => {
       default:
         return transform(likesMeRes, false, false);
     }
-  }, [activeTab, likesMeRes, myLikesRes, viewedMeRes]);
+  }, [activeTab, likesMeRes, myLikesRes, viewedMeRes, t, formatTimeAgo]);
 
   const isCurrentTabLoading =
     (activeTab === 'likesMe' && likesMeLoading) ||
@@ -253,21 +258,21 @@ const SubscriptionFeature: FC = () => {
           justifyContent: 'center',
         }}>
         <Button
-          text="Likes Me"
+          text={t('subscriptionFeature.tabLikesMe')}
           onPress={() => startTabSwitchLoader('likesMe')}
           rightIcon
           style={{ width: widthPixel(110), height: heightPixel(38) }}
           secondary={activeTab !== 'likesMe'}
         />
         <Button
-          text="My Likes"
+          text={t('subscriptionFeature.tabMyLikes')}
           onPress={() => startTabSwitchLoader('myLikes')}
           rightIcon
           style={{ width: widthPixel(110), height: heightPixel(38) }}
           secondary={activeTab !== 'myLikes'}
         />
         <Button
-          text="Viewed Me"
+          text={t('subscriptionFeature.tabViewedMe')}
           onPress={() => startTabSwitchLoader('viewedMe')}
           rightIcon
           style={{ width: widthPixel(110), height: heightPixel(38) }}
@@ -304,10 +309,10 @@ const SubscriptionFeature: FC = () => {
                 family="PlusJakartaSans"
                 style={{ color: colors.gray, textAlign: 'center' }}>
                 {activeTab === 'likesMe'
-                  ? 'No one liked your profile yet.'
+                  ? t('subscriptionFeature.emptyLikesMe')
                   : activeTab === 'myLikes'
-                  ? "You haven't liked any profile yet."
-                  : 'No one viewed your profile yet.'}
+                  ? t('subscriptionFeature.emptyMyLikes')
+                  : t('subscriptionFeature.emptyViewedMe')}
               </Text>
             </View>
           }

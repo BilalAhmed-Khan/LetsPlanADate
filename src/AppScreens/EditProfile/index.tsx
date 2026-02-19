@@ -124,10 +124,11 @@ const bodyTypeOptions = [
 ];
 
 // Helper to convert decimal height (e.g., 5.9) to feet and inches string (e.g., "5'9"")
-const decimalToFeetInches = (decimal: number | string): string => {
-  if (decimal == null) return 'N/A';
+// N/A is translated inside component via t('profile:myProfile.na')
+const decimalToFeetInches = (decimal: number | string, na: string): string => {
+  if (decimal == null) return na;
   const numValue = typeof decimal === 'string' ? parseFloat(decimal) : decimal;
-  if (isNaN(numValue) || numValue <= 0) return 'N/A';
+  if (isNaN(numValue) || numValue <= 0) return na;
   const feet = Math.floor(numValue);
   const inches = Math.round((numValue - feet) * 12);
   return `${feet}'${inches}"`;
@@ -193,7 +194,7 @@ const LANGUAGE_OPTIONS = [
 ];
 
 const EditProfile = () => {
-  const { t } = useTranslation('onboarding');
+  const { t } = useTranslation(['onboarding', 'profile']);
   const route = useRoute<any>();
   const routeUser = route?.params?.user;
   
@@ -267,12 +268,12 @@ const EditProfile = () => {
     return [];
   };
 
-  const display = (v: any) => (v === null || v === undefined || v === '' ? 'N/A' : Array.isArray(v) ? (v.length ? v.join(', ') : 'N/A') : String(v));
+  const display = (v: any) => (v === null || v === undefined || v === '' ? t('profile:myProfile.na') : Array.isArray(v) ? (v.length ? v.join(', ') : t('profile:myProfile.na')) : String(v));
   
   // Helper to get display value for language field (parses mixed format)
   const getLanguageDisplay = (langData: any) => {
     const parsed = parseLanguages(langData);
-    return parsed.length > 0 ? parsed.join(', ') : 'N/A';
+    return parsed.length > 0 ? parsed.join(', ') : t('profile:myProfile.na');
   };
   const [isDialogVisible, setDialogVisible] = useState(false);
   const [shouldNavigateOnClose, setShouldNavigateOnClose] = useState(false);
@@ -448,8 +449,8 @@ const EditProfile = () => {
         await TrackPlayer.add({
           id: trackId,
           url: audioUrl,
-          title: 'Profile Audio',
-          artist: user.full_name || 'User',
+          title: t('profile:myProfile.profileAudio'),
+          artist: user.full_name || t('profile:myProfile.user'),
         });
 
         trackIdRef.current = trackId;
@@ -481,8 +482,8 @@ const EditProfile = () => {
         await TrackPlayer.add({
           id: trackId,
           url: audioUrl,
-          title: 'Profile Audio',
-          artist: user.full_name || 'User',
+          title: t('profile:myProfile.profileAudio'),
+          artist: user.full_name || t('profile:myProfile.user'),
         });
 
         trackIdRef.current = trackId;
@@ -697,7 +698,7 @@ const EditProfile = () => {
     try {
       // Show loader
       setIsUpdatingField(true);
-      setUpdatingFieldName(getFieldDisplayName(field));
+      setUpdatingFieldName(getFieldDisplayName(field) || t('profile:myProfile.profile'));
       
       let payload: any;
 
@@ -755,7 +756,7 @@ const EditProfile = () => {
       console.error('Failed to update profile:', error);
       
       // Extract error message from API response
-      let errorMsg = 'Failed to update profile. Please try again.';
+      let errorMsg = t('profile:editProfile.failedToUpdate');
       
       if (error?.data) {
         // Try to get message from error.data.message
@@ -785,27 +786,14 @@ const EditProfile = () => {
     }
   };
 
+  const editProfileFieldKeys = { image: 1, about: 1, about_match: 1, do_you_drink: 1, do_you_smoke_cigarettes: 1, do_you_smoke_week: 1, do_you_excercise: 1, do_you_have_any_pets: 1, communication_style: 1, education_level: 1, zodiac_sign: 1, has_children: 1, religion: 1, political_views: 1, occupation: 1, hobbies: 1, address: 1, height: 1, preferences: 1 } as const;
   // Helper to get display name for field
   const getFieldDisplayName = (field: string): string => {
-    const fieldNames: Record<string, string> = {
-      'image': 'Profile Picture',
-      'about': 'About',
-      'about_match': 'What are you looking for',
-      'do_you_drink': 'Drinking Preference',
-      'do_you_smoke_cigarettes': 'Smoking Preference',
-      'do_you_smoke_week': 'Weed Smoking Preference',
-      'do_you_excercise': 'Exercise Preference',
-      'do_you_have_any_pets': 'Pets',
-      'communication_style': 'Communication Style',
-      'education_level': 'Education Level',
-      'zodiac_sign': 'Zodiac Sign',
-      'has_children': 'Children',
-      'religion': 'Religion',
-      'political_views': 'Political Views',
-      'occupation': 'Occupation',
-      'hobbies': 'Hobbies',
-    };
-    return fieldNames[field] || 'Profile';
+    const key = field as keyof typeof editProfileFieldKeys;
+    if (editProfileFieldKeys[key]) {
+      return t(`profile:editProfile.fieldNames.${key}`);
+    }
+    return t('profile:editProfile.fieldNames.profile');
   };
 
   const handleprofile = async () => {
@@ -821,7 +809,7 @@ const EditProfile = () => {
 
       // Show loader
       setIsUpdatingField(true);
-      setUpdatingFieldName('Profile');
+      setUpdatingFieldName(t('profile:myProfile.profile'));
 
       // First, update profile fields (if any)
       if (hasProfileChanges) {
@@ -925,7 +913,7 @@ const EditProfile = () => {
       console.error('Failed to update profile:', error);
       
       // Extract error message
-      let errorMsg = 'Failed to update profile. Please try again.';
+      let errorMsg = t('profile:editProfile.failedToUpdate');
       if (error?.data?.message) {
         errorMsg = error.data.message;
       } else if (error?.data?.errors) {
@@ -942,54 +930,53 @@ const EditProfile = () => {
   };
 
   const profileQuestions = useMemo(() => [
-    { id: '1', title: 'Do you drink?', answer: display(profile?.do_you_drink) },
-    { id: '2', title: 'Do you smoke cigarettes?', answer: display(profile?.do_you_smoke_cigarettes) },
-    { id: '3', title: 'Do you smoke weed?', answer: display(profile?.do_you_smoke_week) },
-    { id: '4', title: 'Do you exercise?', answer: display(profile?.do_you_excercise) },
-    { id: '5', title: 'Do you have any pets?', answer: display(profile?.do_you_have_any_pets) },
-    { id: '6', title: 'What makes you, you?', answer: display(user?.about) },
-    { id: '7', title: 'What\'s your communication style?', answer: display(profile?.communication_style) },
-    { id: '8', title: 'What\'s your highest education level?', answer: display(profile?.education_level) },
-    { id: '22', title: 'What\'s your love language?', answer: display(profile?.love_language) },
-    { id: '9', title: 'What languages do you speak?', answer: display(profile?.languages_spoken) },
-    { id: '10', title: 'Who do you want to plan a date with?', answer: display(profile?.type_of_relationship) },
-    { id: '11', title: "What's your zodiac sign?", answer: display(profile?.zodiac_sign) },
-    { id: '12', title: 'Do you have children?', answer: display(profile?.has_children) },
-    { id: '13', title: "What's your religion?", answer: display(profile?.religion) },
-    { id: '14', title: 'What are your political views?', answer: display(profile?.political_views) },
-    { id: '15', title: "What's your occupation?", answer: display(profile?.occupation) },
-    { id: '16', title: 'Who I am looking to plan a date with?', answer: display(preferences?.gender) },
-    { id: '17', title: "What's your ethnicity?", answer: display(profile?.ethnicity) },
-    { id: '19', title: "What's your relationship status?", answer: display(profile?.relationship_status) },
-    { id: '20', title: "What's your body type?", answer: display(profile?.body_type) },
-    { id: '21', title: t('options.heightQuestion'), answer: decimalToFeetInches(profile?.height ?? user?.height) },
+    { id: '1', title: t('profile:viewProfile.questions.doYouDrink'), answer: display(profile?.do_you_drink) },
+    { id: '2', title: t('profile:viewProfile.questions.doYouSmokeCigarettes'), answer: display(profile?.do_you_smoke_cigarettes) },
+    { id: '3', title: t('profile:viewProfile.questions.doYouSmokeWeed'), answer: display(profile?.do_you_smoke_week) },
+    { id: '4', title: t('profile:viewProfile.questions.doYouExercise'), answer: display(profile?.do_you_excercise) },
+    { id: '5', title: t('profile:viewProfile.questions.doYouHavePets'), answer: display(profile?.do_you_have_any_pets) },
+    { id: '6', title: t('profile:viewProfile.questions.whatMakesYouYou'), answer: display(user?.about) },
+    { id: '7', title: t('profile:viewProfile.questions.communicationStyle'), answer: display(profile?.communication_style) },
+    { id: '8', title: t('profile:viewProfile.questions.educationLevel'), answer: display(profile?.education_level) },
+    { id: '22', title: t('profile:viewProfile.questions.loveLanguage'), answer: display(profile?.love_language) },
+    { id: '9', title: t('profile:viewProfile.questions.languagesSpoken'), answer: display(profile?.languages_spoken) },
+    { id: '10', title: t('profile:viewProfile.questions.whoToPlanDateWith'), answer: display(profile?.type_of_relationship) },
+    { id: '11', title: t('profile:viewProfile.questions.zodiacSign'), answer: display(profile?.zodiac_sign) },
+    { id: '12', title: t('profile:viewProfile.questions.hasChildren'), answer: display(profile?.has_children) },
+    { id: '13', title: t('profile:viewProfile.questions.religion'), answer: display(profile?.religion) },
+    { id: '14', title: t('profile:viewProfile.questions.politicalViews'), answer: display(profile?.political_views) },
+    { id: '15', title: t('profile:viewProfile.questions.occupation'), answer: display(profile?.occupation) },
+    { id: '16', title: t('profile:viewProfile.questions.whoLookingToPlanDateWith'), answer: display(preferences?.gender) },
+    { id: '17', title: t('profile:viewProfile.questions.ethnicity'), answer: display(profile?.ethnicity) },
+    { id: '19', title: t('profile:viewProfile.questions.relationshipStatus'), answer: display(profile?.relationship_status) },
+    { id: '20', title: t('profile:viewProfile.questions.bodyType'), answer: display(profile?.body_type) },
+    { id: '21', title: t('onboarding:options.heightQuestion'), answer: decimalToFeetInches(profile?.height ?? user?.height, t('profile:myProfile.na')) },
   ], [profile, user, preferences, t]);
 
   const renderQuestionItem = ({ item }: { item: any }) => {
     const getFilterOptions = (questionId: string) => {
       switch (questionId) {
-        case '1': return { options: drinkingOptions, field: 'do_you_drink', heading: 'Do you drink?', isText: false };
-        case '2': return { options: cigarettesSmokingOptions, field: 'do_you_smoke_cigarettes', heading: 'Do you smoke cigarettes?', isText: false };
-        case '3': return { options: weedSmokingOptions, field: 'do_you_smoke_week', heading: 'Do you smoke weed?', isText: false };
-        case '4': return { options: exerciseOptions, field: 'do_you_excercise', heading: 'Do you exercise?', isText: false };
-        case '5': return { options: petsOptions, field: 'do_you_have_any_pets', heading: 'Do you have any pets?', isText: false };
-        case '6': return { field: 'about', heading: 'What makes you, you?', isText: true };
-        case '7': return { options: communicationStyleOptions, field: 'communication_style', heading: "What's your communication style?", multiSelect: true, isText: false };
-        case '8': return { options: educationOptions, field: 'education_level', heading: "What's your highest education level?", isText: false };
-        // Include capitalized "Love Language" so FilterValueSelectionPopup treats it as multi-select
-        case '22': return { options: loveLanguageOptions, field: 'love_language', heading: "What's Your Love Language?", isText: false };
-        case '9': return { field: 'languages_spoken', heading: 'What languages do you speak?', isLanguage: true };
-        case '10': return { options: relationshipTypeOptions, field: 'type_of_relationship', heading: 'Who do you want to plan a date with?', isText: false };
-        case '11': return { options: zodiacSignOptions, field: 'zodiac_sign', heading: "What's your zodiac sign?", isText: false };
-        case '12': return { options: childrenOptions, field: 'has_children', heading: 'Do you have children?', isText: false };
-        case '13': return { options: religionOptions, field: 'religion', heading: "What's your religion?", isText: false };
-        case '14': return { options: politicalViewsOptions, field: 'political_views', heading: 'What are your political views?', isText: false };
-        case '15': return { options: occupationOptions, field: 'occupation', heading: "What's your occupation?", isText: false };
-        case '16': return { options: genderPreferenceOptions, field: 'gender', heading: 'Who I am looking to plan a date with?', isText: false, isPreference: true };
-        case '17': return { options: ethnicityOptions, field: 'ethnicity', heading: "What's your ethnicity?", isText: false };
-        case '19': return { options: relationshipStatusOptions, field: 'relationship_status', heading: "What's your relationship status?", isText: false };
-        case '20': return { options: bodyTypeOptions, field: 'body_type', heading: "What's your body type?", isText: false };
-        case '21': return { field: 'height', heading: t('options.heightQuestion'), isHeight: true };
+        case '1': return { options: drinkingOptions, field: 'do_you_drink', heading: t('profile:viewProfile.questions.doYouDrink'), isText: false };
+        case '2': return { options: cigarettesSmokingOptions, field: 'do_you_smoke_cigarettes', heading: t('profile:viewProfile.questions.doYouSmokeCigarettes'), isText: false };
+        case '3': return { options: weedSmokingOptions, field: 'do_you_smoke_week', heading: t('profile:viewProfile.questions.doYouSmokeWeed'), isText: false };
+        case '4': return { options: exerciseOptions, field: 'do_you_excercise', heading: t('profile:viewProfile.questions.doYouExercise'), isText: false };
+        case '5': return { options: petsOptions, field: 'do_you_have_any_pets', heading: t('profile:viewProfile.questions.doYouHavePets'), isText: false };
+        case '6': return { field: 'about', heading: t('profile:viewProfile.questions.whatMakesYouYou'), isText: true };
+        case '7': return { options: communicationStyleOptions, field: 'communication_style', heading: t('profile:viewProfile.questions.communicationStyle'), multiSelect: true, isText: false };
+        case '8': return { options: educationOptions, field: 'education_level', heading: t('profile:viewProfile.questions.educationLevel'), isText: false };
+        case '22': return { options: loveLanguageOptions, field: 'love_language', heading: t('profile:viewProfile.questions.loveLanguage'), isText: false };
+        case '9': return { field: 'languages_spoken', heading: t('profile:viewProfile.questions.languagesSpoken'), isLanguage: true };
+        case '10': return { options: relationshipTypeOptions, field: 'type_of_relationship', heading: t('profile:viewProfile.questions.whoToPlanDateWith'), isText: false };
+        case '11': return { options: zodiacSignOptions, field: 'zodiac_sign', heading: t('profile:viewProfile.questions.zodiacSign'), isText: false };
+        case '12': return { options: childrenOptions, field: 'has_children', heading: t('profile:viewProfile.questions.hasChildren'), isText: false };
+        case '13': return { options: religionOptions, field: 'religion', heading: t('profile:viewProfile.questions.religion'), isText: false };
+        case '14': return { options: politicalViewsOptions, field: 'political_views', heading: t('profile:viewProfile.questions.politicalViews'), isText: false };
+        case '15': return { options: occupationOptions, field: 'occupation', heading: t('profile:viewProfile.questions.occupation'), isText: false };
+        case '16': return { options: genderPreferenceOptions, field: 'gender', heading: t('profile:viewProfile.questions.whoLookingToPlanDateWith'), isText: false, isPreference: true };
+        case '17': return { options: ethnicityOptions, field: 'ethnicity', heading: t('profile:viewProfile.questions.ethnicity'), isText: false };
+        case '19': return { options: relationshipStatusOptions, field: 'relationship_status', heading: t('profile:viewProfile.questions.relationshipStatus'), isText: false };
+        case '20': return { options: bodyTypeOptions, field: 'body_type', heading: t('profile:viewProfile.questions.bodyType'), isText: false };
+        case '21': return { field: 'height', heading: t('onboarding:options.heightQuestion'), isHeight: true };
         default: return null;
       }
     };
@@ -1049,8 +1036,8 @@ const EditProfile = () => {
             : filterConfig?.isLanguage && filterConfig.field === 'language' 
               ? getLanguageDisplay(user?.language)
             : filterConfig?.isHeight
-              ? decimalToFeetInches(profile?.height ?? user?.height)
-              : item.answer || 'N/A'}
+              ? decimalToFeetInches(profile?.height ?? user?.height, t('profile:myProfile.na'))
+              : item.answer || t('profile:myProfile.na')}
         </Text>
       </View>
     );
@@ -1164,10 +1151,13 @@ const EditProfile = () => {
 
   // Handle edit profile image (open picker)
   const handleEditProfileImage = useCallback(() => {
+    const cancelLabel = t('profile:editProfile.cancel');
+    const cameraLabel = t('profile:editProfile.camera');
+    const photoLibraryLabel = t('profile:editProfile.photoLibrary');
     if (Platform.OS === 'ios') {
       ActionSheetIOS.showActionSheetWithOptions(
         {
-          options: ['Cancel', 'Camera', 'Photo Library'],
+          options: [cancelLabel, cameraLabel, photoLibraryLabel],
           cancelButtonIndex: 0,
         },
         (buttonIndex) => {
@@ -1180,16 +1170,16 @@ const EditProfile = () => {
       );
     } else {
       Alert.alert(
-        'Select Image',
-        'Choose an option',
+        t('profile:editProfile.selectImage'),
+        t('profile:editProfile.chooseOption'),
         [
-          { text: 'Cancel', style: 'cancel' },
-          { text: 'Camera', onPress: openCamera },
-          { text: 'Photo Library', onPress: openGallery },
+          { text: cancelLabel, style: 'cancel' },
+          { text: cameraLabel, onPress: openCamera },
+          { text: photoLibraryLabel, onPress: openGallery },
         ]
       );
     }
-  }, []);
+  }, [t]);
 
   // Handle multiple images selection (store in state, upload on Update)
   const handleAddImages = async () => {
@@ -1477,12 +1467,12 @@ const EditProfile = () => {
         <Row justify='space-between' style={{ paddingHorizontal: '5%' }}>
           <View style={{ marginLeft: widthPixel(10) }}>
             <View>
-              <Text size={14} family="PlusJakartaSans" weight="semibold" style={styles.label}>Username:</Text>
+              <Text size={14} family="PlusJakartaSans" weight="semibold" style={styles.label}>{t('profile:myProfile.username')}</Text>
               <Text size={14} family="PlusJakartaSans" weight="semibold" style={styles.value}>{display(user?.username)}</Text>
             </View>
           </View>
           <View>
-            <Text size={14} family="PlusJakartaSans" weight="semibold" style={styles.label}>Email Address:</Text>
+            <Text size={14} family="PlusJakartaSans" weight="semibold" style={styles.label}>{t('profile:myProfile.emailAddress')}</Text>
             <Text size={14} family="PlusJakartaSans" weight="semibold" style={styles.value}>{display(user?.email)}</Text>
           </View>
         </Row>
@@ -1490,7 +1480,7 @@ const EditProfile = () => {
 
           <InputField
             returnKeyType="next"
-            label="Full Name"
+            label={t('profile:editProfile.fullName')}
             value={fullName}
             onChangeText={handleFullNameChange}
             placeholderTextColor={colors.darkBlue}
@@ -1504,16 +1494,16 @@ const EditProfile = () => {
               setCountryCode(code);
             }}
             onBlur={() => {}}
-            placeholder="Enter phone #"
+            placeholder={t('profile:editProfile.enterPhone')}
           />
 
           <View style={styles.divder}></View>
 
           <Row>
             <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-              About
+              {t('profile:viewProfile.about')}
             </Text>
-            <TouchableOpacity onPress={() => handleTextEditPress('about', 'About', user?.about || '')}>
+            <TouchableOpacity onPress={() => handleTextEditPress('about', t('profile:viewProfile.about'), user?.about || '')}>
               <Image source={images.icons.pen} style={styles.flagIcon} />
             </TouchableOpacity>
           </Row>
@@ -1522,7 +1512,7 @@ const EditProfile = () => {
           </Text>
           <Row>
             <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-              Location
+              {t('profile:myProfile.location')}
             </Text>
             <TouchableOpacity onPress={handleLocationEditPress}>
               <Image source={images.icons.pen} style={styles.flagIcon} />
@@ -1533,17 +1523,17 @@ const EditProfile = () => {
               ? (() => {
                   const primary = user.locations.find((l: any) => l?.type === 'primary') || user.locations[0];
                   const parts = [primary?.address, primary?.city, primary?.country].filter(Boolean);
-                  return parts.length > 0 ? parts.join(', ') : (user?.country_code || 'N/A');
+                  return parts.length > 0 ? parts.join(', ') : (user?.country_code || t('profile:myProfile.na'));
                 })()
-              : 'N/A'}
+              : t('profile:myProfile.na')}
           </Text>
           <Row>
             <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-              Explore your hobbies and interests
+              {t('profile:viewProfile.hobbiesHeading')}
             </Text>
             <TouchableOpacity onPress={() => handleEditPress(
               'hobbies',
-              'Hobbies and Interests',
+              t('profile:editProfile.hobbiesAndInterests'),
               hobbiesOptions,
               [
                 ...(profile?.outdoor_and_sports_hobbies || []),
@@ -1588,15 +1578,15 @@ const EditProfile = () => {
                 </View>
               ))
             ) : (
-              <Text family="PlusJakartaSans" style={styles.question}>N/A</Text>
+              <Text family="PlusJakartaSans" style={styles.question}>{t('profile:myProfile.na')}</Text>
             )}
           </View>
 
           <Row>
             <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-              What are you looking for?
+              {t('profile:myProfile.whatAreYouLookingFor')}
             </Text>
-            <TouchableOpacity onPress={() => handleTextEditPress('about_match', 'What are you looking for?', user?.about_match || '')}>
+            <TouchableOpacity onPress={() => handleTextEditPress('about_match', t('profile:myProfile.whatAreYouLookingFor'), user?.about_match || '')}>
               <Image source={images.icons.pen} style={styles.flagIcon} />
             </TouchableOpacity>
           </Row>
@@ -1604,7 +1594,7 @@ const EditProfile = () => {
             {display(user?.about_match)}
           </Text>
 
-          <Header heading="Lets talk about lifestyle habits" headingSize={22} />
+          <Header heading={t('profile:myProfile.lifestyleHabits')} headingSize={22} />
 
           <FlatList
             data={profileQuestions}
@@ -1618,7 +1608,7 @@ const EditProfile = () => {
         {image.length > 0 ? (
           <>
             <ImageGallery
-              title="Images"
+              title={t('profile:viewProfile.imagesTitle')}
               source={image}
               samllIcon={images.icons.pen}
               showDeleteIcon
@@ -1632,7 +1622,7 @@ const EditProfile = () => {
           <>
             <View style={styles.sectionContainer}>
               <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-                Images
+                {t('profile:viewProfile.imagesTitle')}
               </Text>
               <TouchableOpacity 
                 onPress={handleAddImages}
@@ -1640,7 +1630,7 @@ const EditProfile = () => {
                 activeOpacity={0.7}>
                 <Image source={images.icons.plus} style={styles.addIcon} />
                 <Text family="PlusJakartaSans" style={styles.addMediaText}>
-                  Add Images
+                  {t('profile:editProfile.addImages')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -1651,7 +1641,7 @@ const EditProfile = () => {
         {videoThumbnails.length > 0 ? (
           <VideoGallery
             samllIcon={images.icons.pen}
-            title="Videos"
+            title={t('profile:viewProfile.videosTitle')}
             source={videoThumbnails}
             onPlayPress={handleVideoPlay}
             showDelete
@@ -1662,7 +1652,7 @@ const EditProfile = () => {
           <>
             <View style={styles.sectionContainer}>
               <Text family="PlusJakartaSans" style={styles.sectionHeader}>
-                Videos
+                {t('profile:viewProfile.videosTitle')}
               </Text>
               <TouchableOpacity 
                 onPress={handleAddVideos}
@@ -1670,7 +1660,7 @@ const EditProfile = () => {
                 activeOpacity={0.7}>
                 <Image source={images.icons.plus} style={styles.addIcon} />
                 <Text family="PlusJakartaSans" style={styles.addMediaText}>
-                  Add Videos
+                  {t('profile:editProfile.addVideos')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -1679,7 +1669,7 @@ const EditProfile = () => {
         <View style={styles.divder}></View>
         <Row style={{ paddingHorizontal: '5%' }}>
           <Text family="PlusJakartaSans" size={14} style={styles.title1}>
-            Audio
+            {t('profile:viewProfile.audioTitle')}
           </Text>
          
           <TouchableOpacity onPress={() => {
@@ -1724,13 +1714,13 @@ const EditProfile = () => {
         ) : (
           <View style={{ paddingHorizontal: '5%' }}>
             <Text family="PlusJakartaSans" style={styles.naMessage}>
-              No audio uploaded yet
+              {t('profile:myProfile.noAudioUploaded')}
             </Text>
           </View>
         )}
 
         <Button
-          text={isUpdating ? "Updating..." : "Update"}
+          text={isUpdating ? t('profile:editProfile.updating') : t('profile:editProfile.update')}
           style={{
             width: '95%',
             height: heightPixel(56),
@@ -1747,20 +1737,20 @@ const EditProfile = () => {
             goBack();
           }
         }}
-        heading="Successful"
-        subheading="Profile has been updated successfully!"
+        heading={t('profile:editProfile.successful')}
+        subheading={t('profile:editProfile.profileUpdatedSuccess')}
         status="correct"
       />
       
       <DialogBox
         visible={isErrorDialogVisible}
         onClose={() => setErrorDialogVisible(false)}
-        heading="Error"
+        heading={t('profile:editProfile.error')}
         subheading={errorMessage}
         status="warning"
         button={[
           {
-            text: 'Ok',
+            text: t('profile:editProfile.ok'),
             onPress: () => setErrorDialogVisible(false),
           },
         ]}
@@ -1783,13 +1773,13 @@ const EditProfile = () => {
         initialValue={currentTextInitialValue}
         onSave={handleTextSave}
         multiline={currentTextField === 'height' ? false : true}
-        placeholder={currentTextField === 'height' ? "Enter height (e.g., 5'9\", 5.75, or 69 inches)" : "Enter text..."}
+        placeholder={currentTextField === 'height' ? t('profile:editProfile.enterHeightPlaceholder') : t('profile:editProfile.enterTextPlaceholder')}
       />
       
       <LocationInputModal
         visible={locationModalVisible}
         onClose={() => setLocationModalVisible(false)}
-        heading="Edit Location"
+        heading={t('profile:editProfile.editLocation')}
         initialValues={locationInitialValues}
         onSave={handleLocationSave}
       />
@@ -1797,7 +1787,7 @@ const EditProfile = () => {
       <LanguageSelectionModal
         visible={languageModalVisible}
         onClose={() => setLanguageModalVisible(false)}
-        heading="Select Languages"
+        heading={t('profile:editProfile.selectLanguages')}
         initialValue={
           currentLanguageField === 'languages_spoken'
             ? (Array.isArray(user?.languages_spoken) && user.languages_spoken.length > 0 ? user.languages_spoken : [])
@@ -1809,7 +1799,7 @@ const EditProfile = () => {
       <HeightSliderModal
         visible={heightModalVisible}
         onClose={() => setHeightModalVisible(false)}
-        heading={t('options.heightQuestion')}
+        heading={t('onboarding:options.heightQuestion')}
         initialValue={currentHeight}
         onSave={handleHeightSave}
       />
@@ -1845,7 +1835,7 @@ const EditProfile = () => {
                 textAlign: 'center',
                 color: colors.darkBlue || '#242E49'
               }}>
-              Updating {updatingFieldName}...
+              {t('profile:editProfile.updatingField', { field: updatingFieldName })}
             </Text>
           </View>
         </View>

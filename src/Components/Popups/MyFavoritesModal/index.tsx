@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, Modal, TouchableOpacity, View } from 'react-native';
 import { BlurView } from '@react-native-community/blur';
+import { useTranslation } from 'react-i18next';
 import { images } from '../../../Assets/Images';
 import PeopleComponent from '../../PeopleComponent';
 import { heightPixel, widthPixel } from '../../../Utils/helpers';
@@ -10,47 +11,13 @@ import { styles } from './styles';
 import { useGetMyFavoritesQuery } from '../../../Redux/Apis/User';
 import { navigate } from '../../../Utils/navigation';
 
-// Helper function to format date to "time ago" format
-const formatTimeAgo = (dateString: string): string => {
-  if (!dateString) return 'Recently';
-  
-  try {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
-    
-    if (diffInSeconds < 60) {
-      return 'Just now';
-    } else if (diffInSeconds < 3600) {
-      const minutes = Math.floor(diffInSeconds / 60);
-      return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'} ago`;
-    } else if (diffInSeconds < 86400) {
-      const hours = Math.floor(diffInSeconds / 3600);
-      return `${hours} ${hours === 1 ? 'hour' : 'hours'} ago`;
-    } else if (diffInSeconds < 604800) {
-      const days = Math.floor(diffInSeconds / 86400);
-      return `${days} ${days === 1 ? 'day' : 'days'} ago`;
-    } else if (diffInSeconds < 2592000) {
-      const weeks = Math.floor(diffInSeconds / 604800);
-      return `${weeks} ${weeks === 1 ? 'week' : 'weeks'} ago`;
-    } else if (diffInSeconds < 31536000) {
-      const months = Math.floor(diffInSeconds / 2592000);
-      return `${months} ${months === 1 ? 'month' : 'months'} ago`;
-    } else {
-      const years = Math.floor(diffInSeconds / 31536000);
-      return `${years} ${years === 1 ? 'year' : 'years'} ago`;
-    }
-  } catch (error) {
-    return 'Recently';
-  }
-};
-
 interface MyFavoritesModalProps {
   visible: boolean;
   onClose: () => void;
 }
 
 const MyFavoritesModal: React.FC<MyFavoritesModalProps> = ({ visible, onClose }) => {
+  const { t } = useTranslation('profile');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const { data, isLoading, refetch } = useGetMyFavoritesQuery(undefined, {
     skip: !visible, // Only fetch when modal is visible
@@ -110,7 +77,7 @@ const MyFavoritesModal: React.FC<MyFavoritesModalProps> = ({ visible, onClose })
 
     const transformed = favoritesData.map((user: any, index: number) => {
       // Get user name: prefer full_name, fallback to username
-      const userName = user?.full_name?.trim() || user?.username?.trim() || 'Unknown';
+      const userName = user?.full_name?.trim() || user?.username?.trim() || t('myProfile.unknown');
       
       return {
         id: String(user?.id ?? index),
@@ -122,7 +89,7 @@ const MyFavoritesModal: React.FC<MyFavoritesModalProps> = ({ visible, onClose })
     });
     
     return transformed;
-  }, [data]);
+  }, [data, t]);
 
   const handleProfilePress = (userId: number | undefined) => {
     if (userId == null || userId === undefined) return;
@@ -168,7 +135,7 @@ const MyFavoritesModal: React.FC<MyFavoritesModalProps> = ({ visible, onClose })
             weight="bold"
             family="JosefinSans"
             style={styles.title}>
-            My Favorites
+            {t('myProfile.myFavorites')}
           </Text>
 
           {isLoading ? (
@@ -196,7 +163,7 @@ const MyFavoritesModal: React.FC<MyFavoritesModalProps> = ({ visible, onClose })
                       size={14}
                       family="PlusJakartaSans"
                       style={styles.emptyText}>
-                      You haven't favorited any profile yet.
+                      {t('myProfile.myFavoritesEmpty')}
                     </Text>
                   </View>
                 }

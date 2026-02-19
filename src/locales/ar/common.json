@@ -376,5 +376,30 @@
       "defaultPricePaid": "$12",
       "defaultDiscount": "$05 مقابل 10 عملات"
     }
+  },
+  "subscriptionFeature": {
+    "tabLikesMe": "أعجب بي",
+    "tabMyLikes": "إعجاباتي",
+    "tabViewedMe": "من شاهدني",
+    "emptyLikesMe": "لم يعجب أحد بملفك بعد.",
+    "emptyMyLikes": "لم يعجبك أي ملف بعد.",
+    "emptyViewedMe": "لم يشاهد أحد ملفك بعد.",
+    "unknown": "غير معروف",
+    "timeAgo": {
+      "recently": "مؤخراً",
+      "justNow": "الآن",
+      "minuteAgo": "منذ {{count}} دقيقة",
+      "minutesAgo": "منذ {{count}} دقائق",
+      "hourAgo": "منذ {{count}} ساعة",
+      "hoursAgo": "منذ {{count}} ساعات",
+      "dayAgo": "منذ {{count}} يوم",
+      "daysAgo": "منذ {{count}} أيام",
+      "weekAgo": "منذ {{count}} أسبوع",
+      "weeksAgo": "منذ {{count}} أسابيع",
+      "monthAgo": "منذ {{count}} شهر",
+      "monthsAgo": "منذ {{count}} أشهر",
+      "yearAgo": "منذ {{count}} سنة",
+      "yearsAgo": "منذ {{count}} سنوات"
+    }
   }
 }

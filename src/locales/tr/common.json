@@ -376,5 +376,30 @@
       "defaultPricePaid": "$12",
       "defaultDiscount": "10 jeton için $05"
     }
+  },
+  "subscriptionFeature": {
+    "tabLikesMe": "Beni Beğenenler",
+    "tabMyLikes": "Beğendiklerim",
+    "tabViewedMe": "Beni Görüntüleyenler",
+    "emptyLikesMe": "Henüz profilinizi beğenen olmadı.",
+    "emptyMyLikes": "Henüz hiçbir profili beğenmediniz.",
+    "emptyViewedMe": "Henüz profilinizi görüntüleyen olmadı.",
+    "unknown": "Bilinmeyen",
+    "timeAgo": {
+      "recently": "Son zamanlarda",
+      "justNow": "Az önce",
+      "minuteAgo": "{{count}} dakika önce",
+      "minutesAgo": "{{count}} dakika önce",
+      "hourAgo": "{{count}} saat önce",
+      "hoursAgo": "{{count}} saat önce",
+      "dayAgo": "{{count}} gün önce",
+      "daysAgo": "{{count}} gün önce",
+      "weekAgo": "{{count}} hafta önce",
+      "weeksAgo": "{{count}} hafta önce",
+      "monthAgo": "{{count}} ay önce",
+      "monthsAgo": "{{count}} ay önce",
+      "yearAgo": "{{count}} yıl önce",
+      "yearsAgo": "{{count}} yıl önce"
+    }
   }
 }

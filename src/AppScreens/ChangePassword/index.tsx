@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useState, useMemo} from 'react';
 import Button from '../../Components/Button';
 import InputField from '../../Components/InputField';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
@@ -11,27 +11,29 @@ import styles from './styles';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
 import { useChangePasswordMutation } from '../../Redux/Apis/User';
+import { useTranslation } from 'react-i18next';
 
-const ChangePasswordSchema = Yup.object().shape({
-  currentPassword: Yup.string()
-    .trim()
-    .required('Current password is required'),
-  newPassword: Yup.string()
-    .trim()
-    .min(8, 'Password must be at least 8 characters')
-    .required('New password is required'),
-  confirmPassword: Yup.string()
-    .trim()
-    .oneOf([Yup.ref('newPassword')], 'Passwords must match')
-    .required('Password confirmation is required'),
-});
-    
 const ChangePassword = () => {
+  const { t } = useTranslation('profile');
   const [isDialogVisible, setDialogVisible] = useState(false);
   const [dialogStatus, setDialogStatus] = useState<'correct' | 'warning'>('correct');
   const [dialogHeading, setDialogHeading] = useState('');
   const [dialogSubheading, setDialogSubheading] = useState('');
   const [changePassword, { isLoading }] = useChangePasswordMutation();
+
+  const ChangePasswordSchema = useMemo(() => Yup.object().shape({
+    currentPassword: Yup.string()
+      .trim()
+      .required(t('changePassword.validation.currentRequired')),
+    newPassword: Yup.string()
+      .trim()
+      .min(8, t('changePassword.validation.minLength'))
+      .required(t('changePassword.validation.newRequired')),
+    confirmPassword: Yup.string()
+      .trim()
+      .oneOf([Yup.ref('newPassword')], t('changePassword.validation.passwordsMatch'))
+      .required(t('changePassword.validation.confirmRequired')),
+  }), [t]);
 
   const handleChangePassword = async (values: {
     currentPassword: string;
@@ -51,28 +53,28 @@ const ChangePassword = () => {
         const errorMessage = 
           response?.error?.data?.message || 
           response?.error?.data?.data?.message ||
-          'Failed to change password. Please try again.';
-        setDialogHeading('Error');
+          t('changePassword.failedMessage');
+        setDialogHeading(t('changePassword.error'));
         setDialogSubheading(errorMessage);
         setDialogStatus('warning');
         setDialogVisible(true);
       } else if (response?.data?.status) {
         // Success
-        setDialogHeading('Successful');
-        setDialogSubheading('Password has been updated successfully!');
+        setDialogHeading(t('changePassword.successful'));
+        setDialogSubheading(t('changePassword.successMessage'));
         setDialogStatus('correct');
         setDialogVisible(true);
       } else {
         // Unexpected response
-        setDialogHeading('Error');
-        setDialogSubheading('An unexpected error occurred. Please try again.');
+        setDialogHeading(t('changePassword.error'));
+        setDialogSubheading(t('changePassword.unexpectedError'));
         setDialogStatus('warning');
         setDialogVisible(true);
       }
     } catch (error: any) {
       // Handle network or other errors
-      const errorMessage = error?.message || 'Failed to change password. Please try again.';
-      setDialogHeading('Error');
+      const errorMessage = error?.message || t('changePassword.failedMessage');
+      setDialogHeading(t('changePassword.error'));
       setDialogSubheading(errorMessage);
       setDialogStatus('warning');
       setDialogVisible(true);
@@ -95,8 +97,8 @@ const ChangePassword = () => {
             <InputField
               returnKeyType="next"
               name="currentPassword"
-              label="Current Password"
-              placeholder="Enter current password"
+              label={t('changePassword.currentPassword')}
+              placeholder={t('changePassword.placeholderCurrent')}
               placeholderTextColor={colors.darkBlue}
               required
               secureTextEntry
@@ -109,8 +111,8 @@ const ChangePassword = () => {
             <InputField
               returnKeyType="next"
               name="newPassword"
-              label="New Password"
-              placeholder="Enter new password"
+              label={t('changePassword.newPassword')}
+              placeholder={t('changePassword.placeholderNew')}
               placeholderTextColor={colors.darkBlue}
               required
               secureTextEntry
@@ -123,8 +125,8 @@ const ChangePassword = () => {
             <InputField
               returnKeyType="done"
               name="confirmPassword"
-              label="Confirm Password"
-              placeholder="Confirm password"
+              label={t('changePassword.confirmPassword')}
+              placeholder={t('changePassword.placeholderConfirm')}
               placeholderTextColor={colors.darkBlue}
               required
               secureTextEntry
@@ -147,7 +149,7 @@ const ChangePassword = () => {
               status={dialogStatus}
             />
             <Button
-              text="Update"
+              text={t('changePassword.update')}
               style={{width:widthPixel(343),marginTop:heightPixel(40)}}
               onPress={handleSubmit}
               isLoading={isLoading}

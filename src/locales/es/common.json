@@ -376,5 +376,30 @@
       "defaultPricePaid": "$12",
       "defaultDiscount": "$05 por 10 monedas"
     }
+  },
+  "subscriptionFeature": {
+    "tabLikesMe": "Me gustan",
+    "tabMyLikes": "Mis likes",
+    "tabViewedMe": "Me vieron",
+    "emptyLikesMe": "Nadie ha dado like a tu perfil todavía.",
+    "emptyMyLikes": "Aún no te ha gustado ningún perfil.",
+    "emptyViewedMe": "Nadie ha visto tu perfil todavía.",
+    "unknown": "Desconocido",
+    "timeAgo": {
+      "recently": "Recientemente",
+      "justNow": "Ahora mismo",
+      "minuteAgo": "hace {{count}} minuto",
+      "minutesAgo": "hace {{count}} minutos",
+      "hourAgo": "hace {{count}} hora",
+      "hoursAgo": "hace {{count}} horas",
+      "dayAgo": "hace {{count}} día",
+      "daysAgo": "hace {{count}} días",
+      "weekAgo": "hace {{count}} semana",
+      "weeksAgo": "hace {{count}} semanas",
+      "monthAgo": "hace {{count}} mes",
+      "monthsAgo": "hace {{count}} meses",
+      "yearAgo": "hace {{count}} año",
+      "yearsAgo": "hace {{count}} años"
+    }
   }
 }
