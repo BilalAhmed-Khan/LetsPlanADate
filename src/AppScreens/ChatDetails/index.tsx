@@ -29,11 +29,25 @@ import {
 import useAppSelector from '../../Hooks/useAppSelector';
 import {selectUser} from '../../Redux/Slice/AuthSlice';
 import { colors } from '../../Utils/color';
+import { useTranslation } from 'react-i18next';
+
+const MENU_OPTION_KEYS = [
+  'reportUser',
+  'playGame',
+  'unmatch',
+  'greetingCards',
+  'block',
+  'reminders',
+  'sendPrivateRequest',
+  'addRemovePrivateAccess',
+  'watchTogether',
+] as const;
 
 const ChatDetails: FC<{navigation: any; route: any}> = ({
   navigation,
   route,
 }) => {
+  const { t } = useTranslation('common');
   const [messages, setMessages] = useState<IMessage[]>([]);
   const [text, setText] = useState('');
   const [menuVisible, setMenuVisible] = useState(false);
@@ -175,7 +189,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
         createdAt: new Date(createdAtString),
         user: {
           _id: messageUserId,
-          name: m.user_name ?? 'User',
+          name: m.user_name ?? t('chatDetails.user'),
         },
       } as IMessage;
     });
@@ -239,7 +253,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
         return final;
       });
     }
-  }, [chatData, initialLoadDone, currentUserId]);
+  }, [chatData, initialLoadDone, currentUserId, t]);
 
   // Generate a unique call ID
   const generateCallId = useCallback((): string => {
@@ -252,7 +266,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
     callId: string,
     recipientName: string
   ) => {
-    const callMessage = `you called ${recipientName}`;
+    const callMessage = t('chatDetails.youCalled', { name: recipientName });
     const callMessageWithMetadata = JSON.stringify({
       type: 'call_invite',
       message: callMessage,
@@ -279,7 +293,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
     } catch (error) {
       console.error('[ChatDetails] ❌ Failed to send call message:', error);
     }
-  }, [chatId, currentUserId, sendMessage]);
+  }, [chatId, currentUserId, sendMessage, t]);
 
   const onSend = async (newMessages: IMessage[] = []) => {
     if (isBlocked) {
@@ -316,7 +330,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
       ...newMessages[0],
       user: {
         _id: currentUserId,
-        name: currentUser?.name ?? 'You',
+        name: currentUser?.name ?? t('chatDetails.you'),
       },
     };
     setMessages(previousMessages =>
@@ -581,7 +595,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
           
           // Show toast notification for incoming call IMMEDIATELY
           const callTypeText = callData.callType === 'audio' ? 'Audio' : 'Video';
-          const callerName = senderName || 'Unknown';
+          const callerName = senderName || t('chatDetails.unknown');
           
           console.log(`[ChatDetails] 🍞 About to show toast: Incoming ${callTypeText} Call from ${callerName}`);
           
@@ -590,8 +604,8 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
             try {
               Toast.show({
                 type: 'info',
-                text1: `📞 Incoming ${callTypeText} Call`,
-                text2: `${callerName} is calling you...`,
+                text1: callData.callType === 'audio' ? t('chatDetails.incomingAudioCall') : t('chatDetails.incomingVideoCall'),
+                text2: t('chatDetails.callerCallingYou', { name: callerName }),
                 position: 'top',
                 visibilityTime: 10000,
                 autoHide: true,
@@ -779,7 +793,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
       }
 
       // Extract caller information from route params (the other user in the chat)
-      const callerName = name || 'Unknown';
+      const callerName = name || t('chatDetails.unknown');
       const callerImage = image;
       const callerUserId = user_id;
 
@@ -857,7 +871,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
       }
       chatSocket.leaveRoom(String(chatId));
     };
-  }, [chatId, currentUserId, authToken]);
+  }, [chatId, currentUserId, authToken, t]);
 
   // Call invitations are now handled via chat messages (see handleIncomingMessage)
 
@@ -889,23 +903,11 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
     />
   );
 
-  const MENU_OPTIONS = [
-    'Report user',
-    'Play game',
-    'Un match',
-    'Greeting cards',
-    'Block',
-    'Reminders',
-    'Send request for the private content',
-    'Add/Remove private content access',
-    'Watch together',
-  ];
-
   const handleMenuSelect = (option: string) => {
     setMenuVisible(false);
-    if (option === 'Block') {
+    if (option === 'block') {
       setBlockDialogVisible(true);
-    } else if (option === 'Watch together') {
+    } else if (option === 'watchTogether') {
       // Find the other user's ID from messages
       const apiMessages = chatData?.data ?? [];
       const otherUser = apiMessages.find(
@@ -921,9 +923,9 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
           currentUserId: currentUserId,
         },
       });
-    } else if (option === 'Un match') {
+    } else if (option === 'unmatch') {
       setUnmatchDialogVisible(true);
-    } else if (option === 'Play game') {
+    } else if (option === 'playGame') {
       // Navigate to Unity game screen - uses @azesmway/react-native-unity
       const apiMessages = chatData?.data ?? [];
       const otherUser = apiMessages.find(
@@ -936,19 +938,19 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
         otherUserId,
         currentUserId,
       });
-    } else if (option === 'Reminders') {
+    } else if (option === 'reminders') {
       navigate('AppNavigation', {screen: 'ReminderScreen'});
-    } else if (option === 'Greeting cards') {
+    } else if (option === 'greetingCards') {
       navigate('AppNavigation', {
         screen: 'MyPurchase',
         params: {type: 'Greeting Card'},
       });
-    } else if (option === 'Report user') {
+    } else if (option === 'reportUser') {
       setReportDialogVisible(true);
-    } else if (option === 'Send request for the private content') {
+    } else if (option === 'sendPrivateRequest') {
       setPrivateContentDialogVisible(true);
       setMenuVisible(false);
-    } else if (option === 'Add/Remove private content access') {
+    } else if (option === 'addRemovePrivateAccess') {
       setRemoveAccessDialogVisible(true);
       setMenuVisible(false);
     }
@@ -1018,7 +1020,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
                 family="PlusJakartaSans"
                 weight="medium"
                 style={{color: '#838383'}}>
-                {isBlocked ? 'User is blocked' : 'Online 24 mins ago'}
+                {isBlocked ? t('chatDetails.statusUserBlocked') : t('chatDetails.statusOnline')}
               </Text>
             </View>
           </Row>
@@ -1067,8 +1069,8 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
                 // Show toast for caller
                 Toast.show({
                   type: 'info',
-                  text1: '📞 Calling...',
-                  text2: `Calling ${name || 'User'}...`,
+                  text1: t('chatDetails.calling'),
+                  text2: t('chatDetails.callingUser', { name: name || t('chatDetails.user') }),
                   position: 'top',
                   visibilityTime: 3000,
                   autoHide: true,
@@ -1145,8 +1147,8 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
                 // Show toast for caller
                 Toast.show({
                   type: 'info',
-                  text1: '📞 Calling...',
-                  text2: `Calling ${name || 'User'}...`,
+                  text1: t('chatDetails.calling'),
+                  text2: t('chatDetails.callingUser', { name: name || t('chatDetails.user') }),
                   position: 'top',
                   visibilityTime: 3000,
                   autoHide: true,
@@ -1237,8 +1239,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
                 family="PlusJakartaSans"
                 weight="medium"
                 style={{color: '#838383', textAlign: 'center'}}>
-                You have blocked this user. You can no longer send messages in
-                this chat.
+                {t('chatDetails.blockedMessage')}
               </Text>
             </View>
           )}
@@ -1249,7 +1250,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
             onSend={onSend}
             user={{
               _id: currentUserId,
-              name: currentUser?.name ?? 'You',
+              name: currentUser?.name ?? t('chatDetails.you'),
             }}
             // renderChatEmpty={() => (
             //   <View>
@@ -1313,14 +1314,14 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
                 maxHeight: heightPixel(350),
               }}>
               <ScrollView showsVerticalScrollIndicator={false}>
-                {MENU_OPTIONS.map((option, index) => (
+                {MENU_OPTION_KEYS.map((optionKey, index) => (
                   <TouchableOpacity
-                    key={option}
-                    onPress={() => handleMenuSelect(option)}
+                    key={optionKey}
+                    onPress={() => handleMenuSelect(optionKey)}
                     style={{
                       paddingVertical: heightPixel(6),
                       borderBottomWidth:
-                        index < MENU_OPTIONS.length - 1 ? 1.5 : 0,
+                        index < MENU_OPTION_KEYS.length - 1 ? 1.5 : 0,
                       borderBottomColor: '#2022264D',
                     }}>
                     <Text
@@ -1328,7 +1329,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
                       family="PlusJakartaSans"
                       size={11}
                       weight="semibold">
-                      {option}
+                      {t(`chatDetails.menu.${optionKey}`)}
                     </Text>
                   </TouchableOpacity>
                 ))}
@@ -1355,22 +1356,22 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
       )}
       <DialogBox
         visible={blockErrorDialogVisible}
-        heading="Block Failed"
+        heading={t('chatDetails.dialogs.blockFailed')}
         status="warning"
         subheading={blockErrorMessage}
         onClose={() => setBlockErrorDialogVisible(false)}
         button={[
           {
-            text: 'Ok',
+            text: t('chatDetails.buttons.ok'),
             onPress: () => setBlockErrorDialogVisible(false),
           },
         ]}
       />
       <DialogBox
         visible={reportDialogVisible}
-        heading="Report User"
+        heading={t('chatDetails.dialogs.reportUser')}
         status="warning"
-        subheading={`Are you sure you want to report ${name}?`}
+        subheading={t('chatDetails.dialogs.reportConfirm', { name: name || '' })}
         onClose={() => {
           if (!isReporting) {
             setReportDialogVisible(false);
@@ -1378,7 +1379,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
         }}
         button={[
           {
-            text: 'Yes',
+            text: t('chatDetails.buttons.yes'),
             isLoading: isReporting,
             onPress: () => {
               setIsReporting(true);
@@ -1392,7 +1393,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
             },
           },
           {
-            text: 'No',
+            text: t('chatDetails.buttons.no'),
             onPress: () => {
               if (!isReporting) {
                 setReportDialogVisible(false);
@@ -1403,20 +1404,20 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
       />
       <DialogBox
         visible={blockDialogVisible}
-        heading="Block User"
+        heading={t('chatDetails.dialogs.blockUser')}
         status="warning"
-        subheading={`Are you sure you want to block ${name}?`}
+        subheading={t('chatDetails.dialogs.blockConfirm', { name: name || '' })}
         onClose={() => setBlockDialogVisible(false)}
         button={[
           {
-            text: 'Yes',
+            text: t('chatDetails.buttons.yes'),
             onPress: async () => {
               setBlockDialogVisible(false);
 
               try {
                 if (!user_id) {
                   setBlockErrorMessage(
-                    'User ID is missing. Cannot block user.',
+                    t('chatDetails.errors.userIdMissingBlock'),
                   );
                   setBlockErrorDialogVisible(true);
                   return;
@@ -1438,14 +1439,14 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
                   error?.data?.message ||
                   error?.data?.error ||
                   error?.message ||
-                  'Failed to block user. Please try again.';
+                  t('chatDetails.errors.blockFailed');
                 setBlockErrorMessage(apiMessage);
                 setBlockErrorDialogVisible(true);
               }
             },
           },
           {
-            text: 'No',
+            text: t('chatDetails.buttons.no'),
             onPress: () => setBlockDialogVisible(false),
           },
         ]}
@@ -1453,14 +1454,14 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
       <DialogBox
         visible={blockSuccessDialogVisible}
         status="correct"
-        heading="Successful"
+        heading={t('chatDetails.dialogs.successful')}
         subheading={
-          blockSuccessMessage || `${name} has been blocked successfully!`
+          blockSuccessMessage || t('chatDetails.dialogs.blockSuccess', { name: name || '' })
         }
         onClose={() => setBlockSuccessDialogVisible(false)}
         button={[
           {
-            text: 'Ok',
+            text: t('chatDetails.buttons.ok'),
             onPress: () => {
               setBlockSuccessDialogVisible(false);
               setBlockDialogVisible(false);
@@ -1471,20 +1472,20 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
       />
       <DialogBox
         visible={watchTogetherDialogVisible}
-        heading="Accept Request"
+        heading={t('chatDetails.dialogs.acceptRequest')}
         status="warning"
-        subheading={`There is a request to watch together from ${name}. Do you want to accept?`}
+        subheading={t('chatDetails.dialogs.watchTogetherRequest', { name: name || '' })}
         onClose={() => setWatchTogetherDialogVisible(false)}
         button={[
           {
-            text: 'Yes',
+            text: t('chatDetails.buttons.yes'),
             onPress: () => {
               setWatchTogetherDialogVisible(false);
               setWatchSuccessDialogVisible(true);
             },
           },
           {
-            text: 'No',
+            text: t('chatDetails.buttons.no'),
             onPress: () => setWatchTogetherDialogVisible(false),
           },
         ]}
@@ -1492,12 +1493,12 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
       <DialogBox
         visible={watchSuccessDialogVisible}
         status="correct"
-        heading="Watch Together"
-        subheading={`You are now watching together with ${name}!`}
+        heading={t('chatDetails.dialogs.watchTogether')}
+        subheading={t('chatDetails.dialogs.watchTogetherSuccess', { name: name || '' })}
         onClose={() => setWatchSuccessDialogVisible(false)}
         button={[
           {
-            text: 'Ok',
+            text: t('chatDetails.buttons.ok'),
             onPress: () => {
               setWatchSuccessDialogVisible(false);
               setWatchTogetherDialogVisible(false);
@@ -1515,20 +1516,20 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
       />
       <DialogBox
         visible={unmatchDialogVisible}
-        heading="Unmatch User"
+        heading={t('chatDetails.dialogs.unmatchUser')}
         status="warning"
-        subheading={`Are you sure you want to unmatch ${name}?`}
+        subheading={t('chatDetails.dialogs.unmatchConfirm', { name: name || '' })}
         onClose={() => setUnmatchDialogVisible(false)}
         button={[
           {
-            text: 'Yes',
+            text: t('chatDetails.buttons.yes'),
             onPress: async () => {
               setUnmatchDialogVisible(false);
 
               try {
                 if (!user_id) {
                   setUnmatchErrorMessage(
-                    'User ID is missing. Cannot unmatch user.',
+                    t('chatDetails.errors.userIdMissingUnmatch'),
                   );
                   setUnmatchErrorDialogVisible(true);
                   return;
@@ -1551,14 +1552,14 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
                   error?.data?.message ||
                   error?.data?.error ||
                   error?.message ||
-                  'Failed to unmatch user. Please try again.';
+                  t('chatDetails.errors.unmatchFailed');
                 setUnmatchErrorMessage(apiMessage);
                 setUnmatchErrorDialogVisible(true);
               }
             },
           },
           {
-            text: 'No',
+            text: t('chatDetails.buttons.no'),
             onPress: () => setUnmatchDialogVisible(false),
           },
         ]}
@@ -1566,14 +1567,14 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
       <DialogBox
         visible={unmatchSuccessDialogVisible}
         status="correct"
-        heading="Successful"
+        heading={t('chatDetails.dialogs.successful')}
         subheading={
-          unmatchSuccessMessage || `${name} has been unmatched successfully!`
+          unmatchSuccessMessage || t('chatDetails.dialogs.unmatchSuccess', { name: name || '' })
         }
         onClose={() => setUnmatchSuccessDialogVisible(false)}
         button={[
           {
-            text: 'Ok',
+            text: t('chatDetails.buttons.ok'),
             onPress: () => {
               setUnmatchSuccessDialogVisible(false);
               setUnmatchDialogVisible(false);
@@ -1584,28 +1585,28 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
       />
       <DialogBox
         visible={unmatchErrorDialogVisible}
-        heading="Unmatch Failed"
+        heading={t('chatDetails.dialogs.unmatchFailed')}
         status="warning"
         subheading={unmatchErrorMessage}
         onClose={() => setUnmatchErrorDialogVisible(false)}
         button={[
           {
-            text: 'Ok',
+            text: t('chatDetails.buttons.ok'),
             onPress: () => setUnmatchErrorDialogVisible(false),
           },
         ]}
       />
       <DialogBox
         visible={privateContentDialogVisible}
-        heading="Give Permission"
+        heading={t('chatDetails.dialogs.givePermission')}
         status="warning"
-        subheading={`Do you want to give ${name} access to your private content?`}
+        subheading={t('chatDetails.dialogs.givePermissionConfirm', { name: name || '' })}
         onClose={() => {
           setPrivateContentDialogVisible(false);
         }}
         button={[
           {
-            text: 'Yes',
+            text: t('chatDetails.buttons.yes'),
             onPress: () => {
               setPrivateContentDialogVisible(false);
               setTimeout(() => {
@@ -1614,27 +1615,27 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
             },
           },
           {
-            text: 'No',
+            text: t('chatDetails.buttons.no'),
             onPress: () => setPrivateContentDialogVisible(false),
           },
         ]}
       />
       <DialogBox
         visible={removeAccessDialogVisible}
-        heading="Remove Access"
+        heading={t('chatDetails.dialogs.removeAccess')}
         status="warning"
-        subheading={`You want to remove the access of ${name} from your private content?`}
+        subheading={t('chatDetails.dialogs.removeAccessConfirm', { name: name || '' })}
         onClose={() => setRemoveAccessDialogVisible(false)}
         button={[
           {
-            text: 'Yes',
+            text: t('chatDetails.buttons.yes'),
             onPress: () => {
               setRemoveAccessSuccessDialogVisible(true);
               setRemoveAccessDialogVisible(false);
             },
           },
           {
-            text: 'No',
+            text: t('chatDetails.buttons.no'),
             onPress: () => {
               setRemoveAccessDialogVisible(false);
               // setReasonBoxVisible(false);
@@ -1645,7 +1646,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
       <ReasonBox
         visible={reasonBoxVisible}
         onClose={() => setReasonBoxVisible(false)}
-        heading="Reason"
+        heading={t('chatDetails.dialogs.reason')}
         subheading=""
         onPress={() => {
           setReasonBoxVisible(false);
@@ -1656,7 +1657,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
         }}
         button={[
           {
-            text: 'Submit',
+            text: t('chatDetails.buttons.submit'),
             onPress: () => {
               setReasonBoxVisible(false);
               if (privateContentDialogVisible) {
@@ -1671,13 +1672,13 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
       />
       <DialogBox
         visible={permissionDialogVisible}
-        heading="Successful"
+        heading={t('chatDetails.dialogs.successful')}
         status="correct"
-        subheading={`${name} permission was granted successfully!`}
+        subheading={t('chatDetails.dialogs.permissionGranted', { name: name || '' })}
         onClose={() => setPermissionDialogVisible(false)}
         button={[
           {
-            text: 'Ok',
+            text: t('chatDetails.buttons.ok'),
             onPress: () => {
               setPermissionDialogVisible(false);
               setPrivateContentDialogVisible(false);
@@ -1687,13 +1688,13 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
       />
       <DialogBox
         visible={removeAccessSuccessDialogVisible}
-        heading="Successful"
+        heading={t('chatDetails.dialogs.successful')}
         status="correct"
-        subheading={`${name} access removed successfully!`}
+        subheading={t('chatDetails.dialogs.removeAccessSuccess', { name: name || '' })}
         onClose={() => setRemoveAccessSuccessDialogVisible(false)}
         button={[
           {
-            text: 'Ok',
+            text: t('chatDetails.buttons.ok'),
             onPress: () => {
               setRemoveAccessSuccessDialogVisible(false);
               setReasonBoxVisible(false);
@@ -1704,12 +1705,12 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
       <DialogBox
         visible={reportSuccessVisible}
         status="correct"
-        heading="Successful"
-        subheading={`${name} has been reported. Your report against this user has been submitted to the admin.`}
+        heading={t('chatDetails.dialogs.successful')}
+        subheading={t('chatDetails.dialogs.reportSuccess', { name: name || '' })}
         onClose={() => setReportSuccessVisible(false)}
         button={[
           {
-            text: 'Ok',
+            text: t('chatDetails.buttons.ok'),
             onPress: () => {
               setReportSuccessVisible(false);
               // setBlockSuccessDialogVisible(false);
@@ -1721,7 +1722,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
       />
       <IncomingCallModal
         visible={!!incomingCall}
-        callerName={incomingCall?.callerName || 'Unknown'}
+        callerName={incomingCall?.callerName || t('chatDetails.unknown')}
         callerImage={incomingCall?.callerImage}
         callType={incomingCall?.callType || 'video'}
         onAccept={() => {

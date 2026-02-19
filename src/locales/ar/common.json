@@ -46,6 +46,70 @@
     "emptySubtitle": "عندما يعجب شخص ما بملفك أيضاً، ستتمكن من الدردشة معه هنا.",
     "backToSwiping": "العودة للتصفح"
   },
+  "chatDetails": {
+    "menu": {
+      "reportUser": "الإبلاغ عن المستخدم",
+      "playGame": "العب",
+      "unmatch": "إلغاء المطابقة",
+      "greetingCards": "بطاقات التهنئة",
+      "block": "حظر",
+      "reminders": "التذكيرات",
+      "sendPrivateRequest": "طلب المحتوى الخاص",
+      "addRemovePrivateAccess": "إضافة/إزالة الوصول للمحتوى الخاص",
+      "watchTogether": "مشاهدة معاً"
+    },
+    "statusUserBlocked": "المستخدم محظور",
+    "statusOnline": "متصل منذ 24 دقيقة",
+    "blockedMessage": "لقد حظرت هذا المستخدم. لم يعد بإمكانك إرسال رسائل في هذه المحادثة.",
+    "audioCall": "مكالمة صوتية",
+    "videoCall": "مكالمة فيديو",
+    "youCalled": "اتصلت بـ {{name}}",
+    "calling": "جاري الاتصال...",
+    "callingUser": "جاري الاتصال بـ {{name}}...",
+    "incomingAudioCall": "مكالمة صوتية واردة",
+    "incomingVideoCall": "مكالمة فيديو واردة",
+    "callerCallingYou": "{{name}} يتصل بك...",
+    "unknown": "غير معروف",
+    "user": "مستخدم",
+    "you": "أنت",
+    "dialogs": {
+      "blockFailed": "فشل الحظر",
+      "reportUser": "الإبلاغ عن المستخدم",
+      "reportConfirm": "هل أنت متأكد أنك تريد الإبلاغ عن {{name}}؟",
+      "blockUser": "حظر المستخدم",
+      "blockConfirm": "هل أنت متأكد أنك تريد حظر {{name}}؟",
+      "successful": "ناجح",
+      "blockSuccess": "تم حظر {{name}} بنجاح!",
+      "acceptRequest": "قبول الطلب",
+      "watchTogetherRequest": "هناك طلب لمشاهدة معاً من {{name}}. هل تقبل؟",
+      "watchTogether": "مشاهدة معاً",
+      "watchTogetherSuccess": "أنت الآن تشاهد مع {{name}}!",
+      "unmatchUser": "إلغاء المطابقة",
+      "unmatchConfirm": "هل أنت متأكد أنك تريد إلغاء المطابقة مع {{name}}؟",
+      "unmatchFailed": "فشل إلغاء المطابقة",
+      "unmatchSuccess": "تم إلغاء المطابقة مع {{name}} بنجاح!",
+      "givePermission": "منح الإذن",
+      "givePermissionConfirm": "هل تريد منح {{name}} الوصول لمحتواك الخاص؟",
+      "removeAccess": "إزالة الوصول",
+      "removeAccessConfirm": "هل تريد إزالة وصول {{name}} من محتواك الخاص؟",
+      "reason": "السبب",
+      "permissionGranted": "تم منح الإذن لـ {{name}} بنجاح!",
+      "removeAccessSuccess": "تم إزالة وصول {{name}} بنجاح!",
+      "reportSuccess": "تم الإبلاغ عن {{name}}. تم إرسال بلاغك للإدارة."
+    },
+    "buttons": {
+      "ok": "حسناً",
+      "yes": "نعم",
+      "no": "لا",
+      "submit": "إرسال"
+    },
+    "errors": {
+      "userIdMissingBlock": "معرف المستخدم مفقود. لا يمكن حظر المستخدم.",
+      "blockFailed": "فشل حظر المستخدم. يرجى المحاولة مرة أخرى.",
+      "userIdMissingUnmatch": "معرف المستخدم مفقود. لا يمكن إلغاء المطابقة.",
+      "unmatchFailed": "فشل إلغاء المطابقة. يرجى المحاولة مرة أخرى."
+    }
+  },
   "blockedUser": {
     "heading": "المستخدمون المحظورون",
     "table": {

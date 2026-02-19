@@ -46,6 +46,70 @@
     "emptySubtitle": "When someone likes your profile as well, you will be able to chat with them here.",
     "backToSwiping": "Back To Swiping"
   },
+  "chatDetails": {
+    "menu": {
+      "reportUser": "Report user",
+      "playGame": "Play game",
+      "unmatch": "Un match",
+      "greetingCards": "Greeting cards",
+      "block": "Block",
+      "reminders": "Reminders",
+      "sendPrivateRequest": "Send request for the private content",
+      "addRemovePrivateAccess": "Add/Remove private content access",
+      "watchTogether": "Watch together"
+    },
+    "statusUserBlocked": "User is blocked",
+    "statusOnline": "Online 24 mins ago",
+    "blockedMessage": "You have blocked this user. You can no longer send messages in this chat.",
+    "audioCall": "Audio Call",
+    "videoCall": "Video Call",
+    "youCalled": "You called {{name}}",
+    "calling": "Calling...",
+    "callingUser": "Calling {{name}}...",
+    "incomingAudioCall": "Incoming Audio Call",
+    "incomingVideoCall": "Incoming Video Call",
+    "callerCallingYou": "{{name}} is calling you...",
+    "unknown": "Unknown",
+    "user": "User",
+    "you": "You",
+    "dialogs": {
+      "blockFailed": "Block Failed",
+      "reportUser": "Report User",
+      "reportConfirm": "Are you sure you want to report {{name}}?",
+      "blockUser": "Block User",
+      "blockConfirm": "Are you sure you want to block {{name}}?",
+      "successful": "Successful",
+      "blockSuccess": "{{name}} has been blocked successfully!",
+      "acceptRequest": "Accept Request",
+      "watchTogetherRequest": "There is a request to watch together from {{name}}. Do you want to accept?",
+      "watchTogether": "Watch Together",
+      "watchTogetherSuccess": "You are now watching together with {{name}}!",
+      "unmatchUser": "Unmatch User",
+      "unmatchConfirm": "Are you sure you want to unmatch {{name}}?",
+      "unmatchFailed": "Unmatch Failed",
+      "unmatchSuccess": "{{name}} has been unmatched successfully!",
+      "givePermission": "Give Permission",
+      "givePermissionConfirm": "Do you want to give {{name}} access to your private content?",
+      "removeAccess": "Remove Access",
+      "removeAccessConfirm": "Do you want to remove {{name}}'s access from your private content?",
+      "reason": "Reason",
+      "permissionGranted": "{{name}}'s permission was granted successfully!",
+      "removeAccessSuccess": "{{name}}'s access removed successfully!",
+      "reportSuccess": "{{name}} has been reported. Your report has been submitted to the admin."
+    },
+    "buttons": {
+      "ok": "Ok",
+      "yes": "Yes",
+      "no": "No",
+      "submit": "Submit"
+    },
+    "errors": {
+      "userIdMissingBlock": "User ID is missing. Cannot block user.",
+      "blockFailed": "Failed to block user. Please try again.",
+      "userIdMissingUnmatch": "User ID is missing. Cannot unmatch user.",
+      "unmatchFailed": "Failed to unmatch user. Please try again."
+    }
+  },
   "blockedUser": {
     "heading": "Blocked users",
     "table": {

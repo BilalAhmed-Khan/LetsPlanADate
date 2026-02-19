@@ -46,6 +46,70 @@
     "emptySubtitle": "Biri sizin profilinizi de beğendiğinde, burada onunla sohbet edebileceksiniz.",
     "backToSwiping": "Kaydırmaya Dön"
   },
+  "chatDetails": {
+    "menu": {
+      "reportUser": "Kullanıcıyı bildir",
+      "playGame": "Oyna",
+      "unmatch": "Eşleşmeyi kaldır",
+      "greetingCards": "Tebrik kartları",
+      "block": "Engelle",
+      "reminders": "Hatırlatıcılar",
+      "sendPrivateRequest": "Özel içerik talebi gönder",
+      "addRemovePrivateAccess": "Özel içerik erişimini ekle/kaldır",
+      "watchTogether": "Birlikte izle"
+    },
+    "statusUserBlocked": "Kullanıcı engellendi",
+    "statusOnline": "24 dk önce çevrimiçi",
+    "blockedMessage": "Bu kullanıcıyı engellediniz. Bu sohbette artık mesaj gönderemezsiniz.",
+    "audioCall": "Sesli arama",
+    "videoCall": "Görüntülü arama",
+    "youCalled": "{{name}} arandı",
+    "calling": "Aranıyor...",
+    "callingUser": "{{name}} aranıyor...",
+    "incomingAudioCall": "Gelen sesli arama",
+    "incomingVideoCall": "Gelen görüntülü arama",
+    "callerCallingYou": "{{name}} sizi arıyor...",
+    "unknown": "Bilinmeyen",
+    "user": "Kullanıcı",
+    "you": "Siz",
+    "dialogs": {
+      "blockFailed": "Engelleme başarısız",
+      "reportUser": "Kullanıcıyı bildir",
+      "reportConfirm": "{{name}} kullanıcısını bildirmek istediğinizden emin misiniz?",
+      "blockUser": "Kullanıcıyı engelle",
+      "blockConfirm": "{{name}} kullanıcısını engellemek istediğinizden emin misiniz?",
+      "successful": "Başarılı",
+      "blockSuccess": "{{name}} başarıyla engellendi!",
+      "acceptRequest": "Talebi kabul et",
+      "watchTogetherRequest": "{{name}} birlikte izleme talebi gönderdi. Kabul etmek ister misiniz?",
+      "watchTogether": "Birlikte izle",
+      "watchTogetherSuccess": "Artık {{name}} ile birlikte izliyorsunuz!",
+      "unmatchUser": "Eşleşmeyi kaldır",
+      "unmatchConfirm": "{{name}} ile eşleşmeyi kaldırmak istediğinizden emin misiniz?",
+      "unmatchFailed": "Eşleşme kaldırılamadı",
+      "unmatchSuccess": "{{name}} ile eşleşme başarıyla kaldırıldı!",
+      "givePermission": "İzin ver",
+      "givePermissionConfirm": "{{name}} kullanıcısına özel içeriğinize erişim vermek ister misiniz?",
+      "removeAccess": "Erişimi kaldır",
+      "removeAccessConfirm": "{{name}} kullanıcısının özel içeriğinize erişimini kaldırmak ister misiniz?",
+      "reason": "Sebep",
+      "permissionGranted": "{{name}} için izin başarıyla verildi!",
+      "removeAccessSuccess": "{{name}} erişimi başarıyla kaldırıldı!",
+      "reportSuccess": "{{name}} bildirildi. Bildiriminiz yöneticiye iletildi."
+    },
+    "buttons": {
+      "ok": "Tamam",
+      "yes": "Evet",
+      "no": "Hayır",
+      "submit": "Gönder"
+    },
+    "errors": {
+      "userIdMissingBlock": "Kullanıcı kimliği eksik. Kullanıcı engellenemiyor.",
+      "blockFailed": "Kullanıcı engellenemedi. Lütfen tekrar deneyin.",
+      "userIdMissingUnmatch": "Kullanıcı kimliği eksik. Eşleşme kaldırılamıyor.",
+      "unmatchFailed": "Eşleşme kaldırılamadı. Lütfen tekrar deneyin."
+    }
+  },
   "blockedUser": {
     "heading": "Engellenen kullanıcılar",
     "table": {

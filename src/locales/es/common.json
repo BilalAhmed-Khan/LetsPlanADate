@@ -46,6 +46,70 @@
     "emptySubtitle": "Cuando a alguien también le guste tu perfil, podrás chatear con esa persona aquí.",
     "backToSwiping": "Volver a deslizar"
   },
+  "chatDetails": {
+    "menu": {
+      "reportUser": "Reportar usuario",
+      "playGame": "Jugar",
+      "unmatch": "Deshacer match",
+      "greetingCards": "Tarjetas de felicitación",
+      "block": "Bloquear",
+      "reminders": "Recordatorios",
+      "sendPrivateRequest": "Solicitar contenido privado",
+      "addRemovePrivateAccess": "Añadir o quitar acceso a contenido privado",
+      "watchTogether": "Ver juntos"
+    },
+    "statusUserBlocked": "Usuario bloqueado",
+    "statusOnline": "En línea hace 24 min",
+    "blockedMessage": "Has bloqueado a este usuario. Ya no puedes enviar mensajes en este chat.",
+    "audioCall": "Llamada de audio",
+    "videoCall": "Llamada de video",
+    "youCalled": "Llamaste a {{name}}",
+    "calling": "Llamando...",
+    "callingUser": "Llamando a {{name}}...",
+    "incomingAudioCall": "Llamada de audio entrante",
+    "incomingVideoCall": "Llamada de video entrante",
+    "callerCallingYou": "{{name}} te está llamando...",
+    "unknown": "Desconocido",
+    "user": "Usuario",
+    "you": "Tú",
+    "dialogs": {
+      "blockFailed": "Error al bloquear",
+      "reportUser": "Reportar usuario",
+      "reportConfirm": "¿Seguro que quieres reportar a {{name}}?",
+      "blockUser": "Bloquear usuario",
+      "blockConfirm": "¿Seguro que quieres bloquear a {{name}}?",
+      "successful": "Correcto",
+      "blockSuccess": "¡{{name}} ha sido bloqueado correctamente!",
+      "acceptRequest": "Aceptar solicitud",
+      "watchTogetherRequest": "Hay una solicitud para ver juntos de {{name}}. ¿Aceptas?",
+      "watchTogether": "Ver juntos",
+      "watchTogetherSuccess": "¡Ahora estás viendo con {{name}}!",
+      "unmatchUser": "Deshacer match",
+      "unmatchConfirm": "¿Seguro que quieres deshacer el match con {{name}}?",
+      "unmatchFailed": "Error al deshacer match",
+      "unmatchSuccess": "¡Se ha deshecho el match con {{name}} correctamente!",
+      "givePermission": "Dar permiso",
+      "givePermissionConfirm": "¿Quieres dar a {{name}} acceso a tu contenido privado?",
+      "removeAccess": "Quitar acceso",
+      "removeAccessConfirm": "¿Quieres quitar el acceso de {{name}} a tu contenido privado?",
+      "reason": "Motivo",
+      "permissionGranted": "¡Se ha concedido el permiso a {{name}} correctamente!",
+      "removeAccessSuccess": "¡Se ha quitado el acceso de {{name}} correctamente!",
+      "reportSuccess": "{{name}} ha sido reportado. Tu reporte se ha enviado al administrador."
+    },
+    "buttons": {
+      "ok": "Ok",
+      "yes": "Sí",
+      "no": "No",
+      "submit": "Enviar"
+    },
+    "errors": {
+      "userIdMissingBlock": "Falta el ID de usuario. No se puede bloquear.",
+      "blockFailed": "Error al bloquear. Inténtalo de nuevo.",
+      "userIdMissingUnmatch": "Falta el ID de usuario. No se puede deshacer el match.",
+      "unmatchFailed": "Error al deshacer el match. Inténtalo de nuevo."
+    }
+  },
   "blockedUser": {
     "heading": "Usuarios bloqueados",
     "table": {
