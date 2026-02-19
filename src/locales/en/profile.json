@@ -282,6 +282,20 @@
         "heading": "Logout",
         "subheading": "Are you sure you want to logout from your account?"
       }
+    },
+    "reasonOptions": {
+      "autoRenewal": "I don't like auto-renewal",
+      "missingFunctionality": "Missing functionality / Features",
+      "privacyConcerns": "I have privacy concerns",
+      "membersRude": "The members are rude",
+      "foundSomeone": "I found someone",
+      "tooManyScammers": "Too many scammers / Fake profiles",
+      "takingBreak": "I am taking a break",
+      "siteTooDifficult": "Site is too difficult to use",
+      "notHavingLuck": "I'm not having any luck on the site",
+      "other": "Other",
+      "pleaseSpecify": "Please specify...",
+      "continue": "Continue"
     }
   },
   "hideProfile": {

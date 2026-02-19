@@ -282,6 +282,20 @@
         "heading": "Çıkış Yap",
         "subheading": "Hesabından çıkış yapmak istediğinden emin misin?"
       }
+    },
+    "reasonOptions": {
+      "autoRenewal": "Otomatik yenilemeyi sevmiyorum",
+      "missingFunctionality": "Eksik işlevler / Özellikler",
+      "privacyConcerns": "Gizlilik endişelerim var",
+      "membersRude": "Üyeler kaba",
+      "foundSomeone": "Birini buldum",
+      "tooManyScammers": "Çok fazla dolandırıcı / Sahte profil",
+      "takingBreak": "Ara veriyorum",
+      "siteTooDifficult": "Site kullanımı çok zor",
+      "notHavingLuck": "Sitede şansım yaver gitmiyor",
+      "other": "Diğer",
+      "pleaseSpecify": "Lütfen belirtin...",
+      "continue": "Devam"
     }
   },
   "hideProfile": {

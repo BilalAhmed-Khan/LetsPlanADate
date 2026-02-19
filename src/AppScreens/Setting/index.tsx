@@ -322,24 +322,21 @@ const Setting = () => {
         containerStyle={{height: vh * 60}}
         button={[
           {
-            text: 'Yes',
+            text: t('settings.buttons.yes'),
             onPress: async () => {
               try {
                 const response: any = await triggerDeleteAccount().unwrap();
-                // Extract message from API response
                 const messageFromApi = response?.message || response?.data?.message || 'Account deleted successfully';
                 setDeleteMessage(messageFromApi);
                 setVisibleModal('Deletesuccess');
               } catch (error) {
-                // Optionally handle error (e.g., show a toast or keep dialog open)
-                // For now, we simply keep the confirmation dialog visible.
                 console.log('Failed to delete account', error);
               }
             },
             isLoading: isDeletingAccount,
           },
           {
-            text: 'No',
+            text: t('settings.buttons.no'),
             onPress: () => setVisibleModal(null),
             isLoading: false,
           },

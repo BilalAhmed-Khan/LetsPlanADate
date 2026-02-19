@@ -1,6 +1,7 @@
 import { BlurView } from '@react-native-community/blur';
-import React, { FC, useState } from 'react';
+import React, { FC, useMemo, useState } from 'react';
 import { Image, Modal, TouchableOpacity, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { images } from '../../../Assets/Images';
 import { IDeleteModal } from '../../../Interfaces';
 import { heightPixel, widthPixel } from '../../../Utils/helpers';
@@ -10,6 +11,19 @@ import InputField from '../../InputField';
 import Text from '../../Text';
 import { styles } from './styles';
 
+const REASON_KEYS = [
+  'settings.reasonOptions.autoRenewal',
+  'settings.reasonOptions.missingFunctionality',
+  'settings.reasonOptions.privacyConcerns',
+  'settings.reasonOptions.membersRude',
+  'settings.reasonOptions.foundSomeone',
+  'settings.reasonOptions.tooManyScammers',
+  'settings.reasonOptions.takingBreak',
+  'settings.reasonOptions.siteTooDifficult',
+  'settings.reasonOptions.notHavingLuck',
+  'settings.reasonOptions.other',
+];
+
 export const DeleteModal: FC<IDeleteModal> = ({
   visible,
   onClose,
@@ -17,23 +31,13 @@ export const DeleteModal: FC<IDeleteModal> = ({
   subheading,
   onPress,
 }) => {
-  const OPTIONS = [
-    "I don't like auto-renewal",
-    'Missing functionality / Features',
-    'I have privacy concerns',
-    'The members are rude',
-    'I found someone',
-    'Too many scammers / Fake profiles',
-    'I am taking a break',
-    'Site is too difficult to use',
-    "I'm not having any luck on the site",
-    'Other',
-  ];
+  const { t } = useTranslation('profile');
+  const OPTIONS = useMemo(() => REASON_KEYS.map(key => t(key)), [t]);
+  const otherLabel = t('settings.reasonOptions.other');
   const [otherReason, setOtherReason] = useState('');
   const [selectedOptions, setSelectedOptions] = useState<any>({});
 
   const handleOptionsChange = (options: any) => {
-    // Ensure we never set null, always use an object
     setSelectedOptions(options || {});
   };
 
@@ -41,7 +45,7 @@ export const DeleteModal: FC<IDeleteModal> = ({
     onPress();
   };
 
-  const isOtherSelected = !!(selectedOptions && selectedOptions['Other']);
+  const isOtherSelected = !!(selectedOptions && selectedOptions[otherLabel]);
   const isSubmitEnabled =
     selectedOptions &&
     Object.values(selectedOptions).some(Boolean) &&
@@ -131,7 +135,7 @@ export const DeleteModal: FC<IDeleteModal> = ({
           />
           {isOtherSelected && (
             <InputField
-              placeholder="Please specify..."
+              placeholder={t('settings.reasonOptions.pleaseSpecify')}
               value={otherReason}
               onChangeText={setOtherReason}
               style={{ marginTop: widthPixel(10), marginBottom: widthPixel(10) }}
@@ -139,7 +143,7 @@ export const DeleteModal: FC<IDeleteModal> = ({
             />
           )}
           <Button
-            text="Continue"
+            text={t('settings.reasonOptions.continue')}
             onPress={handleSubmit}
             disabled={!isSubmitEnabled}
             style={{ marginTop: widthPixel(10) }}

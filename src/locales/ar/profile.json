@@ -282,6 +282,20 @@
         "heading": "تسجيل الخروج",
         "subheading": "هل أنت متأكد أنك تريد تسجيل الخروج من حسابك؟"
       }
+    },
+    "reasonOptions": {
+      "autoRenewal": "لا أحب التجديد التلقائي",
+      "missingFunctionality": "وظائف / ميزات ناقصة",
+      "privacyConcerns": "لدي مخاوف خصوصية",
+      "membersRude": "الأعضاء وقحون",
+      "foundSomeone": "وجدت شخصاً",
+      "tooManyScammers": "الكثير من المحتالين / الملفات المزيفة",
+      "takingBreak": "أخذ استراحة",
+      "siteTooDifficult": "الموقع صعب الاستخدام",
+      "notHavingLuck": "لا أحقق حظاً في الموقع",
+      "other": "أخرى",
+      "pleaseSpecify": "يرجى التحديد...",
+      "continue": "متابعة"
     }
   },
   "hideProfile": {

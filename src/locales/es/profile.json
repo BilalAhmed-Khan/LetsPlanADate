@@ -282,6 +282,20 @@
         "heading": "Cerrar sesión",
         "subheading": "¿Seguro que quieres cerrar sesión en tu cuenta?"
       }
+    },
+    "reasonOptions": {
+      "autoRenewal": "No me gusta la renovación automática",
+      "missingFunctionality": "Faltan funciones / características",
+      "privacyConcerns": "Tengo preocupaciones de privacidad",
+      "membersRude": "Los miembros son groseros",
+      "foundSomeone": "Encontré a alguien",
+      "tooManyScammers": "Demasiados estafadores / perfiles falsos",
+      "takingBreak": "Estoy tomando un descanso",
+      "siteTooDifficult": "El sitio es muy difícil de usar",
+      "notHavingLuck": "No tengo suerte en el sitio",
+      "other": "Otro",
+      "pleaseSpecify": "Especifica por favor...",
+      "continue": "Continuar"
     }
   },
   "hideProfile": {

@@ -1,318 +1,272 @@
+import React from 'react';
 import {View} from 'react-native';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import Text from '../../Components/Text';
 import {styles} from './styles';
+import {useTranslation} from 'react-i18next';
 
 const PrivacyPolicy = () => {
+  const {t} = useTranslation('auth');
+
   return (
     <AppWrapper contentContainerStyle={{paddingTop: '2%'}} scroll>
       <View style={styles.container}>
         <Text family="PlusJakartaSans" size={16} style={styles.effectiveDate}>
-          Effective Date: December 3, 2025
+          {t('privacyPolicy.effectiveDate')}
         </Text>
 
         <Text family="PlusJakartaSans" size={16} style={styles.sectionTitle}>
-          1. Introduction
+          {t('privacyPolicy.s1Title')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          Welcome to Let's Plan a Date ("we," "our," "us"). Your privacy is
-          important to us. This Privacy Policy explains how we collect, use,
-          disclose, and safeguard your information when you use our dating
-          application (the "App") or our website.
+          {t('privacyPolicy.s1P1')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          At Let's Plan a Date your privacy is our priority. We are committed to
-          protecting your personal information and being transparent about how
-          we collect, use, and share your data. This Privacy Policy explains
-          what information we collect, why we collect it, how we use it, and
-          the choices you have regarding your data.
+          {t('privacyPolicy.s1P2')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          By using Let's Plan a Date, you agree to the terms of this Privacy
-          Policy.
+          {t('privacyPolicy.s1P3')}
         </Text>
 
         <Text family="PlusJakartaSans" size={16} style={styles.sectionTitle}>
-          2. Information We Collect
+          {t('privacyPolicy.s2Title')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          We collect the following types of information:
+          {t('privacyPolicy.s2Intro')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Personal Information: Name, email address, date of birth, gender,
-          sexual orientation, profile pictures, and other personal details
-          provided by you.
+          {t('privacyPolicy.s2Personal')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Location Information: Approximate and location data (if permitted by
-          you).
+          {t('privacyPolicy.s2Location')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Usage Information: How you interact with the App, including
-          messages, matches, likes, and profile views.
+          {t('privacyPolicy.s2Usage')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Device and Log Data: IP address, device type, operating system, app
-          usage statistics, and cookies.
+          {t('privacyPolicy.s2Device')}
         </Text>
 
         <Text family="PlusJakartaSans" size={14} style={styles.subsectionTitle}>
-          a. Personal Information You Provide
+          {t('privacyPolicy.s2aTitle')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          When you create an account or use the app, we may collect:
+          {t('privacyPolicy.s2aIntro')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Full name
+          {t('privacyPolicy.s2aFullName')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Email address
+          {t('privacyPolicy.s2aEmail')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Phone number (for verification)
+          {t('privacyPolicy.s2aPhone')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Date of birth
+          {t('privacyPolicy.s2aDob')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Gender identity and preferences
+          {t('privacyPolicy.s2aGender')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Profile photos
+          {t('privacyPolicy.s2aPhotos')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Bio and interests
+          {t('privacyPolicy.s2aBio')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Location (if you opt-in)
+          {t('privacyPolicy.s2aLocation')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Payment information
+          {t('privacyPolicy.s2aPayment')}
         </Text>
 
         <Text family="PlusJakartaSans" size={14} style={styles.subsectionTitle}>
-          b. Information Automatically Collected
+          {t('privacyPolicy.s2bTitle')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          When you use the app, we collect data about:
+          {t('privacyPolicy.s2bIntro')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Device type, OS, and settings
+          {t('privacyPolicy.s2bDevice')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • IP address and location (based on IP or device settings)
+          {t('privacyPolicy.s2bIp')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Log data (app usage, clicks, time spent, pages visited)
+          {t('privacyPolicy.s2bLog')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Cookies and similar tracking technologies
+          {t('privacyPolicy.s2bCookies')}
         </Text>
 
         <Text family="PlusJakartaSans" size={14} style={styles.subsectionTitle}>
-          c. Information from Third Parties
+          {t('privacyPolicy.s2cTitle')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          If you sign in with a third-party service (like Google, Apple, or
-          Facebook), we may collect basic profile information as authorized by
-          those platforms.
+          {t('privacyPolicy.s2cP1')}
         </Text>
 
         <Text family="PlusJakartaSans" size={16} style={styles.sectionTitle}>
-          3. How We Use Your Information
+          {t('privacyPolicy.s3Title')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          We use your information to:
+          {t('privacyPolicy.s3Intro')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Provide and improve the App experience.
+          {t('privacyPolicy.s3Provide')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Connect you with potential matches.
+          {t('privacyPolicy.s3Connect')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Communicate with you regarding updates, promotions, and customer
-          support.
+          {t('privacyPolicy.s3Communicate')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Enforce our terms of use and ensure security.
+          {t('privacyPolicy.s3Enforce')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Comply with legal obligations.
+          {t('privacyPolicy.s3Comply')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          We use your data to:
+          {t('privacyPolicy.s3WeUse')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Create and manage your account
+          {t('privacyPolicy.s3Create')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Personalize your experience and show you compatible matches
+          {t('privacyPolicy.s3Personalize')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Enable communication between users (e.g., messaging)
+          {t('privacyPolicy.s3Enable')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Improve the app through data insights and analytics
+          {t('privacyPolicy.s3Improve')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Prevent fraud, abuse, and policy violations
+          {t('privacyPolicy.s3Prevent')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Provide customer support
+          {t('privacyPolicy.s3Support')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Send service updates, promotional offers (if you opt-in), or policy
-          changes
+          {t('privacyPolicy.s3Send')}
         </Text>
 
         <Text family="PlusJakartaSans" size={16} style={styles.sectionTitle}>
-          4. Sharing of Information / How We Share Your Information
+          {t('privacyPolicy.s4Title')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          We do not sell your personal information to third parties. We may
-          share your information with:
+          {t('privacyPolicy.s4Intro')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Other Users: Profile details are visible to other users. Limited
-          profile data (first name, age, bio, interests, photos) is visible to
-          other users.
+          {t('privacyPolicy.s4Users')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Service Providers: Third-party vendors assisting in hosting,
-          analytics, customer support, and other services. We work with trusted
-          third-party partners (e.g., hosting, payment processors, analytics
-          tools) who assist us in running the app.
+          {t('privacyPolicy.s4Providers')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Legal Authorities: When required by law, to protect our rights, or
-          prevent fraudulent activities. For legal compliance: If required by
-          law or to protect our users, we may share data with law enforcement or
-          regulatory bodies.
+          {t('privacyPolicy.s4Legal')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Business Transfers: In the event of a merger, acquisition, or sale
-          of assets.
+          {t('privacyPolicy.s4Business')}
         </Text>
 
         <Text family="PlusJakartaSans" size={16} style={styles.sectionTitle}>
-          5. Your Choices and Rights / Your Privacy Controls & Choices
+          {t('privacyPolicy.s5Title')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          You're in control of your data. You have the right to:
+          {t('privacyPolicy.s5Intro')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Access, correct, or delete your personal information. Edit or delete
-          your profile at any time from within the app.
+          {t('privacyPolicy.s5Access')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Opt out of marketing communications. Control communication
-          preferences: Opt in or out of marketing communications.
+          {t('privacyPolicy.s5OptOut')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Restrict or object to certain processing of your data.
+          {t('privacyPolicy.s5Restrict')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Disable location tracking via your device settings. Change
-          visibility settings for your location and profile.
+          {t('privacyPolicy.s5Disable')}
         </Text>
 
         <Text family="PlusJakartaSans" size={16} style={styles.sectionTitle}>
-          6. Data Security / How We Protect Your Data
+          {t('privacyPolicy.s6Title')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          We implement security measures to protect your data. However, no
-          transmission over the internet is completely secure, and we cannot
-          guarantee absolute security.
+          {t('privacyPolicy.s6P1')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          We take your privacy seriously. Our platform is built with multiple
-          layers of security designed to keep your information safe at all times:
+          {t('privacyPolicy.s6P2')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Encrypted Connections (SSL/TLS): Every interaction with our website
-          is secured using advanced encryption.
+          {t('privacyPolicy.s6Encrypted')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Secure Data Storage: Sensitive data is encrypted at rest, ensuring
-          only authorized systems can read it.
+          {t('privacyPolicy.s6Storage')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Routine Security Audits: We perform continuous vulnerability scans
-          and third-party security reviews.
+          {t('privacyPolicy.s6Audits')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Strict Access Controls: Only verified team members can access
-          consumer information, protected by role-based permissions and
-          multi-factor authentication.
+          {t('privacyPolicy.s6Access')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Regulatory Compliance: We follow major privacy laws such as GDPR and
-          CCPA, ensuring your data is handled responsibly.
+          {t('privacyPolicy.s6Compliance')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Firewall & Intrusion Monitoring: Real-time monitoring blocks
-          suspicious activity before it becomes a threat.
+          {t('privacyPolicy.s6Firewall')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Safe Payment Processing: All transactions run through PCI-compliant,
-          secure payment gateways.
+          {t('privacyPolicy.s6Payment')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Data Minimization: We only collect what we truly need, reducing risk
-          and protecting your identity.
+          {t('privacyPolicy.s6Minimization')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • User Privacy Tools: You can update, download, or request deletion
-          of your personal information at any time.
+          {t('privacyPolicy.s6Tools')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          • Rapid Incident Response: If an issue arises, we act quickly to
-          resolve it.
+          {t('privacyPolicy.s6Incident')}
         </Text>
 
         <Text family="PlusJakartaSans" size={16} style={styles.sectionTitle}>
-          7. Retention of Data
+          {t('privacyPolicy.s7Title')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          We retain your data as long as necessary for the purposes outlined in
-          this policy or as required by law. You may request account deletion at
-          any time.
+          {t('privacyPolicy.s7P1')}
         </Text>
 
         <Text family="PlusJakartaSans" size={16} style={styles.sectionTitle}>
-          8. Children's Privacy
+          {t('privacyPolicy.s8Title')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          The App is intended for users aged 18 and older. We do not knowingly
-          collect data from minors. If you believe a minor has provided us with
-          data, contact us for removal.
+          {t('privacyPolicy.s8P1')}
         </Text>
 
         <Text family="PlusJakartaSans" size={16} style={styles.sectionTitle}>
-          9. International Data Transfers
+          {t('privacyPolicy.s9Title')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          If you access our App outside [Country], your data may be transferred
-          and stored in countries with different data protection laws.
+          {t('privacyPolicy.s9P1')}
         </Text>
 
         <Text family="PlusJakartaSans" size={16} style={styles.sectionTitle}>
-          10. Updates to This Privacy Policy
+          {t('privacyPolicy.s10Title')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          We may update this Privacy Policy from time to time. Changes will be
-          communicated by updating the "Effective Date" above.
+          {t('privacyPolicy.s10P1')}
         </Text>
 
         <Text family="PlusJakartaSans" size={16} style={styles.sectionTitle}>
-          11. Contact Us
+          {t('privacyPolicy.s11Title')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.paragraph}>
-          For any questions regarding this Privacy Policy, contact us at:
+          {t('privacyPolicy.s11Intro')}
         </Text>
         <Text family="PlusJakartaSans" size={14} style={styles.contactEmail}>
-          support@letsplanadate.com
+          {t('privacyPolicy.contactEmail')}
         </Text>
       </View>
     </AppWrapper>
