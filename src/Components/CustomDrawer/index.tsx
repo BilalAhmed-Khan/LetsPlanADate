@@ -2,6 +2,7 @@ import {
     DrawerContentScrollView,
 } from '@react-navigation/drawer';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Image, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import DrawerItemList from './DrawerItemList';
@@ -16,11 +17,10 @@ import { logOut } from '../../Redux/Slice/AuthSlice';
 import { useLogoutMutation } from '../../Redux/Apis/Auth';
 
 function CustomDrawer(props: any) {
-
-    const dispatch = useAppDispatch()
+    const { t } = useTranslation('profile');
+    const dispatch = useAppDispatch();
     const [triggerLogout, { isLoading: isLoggingOut }] = useLogoutMutation();
-
-    const [visible, setVisible] = useState(false)
+    const [visible, setVisible] = useState(false);
 
     const handlePress = async () => {
         try {
@@ -37,7 +37,16 @@ function CustomDrawer(props: any) {
     return (
         <AppWrapper>
             <Animated.View style={styles.mainStyle}>
-                <DialogBox onClose={() => setVisible(false)} visible={visible} heading='Are You Sure You Want To Logout?' button={[{ text: "Yes", onPress: handlePress, isLoading: isLoggingOut }, { text: "No", onPress: () => setVisible(false) }]} subheading={''} />
+                <DialogBox
+                    onClose={() => setVisible(false)}
+                    visible={visible}
+                    heading={t('settings.logout.confirm.heading')}
+                    subheading={t('settings.logout.confirm.subheading')}
+                    button={[
+                        { text: t('settings.logout.confirm.yes'), onPress: handlePress, isLoading: isLoggingOut },
+                        { text: t('settings.logout.confirm.no'), onPress: () => setVisible(false) },
+                    ]}
+                />
                 <View style={styles.headerContainer}>
                     <Image source={images.icons.dante} style={styles.imageStyle} />
                 </View>

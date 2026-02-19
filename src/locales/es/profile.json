@@ -376,7 +376,9 @@
     "logout": {
       "confirm": {
         "heading": "Cerrar sesión",
-        "subheading": "¿Seguro que quieres cerrar sesión en tu cuenta?"
+        "subheading": "¿Seguro que quieres cerrar sesión en tu cuenta?",
+        "yes": "Sí",
+        "no": "No"
       }
     },
     "reasonOptions": {

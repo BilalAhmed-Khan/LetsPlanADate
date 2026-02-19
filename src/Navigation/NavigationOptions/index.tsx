@@ -1,4 +1,6 @@
+import React from 'react';
 import { Image, TouchableOpacity, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { styles } from './styles';
 import { StackNavigationOptions } from '@react-navigation/stack';
 import { images } from '../../Assets/Images';
@@ -16,138 +18,155 @@ const routes = [
   {
     route_name: 'MyProfile',
     title: 'My Profile',
+    titleKey: 'nav.myProfile',
     notification: true,
     drawer: true,
   },
   {
     route_name: 'Setting',
     title: 'Settings',
+    titleKey: 'nav.settings',
     notification: true,
     drawer: true,
   },
   {
     route_name: 'AboutUs',
     title: 'About Us',
+    titleKey: 'nav.aboutUs',
     back: true,
   },
   {
     route_name: 'ContactUs',
     title: 'Contact Us',
+    titleKey: 'nav.contactUs',
     back: true,
   },
   {
     route_name: 'PrivacyPolicy',
     title: 'Privacy Policy',
+    titleKey: 'nav.privacyPolicy',
     back: true,
   },
   {
     route_name: 'TermOfUse',
     title: 'Terms of Use',
+    titleKey: 'nav.termsOfUse',
     back: true,
   },
   {
     route_name: 'Faqs',
     title: 'FAQs',
+    titleKey: 'nav.faqs',
     back: true,
   },
   {
     route_name: 'HelpCenter',
     title: 'Help Center',
+    titleKey: 'nav.helpCenter',
     back: true,
   },
   {
     route_name: 'ReferAFriend',
     title: 'Refer a Friend',
+    titleKey: 'nav.referAFriend',
     drawer: true,
   },
   {
     route_name: 'AffiliateLink',
     title: 'Affiliate Link',
+    titleKey: 'nav.affiliateLink',
     back: true,
   },
   {
     route_name: 'CoinsStore',
     title: 'Coins Store',
+    titleKey: 'nav.coinsStore',
     notification: true,
     drawer: true,
   },
   {
     route_name: 'SubscrptionPlan',
     title: 'Subscription Plans',
-    // notification: true,
+    titleKey: 'nav.subscriptionPlans',
     drawer: true,
   },
   {
     route_name: 'SubscriptionFeature',
     title: '',
-    // notification: true,
     drawer: true,
   },
   {
     route_name: 'MyPurchase',
     title: 'Gift Shop',
+    titleKey: 'nav.giftShop',
     back: true,
-    // When opened from the side drawer (root of GiftStoreStack),
-    // we want to show the drawer (hamburger) icon like other drawer screens.
-    // When pushed from somewhere else (e.g. another stack), we still want back.
     drawer: true,
     filter: true,
   },
   {
     route_name: 'SubscriptionLogs',
     title: 'Subscription Logs',
-    // notification: true,
-    // filter: true,
+    titleKey: 'nav.subscriptionLogs',
     back: true,
   },
   {
     route_name: 'BlockedUser',
     title: 'Blocked Users',
+    titleKey: 'nav.blockedUsers',
     drawer: true,
   },
   {
     route_name: 'Notifications',
     title: 'Notifications',
+    titleKey: 'nav.notifications',
     back: true,
   },
   {
     route_name: 'EditProfile',
     title: 'Edit Profile',
+    titleKey: 'nav.editProfile',
     back: true,
   },
   {
     route_name: 'ViewProfile',
     title: 'View Profile',
+    titleKey: 'nav.viewProfile',
     back: true,
   },
   {
     route_name: 'ChangePassword',
     title: 'Change Password',
+    titleKey: 'nav.changePassword',
     back: true,
   },
   {
     route_name: 'VerifyourProfile',
     title: 'Verify Profile',
+    titleKey: 'nav.verifyProfile',
     back: true,
   },
   {
     route_name: 'HideProfile',
     title: 'Hide Profile',
+    titleKey: 'nav.hideProfile',
     back: true,
   },
   {
     route_name: 'MessageControl',
     title: 'Message Control',
+    titleKey: 'nav.messageControl',
     back: true,
   },
   {
     route_name: 'AutoReply',
     title: 'Auto Reply',
+    titleKey: 'nav.autoReply',
     back: true,
   },
   {
     route_name: 'ChatScreen',
     title: 'Chats',
+    titleKey: 'nav.chats',
     drawer: true,
     notification: true,
   },
@@ -174,39 +193,40 @@ const routes = [
   {
     route_name: 'ChatIntroduction',
     title: 'Chat',
+    titleKey: 'nav.chat',
     drawer: true,
     notification: true,
   },
   {
     route_name: 'ReminderScreen',
     title: 'Reminders',
+    titleKey: 'nav.reminders',
     back: true,
   },
   {
     route_name: 'WatchTogrther',
     title: 'Watch Together',
+    titleKey: 'nav.watchTogether',
     back: true,
   },
   {
     route_name: 'PaymentMethods',
     title: 'Payment Methods',
+    titleKey: 'nav.paymentMethods',
     back: true,
   },
   {
     route_name: 'PaymentDetails',
     title: 'Payment Details',
+    titleKey: 'nav.paymentDetails',
     back: true,
   },
   {
     route_name: 'SubscriptionFeature',
     title: 'Subscription Features',
+    titleKey: 'nav.subscriptionFeatures',
     back: true,
   },
-  // {
-  //   route_name: 'UpgradeSubscription',
-  //   title: 'Upgrade Subscription',
-  //   back: true,
-  // },
   {
     route_name: 'OptionsScreen',
     back: true,
@@ -257,6 +277,7 @@ const routes = [
   {
     route_name: 'CoinStore',
     title: 'Coin Store',
+    titleKey: 'nav.coinStore',
     drawer: true,
   },
 ];
@@ -320,8 +341,28 @@ const renderLeft = (props: any) => {
   return null;
 };
 
-const renderRight = (props: any) => {
-  let route = routes.find(item => item.route_name === props?.route?.name);
+const HeaderTitle = (props: any) => {
+  const { t } = useTranslation('common');
+  const routeConfig = routes.find(item => item.route_name === props?.route?.name);
+  if (!routeConfig?.titleKey && !routeConfig?.title) return null;
+  const text = routeConfig?.titleKey ? t(routeConfig.titleKey) : routeConfig?.title;
+  return (
+    <View style={styles.titleContainer}>
+      <Text
+        lines={1}
+        size={20}
+        weight="semibold"
+        family="JosefinSans"
+        style={styles.title}>
+        {text}
+      </Text>
+    </View>
+  );
+};
+
+const HeaderRight = (props: any) => {
+  const { t } = useTranslation('common');
+  const route = routes.find(item => item.route_name === props?.route?.name) as (typeof routes)[number] & { skip?: boolean; skipTo?: string; discard?: boolean; recordagain?: boolean };
 
   if (route?.skip) {
     return (
@@ -337,17 +378,17 @@ const renderRight = (props: any) => {
           weight="medium"
           family="JosefinSans"
           style={styles.skip_text}>
-          Skip
+          {t('nav.skip')}
         </Text>
       </TouchableOpacity>
     );
   }
-  else if (route?.discard) {
+  if (route?.discard) {
     return (
       <TouchableOpacity
         style={styles.skip_button}
         onPress={() => {
-          if (route?.discard) {
+          if (route?.discard && route?.skipTo) {
             navigate(route.skipTo);
           }
         }}>
@@ -356,12 +397,12 @@ const renderRight = (props: any) => {
           weight="medium"
           family="JosefinSans"
           style={styles.skip_text}>
-          Discard
+          {t('nav.discard')}
         </Text>
       </TouchableOpacity>
     );
   }
-  else if (route?.recordagain) {
+  if (route?.recordagain) {
     return (
       <TouchableOpacity
         style={styles.skip_button}
@@ -375,12 +416,12 @@ const renderRight = (props: any) => {
           weight="medium"
           family="JosefinSans"
           style={styles.skip_text}>
-          Record Again
+          {t('nav.recordAgain')}
         </Text>
       </TouchableOpacity>
     );
   }
-  else if (route?.notification && route?.filter) {
+  if (route?.notification && route?.filter) {
     return (
       <View style={{ flexDirection: 'row' }}>
         <TouchableOpacity
@@ -401,7 +442,8 @@ const renderRight = (props: any) => {
         </TouchableOpacity>
       </View>
     );
-  } else if (route?.notification) {
+  }
+  if (route?.notification) {
     return (
       <TouchableOpacity
         style={[styles.right_icon_wrapper, styles.right_box]}
@@ -412,11 +454,11 @@ const renderRight = (props: any) => {
         />
       </TouchableOpacity>
     );
-  } else if (route?.filter) {
+  }
+  if (route?.filter) {
     return (
       <TouchableOpacity
         style={[styles.right_icon_wrapper, styles.right_box]}
-      // onPress={() => navigate('Filter')}
       >
         <Image
           source={images.icons.filter}
@@ -425,40 +467,24 @@ const renderRight = (props: any) => {
       </TouchableOpacity>
     );
   }
-
   return null;
 };
 
-const renderTitle = (props: any) => {
-  let route = routes.find(item => item.route_name === props?.route?.name);
-
-  if (route?.title) {
-    return (
-      <View style={styles.titleContainer}>
-        <Text
-          lines={1}
-          size={20}
-          weight="semibold"
-          family="JosefinSans"
-          style={styles.title}>
-          {route?.title}
-        </Text>
-      </View>
-    );
-  } else {
-    return null;
-  }
+const renderRight = (props: any) => {
+  return <HeaderRight {...props} />;
 };
 
-const StackOptions = (props: any): StackNavigationOptions => {
+const StackOptions = (props: any): StackNavigationOptions & { titleKey?: string } => {
+  const routeConfig = routes.find(item => item.route_name === props?.route?.name);
   return {
     headerShown: true,
     headerStyle: styles.header,
-    headerTitle: () => renderTitle(props),
+    headerTitle: () => <HeaderTitle {...props} />,
     headerTitleAlign: 'center',
     headerLeft: () => renderLeft(props),
     headerRight: () => renderRight(props),
     headerShadowVisible: false,
+    titleKey: routeConfig?.titleKey,
   };
 };
 

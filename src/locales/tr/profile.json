@@ -376,7 +376,9 @@
     "logout": {
       "confirm": {
         "heading": "Çıkış Yap",
-        "subheading": "Hesabından çıkış yapmak istediğinden emin misin?"
+        "subheading": "Hesabından çıkış yapmak istediğinden emin misin?",
+        "yes": "Evet",
+        "no": "Hayır"
       }
     },
     "reasonOptions": {

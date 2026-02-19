@@ -376,7 +376,9 @@
     "logout": {
       "confirm": {
         "heading": "Logout",
-        "subheading": "Are you sure you want to logout from your account?"
+        "subheading": "Are you sure you want to logout from your account?",
+        "yes": "Yes",
+        "no": "No"
       }
     },
     "reasonOptions": {

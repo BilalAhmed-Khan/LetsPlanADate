@@ -1,4 +1,5 @@
 import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { colors } from "../../Utils/color";
 import { heightPixel, widthPixel } from "../../Utils/helpers";
 import Text from "../Text";
@@ -30,11 +31,10 @@ const DrawerItem = ({ label, onPress, isFocused }: any) => {
 }
 
 const DrawerItemList = ({ opacity, state, descriptors, navigation }: any) => {
-
-    const dispatch = useAppDispatch()
+    const { t } = useTranslation("profile");
+    const dispatch = useAppDispatch();
     const [triggerLogout, { isLoading: isLoggingOut }] = useLogoutMutation();
-
-    const [visible, setVisible] = useState(false)
+    const [visible, setVisible] = useState(false);
 
     const handlePress = async () => {
         try {
@@ -67,7 +67,7 @@ const DrawerItemList = ({ opacity, state, descriptors, navigation }: any) => {
                 return (
                     <DrawerItem key={index}
                         index={index}
-                        label={options.title}
+                        label={options.titleKey ? t(`common:${options.titleKey}`) : options.title}
                         onPress={onPress}
                         isFocused={isFocused}
                         styles={styles}
@@ -90,10 +90,20 @@ const DrawerItemList = ({ opacity, state, descriptors, navigation }: any) => {
                     style={styles.logoutText}
                     numberOfLines={1}
                 >
-                    Logout
+                    {t("settings.cards.logout")}
                 </Text>
             </TouchableOpacity>
-            <DialogBox onClose={() => setVisible(false)} visible={visible} heading="Logout" subheading="Are you sure you want to logout?" status="warning" button={[{ text: "Yes", onPress: handlePress, isLoading: isLoggingOut }, { text: "No", onPress: () => setVisible(false) }]} />
+            <DialogBox
+                onClose={() => setVisible(false)}
+                visible={visible}
+                heading={t("settings.logout.confirm.heading")}
+                subheading={t("settings.logout.confirm.subheading")}
+                status="warning"
+                button={[
+                    { text: t("settings.logout.confirm.yes"), onPress: handlePress, isLoading: isLoggingOut },
+                    { text: t("settings.logout.confirm.no"), onPress: () => setVisible(false) },
+                ]}
+            />
         </View>
     )
 }
