@@ -402,6 +402,18 @@
       "yearsAgo": "منذ {{count}} سنوات"
     }
   },
+  "autoReply": {
+    "createYourOwnReply": "أنشئ ردك الخاص :",
+    "writeHere": "اكتب هنا",
+    "chooseAutoReply": "اختر الرد التلقائي:",
+    "loadingAutoReplies": "جاري تحميل الردود التلقائية...",
+    "noAutoRepliesFound": "لم يتم العثور على ردود تلقائية. أنشئ واحدة أعلاه!",
+    "save": "حفظ",
+    "savingAutoReply": "جاري حفظ الرد التلقائي...",
+    "successful": "ناجح",
+    "autoReplySavedSuccess": "تم حفظ الرد التلقائي بنجاح!!",
+    "ok": "حسناً"
+  },
   "nav": {
     "myProfile": "ملفي",
     "settings": "الإعدادات",

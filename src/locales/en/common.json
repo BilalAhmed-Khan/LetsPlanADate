@@ -402,6 +402,18 @@
       "yearsAgo": "{{count}} years ago"
     }
   },
+  "autoReply": {
+    "createYourOwnReply": "Create Your Own Reply :",
+    "writeHere": "Write here",
+    "chooseAutoReply": "Choose Auto reply:",
+    "loadingAutoReplies": "Loading auto replies...",
+    "noAutoRepliesFound": "No auto replies found. Create one above!",
+    "save": "Save",
+    "savingAutoReply": "Saving Auto Reply...",
+    "successful": "Successful",
+    "autoReplySavedSuccess": "Auto reply saved successfully!!",
+    "ok": "Ok"
+  },
   "nav": {
     "myProfile": "My Profile",
     "settings": "Settings",

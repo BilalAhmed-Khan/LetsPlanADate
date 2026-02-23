@@ -402,6 +402,18 @@
       "yearsAgo": "{{count}} yıl önce"
     }
   },
+  "autoReply": {
+    "createYourOwnReply": "Kendi Yanıtını Oluştur :",
+    "writeHere": "Buraya yaz",
+    "chooseAutoReply": "Otomatik yanıt seç:",
+    "loadingAutoReplies": "Otomatik yanıtlar yükleniyor...",
+    "noAutoRepliesFound": "Otomatik yanıt bulunamadı. Yukarıdan bir tane oluştur!",
+    "save": "Kaydet",
+    "savingAutoReply": "Otomatik Yanıt Kaydediliyor...",
+    "successful": "Başarılı",
+    "autoReplySavedSuccess": "Otomatik yanıt başarıyla kaydedildi!!",
+    "ok": "Tamam"
+  },
   "nav": {
     "myProfile": "Profilim",
     "settings": "Ayarlar",

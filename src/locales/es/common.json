@@ -402,6 +402,18 @@
       "yearsAgo": "hace {{count}} años"
     }
   },
+  "autoReply": {
+    "createYourOwnReply": "Crea tu propia respuesta :",
+    "writeHere": "Escribe aquí",
+    "chooseAutoReply": "Elige respuesta automática:",
+    "loadingAutoReplies": "Cargando respuestas automáticas...",
+    "noAutoRepliesFound": "No se encontraron respuestas automáticas. ¡Crea una arriba!",
+    "save": "Guardar",
+    "savingAutoReply": "Guardando respuesta automática...",
+    "successful": "Correcto",
+    "autoReplySavedSuccess": "¡Respuesta automática guardada correctamente!",
+    "ok": "Ok"
+  },
   "nav": {
     "myProfile": "Mi perfil",
     "settings": "Ajustes",

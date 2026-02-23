@@ -11,6 +11,7 @@ import Button from '../../Components/Button';
 import { DialogBox } from '../../Components/Popups/DialogBox';
 import React, { useState } from 'react';
 import { useSetAutoReplyMutation, useGetAutoRepliesQuery, useToggleAutoReplyMutation } from '../../Redux/Apis/User';
+import { useTranslation } from 'react-i18next';
 
 interface AutoReplyItem {
   id: number;
@@ -22,6 +23,7 @@ interface AutoReplyItem {
 }
 
 const AutoReply = () => {
+  const { t } = useTranslation('common');
   const [isDialogVisible, setDialogVisible] = useState(false);
   const [message, setMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -70,8 +72,8 @@ const AutoReply = () => {
 
       <InputField
         returnKeyType="next"
-        label="Create Your Own Reply :"
-        placeholder="Write here"
+        label={t('autoReply.createYourOwnReply')}
+        placeholder={t('autoReply.writeHere')}
         placeholderTextColor={colors.darkBlue}
         multiline
         value={message}
@@ -85,14 +87,14 @@ const AutoReply = () => {
       />
       <View style={{ alignSelf: 'flex-start', marginRight: widthPixel(2) }}>
         <Text size={22} style={{ textAlign: 'left', marginTop: heightPixel(30) }}>
-          Choose Auto reply:
+          {t('autoReply.chooseAutoReply')}
         </Text>
 
         {isLoadingReplies ? (
           <View style={{ marginTop: heightPixel(20), alignItems: 'center' }}>
             <ActivityIndicator size="small" color={colors.orange} />
             <Text size={14} style={{ marginTop: heightPixel(10) }}>
-              Loading auto replies...
+              {t('autoReply.loadingAutoReplies')}
             </Text>
           </View>
         ) : autoReplies.length > 0 ? (
@@ -112,13 +114,13 @@ const AutoReply = () => {
         ) : (
           <View style={{ marginTop: heightPixel(20) }}>
             <Text size={14} style={{ textAlign: 'center', color: colors.darkBlue }}>
-              No auto replies found. Create one above!
+              {t('autoReply.noAutoRepliesFound')}
             </Text>
           </View>
         )}
 
         <Button
-          text="Save"
+          text={t('autoReply.save')}
           style={{ width: widthPixel(343), height: heightPixel(56), marginTop: heightPixel(20) }}
           onPress={handleSave}
         />
@@ -155,7 +157,7 @@ const AutoReply = () => {
                 textAlign: 'center',
                 color: colors.darkBlack
               }}>
-              Saving Auto Reply...
+              {t('autoReply.savingAutoReply')}
             </Text>
           </View>
         </View>
@@ -165,12 +167,12 @@ const AutoReply = () => {
       <DialogBox
         visible={isDialogVisible}
         onClose={() => setDialogVisible(false)}
-        heading="Successful"
-        subheading="Auto reply saved successfully!!"
+        heading={t('autoReply.successful')}
+        subheading={t('autoReply.autoReplySavedSuccess')}
         status="correct"
         button={[
           {
-            text: 'Ok',
+            text: t('autoReply.ok'),
             onPress: () => {
               setDialogVisible(false);
               // Refetch to ensure the list is up to date
