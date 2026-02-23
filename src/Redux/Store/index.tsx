@@ -94,11 +94,6 @@ const apiErrorHandler = (store: any) => (next: any) => (action: any) => {
             });
         } else {
             console.warn('API error occurred but no error message could be extracted. Full payload:', payload);
-            Toast.show({
-                text1: 'Error',
-                text2: 'An unexpected error occurred. Please try again.',
-                type: 'error',
-            });
         }
     }
     return next(action);

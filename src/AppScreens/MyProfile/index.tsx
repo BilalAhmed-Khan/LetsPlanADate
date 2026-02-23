@@ -428,23 +428,25 @@ const MyProfile = () => {
         refetchCoins();
       }}>
       {/* App language selector (testing only, same as Login) */}
-      <View style={{ width: '100%', paddingHorizontal: '5%', marginBottom: heightPixel(8) }}>
-        <Text
-          size={12}
-          family="JosefinSans"
-          style={{ marginBottom: 4 }}
-          color={colors.darkBlue}>
-          {t('profile:appLanguage.title')}
-        </Text>
-        <Dropdown
-          label=""
-          placeholder={t('profile:myProfile.selectLanguage')}
-          items={APP_LANGUAGE_OPTIONS}
-          selectedItem={selectedAppLanguage}
-          onItemSelect={item => changeAppLanguage(String(item.id))}
-          style={{ width: '100%' }}
-        />
-      </View>
+      {__DEV__ && (
+        <View style={{ width: '100%', paddingHorizontal: '5%', marginBottom: heightPixel(8) }}>
+          <Text
+            size={12}
+            family="JosefinSans"
+            style={{ marginBottom: 4 }}
+            color={colors.darkBlue}>
+            {t('profile:appLanguage.title')}
+          </Text>
+          <Dropdown
+            label=""
+            placeholder={t('profile:myProfile.selectLanguage')}
+            items={APP_LANGUAGE_OPTIONS}
+            selectedItem={selectedAppLanguage}
+            onItemSelect={item => changeAppLanguage(String(item.id))}
+            style={{ width: '100%' }}
+          />
+        </View>
+      )}
 
       <TouchableOpacity 
         onPress={handleProfileImagePress}

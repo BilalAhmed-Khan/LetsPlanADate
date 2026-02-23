@@ -101,19 +101,21 @@ const LoginScreen = () => {
       />
 
       {/* Testing only: switch app language from Login screen */}
-      <View style={{ width: '100%', marginBottom: heightPixel(16) }}>
-        <Text size={12} family="JosefinSans" style={{ marginBottom: 4 }} color={colors.darkBlue}>
-          App language (testing only)
-        </Text>
-        <Dropdown
-          label=""
-          placeholder="Select language"
-          items={APP_LANGUAGE_OPTIONS}
-          selectedItem={selectedAppLanguage}
-          onItemSelect={(item) => changeAppLanguage(String(item.id))}
-          style={{ width: '100%' }}
-        />
-      </View>
+      {__DEV__ && (
+        <View style={{ width: '100%', marginBottom: heightPixel(16) }}>
+          <Text size={12} family="JosefinSans" style={{ marginBottom: 4 }} color={colors.darkBlue}>
+            App language (testing only)
+          </Text>
+          <Dropdown
+            label=""
+            placeholder="Select language"
+            items={APP_LANGUAGE_OPTIONS}
+            selectedItem={selectedAppLanguage}
+            onItemSelect={(item) => changeAppLanguage(String(item.id))}
+            style={{ width: '100%' }}
+          />
+        </View>
+      )}
 
       {/* Testing only: quick navigation to onboarding flow screens */}
       {__DEV__ && (
