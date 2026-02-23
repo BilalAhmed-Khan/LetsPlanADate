@@ -11,6 +11,14 @@ const icons = {
   Settings: images.icons.setting,
 };
 
+// Map route names to icon keys (route names don't change with language)
+const routeNameToIconKey: Record<string, keyof typeof icons> = {
+  HomeStack: 'Home',
+  ChatStack: 'Chat',
+  ProfileStack: 'Profile',
+  SettingsStack: 'Settings',
+};
+
 const CustomBottom = ({
   state,
   descriptors,
@@ -20,12 +28,14 @@ const CustomBottom = ({
     <View style={styles.main_style}>
       {state.routes.map((route, index) => {
         const {options} = descriptors[route.key];
+        // Use route name mapping first (language-independent), then fallback to other options
         const label: keyof typeof icons =
-          options.tabBarLabel !== undefined
+          routeNameToIconKey[route.name] ||
+          (options.tabBarLabel !== undefined
             ? (options.tabBarLabel as keyof typeof icons)
             : options.title !== undefined
             ? (options.title as keyof typeof icons)
-            : (route.name as keyof typeof icons);
+            : (route.name as keyof typeof icons));
 
         const isFocused = state.index === index;
 
