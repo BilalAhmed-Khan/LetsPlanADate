@@ -10,6 +10,7 @@ import {
 import Text from '../Text';
 import { heightPixel, widthPixel } from '../../Utils/helpers';
 import { images } from '../../Assets/Images';
+import { useTranslation } from 'react-i18next';
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
 
@@ -30,6 +31,7 @@ const IncomingCallModal: React.FC<IncomingCallModalProps> = ({
     onAccept,
     onDecline,
 }) => {
+    const { t } = useTranslation('common');
     return (
         <Modal
             visible={visible}
@@ -68,7 +70,7 @@ const IncomingCallModal: React.FC<IncomingCallModalProps> = ({
                         weight="medium"
                         style={styles.callType}
                     >
-                        Incoming {callType === 'video' ? 'Video' : 'Audio'} Call
+                        {callType === 'video' ? t('chatDetails.incomingVideoCall') : t('chatDetails.incomingAudioCall')}
                     </Text>
 
                     {/* Action Buttons */}
@@ -92,7 +94,7 @@ const IncomingCallModal: React.FC<IncomingCallModalProps> = ({
                                 weight="semibold"
                                 style={styles.buttonText}
                             >
-                                Decline
+                                {t('chatDetails.declineCall')}
                             </Text>
                         </TouchableOpacity>
 
@@ -119,7 +121,7 @@ const IncomingCallModal: React.FC<IncomingCallModalProps> = ({
                                 weight="semibold"
                                 style={styles.buttonText}
                             >
-                                Accept
+                                {t('chatDetails.acceptCall')}
                             </Text>
                         </TouchableOpacity>
                     </View>

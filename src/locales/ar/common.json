@@ -69,6 +69,8 @@
     "incomingAudioCall": "مكالمة صوتية واردة",
     "incomingVideoCall": "مكالمة فيديو واردة",
     "callerCallingYou": "{{name}} يتصل بك...",
+    "acceptCall": "قبول",
+    "declineCall": "رفض",
     "unknown": "غير معروف",
     "user": "مستخدم",
     "you": "أنت",

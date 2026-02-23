@@ -173,6 +173,8 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
       const messageUserId = String(m.user_id ?? 0);
       
       // Check if message is a call_invite JSON string and format it
+      // Chat bubbles for calls should always stay in English ("Audio Call"/"Video Call"),
+      // regardless of the app's current language.
       let displayText = m.message ?? '';
       try {
         const parsed = JSON.parse(displayText);
@@ -594,10 +596,9 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
           console.log('[ChatDetails] ✅ Call invitation detected in message:', callData);
           
           // Show toast notification for incoming call IMMEDIATELY
-          const callTypeText = callData.callType === 'audio' ? 'Audio' : 'Video';
           const callerName = senderName || t('chatDetails.unknown');
           
-          console.log(`[ChatDetails] 🍞 About to show toast: Incoming ${callTypeText} Call from ${callerName}`);
+          console.log(`[ChatDetails] 🍞 About to show toast: Incoming ${callData.callType === 'audio' ? 'Audio' : 'Video'} Call from ${callerName}`);
           
           // Use setTimeout to ensure toast shows after current execution
           setTimeout(() => {
@@ -725,7 +726,8 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
           recentMessagesRef.current.delete(messageHash);
         }, 10000);
 
-        // For call_invite messages, show call type instead of message text
+        // For call_invite messages, show call type instead of message text.
+        // These should remain English-only in the chat history.
         let displayText = messageText;
         if (callData && callData.type === 'call_invite') {
           displayText = callData.callType === 'audio' ? 'Audio Call' : 'Video Call';

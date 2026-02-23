@@ -69,6 +69,8 @@
     "incomingAudioCall": "Gelen sesli arama",
     "incomingVideoCall": "Gelen görüntülü arama",
     "callerCallingYou": "{{name}} sizi arıyor...",
+    "acceptCall": "Kabul Et",
+    "declineCall": "Reddet",
     "unknown": "Bilinmeyen",
     "user": "Kullanıcı",
     "you": "Siz",

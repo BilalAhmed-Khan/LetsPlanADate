@@ -69,6 +69,8 @@
     "incomingAudioCall": "Llamada de audio entrante",
     "incomingVideoCall": "Llamada de video entrante",
     "callerCallingYou": "{{name}} te está llamando...",
+    "acceptCall": "Aceptar",
+    "declineCall": "Rechazar",
     "unknown": "Desconocido",
     "user": "Usuario",
     "you": "Tú",
