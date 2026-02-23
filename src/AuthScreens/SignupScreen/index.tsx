@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Image, TouchableOpacity, View } from 'react-native';
 import Header from '../../Components/Header';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
@@ -20,24 +20,28 @@ import { Formik } from 'formik';
 import ImagePicker from 'react-native-image-crop-picker';
 import { useTranslation } from 'react-i18next';
 import { signupValidation } from '../../Utils/validators';
+import { changeAppLanguage } from '../../i18n/changeAppLanguage';
 
 type DropdownItem = {
-  id: number;
+  id: string;
   title: string;
   style: object;
 };
 
 const Signup = () => {
-  const { t } = useTranslation('auth');
+  const { t } = useTranslation(['auth', 'profile']);
   const [isDialogVisible, setDialogVisible] = useState(false);
   const [signUp, { isLoading }] = useSignupMutation();
 
-  const Language: DropdownItem[] = [
-    { id: 1, title: 'English', style: {} },
-    { id: 2, title: 'Spanish', style: {} },
-    { id: 3, title: 'Arabic', style: {} },
-    { id: 4, title: 'Turkish', style: {} },
-  ];
+  const Language: DropdownItem[] = useMemo(
+    () => [
+      { id: 'en', title: t('profile:appLanguage.en'), style: {} },
+      { id: 'es', title: t('profile:appLanguage.es'), style: {} },
+      { id: 'ar', title: t('profile:appLanguage.ar'), style: {} },
+      { id: 'tr', title: t('profile:appLanguage.tr'), style: {} },
+    ],
+    [t],
+  );
 
   const handleSignUp = async (values: any) => {
     console.log('signup values:', values);
@@ -52,7 +56,7 @@ const Signup = () => {
     formData.append('password_confirmation', values.confirmPassword);
     formData.append('referral_code', values.referalcode);
     formData.append('affiliate_referrel_code', values.affiliateCode);
-    formData.append('language', values.language?.title);
+    formData.append('language', values.language?.title ?? '');
 
     if (values.image) {
       formData.append('image', {
@@ -218,7 +222,10 @@ const Signup = () => {
               required
               items={Language}
               selectedItem={values.language}
-              onItemSelect={item => setFieldValue('language', item)}
+              onItemSelect={item => {
+                changeAppLanguage(String(item.id));
+                setFieldValue('language', item);
+              }}
               placeholder={t('signup.selectLanguagePlaceholder')}
               style={{
                 marginRight: vh * 3,
