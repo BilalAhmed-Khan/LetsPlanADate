@@ -1,6 +1,12 @@
-import React, {useRef, useEffect, useCallback} from 'react';
+import React, {useRef, useEffect, useCallback, useState} from 'react';
 import UnityView from '@azesmway/react-native-unity';
-import {Platform, View} from 'react-native';
+import {
+  ActivityIndicator,
+  InteractionManager,
+  Platform,
+  StyleSheet,
+  View,
+} from 'react-native';
 import {
   useIsFocused,
   useNavigation,
@@ -71,6 +77,9 @@ async function saveUserDataToFile(
   console.log('[Unity] ==========================================');
 }
 
+/** Staggered delays so GameManager exists before UnitySendMessage (avoids first-open crash in release). */
+const POST_MESSAGE_DELAYS_MS = [600, 1800, 3500];
+
 type UnityRouteProp = RouteProp<GeneralParamList, 'Unity'>;
 
 const Unity = () => {
@@ -79,6 +88,7 @@ const Unity = () => {
   const route = useRoute<UnityRouteProp>();
   const isFocused = useIsFocused();
   const currentUser = useAppSelector(selectUser) as any;
+  const [userDataReady, setUserDataReady] = useState(false);
 
   const userId = String(
     route.params?.currentUserId ??
@@ -117,29 +127,72 @@ const Unity = () => {
       console.log(
         '[Unity] ⚠️ Missing data - userId or chatId is empty, skipping save',
       );
+      setUserDataReady(false);
       return;
     }
-    saveUserDataToFile(userId, chatId);
+    let cancelled = false;
+    setUserDataReady(false);
+    (async () => {
+      await saveUserDataToFile(userId, chatId);
+      if (!cancelled) {
+        setUserDataReady(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [userId, chatId]);
 
   useEffect(() => {
-    if (unityRef?.current && userId && chatId) {
-      sendUserDataToUnity();
+    if (
+      !isFocused ||
+      !userDataReady ||
+      !userId ||
+      !chatId
+    ) {
+      return;
     }
-  }, [userId, chatId, sendUserDataToUnity]);
+
+    const timeouts: ReturnType<typeof setTimeout>[] = [];
+    const interactionHandle = InteractionManager.runAfterInteractions(() => {
+      for (const ms of POST_MESSAGE_DELAYS_MS) {
+        timeouts.push(
+          setTimeout(() => {
+            sendUserDataToUnity();
+          }, ms),
+        );
+      }
+    });
+
+    return () => {
+      interactionHandle.cancel();
+      timeouts.forEach(clearTimeout);
+    };
+  }, [isFocused, userDataReady, userId, chatId, sendUserDataToUnity]);
 
   useEffect(() => {
-    if (unityRef?.current) {
-      unityRef?.current?.windowFocusChanged(isFocused);
+    if (!userDataReady || !unityRef.current) {
+      return;
     }
-  }, [isFocused, unityRef]);
+    unityRef.current.windowFocusChanged(isFocused);
+  }, [isFocused, userDataReady]);
+
+  const showUnity =
+    isFocused && userDataReady && Boolean(userId && chatId);
+  const showLoading =
+    isFocused && Boolean(userId && chatId) && !userDataReady;
 
   return (
-    <View style={{flex: 1}}>
-      {isFocused && (
+    <View style={styles.container}>
+      {showLoading && (
+        <View style={styles.loading}>
+          <ActivityIndicator size="large" />
+        </View>
+      )}
+      {showUnity && (
         <UnityView
           ref={unityRef}
-          style={{flex: 1}}
+          style={styles.unity}
           onUnityMessage={(result: {nativeEvent: {message: any}}) => {
             console.log('onUnityMessage', result.nativeEvent.message);
             if (result.nativeEvent.message === 'GoBack') {
@@ -151,5 +204,15 @@ const Unity = () => {
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {flex: 1},
+  loading: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  unity: {flex: 1},
+});
 
 export default Unity;
