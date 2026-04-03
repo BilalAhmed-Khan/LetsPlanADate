@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		043CE1BC2E12EE86003726FA /* splash.png in Resources */ = {isa = PBXBuildFile; fileRef = 043CE1BB2E12EE86003726FA /* splash.png */; };
 		043CE1BE2E12EFF6003726FA /* splash (2).png in Resources */ = {isa = PBXBuildFile; fileRef = 043CE1BD2E12EFF6003726FA /* splash (2).png */; };
+		06AB73DE4A6E4898CE3C323D /* libPods-letsplanadate.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 1D0EC39857611E0C2095BCF0 /* libPods-letsplanadate.a */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		1B48EC68CD0D47379404CC3C /* index.ts in Resources */ = {isa = PBXBuildFile; fileRef = ABA0591B09644EB09478F7C5 /* index.ts */; };
 		3712A23D44C7499AA07D7237 /* PlusJakartaSans-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0D81C5B3E68A41559734DC7F /* PlusJakartaSans-Medium.ttf */; };
@@ -17,7 +18,6 @@
 		7835FE5A696CBEC9905A28DF /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
 		7D64A926ECFC4F78A0C0E829 /* JosefinSans-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B28EB853BFB945F4BD7F6B6C /* JosefinSans-Regular.ttf */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
-		8BC9C31DC21196243CD6FFA1 /* libPods-letsplanadate.a in Frameworks */ = {isa = PBXBuildFile; fileRef = F48CD30C24D30A2271EE5096 /* libPods-letsplanadate.a */; };
 		AF182C957A004BA1BDA92EBF /* JosefinSans-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4EAF951DFA2D401CB747DE76 /* JosefinSans-Medium.ttf */; };
 		B2AA047F373E4A1CA5B19E7E /* JosefinSans-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3E598E35EF85450AAD53AEE6 /* JosefinSans-SemiBold.ttf */; };
 		E131D50C5A5A435F8BB5D4F9 /* JosefinSans-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 940CE01E2FAD459FAA51DE1E /* JosefinSans-Bold.ttf */; };
@@ -31,18 +31,18 @@
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = letsplanadate/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = letsplanadate/Info.plist; sourceTree = "<group>"; };
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = letsplanadate/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		1D0EC39857611E0C2095BCF0 /* libPods-letsplanadate.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-letsplanadate.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		3E598E35EF85450AAD53AEE6 /* JosefinSans-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "JosefinSans-SemiBold.ttf"; path = "../src/Assets/Fonts/JosefinSans-SemiBold.ttf"; sourceTree = "<group>"; };
 		4EAF951DFA2D401CB747DE76 /* JosefinSans-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "JosefinSans-Medium.ttf"; path = "../src/Assets/Fonts/JosefinSans-Medium.ttf"; sourceTree = "<group>"; };
-		5C506ACAE2D7B5F43BD1D29D /* Pods-letsplanadate.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-letsplanadate.debug.xcconfig"; path = "Target Support Files/Pods-letsplanadate/Pods-letsplanadate.debug.xcconfig"; sourceTree = "<group>"; };
 		7318F16C99D84DC4956B417C /* PlusJakartaSans-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "PlusJakartaSans-SemiBold.ttf"; path = "../src/Assets/Fonts/PlusJakartaSans-SemiBold.ttf"; sourceTree = "<group>"; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = letsplanadate/AppDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = letsplanadate/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		940CE01E2FAD459FAA51DE1E /* JosefinSans-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "JosefinSans-Bold.ttf"; path = "../src/Assets/Fonts/JosefinSans-Bold.ttf"; sourceTree = "<group>"; };
+		9E9F1D30425BF38F96B23888 /* Pods-letsplanadate.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-letsplanadate.release.xcconfig"; path = "Target Support Files/Pods-letsplanadate/Pods-letsplanadate.release.xcconfig"; sourceTree = "<group>"; };
 		ABA0591B09644EB09478F7C5 /* index.ts */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = index.ts; path = ../src/Assets/Fonts/index.ts; sourceTree = "<group>"; };
+		B025EBC457DFA53C375D444C /* Pods-letsplanadate.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-letsplanadate.debug.xcconfig"; path = "Target Support Files/Pods-letsplanadate/Pods-letsplanadate.debug.xcconfig"; sourceTree = "<group>"; };
 		B28EB853BFB945F4BD7F6B6C /* JosefinSans-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "JosefinSans-Regular.ttf"; path = "../src/Assets/Fonts/JosefinSans-Regular.ttf"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
-		F48CD30C24D30A2271EE5096 /* libPods-letsplanadate.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-letsplanadate.a"; sourceTree = BUILT_PRODUCTS_DIR; };
-		FBABD1E4EFD2D75BE094AD25 /* Pods-letsplanadate.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-letsplanadate.release.xcconfig"; path = "Target Support Files/Pods-letsplanadate/Pods-letsplanadate.release.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -50,7 +50,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				8BC9C31DC21196243CD6FFA1 /* libPods-letsplanadate.a in Frameworks */,
+				06AB73DE4A6E4898CE3C323D /* libPods-letsplanadate.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -75,7 +75,7 @@
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				F48CD30C24D30A2271EE5096 /* libPods-letsplanadate.a */,
+				1D0EC39857611E0C2095BCF0 /* libPods-letsplanadate.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -127,8 +127,8 @@
 		BBD78D7AC51CEA395F1C20DB /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				5C506ACAE2D7B5F43BD1D29D /* Pods-letsplanadate.debug.xcconfig */,
-				FBABD1E4EFD2D75BE094AD25 /* Pods-letsplanadate.release.xcconfig */,
+				B025EBC457DFA53C375D444C /* Pods-letsplanadate.debug.xcconfig */,
+				9E9F1D30425BF38F96B23888 /* Pods-letsplanadate.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -140,14 +140,14 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "letsplanadate" */;
 			buildPhases = (
-				64D9587B5736E81DC4A1DC2E /* [CP] Check Pods Manifest.lock */,
+				CB2CB51CFDBFED59A3D01CB0 /* [CP] Check Pods Manifest.lock */,
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				E7D526CFC4714CAC9993C4C9098A27BA /* Strip Bitcode from Frameworks */,
-				175F6E5856AD79618D32EC7C /* [CP] Embed Pods Frameworks */,
-				2B04EAFFC4B6FB9FB0BC769F /* [CP] Copy Pods Resources */,
+				383407A04E60EE6070E4486A /* [CP] Embed Pods Frameworks */,
+				E5FF34ACB881F10D297DF9EB /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -228,7 +228,7 @@
 			shellPath = /bin/sh;
 			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"$REACT_NATIVE_PATH/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"$REACT_NATIVE_PATH/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
 		};
-		175F6E5856AD79618D32EC7C /* [CP] Embed Pods Frameworks */ = {
+		383407A04E60EE6070E4486A /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -249,28 +249,7 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-letsplanadate/Pods-letsplanadate-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		2B04EAFFC4B6FB9FB0BC769F /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-letsplanadate/Pods-letsplanadate-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			inputPaths = (
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-letsplanadate/Pods-letsplanadate-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-letsplanadate/Pods-letsplanadate-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		64D9587B5736E81DC4A1DC2E /* [CP] Check Pods Manifest.lock */ = {
+		CB2CB51CFDBFED59A3D01CB0 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -290,6 +269,27 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		E5FF34ACB881F10D297DF9EB /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-letsplanadate/Pods-letsplanadate-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			inputPaths = (
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-letsplanadate/Pods-letsplanadate-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-letsplanadate/Pods-letsplanadate-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		E7D526CFC4714CAC9993C4C9098A27BA /* Strip Bitcode from Frameworks */ = {
@@ -327,11 +327,11 @@
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 5C506ACAE2D7B5F43BD1D29D /* Pods-letsplanadate.debug.xcconfig */;
+			baseConfigurationReference = B025EBC457DFA53C375D444C /* Pods-letsplanadate.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
-				CURRENT_PROJECT_VERSION = 28;
+				CURRENT_PROJECT_VERSION = 31;
 				DEVELOPMENT_TEAM = 3YP4TQ9R94;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = letsplanadate/Info.plist;
@@ -340,7 +340,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.2.8;
+				MARKETING_VERSION = 0.3.1;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -361,11 +361,11 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = FBABD1E4EFD2D75BE094AD25 /* Pods-letsplanadate.release.xcconfig */;
+			baseConfigurationReference = 9E9F1D30425BF38F96B23888 /* Pods-letsplanadate.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
-				CURRENT_PROJECT_VERSION = 28;
+				CURRENT_PROJECT_VERSION = 31;
 				DEVELOPMENT_TEAM = 3YP4TQ9R94;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = letsplanadate/Info.plist;
@@ -374,7 +374,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.2.8;
+				MARKETING_VERSION = 0.3.1;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",

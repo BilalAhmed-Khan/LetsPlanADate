@@ -76,3 +76,5 @@ yarn-error.log
 /unity/builds/android
 setup-dev-connection.sh
 unity.rar
+/unity/builds
+/unity/builds/ios

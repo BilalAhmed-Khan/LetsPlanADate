@@ -13,7 +13,6 @@ const defaultConfig = getDefaultConfig(__dirname);
 
 // Here, you can add any custom configurations to config
 const config = {
-  resetCache: true,
   server: {
     // Listen on all network interfaces (0.0.0.0) to allow wireless connections
     enhanceMiddleware: (middleware) => {

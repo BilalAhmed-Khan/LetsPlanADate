@@ -15,6 +15,8 @@ import type {GeneralParamList} from '../../Interfaces';
 /** Path the Unity game reads for user data (Android: app external files; iOS: Documents) */
 const ANDROID_PACKAGE = 'com.blitzapp.letsplanadate';
 const USER_DATA_FILE = 'userData.json';
+/** Re-send JSON to Unity via postMessage while this screen is focused (Unity may mount after first paint). */
+const UNITY_POST_MESSAGE_INTERVAL_MS = 5000;
 
 function getUnityUserDataPath(): string {
   if (Platform.OS === 'android') {
@@ -100,10 +102,10 @@ const Unity = () => {
     }
     const payload = JSON.stringify({user_id: userId, chat_id: chatId});
     console.log('[Unity] 📤 SENDING TO UNITY via postMessage:');
-    console.log('[Unity] GameObject: GameManager');
-    console.log('[Unity] Method: SaveUserData');
+    console.log('[Unity] GameObject: ApiManager');
+    console.log('[Unity] Method: ShowMessage');
     console.log('[Unity] Payload:', payload);
-    unityRef.current.postMessage('GameManager', 'SaveUserData', payload);
+    unityRef.current.postMessage('ApiManager', 'ShowMessage', payload);
   }, [userId, chatId]);
 
   useEffect(() => {
@@ -123,10 +125,17 @@ const Unity = () => {
   }, [userId, chatId]);
 
   useEffect(() => {
-    if (unityRef?.current && userId && chatId) {
-      sendUserDataToUnity();
+    if (!isFocused || !userId || !chatId) {
+      return;
     }
-  }, [userId, chatId, sendUserDataToUnity]);
+
+    sendUserDataToUnity();
+    const intervalId = setInterval(() => {
+      sendUserDataToUnity();
+    }, UNITY_POST_MESSAGE_INTERVAL_MS);
+
+    return () => clearInterval(intervalId);
+  }, [isFocused, userId, chatId, sendUserDataToUnity]);
 
   useEffect(() => {
     if (unityRef?.current) {

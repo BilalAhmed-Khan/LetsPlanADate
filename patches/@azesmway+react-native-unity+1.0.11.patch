@@ -1,0 +1,42 @@
+diff --git a/node_modules/@azesmway/react-native-unity/ios/RNUnityView.mm b/node_modules/@azesmway/react-native-unity/ios/RNUnityView.mm
+index edc33bc..7f4a8c9 100644
+--- a/node_modules/@azesmway/react-native-unity/ios/RNUnityView.mm
++++ b/node_modules/@azesmway/react-native-unity/ios/RNUnityView.mm
+@@ -43,12 +43,28 @@
+ }
+ 
+ - (void)initUnityModule {
++    // UnityFramework is a singleton; runEmbeddedWithArgc may only run once per process.
++    // A second RNUnityView (navigation remount, StrictMode, overlapping views) must attach
++    // to the existing player instead of calling runEmbedded again (HostTarget assertion).
++    @synchronized ([RNUnityView class]) {
+     @try {
+         if([self unityIsInitialized]) {
+             return;
+         }
+ 
+-        [self setUfw: UnityFrameworkLoad()];
++        UnityFramework* loaded = UnityFrameworkLoad();
++
++        if ([loaded appController] != nil) {
++            [self setUfw: loaded];
++            [[self ufw] registerFrameworkListener: self];
++            Class apiClass = NSClassFromString(@"FrameworkLibAPI");
++            if (apiClass != nil) {
++                [apiClass registerAPIforNativeCalls:self];
++            }
++            return;
++        }
++
++        [self setUfw: loaded];
+         [[self ufw] registerFrameworkListener: self];
+ 
+         unsigned count = (int) [[[NSProcessInfo processInfo] arguments] count];
+@@ -79,6 +95,7 @@
+     @catch (NSException *e) {
+         NSLog(@"%@",e);
+     }
++    }
+ }
+ 
+ - (void)layoutSubviews {
