@@ -225,7 +225,7 @@
   },
   "coinsStore": {
     "headline": "Coin Based Rewards & Gifting System",
-    "subtext": "By purchasing coins, you can buy gifts and greeting cards and send them to your matches",
+    "subtext": "Top up coins to unlock exclusive stickers and virtual gifts, and send them to your matching profiles",
     "errorLoading": "Error loading coin packages",
     "buyButton": "Buy $ {{price}}"
   },

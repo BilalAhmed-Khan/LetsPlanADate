@@ -225,7 +225,7 @@
   },
   "coinsStore": {
     "headline": "Sistema de recompensas y regalos con monedas",
-    "subtext": "Al comprar monedas puedes comprar regalos y tarjetas de felicitación y enviarlos a tus matches",
+    "subtext": "Recarga monedas para desbloquear stickers exclusivos y regalos virtuales, y envíalos a tus coincidencias",
     "errorLoading": "Error al cargar los paquetes de monedas",
     "buyButton": "Comprar $ {{price}}"
   },

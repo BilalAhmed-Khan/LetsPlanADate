@@ -225,7 +225,7 @@
   },
   "coinsStore": {
     "headline": "Jeton Tabanlı Ödüller ve Hediye Sistemi",
-    "subtext": "Jeton satın alarak hediye ve tebrik kartları alıp eşleşmelerinize gönderebilirsiniz",
+    "subtext": "Özel çıkartmaların ve sanal hediyelerin kilidini açmak için coin yükle ve bunları eşleştiğin kişilere gönder",
     "errorLoading": "Jeton paketleri yüklenirken hata oluştu",
     "buyButton": "$ {{price}} Satın Al"
   },
