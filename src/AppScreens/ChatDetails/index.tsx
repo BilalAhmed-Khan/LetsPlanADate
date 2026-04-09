@@ -935,10 +935,11 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
       );
       const otherUserId = otherUser?.user_id || null;
 
-      navigate('Unity', {
+      navigation.push('Unity', {
         chatId: chatId,
         otherUserId,
         currentUserId,
+        unitySessionKey: Date.now(),
       });
     } else if (option === 'reminders') {
       navigate('AppNavigation', {screen: 'ReminderScreen'});

@@ -333,6 +333,8 @@ export type GeneralParamList = {
     chatId: string | number;
     currentUserId?: string | number;
     otherUserId?: string | number | null;
+    /** Set when opening from ChatDetails "Play game" so each open remounts Unity (fresh native player). */
+    unitySessionKey?: number;
   };
   CallScreen: {
     chatId: string | number;

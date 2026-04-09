@@ -1,12 +1,6 @@
 import React, {useRef, useEffect, useCallback, useState} from 'react';
 import UnityView from '@azesmway/react-native-unity';
-import {
-  ActivityIndicator,
-  InteractionManager,
-  Platform,
-  StyleSheet,
-  View,
-} from 'react-native';
+import {ActivityIndicator, Platform, StyleSheet, View} from 'react-native';
 import {
   useIsFocused,
   useNavigation,
@@ -18,10 +12,8 @@ import {selectUser} from '../../Redux/Slice/AuthSlice';
 import RNFS from 'react-native-fs';
 import type {GeneralParamList} from '../../Interfaces';
 
-/** Path the Unity game reads for user data (Android: app external files; iOS: Documents) */
 const ANDROID_PACKAGE = 'com.blitzapp.letsplanadate';
 const USER_DATA_FILE = 'userData.json';
-/** Re-send JSON to Unity via postMessage while this screen is focused (Unity may mount after first paint). */
 const UNITY_POST_MESSAGE_INTERVAL_MS = 5000;
 
 function getUnityUserDataPath(): string {
@@ -58,32 +50,28 @@ async function saveUserDataToFile(
   const data = {user_id: userId, chat_id: chatId};
   const json = JSON.stringify(data);
   const path = getUnityUserDataPath();
-
-  console.log('[Unity] ========== SAVING USER DATA ==========');
-  console.log('[Unity] user_id:', userId);
-  console.log('[Unity] chat_id:', chatId);
-  console.log('[Unity] File path:', path);
-  console.log('[Unity] Data to save:', json);
-
   try {
     await ensureDirForFile(path);
     await RNFS.writeFile(path, json, 'utf8');
-    console.log('[Unity] ✅ SUCCESS: userData.json saved successfully!');
-
-    // Verify the file was written by reading it back
-    const savedContent = await RNFS.readFile(path, 'utf8');
-    console.log('[Unity] ✅ VERIFIED: File content:', savedContent);
   } catch (e) {
-    console.warn('[Unity] ❌ ERROR: Could not write userData.json to', path, e);
+    console.warn('[Unity] Could not write userData.json to', path, e);
   }
-  console.log('[Unity] ==========================================');
 }
-
-/** Staggered delays so GameManager exists before UnitySendMessage (avoids first-open crash in release). */
-const POST_MESSAGE_DELAYS_MS = [600, 1800, 3500];
 
 type UnityRouteProp = RouteProp<GeneralParamList, 'Unity'>;
 
+/**
+ * On iOS the UnityFramework singleton can only call runEmbeddedWithArgc once
+ * per process.  Calling unloadApplication leaves a stale appController that
+ * makes the next initUnityModule freeze.  So we NEVER unload — we keep the
+ * native player alive for the lifetime of the app and re-attach each time
+ * this screen mounts.
+ *
+ * To "restart" the game we send a postMessage to the Unity game asking it to
+ * reload its initial scene.  The Unity project must have an ApiManager
+ * GameObject with a public void RestartGame(string msg) method that calls
+ * SceneManager.LoadScene(0) (or your start scene).
+ */
 const Unity = () => {
   const unityRef = useRef<UnityView>(null);
   const navigation = useNavigation();
@@ -91,6 +79,7 @@ const Unity = () => {
   const isFocused = useIsFocused();
   const currentUser = useAppSelector(selectUser) as any;
   const [userDataReady, setUserDataReady] = useState(false);
+  const restartSentRef = useRef(false);
 
   const userId = String(
     route.params?.currentUserId ??
@@ -99,36 +88,18 @@ const Unity = () => {
       '',
   );
   const chatId = String(route.params?.chatId ?? '');
+  const unitySessionKey = route.params?.unitySessionKey ?? 0;
 
-  const sendUserDataToUnity = useCallback(() => {
-    if (!userId || !chatId || !unityRef?.current) {
-      console.log(
-        '[Unity] ⚠️ Cannot send to Unity - missing:',
-        !userId ? 'userId' : '',
-        !chatId ? 'chatId' : '',
-        !unityRef?.current ? 'unityRef' : '',
-      );
-      return;
-    }
-    const payload = JSON.stringify({user_id: userId, chat_id: chatId});
-    console.log('[Unity] 📤 SENDING TO UNITY via postMessage:');
-    console.log('[Unity] GameObject: ApiManager');
-    console.log('[Unity] Method: ShowMessage');
-    console.log('[Unity] Payload:', payload);
-    unityRef.current.postMessage('ApiManager', 'ShowMessage', payload);
-  }, [userId, chatId]);
-
+  // Reset the restart flag every time a new session key arrives so the first
+  // postMessage cycle sends RestartGame again.
   useEffect(() => {
-    console.log(
-      '[Unity] useEffect triggered - userId:',
-      userId,
-      'chatId:',
-      chatId,
-    );
+    restartSentRef.current = false;
+    console.log(`[Unity] Mounting new session (key=${unitySessionKey})`);
+  }, [unitySessionKey]);
+
+  // Write user-data file so the Unity game can read it on startup.
+  useEffect(() => {
     if (!userId || !chatId) {
-      console.log(
-        '[Unity] ⚠️ Missing data - userId or chatId is empty, skipping save',
-      );
       setUserDataReady(false);
       return;
     }
@@ -143,25 +114,35 @@ const Unity = () => {
     return () => {
       cancelled = true;
     };
+  }, [userId, chatId, unitySessionKey]);
+
+  // Send user data (and, on the very first call per session, a RestartGame
+  // command) into the running Unity player.
+  const sendUserDataToUnity = useCallback(() => {
+    if (!userId || !chatId || !unityRef.current) return;
+
+    if (!restartSentRef.current) {
+      restartSentRef.current = true;
+      console.log('[Unity] Sending RestartGame command to Unity');
+      unityRef.current.postMessage('ApiManager', 'RestartGame', '');
+    }
+
+    const payload = JSON.stringify({user_id: userId, chat_id: chatId});
+    unityRef.current.postMessage('ApiManager', 'ShowMessage', payload);
   }, [userId, chatId]);
 
+  // Periodically push data while the screen is focused.
   useEffect(() => {
-    if (!isFocused || !userId || !chatId) {
-      return;
-    }
+    if (!isFocused || !userDataReady || !userId || !chatId) return;
 
     sendUserDataToUnity();
-    const intervalId = setInterval(() => {
-      sendUserDataToUnity();
-    }, UNITY_POST_MESSAGE_INTERVAL_MS);
+    const id = setInterval(sendUserDataToUnity, UNITY_POST_MESSAGE_INTERVAL_MS);
+    return () => clearInterval(id);
+  }, [isFocused, userDataReady, userId, chatId, sendUserDataToUnity]);
 
-    return () => clearInterval(intervalId);
-  }, [isFocused, userId, chatId, sendUserDataToUnity]);
-
+  // Pause / resume the native Unity player when the screen focus changes.
   useEffect(() => {
-    if (!userDataReady || !unityRef.current) {
-      return;
-    }
+    if (!userDataReady || !unityRef.current) return;
     unityRef.current.windowFocusChanged(isFocused);
   }, [isFocused, userDataReady]);
 
@@ -179,13 +160,20 @@ const Unity = () => {
       )}
       {showUnity && (
         <UnityView
+          key={`unity-${unitySessionKey}`}
           ref={unityRef}
           style={styles.unity}
           onUnityMessage={(result: {nativeEvent: {message: any}}) => {
-            console.log('onUnityMessage', result.nativeEvent.message);
+            console.log('[Unity] onUnityMessage:', result.nativeEvent.message);
             if (result.nativeEvent.message === 'GoBack') {
               navigation.goBack();
             }
+          }}
+          onPlayerUnload={() => {
+            console.log('[Unity] onPlayerUnload (unexpected on iOS)');
+          }}
+          onPlayerQuit={() => {
+            console.log('[Unity] onPlayerQuit');
           }}
         />
       )}

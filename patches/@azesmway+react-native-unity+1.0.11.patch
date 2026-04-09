@@ -1,8 +1,29 @@
 diff --git a/node_modules/@azesmway/react-native-unity/ios/RNUnityView.mm b/node_modules/@azesmway/react-native-unity/ios/RNUnityView.mm
-index edc33bc..7f4a8c9 100644
+index edc33bc..0000000 100644
 --- a/node_modules/@azesmway/react-native-unity/ios/RNUnityView.mm
 +++ b/node_modules/@azesmway/react-native-unity/ios/RNUnityView.mm
-@@ -43,12 +43,28 @@
+@@ -32,23 +32,71 @@
+     return ufw;
+ }
+ 
++@interface RNUnityView ()
++@property (nonatomic, assign) BOOL suppressNativeStopCallbacks;
++@end
++
+ @implementation RNUnityView
+ 
+ NSDictionary* appLaunchOpts;
+ 
+ static RNUnityView *sharedInstance;
+ 
++/** YES only while an embedded Unity runtime is live. After unload, NO — do not re-attach to a stale appController. */
++static BOOL gRNUnityEmbeddedSessionActive = NO;
++
++/** Prevents stacking unloadApplication calls while waiting for unityDidUnload after a stale-controller cleanup. */
++static BOOL gRNUnityStaleUnloadPending = NO;
++
+ - (bool)unityIsInitialized {
+     return [self ufw] && [[self ufw] appController];
  }
  
  - (void)initUnityModule {
@@ -18,13 +39,35 @@ index edc33bc..7f4a8c9 100644
 -        [self setUfw: UnityFrameworkLoad()];
 +        UnityFramework* loaded = UnityFrameworkLoad();
 +
-+        if ([loaded appController] != nil) {
++        // Leftover appController from a previous unload — must clear before runEmbedded can run again.
++        if ([loaded appController] != nil && !gRNUnityEmbeddedSessionActive) {
++            if (gRNUnityStaleUnloadPending) {
++                NSLog(@"RNUnityView initUnityModule — stale unload already running; waiting for unityDidUnload");
++                return;
++            }
++            NSLog(@"RNUnityView initUnityModule — stale appController after prior unload; calling unloadApplication (JS callback suppressed)");
++            gRNUnityStaleUnloadPending = YES;
 +            [self setUfw: loaded];
 +            [[self ufw] registerFrameworkListener: self];
 +            Class apiClass = NSClassFromString(@"FrameworkLibAPI");
 +            if (apiClass != nil) {
 +                [apiClass registerAPIforNativeCalls:self];
 +            }
++            self.suppressNativeStopCallbacks = YES;
++            [[self ufw] unloadApplication];
++            return;
++        }
++
++        // Only fast-reattach when the same process session is still running. After
++        // unloadApplication, appController can linger while the runtime is dead — re-attaching freezes.
++        if ([loaded appController] != nil && gRNUnityEmbeddedSessionActive) {
++            [self setUfw: loaded];
++            [[self ufw] registerFrameworkListener: self];
++            Class apiClass = NSClassFromString(@"FrameworkLibAPI");
++            if (apiClass != nil) {
++                [apiClass registerAPIforNativeCalls:self];
++            }
++            NSLog(@"RNUnityView initUnityModule — re-attached to live embedded session");
 +            return;
 +        }
 +
@@ -32,7 +75,13 @@ index edc33bc..7f4a8c9 100644
          [[self ufw] registerFrameworkListener: self];
  
          unsigned count = (int) [[[NSProcessInfo processInfo] arguments] count];
-@@ -79,6 +95,7 @@
+@@ -75,14 +123,21 @@
+         [[[[[[self ufw] appController] window] rootViewController] view] setNeedsLayout];
+ 
+         [NSClassFromString(@"FrameworkLibAPI") registerAPIforNativeCalls:self];
++        gRNUnityEmbeddedSessionActive = YES;
++        NSLog(@"RNUnityView initUnityModule — runEmbedded finished, session active");
+     }
      @catch (NSException *e) {
          NSLog(@"%@",e);
      }
@@ -40,3 +89,127 @@ index edc33bc..7f4a8c9 100644
  }
  
  - (void)layoutSubviews {
+    [super layoutSubviews];
++
++   if (![self unityIsInitialized]) {
++       [self initUnityModule];
++   }
+ 
+    if([self unityIsInitialized]) {
+       self.ufw.appController.rootView.frame = self.bounds;
+@@ -118,25 +173,43 @@
+ }
+ 
+ - (void)unityDidUnload:(NSNotification*)notification {
+-    if([self unityIsInitialized]) {
+-        [[self ufw] unregisterFrameworkListener:self];
+-        [self setUfw: nil];
+-
+-        if (self.onPlayerUnload) {
+-            self.onPlayerUnload(nil);
++    UnityFramework* fw = [self ufw];
++    if (fw != nil) {
++        @try {
++            [fw unregisterFrameworkListener:self];
++        } @catch (NSException *ex) {
++            NSLog(@"RNUnityView unityDidUnload unregister: %@", ex);
+         }
+     }
++    [self setUfw: nil];
++    gRNUnityEmbeddedSessionActive = NO;
++    gRNUnityStaleUnloadPending = NO;
++    NSLog(@"RNUnityView unityDidUnload — session cleared (gRNUnityEmbeddedSessionActive=NO)");
++    BOOL notifyJs = !self.suppressNativeStopCallbacks;
++    self.suppressNativeStopCallbacks = NO;
++    if (notifyJs && self.onPlayerUnload) {
++        self.onPlayerUnload(nil);
++    }
+ }
+ 
+ - (void)unityDidQuit:(NSNotification*)notification {
+-    if([self unityIsInitialized]) {
+-        [[self ufw] unregisterFrameworkListener:self];
+-        [self setUfw: nil];
+-
+-        if (self.onPlayerQuit) {
+-            self.onPlayerQuit(nil);
++    UnityFramework* fw = [self ufw];
++    if (fw != nil) {
++        @try {
++            [fw unregisterFrameworkListener:self];
++        } @catch (NSException *ex) {
++            NSLog(@"RNUnityView unityDidQuit unregister: %@", ex);
+         }
+     }
++    [self setUfw: nil];
++    gRNUnityEmbeddedSessionActive = NO;
++    gRNUnityStaleUnloadPending = NO;
++    NSLog(@"RNUnityView unityDidQuit — session cleared (gRNUnityEmbeddedSessionActive=NO)");
++    BOOL notifyJs = !self.suppressNativeStopCallbacks;
++    self.suppressNativeStopCallbacks = NO;
++    if (notifyJs && self.onPlayerQuit) {
++        self.onPlayerQuit(nil);
++    }
+ }
+ 
+ - (dispatch_queue_t)methodQueue {
+@@ -149,6 +222,10 @@
+ 
+ - (void)postMessage:(NSString *)gameObject methodName:(NSString*)methodName message:(NSString*) message {
+     dispatch_async(dispatch_get_main_queue(), ^{
++        if ([self ufw] == nil) {
++            NSLog(@"RNUnityView postMessage ignored — ufw nil");
++            return;
++        }
+         [[self ufw] sendMessageToGOWithName:[gameObject UTF8String] functionName:[methodName UTF8String] message:[message UTF8String]];
+     });
+ }
+@@ -166,6 +243,7 @@
+       }
+ 
+       [self setUfw:nil];
++      gRNUnityEmbeddedSessionActive = NO;
+     }
+ }
+ 
+
+diff --git a/node_modules/@azesmway/react-native-unity/android/src/main/java/com/azesmwayreactnativeunity/ReactNativeUnity.java b/node_modules/@azesmway/react-native-unity/android/src/main/java/com/azesmwayreactnativeunity/ReactNativeUnity.java
+--- a/node_modules/@azesmway/react-native-unity/android/src/main/java/com/azesmwayreactnativeunity/ReactNativeUnity.java
++++ b/node_modules/@azesmway/react-native-unity/android/src/main/java/com/azesmwayreactnativeunity/ReactNativeUnity.java
+@@ -107,6 +107,16 @@
+         }
+     }
+ 
++    /**
++     * Unity invokes this after native unload/quit. Without clearing statics,
++     * createPlayer() would no-op and the next UnityView mount would reuse a dead player.
++     */
++    public static void clearEmbeddedPlayerAfterNativeExit() {
++        unityPlayer = null;
++        _isUnityReady = false;
++        _isUnityPaused = false;
++    }
++
+     public static void addUnityViewToBackground() throws InvocationTargetException, NoSuchMethodException, IllegalAccessException {
+         if (unityPlayer == null) {
+             return;
+
+diff --git a/node_modules/@azesmway/react-native-unity/android/src/main/java/com/azesmwayreactnativeunity/ReactNativeUnityViewManager.java b/node_modules/@azesmway/react-native-unity/android/src/main/java/com/azesmwayreactnativeunity/ReactNativeUnityViewManager.java
+--- a/node_modules/@azesmway/react-native-unity/android/src/main/java/com/azesmwayreactnativeunity/ReactNativeUnityViewManager.java
++++ b/node_modules/@azesmway/react-native-unity/android/src/main/java/com/azesmwayreactnativeunity/ReactNativeUnityViewManager.java
+@@ -62,6 +62,7 @@
+ 
+               @Override
+               public void onUnload() {
++                clearEmbeddedPlayerAfterNativeExit();
+                 WritableMap data = Arguments.createMap();
+                 data.putString("message", "MyMessage");
+                 ReactContext reactContext = (ReactContext) view.getContext();
+@@ -70,6 +71,7 @@
+ 
+               @Override
+               public void onQuit() {
++                clearEmbeddedPlayerAfterNativeExit();
+                 WritableMap data = Arguments.createMap();
+                 data.putString("message", "MyMessage");
+                 ReactContext reactContext = (ReactContext) view.getContext();
