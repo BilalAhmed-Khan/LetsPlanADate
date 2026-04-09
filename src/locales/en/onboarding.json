@@ -25,8 +25,8 @@
     "toastSelect": "Please select a gender to proceed!",
     "popupHeading": "Add More about gender preference",
     "popupSubheading": "James Harper has been unmatched successfully!",
-    "man": "Man",
-    "woman": "Woman",
+    "man": "Men",
+    "woman": "Women",
     "nonBinary": "Non Binary"
   },
   "genderPreference": {

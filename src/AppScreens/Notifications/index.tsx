@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, TouchableOpacity, View } from 'react-native';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import Text from '../../Components/Text';
@@ -22,6 +22,22 @@ type NotificationFilterItem = {
   style: object;
 };
 
+type ApiNotificationItem = {
+  id: string;
+  title?: string;
+  message?: string;
+  read_at?: string | null;
+  created_at?: string;
+};
+
+type NotificationItem = {
+  id: string;
+  desc: string;
+  date: string;
+  time: string;
+  isRead: boolean;
+};
+
 const Notifications = () => {
   const { t } = useTranslation('common');
   const navigation = useNavigation();
@@ -39,7 +55,7 @@ const Notifications = () => {
   const selectedItem =
     dropdownItems.find(item => item.type === selectedType) ?? dropdownItems[0];
 
-  const { data, isLoading, refetch } = useGetNotificationsQuery({
+  const { data, isLoading } = useGetNotificationsQuery({
     page: { page: 1 },
     type: selectedType,
   });
@@ -47,10 +63,9 @@ const Notifications = () => {
   const onItemSelect = (item: { id: string | number; title: string; style: object }) => {
     const type = FILTER_TYPES[Number(item.id)] ?? 'all';
     setSelectedType(type);
-    refetch();
   };
 
-  const apiItems: any[] = useMemo(() => {
+  const apiItems: ApiNotificationItem[] = useMemo(() => {
     // Try common shapes: {data: []} or {data: {data: []}} or []
     const root = (data as any) ?? {};
     if (Array.isArray(root)) return root;
@@ -59,34 +74,45 @@ const Notifications = () => {
     return [];
   }, [data]);
 
-  const [notifications, setNotifications] = useState<any[]>([]);
-
-  useEffect(() => {
-    // Map API items to UI shape
-    const mapped = apiItems.map((n: any) => ({
-      id: String(n.id ?? n._id ?? Math.random()),
-      desc: n.message ?? n.description ?? '',
-      date: n.date ?? n.created_at ?? '',
-      time: n.time ?? '',
-      isRead: Boolean(n.is_read ?? n.read ?? false),
-    }));
-    setNotifications(mapped);
+  const notifications: NotificationItem[] = useMemo(() => {
+    return apiItems.map(n => {
+      const createdAt = n.created_at ? new Date(n.created_at) : null;
+      const hasValidDate = createdAt && !Number.isNaN(createdAt.getTime());
+      return {
+        id: String(n.id),
+        desc: n.message ?? n.title ?? '',
+        date: hasValidDate ? createdAt.toLocaleDateString() : '',
+        time: hasValidDate
+          ? createdAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          : '',
+        isRead: Boolean(n.read_at),
+      };
+    });
   }, [apiItems]);
 
+  const [localReadOverrides, setLocalReadOverrides] = useState<Record<string, boolean>>({});
+
   const toggleReadStatus = (id: string) => {
-    setNotifications(prev =>
-      prev.map(item =>
-        item.id === id ? { ...item, isRead: !item.isRead } : item,
-      ),
-    );
+    setLocalReadOverrides(prev => ({
+      ...prev,
+      [id]: !(prev[id] ?? notifications.find(item => item.id === id)?.isRead ?? false),
+    }));
   };
 
-  const renderNotification = ({ item }: { item: any }) => (
+  const markAllAsRead = () => {
+    const allAsRead: Record<string, boolean> = {};
+    notifications.forEach(item => {
+      allAsRead[item.id] = true;
+    });
+    setLocalReadOverrides(prev => ({ ...prev, ...allAsRead }));
+  };
+
+  const renderNotification = ({ item }: { item: NotificationItem }) => (
     <NotificationCard
       desc={item.desc}
       date={item.date}
       time={item.time}
-      isRead={item.isRead}
+      isRead={localReadOverrides[item.id] ?? item.isRead}
       onToggleRead={() => toggleReadStatus(item.id)}
     />
   );
@@ -122,7 +148,9 @@ const Notifications = () => {
             }}
           />
         </View>
-        <TouchableOpacity style={{ alignSelf: 'flex-end', bottom: heightPixel(10) }}>
+        <TouchableOpacity
+          style={{ alignSelf: 'flex-end', bottom: heightPixel(10) }}
+          onPress={markAllAsRead}>
           <Text style={styles.mark}>{t('notifications.markAllAsRead')}</Text>
         </TouchableOpacity>
       </Row>

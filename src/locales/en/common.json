@@ -16,7 +16,7 @@
     "whatLanguagesSpeak": "What languages do you speak?"
   },
   "home": {
-    "header": "Interact With Your Happiness",
+    "header": "Find someone who actually fits what you're looking for",
     "loadingProfiles": "Loading profiles...",
     "errorLoadingProfiles": "Error loading profiles. Please try again.",
     "noProfiles": "No profiles available at the moment.",
@@ -50,7 +50,7 @@
     "menu": {
       "reportUser": "Report user",
       "playGame": "Play game",
-      "unmatch": "Un match",
+      "unmatch": "Unmatch",
       "greetingCards": "Greeting cards",
       "block": "Block",
       "reminders": "Reminders",
@@ -186,7 +186,9 @@
     "yes": "Yes",
     "no": "No",
     "you": "You",
-    "user": "User"
+    "user": "User",
+    "play": "Play",
+    "pause": "Pause"
   },
   "blockedUser": {
     "heading": "Blocked users",

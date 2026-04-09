@@ -28,6 +28,7 @@ import InputField from '../../Components/InputField';
 import { colors } from '../../Utils/color';
 import PhoneNumberTextInput from '../../Components/Phone';
 import Dropdown from '../../Components/DropDown';
+import GenderCard from '../../Components/GenderCard';
 import { DialogBox } from '../../Components/Popups/DialogBox';
 import { goBack, navigate } from '../../Utils/navigation';
 import { useRoute, useFocusEffect } from '@react-navigation/native';
@@ -193,6 +194,8 @@ const LANGUAGE_OPTIONS = [
   'Other',
 ];
 
+type LookingForGender = 'man' | 'woman' | 'nonbinary';
+
 const EditProfile = () => {
   const { t } = useTranslation(['onboarding', 'profile']);
   const route = useRoute<any>();
@@ -305,6 +308,10 @@ const EditProfile = () => {
   // Height modal states
   const [heightModalVisible, setHeightModalVisible] = useState(false);
   const [currentHeight, setCurrentHeight] = useState<number>(4.1);
+  
+  // "What are you looking for" card modal states
+  const [lookingForModalVisible, setLookingForModalVisible] = useState(false);
+  const [selectedLookingFor, setSelectedLookingFor] = useState<LookingForGender | null>(null);
   
   // Profile image state
   const [profileImage, setProfileImage] = useState<any>(null);
@@ -1416,6 +1423,40 @@ const EditProfile = () => {
     }
   };
 
+  const mapAboutMatchToGender = (value: string | null | undefined): LookingForGender | null => {
+    const normalized = String(value || '').trim().toLowerCase();
+    if (!normalized) return null;
+    if (normalized.includes('man') || normalized.includes('men')) return 'man';
+    if (normalized.includes('woman') || normalized.includes('women')) return 'woman';
+    if (normalized.includes('non') && normalized.includes('binary')) return 'nonbinary';
+    return null;
+  };
+
+  const getLookingForDisplayValue = (value: LookingForGender | null): string => {
+    if (value === 'man') return t('onboarding:gender.man');
+    if (value === 'woman') return t('onboarding:gender.woman');
+    if (value === 'nonbinary') return t('onboarding:gender.nonBinary');
+    return t('profile:myProfile.na');
+  };
+
+  const openLookingForModal = () => {
+    setSelectedLookingFor(mapAboutMatchToGender(user?.about_match));
+    setLookingForModalVisible(true);
+  };
+
+  const handleLookingForSave = async () => {
+    if (!selectedLookingFor) {
+      setLookingForModalVisible(false);
+      return;
+    }
+    try {
+      await updateSingleField('about_match', getLookingForDisplayValue(selectedLookingFor));
+      setLookingForModalVisible(false);
+    } catch (error) {
+      // Error already handled in updateSingleField
+    }
+  };
+
   // Handle audio delete - remove current audio so user can upload again
   const handleDeleteAudio = async () => {
     try {
@@ -1586,7 +1627,7 @@ const EditProfile = () => {
             <Text family="PlusJakartaSans" style={styles.sectionHeader}>
               {t('profile:myProfile.whatAreYouLookingFor')}
             </Text>
-            <TouchableOpacity onPress={() => handleTextEditPress('about_match', t('profile:myProfile.whatAreYouLookingFor'), user?.about_match || '')}>
+            <TouchableOpacity onPress={openLookingForModal}>
               <Image source={images.icons.pen} style={styles.flagIcon} />
             </TouchableOpacity>
           </Row>
@@ -1803,6 +1844,57 @@ const EditProfile = () => {
         initialValue={currentHeight}
         onSave={handleHeightSave}
       />
+
+      <Modal
+        visible={lookingForModalVisible}
+        transparent
+        animationType="fade"
+        statusBarTranslucent>
+        <View style={{
+          flex: 1,
+          backgroundColor: 'rgba(0, 0, 0, 0.5)',
+          justifyContent: 'center',
+          alignItems: 'center',
+          paddingHorizontal: widthPixel(16),
+        }}>
+          <View style={{
+            width: '100%',
+            backgroundColor: '#FFFFFF',
+            borderRadius: widthPixel(16),
+            paddingVertical: heightPixel(16),
+            paddingHorizontal: widthPixel(12),
+            borderWidth: 1,
+            borderColor: '#1B9EF6',
+          }}>
+            <Text
+              family="PlusJakartaSans"
+              size={18}
+              weight="semibold"
+              style={{ textAlign: 'center', marginBottom: heightPixel(6) }}>
+              {t('profile:myProfile.whatAreYouLookingFor')}
+            </Text>
+            <GenderCard
+              selectedGender={selectedLookingFor}
+              onSelect={(gender) => setSelectedLookingFor(gender)}
+              showCheckboxWhenSelected
+              useCheckboxOnly
+            />
+            <Row justify="space-between" style={{ paddingHorizontal: widthPixel(8) }}>
+              <Button
+                text={t('profile:editProfile.cancel')}
+                onPress={() => setLookingForModalVisible(false)}
+                style={{ width: '48%', height: heightPixel(48), backgroundColor: '#D9D9D9' }}
+              />
+              <Button
+                text={t('profile:editProfile.update')}
+                onPress={handleLookingForSave}
+                style={{ width: '48%', height: heightPixel(48) }}
+                disabled={!selectedLookingFor}
+              />
+            </Row>
+          </View>
+        </View>
+      </Modal>
       
       {/* Midscreen Loader */}
       <Modal

@@ -75,7 +75,6 @@ const WatchTogether = () => {
   const lastSentTimeRef = useRef<string>('');
   const isReceivingSyncRef = useRef(false);
   const timeUpdateIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const syncTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const messagesEndRef = useRef<FlatList>(null);
   const playingRef = useRef(false); // Keep playing state in sync
   const playerReadyRef = useRef(false); // Track if YouTube player is ready
@@ -140,6 +139,67 @@ const WatchTogether = () => {
     const mins = parseInt(parts[0], 10) || 0;
     const secs = parseInt(parts[1], 10) || 0;
     return mins * 60 + secs;
+  };
+
+  // Normalize backend payload values (booleans may arrive as "true"/"false" or 1/0).
+  const normalizePlayState = (value: any): boolean | null => {
+    if (typeof value === 'boolean') return value;
+    if (typeof value === 'number') {
+      if (value === 1) return true;
+      if (value === 0) return false;
+      return null;
+    }
+    if (typeof value === 'string') {
+      const normalized = value.trim().toLowerCase();
+      if (normalized === 'true' || normalized === '1') return true;
+      if (normalized === 'false' || normalized === '0') return false;
+    }
+    return null;
+  };
+
+  const normalizeTimeValue = (value: any): number | null => {
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      return value;
+    }
+    if (typeof value === 'string' && value.trim() !== '') {
+      const numeric = Number(value);
+      if (Number.isFinite(numeric)) return numeric;
+    }
+    return null;
+  };
+
+  const hasPlaybackSyncSignal = (payload: any): boolean => {
+    return (
+      payload?.is_playing !== undefined ||
+      payload?.isPlaying !== undefined ||
+      payload?.playing !== undefined ||
+      payload?.current_time !== undefined ||
+      payload?.currentTime !== undefined ||
+      payload?.tm !== undefined
+    );
+  };
+
+  const applyPlaybackToPlayer = (shouldPlay: boolean) => {
+    const player = playerRef.current as any;
+    if (!player || !playerReadyRef.current) return;
+
+    try {
+      if (shouldPlay) {
+        if (typeof player.playVideo === 'function') {
+          player.playVideo();
+        } else if (typeof player.play === 'function') {
+          player.play();
+        }
+      } else {
+        if (typeof player.pauseVideo === 'function') {
+          player.pauseVideo();
+        } else if (typeof player.pause === 'function') {
+          player.pause();
+        }
+      }
+    } catch (err) {
+      console.warn('[WatchTogether] Failed to apply imperative playback command:', err);
+    }
   };
 
   // Initial loading timer (shorter so socket setup starts sooner)
@@ -237,7 +297,7 @@ const WatchTogether = () => {
             console.log('[WatchTogether] Unknown action, trying to handle as video data:', data);
             if (data.video_id) {
               handleVideoChange(data);
-            } else if (data.is_playing !== undefined) {
+            } else if (hasPlaybackSyncSignal(data)) {
               handleVideoSync(data);
             } else if (data.message) {
               handleWatchMessage(data);
@@ -254,39 +314,50 @@ const WatchTogether = () => {
         console.log('[WatchTogether] Current videoId:', videoIdRef.current);
         console.log('[WatchTogether] Player ready:', playerReadyRef.current);
 
+        const incomingVideoId = data.video_id ?? data.videoId;
+        const incomingTime =
+          normalizeTimeValue(data.current_time) ??
+          normalizeTimeValue(data.currentTime);
+        const incomingPlaying =
+          normalizePlayState(data.is_playing) ??
+          normalizePlayState(data.isPlaying) ??
+          normalizePlayState(data.playing);
+
         setIsSyncing(true);
         isReceivingSyncRef.current = true;
 
         // Match web: Always update videoId if different
-        if (data.video_id && data.video_id !== videoIdRef.current) {
-          console.log('[WatchTogether] 🎬 Updating video to:', data.video_id);
-          setVideoId(data.video_id);
-          videoIdRef.current = data.video_id;
-          setYoutubeUrl(`https://www.youtube.com/watch?v=${data.video_id}`);
+        if (incomingVideoId && incomingVideoId !== videoIdRef.current) {
+          console.log('[WatchTogether] 🎬 Updating video to:', incomingVideoId);
+          setVideoId(incomingVideoId);
+          videoIdRef.current = incomingVideoId;
+          setYoutubeUrl(`https://www.youtube.com/watch?v=${incomingVideoId}`);
         }
 
         // Seek if time difference is significant (matches web: timeDiff > 2)
-        if (playerRef.current && playerReadyRef.current && data.current_time !== undefined) {
+        if (playerRef.current && playerReadyRef.current && incomingTime !== null) {
           const currentPlayerTime = currentTimeRef.current;
-          const timeDiff = Math.abs(currentPlayerTime - data.current_time);
+          const timeDiff = Math.abs(currentPlayerTime - incomingTime);
 
           if (timeDiff > 2) {
-            console.log('[WatchTogether] 🎯 Seeking to:', data.current_time);
-            playerRef.current.seekTo(data.current_time, true);
-            currentTimeRef.current = data.current_time;
-            setCurrentTime(data.current_time);
+            console.log('[WatchTogether] 🎯 Seeking to:', incomingTime);
+            playerRef.current.seekTo(incomingTime, true);
+            currentTimeRef.current = incomingTime;
+            setCurrentTime(incomingTime);
           }
         }
 
         // Update play state (matches web)
-        if (data.is_playing === true) {
+        if (incomingPlaying === true) {
           console.log('[WatchTogether] ▶️ Playing video');
           setPlaying(true);
           playingRef.current = true;
-        } else if (data.is_playing === false) {
+          applyPlaybackToPlayer(true);
+        } else if (incomingPlaying === false) {
           console.log('[WatchTogether] ⏸️ Pausing video');
           setPlaying(false);
           playingRef.current = false;
+          applyPlaybackToPlayer(false);
         }
 
         setTimeout(() => {
@@ -343,6 +414,31 @@ const WatchTogether = () => {
         }, 500);
       };
 
+      /** When a peer shares a YouTube link in watch chat, load the same video locally (no server yt-dlp). */
+      const applyVideoFromLinkText = (text: string) => {
+        const id = extractVideoId(text);
+        if (!id || id.length !== 11) {
+          return;
+        }
+        if (id === videoIdRef.current) {
+          console.log(
+            '[WatchTogether] Link in message matches current video; skipping player update',
+          );
+          return;
+        }
+        console.log('[WatchTogether] 🎬 Auto-loading video from shared link:', id);
+        setIsSyncing(true);
+        isReceivingSyncRef.current = true;
+        setVideoId(id);
+        videoIdRef.current = id;
+        setYoutubeUrl(`https://www.youtube.com/watch?v=${id}`);
+        setIsVideoLoading(true);
+        setTimeout(() => {
+          setIsSyncing(false);
+          isReceivingSyncRef.current = false;
+        }, 1000);
+      };
+
       // Matches web's handleWatchMessage - called after filtering at top level
       const handleWatchMessage = (data: any) => {
         console.log('[WatchTogether] 💬 Message received:', data);
@@ -375,6 +471,9 @@ const WatchTogether = () => {
             timestamp: data.timestamp || new Date().toISOString(),
           },
         ]);
+
+        // If the message contains a YouTube URL/ID, load it (peer shared link; complements change_video)
+        applyVideoFromLinkText(String(msg));
       };
 
       const handleUserJoined = (data: any) => {
@@ -455,8 +554,8 @@ const WatchTogether = () => {
             if (data.video_id) {
               console.log('[WatchTogether] Found video_id, treating as video change');
               handleVideoChange(data);
-            } else if (data.is_playing !== undefined) {
-              console.log('[WatchTogether] Found is_playing, treating as video sync');
+            } else if (hasPlaybackSyncSignal(data)) {
+              console.log('[WatchTogether] Found playback sync signal, treating as video sync');
               handleVideoSync(data);
             } else if (data.message) {
               console.log('[WatchTogether] Found message, treating as chat message');
@@ -520,7 +619,26 @@ const WatchTogether = () => {
                 handleRoomEvent({ ...data, action: 'change_video', video_id: parsed.video_id });
               }
             } catch (e) {
-              // Not JSON, ignore
+              // Plain text: treat as watch chat if it contains a loadable YouTube link
+              const plain = data.text.trim();
+              if (extractVideoId(plain)) {
+                const uid = data.user_id ?? data.userId;
+                const isOwn =
+                  uid != null &&
+                  String(uid) === String(user?.id || currentUserId);
+                if (!isOwn) {
+                  handleRoomEvent({
+                    ...data,
+                    action: 'message',
+                    message: plain,
+                    text: plain,
+                    user_id: uid,
+                    user_name: data.user_name ?? data.userName,
+                    user_image: data.user_image ?? data.userImage,
+                    timestamp: data.timestamp || new Date().toISOString(),
+                  });
+                }
+              }
             }
           }
         }
@@ -595,10 +713,6 @@ const WatchTogether = () => {
         clearInterval(timeUpdateIntervalRef.current);
         timeUpdateIntervalRef.current = null;
       }
-      if (syncTimeoutRef.current) {
-        clearTimeout(syncTimeoutRef.current);
-        syncTimeoutRef.current = null;
-      }
       // Leave the watch room
       chatSocket.leaveWatchRoom(
         String(chatId),
@@ -613,9 +727,10 @@ const WatchTogether = () => {
     setYoutubeUrl(text);
   };
 
-  // Load video from URL - matches web's handleLoadVideo
+  // Load video from URL - matches web's handleLoadVideo; also shares link in watch chat for the peer
   const handleLoadVideo = useCallback(() => {
-    const extractedId = extractVideoId(youtubeUrl);
+    const urlText = youtubeUrl.trim();
+    const extractedId = extractVideoId(urlText);
 
     if (!extractedId || extractedId.length !== 11) {
       console.warn('[WatchTogether] Invalid YouTube URL. Please enter a valid YouTube link or video ID.');
@@ -636,6 +751,31 @@ const WatchTogether = () => {
         String(user?.id || currentUserId)
       );
       setTimeout(() => setIsSyncing(false), 1000);
+
+      const userId = String(user?.id || currentUserId);
+      const userName = user?.full_name || user?.username || 'User';
+      const userImage = user?.image;
+      const ts = new Date().toISOString();
+
+      // Send the pasted link as a watch message so the other device sees it and can parse/load it
+      chatSocket.sendWatchMessage(
+        String(chatId),
+        urlText,
+        userId,
+        userName,
+        userImage,
+      );
+
+      setMessages(prev => [
+        ...prev,
+        {
+          user_id: userId,
+          user_name: userName,
+          user_image: userImage,
+          message: urlText,
+          timestamp: ts,
+        },
+      ]);
     }
 
     Keyboard.dismiss();
@@ -647,68 +787,35 @@ const WatchTogether = () => {
     [videoId, youtubeUrl]
   );
 
-  // Handle player state change - This handles YouTube's native play/pause controls
+  // IFrame state updates only — play/pause sync goes through custom buttons + handleVideoSync (native controls hidden).
   const onStateChange = useCallback(
     (state: string) => {
       console.log('[WatchTogether] Player state changed:', state);
-      console.log('[WatchTogether] isReceivingSync:', isReceivingSyncRef.current);
-      console.log('[WatchTogether] isSyncing:', isSyncing);
 
-      // Always clear loading state
       if (state === 'playing' || state === 'paused') {
         setIsLoading(false);
         setIsVideoLoading(false);
       }
 
-      // Handle play state - sync to other users via YouTube's native controls
-      if (state === 'playing') {
-        // Update local state
-        setPlaying(true);
-        playingRef.current = true;
-
-        // Sync play state to other user if this is a user-initiated action (not receiving sync)
-        // Both host AND guest can control playback via YouTube's native controls
-        if (!isReceivingSyncRef.current && !isSyncing && chatId && videoIdRef.current) {
-          if (syncTimeoutRef.current) {
-            clearTimeout(syncTimeoutRef.current);
-          }
-          syncTimeoutRef.current = setTimeout(() => {
-            console.log('[WatchTogether] 📤 Syncing PLAY state from YouTube native controls');
-            chatSocket.syncVideoState(String(chatId), {
-              is_playing: true,
-              current_time: currentTimeRef.current,
-              video_id: videoIdRef.current!,
-              user_id: String(user?.id || currentUserId),
-            });
-          }, 300);
-        }
-      } else if (state === 'paused') {
-        // Update local state
+      if (state === 'ended') {
         setPlaying(false);
         playingRef.current = false;
-
-        // Sync pause state to other user if this is a user-initiated action (not receiving sync)
-        // Both host AND guest can control playback via YouTube's native controls
-        if (!isReceivingSyncRef.current && !isSyncing && chatId && videoIdRef.current) {
-          if (syncTimeoutRef.current) {
-            clearTimeout(syncTimeoutRef.current);
-          }
-          syncTimeoutRef.current = setTimeout(() => {
-            console.log('[WatchTogether] 📤 Syncing PAUSE state from YouTube native controls');
-            chatSocket.syncVideoState(String(chatId), {
-              is_playing: false,
-              current_time: currentTimeRef.current,
-              video_id: videoIdRef.current!,
-              user_id: String(user?.id || currentUserId),
-            });
-          }, 300);
+        if (
+          !isReceivingSyncRef.current &&
+          chatId &&
+          videoIdRef.current
+        ) {
+          console.log('[WatchTogether] 📤 Syncing ENDED (pause) to peer');
+          chatSocket.syncVideoState(String(chatId), {
+            is_playing: false,
+            current_time: currentTimeRef.current,
+            video_id: videoIdRef.current!,
+            user_id: String(user?.id || currentUserId),
+          });
         }
-      } else if (state === 'ended') {
-        setPlaying(false);
-        playingRef.current = false;
       }
     },
-    [chatId, user, currentUserId, isSyncing]
+    [chatId, user, currentUserId],
   );
 
   // Track video progress
@@ -719,21 +826,35 @@ const WatchTogether = () => {
     }
   }, []);
 
-  // Handle play/pause button press (custom button - fallback control)
-  // Note: Primary sync happens through YouTube's native controls via onStateChange
+  // Custom controls only (YouTube chrome hidden) — every tap sends sync immediately to the other device.
   const handlePlayPause = useCallback(() => {
-    if (!displayVideoId || isLoading || isVideoLoading || !playerReadyRef.current || !playerRef.current) return;
+    if (!displayVideoId || isLoading || isVideoLoading || !playerReadyRef.current) {
+      return;
+    }
 
     const newPlayingState = !playingRef.current;
-    console.log('[WatchTogether] 🎮 Custom Play/Pause button pressed');
-    console.log('[WatchTogether] 🎮 Current playing state:', playingRef.current);
-    console.log('[WatchTogether] 🎮 New playing state:', newPlayingState);
+    console.log('[WatchTogether] 🎮 Play/Pause:', newPlayingState);
 
-    // Update the playing state - this controls the player via the play prop
-    // The onStateChange handler will take care of syncing to other users
     setPlaying(newPlayingState);
     playingRef.current = newPlayingState;
-  }, [displayVideoId, isLoading, isVideoLoading]);
+    applyPlaybackToPlayer(newPlayingState);
+
+    if (chatId && videoIdRef.current) {
+      chatSocket.syncVideoState(String(chatId), {
+        is_playing: newPlayingState,
+        current_time: currentTimeRef.current,
+        video_id: videoIdRef.current,
+        user_id: String(user?.id || currentUserId),
+      });
+    }
+  }, [
+    displayVideoId,
+    isLoading,
+    isVideoLoading,
+    chatId,
+    user,
+    currentUserId,
+  ]);
 
   // Handle sending message
   const handleSendMessage = useCallback(() => {
@@ -951,17 +1072,17 @@ const WatchTogether = () => {
                     onProgress={onProgress}
                     initialPlayerParams={{
                       preventFullScreen: false,
-                      controls: true,
+                      controls: 0,
                       modestbranding: true,
-                      rel: false,
+                      rel: 0,
                     }}
                     onReady={() => {
                       console.log('[WatchTogether] Player ready');
                       setIsLoading(false);
                       setIsVideoLoading(false);
                       playerReadyRef.current = true;
-                      // Don't auto-play on ready - let user control playback
-                      // This prevents conflicts with manual control
+                      // Re-apply latest known playback state in case sync arrived before ready.
+                      applyPlaybackToPlayer(playingRef.current);
                     }}
                     onError={(error: string) => {
                       console.warn('[WatchTogether] YouTube player error:', error);
@@ -989,8 +1110,7 @@ const WatchTogether = () => {
             </View>
           </View>
 
-          {/* Video Controls - Only show for host */}
-          {/* {displayVideoId && isHost && (
+          {displayVideoId && (
             <View style={styles.videoControls}>
               <TouchableOpacity
                 style={[
@@ -998,20 +1118,19 @@ const WatchTogether = () => {
                   (isLoading || isVideoLoading) && styles.playPauseButtonDisabled,
                 ]}
                 onPress={handlePlayPause}
-                disabled={isLoading || isVideoLoading}>
+                disabled={isLoading || isVideoLoading}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  playing
+                    ? t('watchTogether.pause')
+                    : t('watchTogether.play')
+                }>
                 <Text size={14} weight="semibold" style={styles.playPauseText}>
-                  {playing ? 'Pause' : 'Play'}
+                  {playing
+                    ? t('watchTogether.pause')
+                    : t('watchTogether.play')}
                 </Text>
               </TouchableOpacity>
-              <Text size={12} style={styles.currentTimeText}>
-                {formatTime(currentTime)}
-              </Text>
-            </View>
-          )} */}
-
-          {/* Playback time */}
-          {displayVideoId && (
-            <View style={styles.guestControls}>
               <Text size={12} style={styles.currentTimeText}>
                 {formatTime(currentTime)}
               </Text>

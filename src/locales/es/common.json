@@ -16,7 +16,7 @@
     "whatLanguagesSpeak": "¿Qué idiomas hablas?"
   },
   "home": {
-    "header": "Conecta con tu felicidad",
+    "header": "Encuentra a alguien que realmente se ajuste a lo que estás buscando",
     "loadingProfiles": "Cargando perfiles...",
     "errorLoadingProfiles": "Error al cargar los perfiles. Inténtalo de nuevo.",
     "noProfiles": "No hay perfiles disponibles por el momento.",
@@ -186,7 +186,9 @@
     "yes": "Sí",
     "no": "No",
     "you": "Tú",
-    "user": "Usuario"
+    "user": "Usuario",
+    "play": "Reproducir",
+    "pause": "Pausa"
   },
   "blockedUser": {
     "heading": "Usuarios bloqueados",

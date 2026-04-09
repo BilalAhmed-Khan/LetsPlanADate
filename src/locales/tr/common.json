@@ -16,7 +16,7 @@
     "whatLanguagesSpeak": "Hangi dilleri konuşuyorsunuz?"
   },
   "home": {
-    "header": "Mutluluğunla Etkileşime Geç",
+    "header": "Gerçekten aradığın şeye uyan birini bul",
     "loadingProfiles": "Profiller yükleniyor...",
     "errorLoadingProfiles": "Profiller yüklenirken bir hata oluştu. Lütfen tekrar deneyin.",
     "noProfiles": "Şu anda görüntülenecek profil yok.",
@@ -186,7 +186,9 @@
     "yes": "Evet",
     "no": "Hayır",
     "you": "Siz",
-    "user": "Kullanıcı"
+    "user": "Kullanıcı",
+    "play": "Oynat",
+    "pause": "Duraklat"
   },
   "blockedUser": {
     "heading": "Engellenen kullanıcılar",

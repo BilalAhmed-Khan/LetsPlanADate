@@ -12,7 +12,7 @@ import { genderPreferenceOptions } from '../../Utils/data';
 import { useUpdateProfileMutation } from '../../Redux/Apis/User';
 import { useTranslation } from 'react-i18next';
 
-type Gender = 'man' | 'woman' | 'non-binary' | 'gender-fluid' | 'non-binary-men' | 'non-binary-woman' | 'pansexual';
+type Gender = 'men' | 'women' | 'non-binary' | 'gender-fluid' | 'non-binary-men' | 'non-binary-woman' | 'pansexual';
 
 const GenderPreference = () => {
   const { t } = useTranslation('onboarding');
