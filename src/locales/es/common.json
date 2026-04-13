@@ -333,7 +333,10 @@
       }
     },
     "planCard": {
-      "bonus": "Obtén 20 $ por 10 monedas"
+      "bonus": "Obtén 20 $ por 10 monedas",
+      "fallbackYearly": "Anual",
+      "fallbackMonthly": "Mensual",
+      "placeholderLine": "Los planes aparecerán aquí cuando haya opciones de suscripción disponibles."
     }
   },
   "payment": {

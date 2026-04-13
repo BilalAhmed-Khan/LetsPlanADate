@@ -4,14 +4,15 @@ import Row from '../../Components/Row';
 import { widthPixel, heightPixel } from '../../Utils/helpers';
 import { useState } from 'react';
 import { images } from '../../Assets/Images';
-import { navigate } from '../../Utils/navigation';
 import { useTranslation } from 'react-i18next';
+import { colors } from '../../Utils/color';
 
 const PlanCard = ({
   title,
   price,
   originalPrice,
   desc,
+  features,
   selected,
   onPress,
 }: any) => {
@@ -41,9 +42,37 @@ const PlanCard = ({
             {title}
           </Text>
 
-          <Text family="PlusJakartaSans" style={styles.description}>
-            {desc}
-          </Text>
+          {features?.length ? (
+            features.map((line: string, i: number) => (
+              <Row
+                key={i}
+                style={{
+                  gap: widthPixel(10),
+                  alignItems: 'flex-start',
+                  marginTop: i === 0 ? heightPixel(4) : heightPixel(6),
+                  width: '100%',
+                }}>
+                <View
+                  style={{
+                    height: heightPixel(6),
+                    width: heightPixel(6),
+                    borderRadius: heightPixel(4),
+                    backgroundColor: colors.black,
+                    marginTop: heightPixel(7),
+                  }}
+                />
+                <Text
+                  family="PlusJakartaSans"
+                  style={[styles.description, styles.featureText]}>
+                  {line}
+                </Text>
+              </Row>
+            ))
+          ) : desc ? (
+            <Text family="PlusJakartaSans" style={styles.description}>
+              {desc}
+            </Text>
+          ) : null}
           <Row style={{ alignItems: 'center', marginVertical: heightPixel(0) }}>
             <Text size={16} weight='bold' style={styles.price}>{price}</Text>
             {!!originalPrice && (
@@ -66,13 +95,34 @@ const PlanCard = ({
   );
 };
 
+const PLAN_FEATURE_KEYS: Record<'standard' | 'premium', string[]> = {
+  standard: [
+    'subscription.plans.standard.feature1',
+    'subscription.plans.standard.feature2',
+    'subscription.plans.standard.feature3',
+  ],
+  premium: [
+    'subscription.plans.premium.feature1',
+    'subscription.plans.premium.feature2',
+    'subscription.plans.premium.feature3',
+  ],
+};
+
 interface SubscriptionOptionsProps {
   plan?: any[];
   onPlanSelect?: (plan: any) => void;
+  planTier: 'standard' | 'premium';
 }
 
-const SubscriptionOptions = ({ plan, onPlanSelect }: SubscriptionOptionsProps) => {
+const SubscriptionOptions = ({
+  plan,
+  onPlanSelect,
+  planTier,
+}: SubscriptionOptionsProps) => {
+  const { t } = useTranslation('common');
   const [selectedPlan, setSelectedPlan] = useState<number | null>(null);
+
+  const tierFeatures = PLAN_FEATURE_KEYS[planTier].map((key) => t(key));
 
   function handleSelect(planId: number) {
     setSelectedPlan(planId);
@@ -81,7 +131,7 @@ const SubscriptionOptions = ({ plan, onPlanSelect }: SubscriptionOptionsProps) =
   function handlePlanSelection(planItem: any) {
     setSelectedPlan(planItem.id);
     console.log('Selected plan:', planItem);
-    
+
     // Notify parent component about plan selection
     if (onPlanSelect) {
       onPlanSelect(planItem);
@@ -90,20 +140,21 @@ const SubscriptionOptions = ({ plan, onPlanSelect }: SubscriptionOptionsProps) =
 
   // If no plan data, show default options
   if (!plan || plan.length === 0) {
+    const placeholderFeatures = [t('subscription.planCard.placeholderLine')];
     return (
       <View style={styles.container}>
         <PlanCard
-          title="Yearly"
+          title={t('subscription.planCard.fallbackYearly')}
           price="$0.00/year"
-          desc="Lorem ipsum dolor sit amet, consectetur adipiscing elit."
+          features={placeholderFeatures}
           selected={selectedPlan === 1}
           onPress={() => handleSelect(1)}
         />
         <PlanCard
-          title="Monthly"
+          title={t('subscription.planCard.fallbackMonthly')}
           price="$0.00"
           originalPrice="$79.99/month"
-          desc="Lorem ipsum dolor sit amet"
+          features={placeholderFeatures}
           selected={selectedPlan === 2}
           onPress={() => handleSelect(2)}
         />
@@ -118,7 +169,7 @@ const SubscriptionOptions = ({ plan, onPlanSelect }: SubscriptionOptionsProps) =
           key={planItem.id || index}
           title={planItem.name}
           price={`$${planItem.price}/${planItem.interval}`}
-          desc="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean euismod bibendum laoreet."
+          features={tierFeatures}
           selected={selectedPlan === planItem.id}
           onPress={() => handlePlanSelection(planItem)}
         />
@@ -184,6 +235,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginTop: heightPixel(4),
     lineHeight: 20,
+  },
+  featureText: {
+    flex: 1,
+    marginTop: 0,
   },
   price: {
     fontSize: 16,

@@ -13,11 +13,9 @@ import { useTranslation } from 'react-i18next';
 
 const Subscriptionplan = () => {
   const { t } = useTranslation('common');
-  const [retryCount, setRetryCount] = useState(0);
-  const [selectedBasicPlan, setSelectedBasicPlan] = useState<any>(null);
   const [selectedStandardPlan, setSelectedStandardPlan] = useState<any>(null);
   const [selectedPremiumPlan, setSelectedPremiumPlan] = useState<any>(null);
-  
+
   const { data: plansData, isLoading, error, refetch } = useGetSubscriptionPlansQuery();
 
   if (isLoading) {
@@ -40,7 +38,6 @@ const Subscriptionplan = () => {
         <Button
           text={t('subscription.retry')}
           onPress={() => {
-            setRetryCount(prev => prev + 1);
             refetch();
           }}
           style={{ marginTop: heightPixel(20) }}
@@ -51,14 +48,9 @@ const Subscriptionplan = () => {
 
   const plans = plansData?.data || [];
 
-  // Group plans by type (Basic, Standard, Premium)
-  const basicPlans = plans.filter((plan: any) => plan.name.toLowerCase().includes('basic'));
+  // Group plans by type (Standard, Premium)
   const standardPlans = plans.filter((plan: any) => plan.name.toLowerCase().includes('standard'));
   const premiumPlans = plans.filter((plan: any) => plan.name.toLowerCase().includes('premium'));
-
-  const handleBasicPlanSelect = (plan: any) => {
-    setSelectedBasicPlan(plan);
-  };
 
   const handleStandardPlanSelect = (plan: any) => {
     setSelectedStandardPlan(plan);
@@ -102,40 +94,28 @@ const Subscriptionplan = () => {
       />
 
       {/* Basic Subscription Plan */}
-       <Text
+      <Text
         size={20}
         family="JosefinSans"
         weight="semibold"
         style={{ marginBottom: heightPixel(5), width: '100%', alignSelf: 'center', textAlign: 'center' }}>
         {t('subscription.plans.basic.title')}
-      </Text> 
-      <View style={{ width: "95%" }}>
+      </Text>
+      <View style={{ width: '95%' }}>
         <Row style={{ gap: widthPixel(10) }}>
-          <View style={{ height: heightPixel(6), width: heightPixel(6), borderRadius: heightPixel(4), backgroundColor: colors.black }} />
+          <View
+            style={{
+              height: heightPixel(6),
+              width: heightPixel(6),
+              borderRadius: heightPixel(4),
+              backgroundColor: colors.black,
+            }}
+          />
           <Text family="PlusJakartaSans" size={14}>
-          {t('subscription.plans.basic.feature1')}
+            {t('subscription.plans.basic.feature1')}
           </Text>
         </Row>
-        {/* <Row style={{ gap: widthPixel(10) }}>
-          <View style={{ height: heightPixel(6), width: heightPixel(6), borderRadius: heightPixel(4), backgroundColor: colors.black }} />
-          <Text family="PlusJakartaSans" size={14}>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean
-            euismod.
-          </Text>
-        </Row>
-        <Row style={{ gap: widthPixel(10) }}>
-          <View style={{ height: heightPixel(6), width: heightPixel(6), borderRadius: heightPixel(4), backgroundColor: colors.black }} />
-          <Text family="PlusJakartaSans" size={14}>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean
-            euismod.
-          </Text>
-        </Row> */}
       </View>
-      {/* <SubscriptionOptions plan={basicPlans} onPlanSelect={handleBasicPlanSelect} />
-      <Button
-        text="Choose Plan"
-        onPress={() => handleChoosePlan(selectedBasicPlan, 'Basic')}
-      />  */}
 
       {/* Standard Subscription Plan */}
       <Text
@@ -150,7 +130,7 @@ const Subscriptionplan = () => {
         family="PlusJakartaSans"
         size={14}
         style={{ marginTop: vh, width: '95%' }}>
-       {t('subscription.plans.standard.feature1')}
+        {t('subscription.plans.standard.feature1')}
       </Text>
       <Text
         family="PlusJakartaSans"
@@ -165,7 +145,11 @@ const Subscriptionplan = () => {
         {t('subscription.plans.standard.feature3')}
       </Text>
 
-      <SubscriptionOptions plan={standardPlans} onPlanSelect={handleStandardPlanSelect} />
+      <SubscriptionOptions
+        plan={standardPlans}
+        onPlanSelect={handleStandardPlanSelect}
+        planTier="standard"
+      />
       <Button
         text={t('subscription.choosePlan')}
         onPress={() => handleChoosePlan(selectedStandardPlan, 'Standard')}
@@ -199,7 +183,11 @@ const Subscriptionplan = () => {
         {t('subscription.plans.premium.feature3')}
       </Text>
 
-      <SubscriptionOptions plan={premiumPlans} onPlanSelect={handlePremiumPlanSelect} />
+      <SubscriptionOptions
+        plan={premiumPlans}
+        onPlanSelect={handlePremiumPlanSelect}
+        planTier="premium"
+      />
       <Button
         text={t('subscription.choosePlan')}
         onPress={() => handleChoosePlan(selectedPremiumPlan, 'Premium')}
