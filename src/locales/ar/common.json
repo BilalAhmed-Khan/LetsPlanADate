@@ -44,7 +44,8 @@
     "failedToLoadChats": "فشل تحميل المحادثات",
     "emptyTitle": "اعثر على محادثاتك هنا",
     "emptySubtitle": "عندما يعجب شخص ما بملفك أيضاً، ستتمكن من الدردشة معه هنا.",
-    "backToSwiping": "العودة للتصفح"
+    "backToSwiping": "العودة للتصفح",
+    "stickerPreview": "ملصق"
   },
   "chatDetails": {
     "menu": {
@@ -452,6 +453,7 @@
     "coinStore": "متجر العملات",
     "skip": "تخطي",
     "discard": "تجاهل",
-    "recordAgain": "تسجيل مرة أخرى"
+    "recordAgain": "تسجيل مرة أخرى",
+    "sendSticker": "إرسال ملصق"
   }
 }

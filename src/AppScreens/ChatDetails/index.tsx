@@ -136,8 +136,6 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
     });
   };
 
-  (renderInputToolbar as any).plusHandler = handleOpenGiftPicker;
-
   // Reset initialLoadDone when chatId changes
   useEffect(() => {
     if (
@@ -1270,6 +1268,7 @@ const ChatDetails: FC<{navigation: any; route: any}> = ({
                     onSend,
                     currentUserId,
                     currentUser?.name,
+                    handleOpenGiftPicker,
                   )
             }
             renderSend={() => <View style={{display: 'none'}}></View>}

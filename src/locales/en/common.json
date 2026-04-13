@@ -44,7 +44,8 @@
     "failedToLoadChats": "Failed to load chats",
     "emptyTitle": "Find your conversations here",
     "emptySubtitle": "When someone likes your profile as well, you will be able to chat with them here.",
-    "backToSwiping": "Back To Swiping"
+    "backToSwiping": "Back To Swiping",
+    "stickerPreview": "Sticker"
   },
   "chatDetails": {
     "menu": {
@@ -452,6 +453,7 @@
     "coinStore": "Coin Store",
     "skip": "Skip",
     "discard": "Discard",
-    "recordAgain": "Record Again"
+    "recordAgain": "Record Again",
+    "sendSticker": "Send a sticker"
   }
 }

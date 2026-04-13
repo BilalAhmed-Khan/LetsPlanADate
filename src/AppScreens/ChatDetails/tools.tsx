@@ -14,6 +14,7 @@ export const renderInputToolbar = (
   onSend: (messages: IMessage[]) => void,
   currentUserId?: string | number,
   currentUserName?: string,
+  onPressPlus?: () => void,
 ) => {
   return (
     // <KeyboardAvoidingView
@@ -29,6 +30,7 @@ export const renderInputToolbar = (
         paddingVertical: vh,
       }}>
       <TouchableOpacity
+        onPress={() => onPressPlus?.()}
         style={{
           backgroundColor: colors.secondary,
           width: widthPixel(42),
@@ -37,17 +39,7 @@ export const renderInputToolbar = (
           alignItems: 'center',
           justifyContent: 'center',
           marginRight: vw * 2,
-        }}
-        // onPress={() => {
-        //   const plusHandler = (renderInputToolbar as any)
-        //     .plusHandler as (() => void) | undefined;
-        //   if (plusHandler) {
-        //     plusHandler();
-        //     return;
-        //   }
-        //   console.log('Plus icon pressed');
-        // }}
-        >
+        }}>
         <Image
           source={images.icons.plus}
           style={{
@@ -133,7 +125,6 @@ export const renderComposer = (props: any) => (
     }}
   />
 );
-console.log();
 
 export const renderMessageText = (props: any) => {
   const rawText = props.currentMessage?.text ?? '';

@@ -8,27 +8,26 @@ import {
   FlatList,
 } from 'react-native';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
-import Row from '../../Components/Row';
 import Text from '../../Components/Text';
-import {heightPixel, vh, vw, widthPixel} from '../../Utils/helpers';
+import {heightPixel, widthPixel} from '../../Utils/helpers';
 import {images} from '../../Assets/Images';
 import {colors} from '../../Utils/color';
-import {goBack} from '../../Utils/navigation';
 import {
   useGetMyVirtualGiftsQuery,
   useGetMyGreetingCardsQuery,
+  useSendGiftMutation,
 } from '../../Redux/Apis/User';
 import {useSendMessageMutation} from '../../Redux/Apis/Chat';
 import useAppSelector from '../../Hooks/useAppSelector';
 import {selectUser} from '../../Redux/Slice/AuthSlice';
 import chatSocket from '../../Services/socket';
+import Toast from 'react-native-toast-message';
 
 const StickerPicker: FC<{navigation: any; route: any}> = ({route}) => {
   const {chatId, name, image, user_id} = route.params || {};
 
   const currentUser = useAppSelector(selectUser) as any;
   const currentUserId = String(currentUser?.id ?? currentUser?.user_id ?? 0);
-  const authToken = useAppSelector((state: any) => state.auth?.token);
 
   const {
     data: myVirtualGiftsData,
@@ -64,6 +63,7 @@ const StickerPicker: FC<{navigation: any; route: any}> = ({route}) => {
   }, [refetchMyVirtual, refetchMyGreeting]);
 
   const [sendMessage, {isLoading: isSending}] = useSendMessageMutation();
+  const [sendGift] = useSendGiftMutation();
 
   const getGiftImageUri = useCallback((img: any): string => {
     if (typeof img === 'string' && img.trim() !== '') {
@@ -87,7 +87,16 @@ const StickerPicker: FC<{navigation: any; route: any}> = ({route}) => {
     if (!chatId || !currentUserId) {
       return;
     }
+    if (!user_id) {
+      return;
+    }
     if (!item?.id || !item?.gift) {
+      return;
+    }
+
+    const giftId = item.gift?.id ?? item.gift_id;
+    if (giftId == null || giftId === '') {
+      console.error('[StickerPicker] Missing gift id for send');
       return;
     }
 
@@ -111,7 +120,25 @@ const StickerPicker: FC<{navigation: any; route: any}> = ({route}) => {
     form.append('message', messageText);
 
     try {
+      await sendGift({
+        gift_id: giftId,
+        quantity: 1,
+        user_id,
+      }).unwrap();
+
       await sendMessage(form).unwrap();
+
+      // Show toast on next tick so it wins over navigation/native layout (and always runs if APIs succeed)
+      setTimeout(() => {
+        Toast.show({
+          type: 'success',
+          text1: 'Sent',
+          text2: 'Sticker sent successfully.',
+          position: 'top',
+          topOffset: 60,
+          visibilityTime: 2500,
+        });
+      }, 100);
 
       if (chatSocket.isSocketConnected()) {
         chatSocket.sendMessage(
@@ -154,45 +181,13 @@ const StickerPicker: FC<{navigation: any; route: any}> = ({route}) => {
       scroll={false}
       contentContainerStyle={{
         flex: 1,
-        paddingHorizontal: vw * 4,
-        paddingTop: heightPixel(0),
+        width: '100%',
+        paddingHorizontal: '5%',
+        paddingTop: '2%',
+        paddingBottom: heightPixel(24),
+        alignItems: 'stretch',
       }}>
-      <View
-        style={{
-          paddingTop: heightPixel(0),
-          paddingBottom: heightPixel(12),
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}>
-        <TouchableOpacity onPress={goBack}>
-          <Image
-            source={images.icons.back}
-            style={{
-              width: heightPixel(32),
-              height: heightPixel(32),
-              resizeMode: 'contain',
-            }}
-          />
-        </TouchableOpacity>
-        <View style={{flex: 1, alignItems: 'center'}}>
-          <Text
-            family="PlusJakartaSans"
-            size={18}
-            weight="semibold">
-            Send a sticker
-          </Text>
-        </View>
-        {/* Spacer to balance the back icon and keep title centered */}
-        <View
-          style={{
-            width: heightPixel(32),
-            height: heightPixel(32),
-          }}
-        />
-      </View>
-
-      <View style={{flex: 1}}>
+      <View style={{flex: 1, width: '100%'}}>
         <ScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{paddingBottom: heightPixel(16)}}>

@@ -50,7 +50,14 @@ const ChatListComponent: React.FC<ChatListProps> = ({
               style={styles.message}
               lines={1}>
               {(() => {
-                const raw = typeof item.message === 'string' ? item.message : '';
+                const raw =
+                  typeof item.message === 'string'
+                    ? item.message
+                    : item.message != null &&
+                        (typeof item.message === 'number' ||
+                          typeof item.message === 'boolean')
+                      ? String(item.message)
+                      : '';
                 const single = raw.replace(/\r?\n/g, ' ').trim();
                 const limit = 60;
                 return single.length > limit ? single.slice(0, limit) + '...' : single;

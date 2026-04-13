@@ -44,7 +44,8 @@
     "failedToLoadChats": "Sohbetler yüklenemedi",
     "emptyTitle": "Sohbetlerinizi burada bulun",
     "emptySubtitle": "Biri sizin profilinizi de beğendiğinde, burada onunla sohbet edebileceksiniz.",
-    "backToSwiping": "Kaydırmaya Dön"
+    "backToSwiping": "Kaydırmaya Dön",
+    "stickerPreview": "Çıkartma"
   },
   "chatDetails": {
     "menu": {
@@ -452,6 +453,7 @@
     "coinStore": "Jeton Mağazası",
     "skip": "Atla",
     "discard": "Vazgeç",
-    "recordAgain": "Tekrar Kaydet"
+    "recordAgain": "Tekrar Kaydet",
+    "sendSticker": "Çıkartma gönder"
   }
 }

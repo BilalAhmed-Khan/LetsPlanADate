@@ -244,6 +244,25 @@ export const userApi = createApi({
             },
         }),
 
+        // Send gift to another user (multipart form)
+        sendGift: builder.mutation<
+            any,
+            { gift_id: number | string; quantity: number | string; user_id: number | string }
+        >({
+            query: ({ gift_id, quantity, user_id }) => {
+                const formData = new FormData();
+                formData.append('gift_id', String(gift_id));
+                formData.append('quantity', String(quantity));
+                formData.append('user_id', String(user_id));
+                return {
+                    url: 'user/gifts/send',
+                    method: 'POST',
+                    body: formData,
+                    formData: true,
+                } as any;
+            },
+        }),
+
         // Apply for affiliate (GET)
         applyForAffiliate: builder.query<any, void>({
             query: () => 'user/apply-for-affiliate',
@@ -375,6 +394,7 @@ export const {
     useDeleteReminderMutation,
     usePurchaseCoinsMutation,
     useBuyGiftMutation,
+    useSendGiftMutation,
     useApplyForAffiliateQuery,
     useLazyApplyForAffiliateQuery,
     useDeactivateAccountQuery,

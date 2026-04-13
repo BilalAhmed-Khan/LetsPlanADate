@@ -44,7 +44,8 @@
     "failedToLoadChats": "Error al cargar los chats",
     "emptyTitle": "Encuentra tus conversaciones aquí",
     "emptySubtitle": "Cuando a alguien también le guste tu perfil, podrás chatear con esa persona aquí.",
-    "backToSwiping": "Volver a deslizar"
+    "backToSwiping": "Volver a deslizar",
+    "stickerPreview": "Sticker"
   },
   "chatDetails": {
     "menu": {
@@ -452,6 +453,7 @@
     "coinStore": "Tienda de monedas",
     "skip": "Omitir",
     "discard": "Descartar",
-    "recordAgain": "Grabar de nuevo"
+    "recordAgain": "Grabar de nuevo",
+    "sendSticker": "Enviar sticker"
   }
 }

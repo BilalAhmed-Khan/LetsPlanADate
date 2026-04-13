@@ -142,24 +142,51 @@ const ChatScreen = () => {
     return { uri: imageUrl };
   };
 
-  // Helper function to format message text (handles call_invite messages)
-  const formatMessageText = (message: string | null | undefined): string => {
-    if (!message || typeof message !== 'string') {
-      return '';
-    }
-
-    // Check if message is a call_invite JSON string and format it
-    try {
-      const parsed = JSON.parse(message);
-      if (parsed?.type === 'call_invite' && parsed?.callType) {
-        return parsed.callType === 'audio' ? 'Audio Call' : 'Video Call';
+  // Preview text for chat list (handles JSON payloads: calls, stickers, or plain text)
+  const formatMessageText = React.useCallback(
+    (message: unknown): string => {
+      if (message == null) {
+        return '';
       }
-    } catch (e) {
-      // Not a JSON message, use as-is
-    }
 
-    return message;
-  };
+      if (typeof message === 'object' && !Array.isArray(message)) {
+        const obj = message as Record<string, unknown>;
+        if (obj.type === 'call_invite' && obj.callType) {
+          return obj.callType === 'audio' ? 'Audio Call' : 'Video Call';
+        }
+        if (obj.type === 'gift_sticker') {
+          return t('chat.stickerPreview');
+        }
+        return '';
+      }
+
+      if (typeof message !== 'string') {
+        return '';
+      }
+
+      const trimmed = message.trim();
+      if (!trimmed) {
+        return '';
+      }
+
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          if (parsed.type === 'call_invite' && parsed.callType) {
+            return parsed.callType === 'audio' ? 'Audio Call' : 'Video Call';
+          }
+          if (parsed.type === 'gift_sticker') {
+            return t('chat.stickerPreview');
+          }
+        }
+      } catch {
+        // Not JSON — show as normal text
+      }
+
+      return trimmed;
+    },
+    [t],
+  );
 
   const chats = React.useMemo(() => {
     const apiList = data?.data ?? [];
@@ -173,7 +200,7 @@ const ChatScreen = () => {
       image: item.image ?? null,
       user_id: item.user_id,
     }));
-  }, [data]);
+  }, [data, formatMessageText]);
 
 
   const handleChatPress = (item: any) => {

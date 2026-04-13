@@ -198,6 +198,12 @@ const routes = [
     notification: true,
   },
   {
+    route_name: 'StickerPicker',
+    title: 'Send a sticker',
+    titleKey: 'nav.sendSticker',
+    back: true,
+  },
+  {
     route_name: 'ReminderScreen',
     title: 'Reminders',
     titleKey: 'nav.reminders',

@@ -43,10 +43,11 @@ function App() {
             />
             <NavigationContainer ref={navigationRef} theme={theme}>
               <MainNavigator />
-              <Toast />
-              <GlobalCallNotification />
-              <AgoraIncomingCallOverlay />
             </NavigationContainer>
+            {/* Toast outside NavigationContainer so it draws above native stack screens */}
+            <Toast />
+            <GlobalCallNotification />
+            <AgoraIncomingCallOverlay />
             {__DEV__ && (
               <NetworkFab />
             )}
