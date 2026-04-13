@@ -21,9 +21,11 @@ import {useSendMessageMutation} from '../../Redux/Apis/Chat';
 import useAppSelector from '../../Hooks/useAppSelector';
 import {selectUser} from '../../Redux/Slice/AuthSlice';
 import chatSocket from '../../Services/socket';
-import Toast from 'react-native-toast-message';
+import {DialogBox} from '../../Components/Popups/DialogBox';
+import {useTranslation} from 'react-i18next';
 
 const StickerPicker: FC<{navigation: any; route: any}> = ({route}) => {
+  const {t} = useTranslation('common');
   const {chatId, name, image, user_id} = route.params || {};
 
   const currentUser = useAppSelector(selectUser) as any;
@@ -45,6 +47,7 @@ const StickerPicker: FC<{navigation: any; route: any}> = ({route}) => {
 
   const [giftInventory, setGiftInventory] = useState<any[]>([]);
   const [greetingInventory, setGreetingInventory] = useState<any[]>([]);
+  const [sendSuccessVisible, setSendSuccessVisible] = useState(false);
 
   useEffect(() => {
     const virtualEntries = myVirtualGiftsData?.data ?? [];
@@ -128,17 +131,7 @@ const StickerPicker: FC<{navigation: any; route: any}> = ({route}) => {
 
       await sendMessage(form).unwrap();
 
-      // Show toast on next tick so it wins over navigation/native layout (and always runs if APIs succeed)
-      setTimeout(() => {
-        Toast.show({
-          type: 'success',
-          text1: 'Sent',
-          text2: 'Sticker sent successfully.',
-          position: 'top',
-          topOffset: 60,
-          visibilityTime: 2500,
-        });
-      }, 100);
+      setSendSuccessVisible(true);
 
       if (chatSocket.isSocketConnected()) {
         chatSocket.sendMessage(
@@ -477,6 +470,21 @@ const StickerPicker: FC<{navigation: any; route: any}> = ({route}) => {
           <ActivityIndicator size="large" color={colors.orange} />
         </View>
       )}
+
+      <DialogBox
+        visible={sendSuccessVisible}
+        onClose={() => setSendSuccessVisible(false)}
+        heading={t('stickerPicker.successHeading')}
+        subheading={t('stickerPicker.successMessage')}
+        status="correct"
+        button={[
+          {
+            text: t('stickerPicker.ok'),
+            onPress: () => setSendSuccessVisible(false),
+            isLoading: false,
+          },
+        ]}
+      />
     </AppWrapper>
   );
 };

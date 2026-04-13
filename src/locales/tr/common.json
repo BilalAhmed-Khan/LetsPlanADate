@@ -47,6 +47,11 @@
     "backToSwiping": "Kaydırmaya Dön",
     "stickerPreview": "Çıkartma"
   },
+  "stickerPicker": {
+    "successHeading": "Gönderildi!",
+    "successMessage": "Çıkartma başarıyla gönderildi.",
+    "ok": "Tamam"
+  },
   "chatDetails": {
     "menu": {
       "reportUser": "Kullanıcıyı bildir",

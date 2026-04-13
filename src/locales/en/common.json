@@ -47,6 +47,11 @@
     "backToSwiping": "Back To Swiping",
     "stickerPreview": "Sticker"
   },
+  "stickerPicker": {
+    "successHeading": "Sent!",
+    "successMessage": "Sticker sent successfully.",
+    "ok": "OK"
+  },
   "chatDetails": {
     "menu": {
       "reportUser": "Report user",

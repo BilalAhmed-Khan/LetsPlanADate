@@ -47,6 +47,11 @@
     "backToSwiping": "العودة للتصفح",
     "stickerPreview": "ملصق"
   },
+  "stickerPicker": {
+    "successHeading": "تم الإرسال!",
+    "successMessage": "تم إرسال الملصق بنجاح.",
+    "ok": "حسناً"
+  },
   "chatDetails": {
     "menu": {
       "reportUser": "الإبلاغ عن المستخدم",
