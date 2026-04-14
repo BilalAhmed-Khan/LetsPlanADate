@@ -262,6 +262,9 @@
       "greetingCards": "Tebrik kartı ara",
       "gifts": "Hediye ara"
     },
+    "promo": {
+      "giftStore": "Birinin dikkatini cekmek ister misin? Ona bir hediye gonder!"
+    },
     "list": {
       "loading": "Hediyeler yükleniyor...",
       "error": "Hediyeler yüklenirken bir hata oluştu. Lütfen tekrar deneyin.",

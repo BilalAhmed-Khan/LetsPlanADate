@@ -53,9 +53,9 @@ export const styles = StyleSheet.create({
   },
 
   image: {
-    width: widthPixel(120),
-    height: heightPixel(120),
-    borderRadius: heightPixel(60),
+    width: widthPixel(130),
+    height: heightPixel(125),
+    borderRadius: heightPixel(70),
     resizeMode: 'contain',
     alignItems: 'center',
     marginTop: vh * 2,

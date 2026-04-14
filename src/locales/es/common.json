@@ -262,6 +262,9 @@
       "greetingCards": "Buscar tarjetas de felicitación",
       "gifts": "Buscar regalo"
     },
+    "promo": {
+      "giftStore": "¿Quieres llamar la atención de alguien? ¡Envíale un regalo!"
+    },
     "list": {
       "loading": "Cargando regalos...",
       "error": "Error al cargar los regalos. Inténtalo de nuevo.",

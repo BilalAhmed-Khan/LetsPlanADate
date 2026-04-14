@@ -262,6 +262,9 @@
       "greetingCards": "Search cards",
       "gifts": "Search Gift"
     },
+    "promo": {
+      "giftStore": "Want to catch someone's attention? Send them a gift!"
+    },
     "list": {
       "loading": "Loading gifts...",
       "error": "Error loading gifts. Please try again.",

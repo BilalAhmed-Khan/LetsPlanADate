@@ -363,6 +363,12 @@ const MyPurchase = ({route, navigation}: {route: any; navigation: any}) => {
           gap: heightPixel(20),
           marginBottom: heightPixel(20),
         }}>
+        {activeTab === 'featured' && !isGreetingSelected && (
+          <Text style={styles.giftStorePromoHeading}>
+            {t('myPurchase.promo.giftStore')}
+          </Text>
+        )}
+
         <View style={{alignSelf: 'center'}}>
             <Dropdown
               items={Items}

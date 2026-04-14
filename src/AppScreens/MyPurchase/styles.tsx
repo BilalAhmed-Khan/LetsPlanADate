@@ -31,5 +31,13 @@ const styles = StyleSheet.create({
     height: 14,
     tintColor: '#fff',
   },
+  giftStorePromoHeading: {
+    textAlign: 'center',
+    color: colors.darkBlack,
+    paddingHorizontal: widthPixel(20),
+    marginBottom: -heightPixel(19),
+    fontFamily: fonts.PlusJakartaSans.bold,
+    fontSize: 18,
+  },
 });
 export default styles;
