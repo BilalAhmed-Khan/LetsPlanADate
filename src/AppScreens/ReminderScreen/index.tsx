@@ -1,4 +1,4 @@
-import { Image, View, ActivityIndicator, Modal, RefreshControl, FlatList } from 'react-native';
+import { Image, View, ActivityIndicator, Modal, RefreshControl, FlatList, Platform, PermissionsAndroid } from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import AppWrapper from '../../Components/Wrappers/Appwrapper';
 import Header from '../../Components/Header';
@@ -20,6 +20,7 @@ import Toast from 'react-native-toast-message';
 import { colors } from '../../Utils/color';
 import { DialogBox } from '../../Components/Popups/DialogBox';
 import { useTranslation } from 'react-i18next';
+import notifee, { AndroidImportance, TimestampTrigger, TriggerType } from '@notifee/react-native';
 
 const ReminderScreen = () => {
   const { t } = useTranslation('common');
@@ -36,15 +37,84 @@ const ReminderScreen = () => {
   const { data: remindersData, isLoading, isFetching, refetch } = useGetRemindersQuery({ chat_id: chatId });
   const [createReminder, { isLoading: isCreating }] = useCreateReminderMutation();
 
+  const ensureNotificationPermission = async () => {
+    if (Platform.OS === 'android' && Platform.Version >= 33) {
+      const result = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
+      return result === PermissionsAndroid.RESULTS.GRANTED;
+    }
+
+    const settings = await notifee.requestPermission();
+    return settings.authorizationStatus >= 1;
+  };
+
+  const scheduleReminderNotification = async (data: { title: string; description: string; date: string; time: string }, reminderId?: number) => {
+    const [year, month, day] = data.date.split('-').map(Number);
+    const [hours, minutes] = data.time.split(':').map(Number);
+    const triggerDate = new Date(year, month - 1, day, hours, minutes, 0, 0);
+
+    if (Number.isNaN(triggerDate.getTime()) || triggerDate.getTime() <= Date.now()) {
+      return;
+    }
+
+    const hasPermission = await ensureNotificationPermission();
+    if (!hasPermission) {
+      throw new Error('Notification permission denied');
+    }
+
+    let channelId = 'default';
+    if (Platform.OS === 'android') {
+      channelId = await notifee.createChannel({
+        id: 'reminders',
+        name: 'Reminders',
+        importance: AndroidImportance.HIGH,
+      });
+    }
+
+    const trigger: TimestampTrigger = {
+      type: TriggerType.TIMESTAMP,
+      timestamp: triggerDate.getTime(),
+      alarmManager: {
+        allowWhileIdle: true,
+      },
+    };
+
+    await notifee.createTriggerNotification(
+      {
+        id: `reminder-${reminderId ?? triggerDate.getTime()}`,
+        title: data.title || t('reminders.upcomingDates'),
+        body: data.description || t('reminders.createdSuccess'),
+        android: {
+          channelId,
+          pressAction: {
+            id: 'default',
+          },
+        },
+      },
+      trigger,
+    );
+  };
+
   const handleAddReminder = async (data: { title: string; description: string; date: string; time: string }) => {
     try {
-      await createReminder({
+      const createdReminder = await createReminder({
         title: data.title,
         description: data.description,
         reminder_date: data.date,
         reminder_time: data.time,
         chat_id: chatId,
       }).unwrap();
+
+      const createdReminderId = createdReminder?.data?.id ?? createdReminder?.id;
+      try {
+        await scheduleReminderNotification(data, createdReminderId);
+      } catch (scheduleError) {
+        console.error('Failed to schedule local reminder notification:', scheduleError);
+        Toast.show({
+          text1: t('reminders.error'),
+          text2: 'Reminder saved, but local notification could not be scheduled.',
+          type: 'error',
+        });
+      }
       
       // Show success modal
       setSuccessModalVisible(true);
